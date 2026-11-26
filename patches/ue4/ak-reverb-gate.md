@@ -8,7 +8,7 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits:
+commits: 03a1646
 files: src/ak_reverb_hook.h, src/runtime_ak_reverb_gate.c, src/runtime_ak_reverb_gate.h, src/probe.c, src/runtime_physx_queries.c, src/runtime_physx_queries.h, gpu/CMakeLists.txt, tests/test_ak_reverb_gate.c, tests/test_physx_queries.c, research/tools/physx_queries.py
 symbols: medievil_ak_reverb_builds, medievil_ak_reverb_find, medievil_ak_reverb_check, medievil_ak_reverb_build_stub, medievil_ak_gate_should_run, install_ak_reverb_gate, runtime_ak_reverb_gate, runtime_ak_reverb_gate_start, runtime_physx_queries_count, runtime_physx_queries_active
 switches: GOW3_AK_REVERB_GATE

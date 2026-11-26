@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-239 cards.
+240 cards.
 
 ## memory
 
@@ -194,6 +194,7 @@ _UE4 config overrides, eboot patches, game hooks, particles, render scale, boot 
 | ID | Status | W / D | Branch | Switches | Title |
 |---|---|---|---|---|---|
 | [4k-memory](ue4/4k-memory.md) | active | on / off | lab | perf_4k_memory, GOW3_PS4_MEMORY, GOW3_DMEM_MB | 4K memory sizes: 7,104 MB guest memory and the 512 MB framebuffer pool above 1080p (perf_4k_memory) |
+| [ak-reverb-gate](ue4/ak-reverb-gate.md) | active | off / off | physx-queries | GOW3_AK_REVERB_GATE | Wwise reverb gate (GOW3_AK_REVERB_GATE, R1): the per-transform reverb-volume lookup skipped for tick-disabled AkComponents (1), and at most once per 1/60 s for ticking ones (2) |
 | [button-prompts](ue4/button-prompts.md) | active | off / off | deck-lab | GOW3_PROMPTS_PREFER_MOUSE | Button prompts: the game's PS4 prompt textures re-drawn in the override pak (medievil.ini button_prompts) |
 | [camera-moves](ue4/camera-moves.md) | active | off / off | deck-lab |  | The free camera's automatic moves, each switchable live (menu Controls tab, medievil.ini camera_*) |
 | [debug-menu-0102](ue4/debug-menu-0102.md) | active | off / off | deck-lab | GOW3_DEBUG_MENU_TRACE | "Debug menu on 01.02: L1 + R1 + R3 (the game's own combo); no input edit; GetAllowDebugMenu trace probe" |
