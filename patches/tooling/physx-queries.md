@@ -8,7 +8,7 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits:
+commits: 37d2f76
 files: src/physx_query_hook.h, src/runtime_physx_queries.c, src/runtime_physx_queries.h, src/probe.c, gpu/shadps4/core/libraries/videoout/video_out.cpp, gpu/shim/gow3gpu.cpp, gpu/shim/gow3_levels.cpp, gpu/CMakeLists.txt, tests/test_physx_queries.c, research/tools/physx_queries.py
 symbols: medievil_physx_query_builds, medievil_physx_query_find, medievil_physx_build_entry_stub, install_physx_query_stats, runtime_physx_query_hit, runtime_physx_queries_wrap, runtime_physx_queries_flip, runtime_physx_queries_start, runtime_physx_queries_write, gow3_fname_text
 switches: GOW3_PHYSX_QUERY_STATS, GOW3_PHYSX_QUERY_DEPTH
