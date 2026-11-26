@@ -273,3 +273,9 @@ A = `flip-trace-20261126-100533.csv` (10:05, no E1), swinging 49-90 s; B = `flip
 (B 16-29 + 67-110 s): 1% low 201.4 (A 160.8), p99 4.65 ms. The user: "it no longer causes the spikes, the frametime
 graph stays relatively flat". Open: B's 59-63 s (frames to 21 ms, then 95 / 728 ms frames at 63-64 s) right after
 the swinging: asked the user (menu / pause / event?). Status: run (release A/B, one run each).
+
+**Damage check (the user, 2026-11-26):** with E1 off the same number of swings kills the same enemies as with E1 on:
+damage unchanged (as the code says: `ProcessDamage` once per actor per attack, outside the effect loop). E1 makes
+combat look "a bit less dramatic" (fewer stacked effects). E1 back on in `extra-env.txt`. Note for later: the PS4 at
+30 FPS gave about 2 effects per contact without an exact point; a version limited to 30 effects a second per
+contact (not once) would match the PS4's look at any frame rate.
