@@ -51,7 +51,7 @@ UHT property offsets, `counts2.py` per-frame chain counts, `cpu.py`, `masked.py`
    `TArray` / hash work around it), no audible change. Then **R2** (RenderAudio at most every 1/120-1/60 s) as an
    A/B for the `AK::EventManager` share, and **R3** (`SetPosition` rate limit) only if R2 shows the cost is per
    message.
-8. **R1: fix built (2026-11-26, `GOW3_AK_REVERB_GATE`, card ue4/ak-reverb-gate, §8):** 1 = R1a, 2 = R1a + R1b,
+8. **R1: fix built `03a1646` (2026-11-26, `GOW3_AK_REVERB_GATE`, card ue4/ak-reverb-gate, §8):** 1 = R1a, 2 = R1a + R1b,
    default off; not run in the game yet.
 
 ## 1. The functions (01.02 addresses; 01.00 = 01.02 + 0x1f0 for AkAudio code, - 0x2dc0 for Engine / Wwise SDK)
@@ -258,7 +258,7 @@ offsets are the same (same engine and plugin build).
 
 Card [ue4/ak-reverb-gate](../patches/ue4/ak-reverb-gate.md); code `src/ak_reverb_hook.h` (sites, stub, table),
 `src/runtime_ak_reverb_gate.c` (helper), `install_ak_reverb_gate` in `src/probe.c`; test `ak-reverb-gate-test`.
-Release and dev builds. **Fix built; not run.**
+Release and dev builds. **Fix built `03a1646`; not run.**
 
 - **Switch** `GOW3_AK_REVERB_GATE`, read once at start: 0 / unset = off (nothing patched), 1 = R1a, 2 = R1a + R1b.
   Start-up line `Wwise reverb gate: off (...)`, `... R1a, reverb lookup skipped when the AkComponent's tick is

@@ -640,7 +640,7 @@ plan-work-queue.md	45	2	the-users-order-2026-10-30	The user's order (2026-10-30)
 plan-work-queue.md	74	2	pending-fixes-research-2026-10-29-ranked-there-state-now	Pending fixes (research 2026-10-29, ranked there; state now)
 plan-work-queue.md	102	2	found-on-the-way-2026-10-30	Found on the way (2026-10-30)
 plan-work-queue.md	169	2	performance-deep-dive-2026-11-23	Performance deep dive (2026-11-23)
-plan-work-queue.md	198	2	from-github-issues	From GitHub issues
+plan-work-queue.md	199	2	from-github-issues	From GitHub issues
 pr-checklist.md	1	1	pr-checklist-the-bar-for-anything-proposed-upstream	PR checklist: the bar for anything proposed upstream
 pr-checklist.md	7	2	scope	Scope
 pr-checklist.md	14	2	code	Code
@@ -1386,6 +1386,10 @@ study-sv-gpu-gaps.md	304	2	5-the-users-readings-tested	5. The user's readings, t
 study-sv-gpu-gaps.md	314	2	6-fixes-ranked-proposals-only-each-needs-the-users-go-one-change-per-launch	6. Fixes, ranked (proposals only; each needs the user's go; one change per launch)
 study-sv-gpu-gaps.md	358	2	7-limits	7. Limits
 study-sv-gpu-gaps.md	371	2	files-research-datasv-hunt-20261125analysis-run6	Files (`research-data/sv-hunt-20261125/analysis-run6/`)
+study-sv-hit-effects.md	1	1	study-what-the-sleeping-villages-wall-swinging-costs-physx-query-stats-v2-2026-11-26	Study: what the Sleeping Village's wall swinging costs (PhysX query stats v2, 2026-11-26)
+study-sv-hit-effects.md	12	2	results	Results
+study-sv-hit-effects.md	50	2	reading	Reading
+study-sv-hit-effects.md	58	2	candidates-proposals-only	Candidates (proposals only)
 study-sv-hotspots.md	1	1	study-sleeping-village-hotspots-flat-vs-wave-2026-11-25	Study: Sleeping Village hotspots, flat vs wave (2026-11-25)
 study-sv-hotspots.md	7	2	summary	Summary
 study-sv-hotspots.md	43	2	1-data-and-method	1. Data and method
@@ -1463,6 +1467,17 @@ study-vrr-present-pacing.md	135	2	specific-questions	Specific questions
 study-vrr-present-pacing.md	199	2	ranked-options	Ranked options
 study-vrr-present-pacing.md	212	2	first-experiments-one-change-per-launch-the-users-go-each-time	First experiments (one change per launch, the user's go each time)
 study-vrr-present-pacing.md	233	2	sources	Sources
+study-wwise-per-frame.md	1	1	study-what-the-wwise-integration-does-every-frame-and-how-to-run-it-at-a-fixed-rate-2026-11-26	Study: what the Wwise integration does every frame, and how to run it at a fixed rate (2026-11-26)
+study-wwise-per-frame.md	20	2	summary	Summary
+study-wwise-per-frame.md	57	2	1-the-functions-0102-addresses-0100--0102--0x1f0-for-akaudio-code---0x2dc0-for-engine--wwise-sdk	1. The functions (01.02 addresses; 01.00 = 01.02 + 0x1f0 for AkAudio code, - 0x2dc0 for Engine / Wwise SDK)
+study-wwise-per-frame.md	91	2	2-the-call-graph-per-frame-game-thread	2. The call graph per frame (game thread)
+study-wwise-per-frame.md	135	2	3-the-wwise-calls-per-frame-sv-trolls-head-from-the-csv-and-the-code	3. The Wwise calls per frame (SV Trolls Head, from the CSV and the code)
+study-wwise-per-frame.md	176	2	4-switches-without-code-none-usable	4. Switches without code (none usable)
+study-wwise-per-frame.md	187	2	5-patch-proposals-designs-no-code-ranked	5. Patch proposals (designs, no code), ranked
+study-wwise-per-frame.md	237	2	6-both-game-versions	6. Both game versions
+study-wwise-per-frame.md	248	2	7-open-points	7. Open points
+study-wwise-per-frame.md	257	2	8-r1-fix-built-2026-11-26	8. R1: fix built (2026-11-26)
+study-wwise-per-frame.md	290	2	sources	Sources
 study-wwise-stereo-mix.md	1	1	study-can-wwise-mix-in-stereo-on-the-steam-deck-to-cut-akeventmanagers-cpu	Study: can Wwise mix in stereo on the Steam Deck to cut `AK::EventManager`'s CPU?
 study-wwise-stereo-mix.md	21	2	answer	Answer
 study-wwise-stereo-mix.md	73	2	1-every-audio-related-import-and-how-the-port-implements-it-code	1. Every audio-related import and how the port implements it [code]
