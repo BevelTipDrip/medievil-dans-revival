@@ -254,3 +254,13 @@ approximated repeats spawn at the identical location (the capsule centre at the 
 - Whether the "Debug Weapon Impacts" box in the debug menu draws in this build (shows every effect for 1 s).
 - The user's combat observation (hit count does not change with FPS) versus this run's 2x from 60 to 184 FPS at the
   wall; in combat the damage-list entries repeat the same way, but enemy hits are fewer and mostly exact.
+
+## E1 run (2026-11-26 10:41, dev build, `GOW3_HIT_FX_ONCE=1` with the reverb gate and the query stats)
+
+Commit `6b8fef0` (switch in `extra-env.txt`, off by default). CSV `user/logs/physx-queries/physx-queries-20261126-104115.csv`,
+compared with the 09:51 run (same setup without E1). Trolls Head wall, swinging at 237 FPS (E1: 41-99 s; before:
+230-290 s): average 199 -> 220 FPS; median frame 4.87 -> 4.51 ms; slowest 1% 8.30 -> 5.61 ms; slowest 0.1% 9.81 ->
+7.14 ms; sound posts 1.0 -> 0.2 and hit emitters 0.5 -> 0.1 per frame; CPU (ms per second) all threads 7,967 ->
+5,408, RenderThread 737 -> 341, stage B (DrawRec) 936 -> 620, game thread 884 -> 647. The user: "the massive spikes
+no longer happen on wall hits, CPU usage stays fairly low". Run: the level loads and the weapon works with the edit.
+One run each; a release A/B and the user's feel check over more play decide the default.
