@@ -365,6 +365,14 @@ def print_window(label, w, lo, hi, data):
             xs = w['per_kind'][k][cls]
             if any(xs):
                 print(f'  {k:32s} {cls:8s} per frame: {dist(xs)}')
+    gate = ('ak_reverb_lookup', 'ak_reverb_skip_tick', 'ak_reverb_skip_time')  # GOW3_AK_REVERB_GATE's outcomes
+    if all(k in data.kinds for k in gate):
+        sums = [sum(sum(w['per_kind'][k][cls]) for cls in ('main', 'workers')) for k in gate]
+        if sum(sums):
+            frames = max(w['frames'], 1)
+            print(f'  {"Wwise reverb gate":32s} per frame: {sums[0] / frames:.2f} lookups run, {sums[1] / frames:.2f} '
+                  f'skipped (tick off, R1a), {sums[2] / frames:.2f} skipped (< 1/60 s, R1b): '
+                  f'{100.0 * (sums[1] + sums[2]) / sum(sums):.1f}% skipped')
     if data.version >= 2:
         for cls in ('main', 'workers'):
             if any(w['query_ms'][cls]):

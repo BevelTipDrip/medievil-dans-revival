@@ -51,6 +51,8 @@ UHT property offsets, `counts2.py` per-frame chain counts, `cpu.py`, `masked.py`
    `TArray` / hash work around it), no audible change. Then **R2** (RenderAudio at most every 1/120-1/60 s) as an
    A/B for the `AK::EventManager` share, and **R3** (`SetPosition` rate limit) only if R2 shows the cost is per
    message.
+8. **R1: fix built (2026-11-26, `GOW3_AK_REVERB_GATE`, card ue4/ak-reverb-gate, §8):** 1 = R1a, 2 = R1a + R1b,
+   default off; not run in the game yet.
 
 ## 1. The functions (01.02 addresses; 01.00 = 01.02 + 0x1f0 for AkAudio code, - 0x2dc0 for Engine / Wwise SDK)
 
@@ -245,11 +247,45 @@ offsets are the same (same engine and plugin build).
 
 ## 7. Open points
 
-- The share of the ~93 updates a frame from tick-disabled components (sets R1a's gain): a counter in the R1 stub.
+- The share of the ~93 updates a frame from tick-disabled components (sets R1a's gain): the counter is built (§8:
+  dev build, `GOW3_PHYSX_QUERY_STATS=1` with `GOW3_AK_REVERB_GATE=1` or `2`); needs a counting run.
 - Whether `AK::EventManager`'s per-frame 0.89 ms is per wake or per message (R2 A/B).
 - The command-queue size in the game's `AkInitSettings` (before R2 / R3).
 - Other levels: M is the enabled late-reverb count of the loaded audio sublevels (24 audio umaps have
   `AkLateReverbComponent`; levels with enabled `AkSpatialAudioVolume` rooms also pay the room lookup).
+
+## 8. R1: fix built (2026-11-26)
+
+Card [ue4/ak-reverb-gate](../patches/ue4/ak-reverb-gate.md); code `src/ak_reverb_hook.h` (sites, stub, table),
+`src/runtime_ak_reverb_gate.c` (helper), `install_ak_reverb_gate` in `src/probe.c`; test `ak-reverb-gate-test`.
+Release and dev builds. **Fix built; not run.**
+
+- **Switch** `GOW3_AK_REVERB_GATE`, read once at start: 0 / unset = off (nothing patched), 1 = R1a, 2 = R1a + R1b.
+  Start-up line `Wwise reverb gate: off (...)`, `... R1a, reverb lookup skipped when the AkComponent's tick is
+  disabled (GOW3_AK_REVERB_GATE=1; game build 01.02; 1 of 1 sites matched: UpdateGameObjectPosition's call at
+  0x5337bd to UpdateAkLateReverbComponentList 0x51e6a0, through a 21-byte stub, no host call; ...)`, or
+  `unavailable, nothing patched (01.00: <reason>; 01.02: <reason>)`.
+- **The +0x3f byte (confirmed in code, both builds):** `UActorComponent::PrimaryComponentTick` is at +0x30 and this
+  build's FTickFunction has `bool bRegistered` +0xd, `bool bWasInterval` +0xe, `ETickState TickState` +0xf
+  (0 Disabled, 1 Enabled, 2 CoolingDown), so +0x3f is TickState: `SetComponentTickEnabled` (01.02 0x1e92c90, 01.00
+  0x1e90010) tests bCanEverTick (+0x3c bit 1) and `IsTemplate`, then calls `SetTickFunctionEnable(this + 0x30)`
+  (0x2729750 / 0x2726980), which tests +0xd (registered), stores the new state at +0xf and sets
+  LastTickGameTimeSeconds (+0x3c of the tick function) to -1 when disabled; `IsComponentTickEnabled` (0x1e92e20 /
+  0x1e901a0, one match each by bytes) is `TickState != 0`. A Disabled tick function is not in the level's enabled
+  list, so `TickComponent` and its `ApplyAkReverbVolumeList` cannot run: R1a skips only then (CoolingDown, an
+  interval tick, still ticks and keeps the lookup).
+- **Stub:** R1a `cmp byte [rdi+0x3f], 0; je ret; jmp UpdateAkLateReverbComponentList` (21 bytes, no host call).
+  R1b: the same test, then rdi / xmm0 / xmm1 saved, `runtime_ak_reverb_gate(component, tick state)`, restored, jump
+  or return. Per component a 64-bit word `pointer tag | time` in a 2-way, 4,096-set table; lookups at least
+  16.69 ms apart (QPC). Threads: every reverb-chain query in the 2026-11-26 CSV is on the game thread; the table is
+  lock-free anyway (relaxed loads / stores; a race costs an extra lookup or one skip of at most the interval).
+- **Cost** (`ak-reverb-gate-test`, hot caches): unpatched call 3.2-3.4 ns; R1a skip 2.4-2.6 ns, pass-through
+  3.4-3.6 ns; R1b gated skip 17.8 ns (QPC). At ~93 calls a frame that is < 2 us a frame against the 0.25-0.38 ms
+  of queries.
+- **Counting run** (dev build, `GOW3_PHYSX_QUERY_STATS=1` plus `GOW3_AK_REVERB_GATE=1` or `2`): every call reaches the
+  helper and is counted per frame as `ak_reverb_lookup` / `ak_reverb_skip_tick` / `ak_reverb_skip_time` (CSV frame
+  rows; the run log's `PhysX query stats: Wwise reverb gate per frame: ... (N% skipped)`; `physx_queries.py` prints a
+  `Wwise reverb gate` line per window). The audio issuer group's queries per frame should fall by the skipped share.
 
 ## Sources
 
