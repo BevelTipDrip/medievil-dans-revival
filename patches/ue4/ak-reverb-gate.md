@@ -4,8 +4,8 @@ title: Wwise reverb gate (GOW3_AK_REVERB_GATE, R1): the per-transform reverb-vol
 area: ue4
 status: active
 platforms: all
-default_windows: off
-default_deck: off
+default_windows: on
+default_deck: on
 origin: ours
 class: M
 commits: 03a1646
@@ -84,3 +84,7 @@ nothing is patched. Release and dev builds. One start-up line `Wwise reverb gate
   chain query on the game thread). R2 (RenderAudio throttle) and R3 (SetPosition rate) are separate, not built.
 - Edge case kept from the study: a component whose tick is enabled again while standing still keeps the list of its
   last lookup until it moves; no cooked Blueprint enables an AkComponent's tick after `InitComponent`.
+- **On by default since 2026-11-26** (the user): launcher > Performance > "Lighter sound reverb checks" (medievil.ini
+  `perf_reverb_gate`, graphics_options.PERF_ON_SWITCHES: `GOW3_AK_REVERB_GATE=2`); unticked: nothing patched. A
+  value in extra-env.txt still wins. The same commit makes E1 (`perf_hit_fx_once`, study-sword-hit-effects.md)
+  a default-on Performance patch.
