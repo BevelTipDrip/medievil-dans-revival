@@ -17,6 +17,8 @@
 #include "camera_hook.h"
 #include "mouse_hook.h"
 #include "pc_settings_hook.h"
+#include "ak_reverb_hook.h"
+#include "runtime_ak_reverb_gate.h"
 #if GOW3_DEV_TOOLS
 #include "physx_query_hook.h"
 #include "runtime_physx_queries.h"
@@ -1345,6 +1347,62 @@ static void install_physx_query_stats(Segment *segments, uint64_t count, uint64_
            runtime_physx_queries_cpu_threads(), runtime_physx_queries_path());
 }
 #endif
+/* MediEvil Wwise reverb gate (src/ak_reverb_hook.h, src/runtime_ak_reverb_gate.c, card ue4/ak-reverb-gate):
+ * GOW3_AK_REVERB_GATE, read once here. 0 / unset: nothing is installed. 1: R1a, UpdateGameObjectPosition's
+ * reverb-volume lookup skipped for AkComponents whose tick is disabled (nothing reads their list); 2: R1a, and a
+ * ticking component's lookup at most once per 1/60 s (R1b). Release and dev builds. With the dev build's PhysX query
+ * stats on, every outcome is counted (the helper is then called for tick-disabled components too). After
+ * install_physx_query_stats (it decides the counting). */
+static void install_ak_reverb_gate(Segment *segments, uint64_t count, uint64_t size) {
+    const char *env = getenv("GOW3_AK_REVERB_GATE");
+    const int mode = env && env[0] && !env[1] && env[0] >= '0' && env[0] <= '2' ? env[0] - '0' : env && env[0] ? -1 : 0;
+    if (mode <= 0) {
+        if (mode < 0) printf("Wwise reverb gate: off, nothing patched (GOW3_AK_REVERB_GATE=%s: 0, 1 or 2)\n", env);
+        else printf("Wwise reverb gate: off (GOW3_AK_REVERB_GATE %s; nothing patched)\n", env && env[0] ? "=0" : "unset");
+        return;
+    }
+    int reasons[MEDIEVIL_AK_REVERB_BUILDS];
+    const MedievilAkReverbSites *s = medievil_ak_reverb_find(image, size, reasons);
+    if (!s) {
+        char why[256] = "";
+        for (unsigned b = 0; b < MEDIEVIL_AK_REVERB_BUILDS; ++b)
+            snprintf(why + strlen(why), sizeof(why) - strlen(why), "%s%s: %s", b ? "; " : "",
+                     medievil_ak_reverb_builds[b].build, medievil_ak_reverb_reasons[reasons[b]]);
+        printf("Wwise reverb gate: unavailable, nothing patched (not an analysed MediEvil eboot: %s)\n", why);
+        return;
+    }
+    if (!mapped(segments, count, s->call, 5)) {
+        printf("Wwise reverb gate: unavailable, nothing patched (call site 0x%x not in a loaded segment)\n", s->call);
+        return;
+    }
+    int counting = 0;
+#if GOW3_DEV_TOOLS
+    counting = runtime_physx_queries_active();
+#endif
+    /* Mode 1 without stats: the tick test alone, no helper. Otherwise the helper (mode 2: after the stub's own tick
+     * test; counting: for every call). */
+    const int helper = mode == 2 || counting;
+    unsigned char *stub = allocate(page_size);
+    int32_t rel;
+    if (!rel32_to(s->call, stub, &rel)) {
+        printf("Wwise reverb gate: unavailable, nothing patched (stub outside relative-call range)\n");
+        return;
+    }
+    runtime_ak_reverb_gate_start(mode, counting);
+    const size_t length = medievil_ak_reverb_build_stub(stub, helper ? (uintptr_t)runtime_ak_reverb_gate : 0,
+                                                        !counting, (uintptr_t)(image + s->lookup));
+    protect(stub, page_size, 5);
+    memcpy(image + s->call + 1, &rel, 4);
+    char interval[48] = "";
+    if (mode == 2) snprintf(interval, sizeof(interval), " (%.2f ms)", runtime_ak_reverb_gate_interval_ms());
+    printf("Wwise reverb gate: %s%s (GOW3_AK_REVERB_GATE=%d; game build %s; 1 of 1 sites matched: "
+           "UpdateGameObjectPosition's call at 0x%x to UpdateAkLateReverbComponentList 0x%x, through a %zu-byte stub%s; "
+           "BeginPlay's own lookup unchanged%s)\n",
+           mode == 1 ? "R1a, reverb lookup skipped when the AkComponent's tick is disabled"
+                     : "R1a + R1b, reverb lookup skipped when the AkComponent's tick is disabled, else at most once per 1/60 s",
+           interval, mode, s->build, s->call, s->lookup, length, helper ? "" : ", no host call",
+           counting ? "; outcomes counted by the PhysX query stats" : "");
+}
 /* G3PATCH2 (patches.py): the patches' image base, then byte writes at image offsets, applied
  * after relocation. A write may replace a whole base-relative pointer slot (60/90 FPS++ swap
  * function pointers): the patch holds the address at the patches' base, rebased here. */
@@ -1718,6 +1776,7 @@ int main(int argc, char **argv) {
 #if GOW3_DEV_TOOLS
     if (gpu_enabled) install_physx_query_stats(segments, ns, size, user_dir ? user_dir : "user");
 #endif
+    if (gpu_enabled) install_ak_reverb_gate(segments, ns, size);
 #ifdef _WIN32
     printf("Guest TCB loads redirected to the TEB TLS slot: %" PRIu64 "\n", patch_tcb_loads(segments, ns));
 #endif

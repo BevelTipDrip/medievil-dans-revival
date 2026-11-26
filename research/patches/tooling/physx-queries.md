@@ -15,7 +15,7 @@ switches: GOW3_PHYSX_QUERY_STATS, GOW3_PHYSX_QUERY_DEPTH
 tests: physx-queries-test
 docs: study-physics-ai-tick.md#11-where-physx-runs-ue-421-frame-ue-421, study-physics-ai-tick.md#22-decide-at-30-60-hz-move-every-frame, study-physics-ai-tick.md#open-questions, study-sv-hotspots.md#8-next-steps-ideas-each-launch-needs-the-users-go-one-change-per-launch
 depends_on: dev-tools-build
-related: wait-sites, mutex-holders, flip-trace, game-update-0102, pc-settings-entry
+related: wait-sites, mutex-holders, flip-trace, game-update-0102, pc-settings-entry, ak-reverb-gate
 checked:
 ---
 ## What it does
@@ -71,6 +71,9 @@ Dev build only, `GOW3_PHYSX_QUERY_STATS=1`: where the game thread's and the proc
 - game-update-0102: every site has a row per build, found by a masked search (one match each).
 - pc-settings-entry wraps PostEventAtLocationWithMotion's slot first; the stats wrap its wrapper (the start line
   says `1 around an earlier port wrapper`), so the PC Settings row keeps working with the stats on.
+- ak-reverb-gate: with `GOW3_AK_REVERB_GATE` on, its outcomes are kinds 8-10 (`ak_reverb_lookup`,
+  `ak_reverb_skip_tick`, `ak_reverb_skip_time`; `runtime_physx_queries_count`, per frame, no caller key), so
+  `meta,kinds` lists 11 kinds since 2026-11-26 (`physx_queries.py` reads the list; older files have 8).
 
 ## Evidence
 

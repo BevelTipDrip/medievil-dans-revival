@@ -324,6 +324,12 @@ int main(int argc, char **argv) {
     CHECK(original_ran[0] == 4 && original_ran[1] == 0 && result == 7);
     for (int i = 0; i < 3; ++i) event(NULL, frame, &result);
     CHECK(original_ran[0] == 4 && original_ran[1] == 3 && result == 9);
+    /* The Wwise reverb gate's outcomes (GOW3_AK_REVERB_GATE): per-frame counts, no caller key. */
+    CHECK(runtime_physx_queries_active());
+    for (int i = 0; i < 2; ++i) runtime_physx_queries_count(PQ_KIND_AK_LOOKUP);
+    runtime_physx_queries_count(PQ_KIND_AK_SKIP_TICK);
+    for (int i = 0; i < 3; ++i) runtime_physx_queries_count(PQ_KIND_AK_SKIP_TIME);
+    runtime_physx_queries_count(PQ_KINDS); /* out of range: ignored */
     runtime_physx_queries_flip(102);
 
     /* Cost of one counted lock + unlock pair through the stubs (the test's own call chain: depth 2) vs the same code
@@ -363,7 +369,8 @@ int main(int argc, char **argv) {
     CHECK(has_line(csv, "meta,frames,3\n"));
     CHECK(has_line(csv, "meta,build,test\n"));
     CHECK(has_line(csv, "meta,kinds,scene_query,FindPathToLocationSynchronously,FindPathToActorSynchronously,"
-                        "MoveToLocation,MoveToActor,sound_post,particle_spawn,decal_spawn\n"));
+                        "MoveToLocation,MoveToActor,sound_post,particle_spawn,decal_spawn,ak_reverb_lookup,"
+                        "ak_reverb_skip_tick,ak_reverb_skip_time\n"));
     CHECK(has_line(csv, ",main,0,1,0\n"));                 /* thread row: lost 0, one unmatched unlock */
     CHECK(has_line(csv, ",TaskGraphThreadNP 0,0,0,0\n"));
     CHECK(has_line(csv, "flip,0,") && has_line(csv, "flip,1,") && has_line(csv, "flip,2,"));
@@ -372,7 +379,9 @@ int main(int argc, char **argv) {
     CHECK(has_line(csv, "frame,0,0,3,0,0,0,0,0,0,0,"));
     CHECK(has_line(csv, "frame,1,0,5,0,0,0,0,0,0,0,"));
     CHECK(has_line(csv, "frame,1,1,2,0,0,0,0,0,0,0,"));
-    CHECK(has_line(csv, "frame,2,0,5,0,0,4,0,3,0,0,"));     /* 2 + 3 scene queries, 4 MoveToLocation, 3 posts */
+    CHECK(has_line(csv, "frame,2,0,5,0,0,4,0,3,0,0,2,1,3,")); /* 2 + 3 scene queries, 4 MoveToLocation, 3 posts,
+                                                                 * reverb gate: 2 run, 1 tick off, 3 < 1/60 s */
+    CHECK(has_line(csv, "frame,0,0,3,0,0,0,0,0,0,0,0,0,0,")); /* 11 kinds */
     char row[160];
     snprintf(row, sizeof(row), ",0,scene_query,%d,", 3 + 5 + 1 + 100000 + BENCH); /* key row, main */
     CHECK(has_line(csv, row));

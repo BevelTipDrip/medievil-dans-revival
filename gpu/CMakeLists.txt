@@ -364,6 +364,12 @@ if (WIN32)
     target_compile_options(physx-queries-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
     target_include_directories(physx-queries-test PRIVATE .. ../src)
     target_link_libraries(physx-queries-test PRIVATE -pthread)
+    # gow3: GOW3_AK_REVERB_GATE (card ue4/ak-reverb-gate; a game patch, both builds): site table, the stub on
+    # hand-written guest code, the R1b table, the cost per call: ninja -C out/gpu ak-reverb-gate-test.
+    add_executable(ak-reverb-gate-test EXCLUDE_FROM_ALL ../tests/test_ak_reverb_gate.c ../src/runtime_ak_reverb_gate.c)
+    set_target_properties(ak-reverb-gate-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
+    target_compile_options(ak-reverb-gate-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+    target_include_directories(ak-reverb-gate-test PRIVATE .. ../src)
     add_executable(medievil-gpu-check ../tools/gpu_capabilities.c ../packaging/windows/medievil-gpu-check.rc)
     target_link_libraries(medievil-gpu-check PRIVATE Vulkan::Vulkan)
     # "Play God of War III.exe": the game with the launcher's saved settings, no launcher window.

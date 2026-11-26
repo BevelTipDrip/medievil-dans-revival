@@ -48,7 +48,7 @@ enum {
 };
 static const char *const kind_names[PQ_KINDS] = {
     "scene_query", "FindPathToLocationSynchronously", "FindPathToActorSynchronously", "MoveToLocation", "MoveToActor",
-    "sound_post", "particle_spawn", "decal_spawn"
+    "sound_post", "particle_spawn", "decal_spawn", "ak_reverb_lookup", "ak_reverb_skip_tick", "ak_reverb_skip_time"
 };
 
 typedef struct {
@@ -83,6 +83,7 @@ typedef struct Thread {
     uint32_t frame_calls[PQ_KINDS];
     uint64_t frame_query_ticks, frame_native_ticks;
     uint64_t lost, unmatched, detail_lost;
+    uint64_t counted[PQ_KINDS]; /* runtime_physx_queries_count's events (kinds without a caller key) */
     /* The outermost read lock open on this thread: its caller's entry (NULL: table full) and its start. */
     unsigned lock_depth;
     Entry *open;
@@ -340,6 +341,16 @@ ABI void runtime_physx_query_unlock(uintptr_t return_address, uintptr_t rbp, uin
     __atomic_store_n(&e->total_ticks, e->total_ticks + spent, __ATOMIC_RELAXED);
     if (t->detail && e->touch_frame == t->frame + 1) e->frame_ticks += spent;
 }
+
+/* An event counted per frame only (the reverb gate's outcomes). */
+void runtime_physx_queries_count(unsigned kind) {
+    if (kind >= PQ_KINDS) return;
+    Thread *t = thread_for_hit();
+    if (!t) return;
+    ++t->frame_calls[kind];
+    ++t->counted[kind];
+}
+int runtime_physx_queries_active(void) { return __atomic_load_n(&active, __ATOMIC_ACQUIRE); }
 
 /* FFrame: Node (the running script function) at +0x10, Object at +0x18. UObjectBase: ClassPrivate +0x10,
  * NamePrivate +0x18, OuterPrivate +0x20. */
@@ -787,6 +798,10 @@ void runtime_physx_queries_write(void) {
                 t->unmatched, t->detail_lost);
         lost += t->lost;
         unmatched += t->unmatched;
+        for (unsigned k = 0; k < PQ_KINDS; ++k) {
+            totals[k] += t->counted[k];
+            if (!strcmp(t->name, "main")) main_totals[k] += t->counted[k];
+        }
     }
     LOG_EACH(&flips, FlipRow, r, fprintf(f, "flip,%u,%" PRIu64 ",%" PRId64 "\n", r->frame, r->ns, r->flip_arg);)
     for (Thread *t = list; t; t = t->next) {
@@ -895,6 +910,12 @@ void runtime_physx_queries_write(void) {
            "decal spawns %.3f\n", (double)ticks_ns(native_ticks[0]) / 1e6 / frames,
            (double)ticks_ns(main_query_ticks) / 1e6 / frames, (double)ticks_ns(native_ticks[5]) / 1e6 / frames,
            (double)ticks_ns(native_ticks[6]) / 1e6 / frames, (double)ticks_ns(native_ticks[7]) / 1e6 / frames);
+    const uint64_t gate_calls = totals[PQ_KIND_AK_LOOKUP] + totals[PQ_KIND_AK_SKIP_TICK] + totals[PQ_KIND_AK_SKIP_TIME];
+    if (gate_calls)
+        printf("PhysX query stats: Wwise reverb gate per frame: %.2f lookups run, %.2f skipped (tick off, R1a), %.2f "
+               "skipped (< 1/60 s, R1b) of %.2f calls (%.1f%% skipped)\n", (double)totals[PQ_KIND_AK_LOOKUP] / frames,
+               (double)totals[PQ_KIND_AK_SKIP_TICK] / frames, (double)totals[PQ_KIND_AK_SKIP_TIME] / frames,
+               (double)gate_calls / frames, 100.0 * (double)(gate_calls - totals[PQ_KIND_AK_LOOKUP]) / (double)gate_calls);
     if (cpu_ms && cpu_names && cpu_n) {
         CpuTotal *order = calloc(cpu_n, sizeof(CpuTotal));
         if (order) {
