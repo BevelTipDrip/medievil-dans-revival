@@ -1292,38 +1292,57 @@ static void install_stat_multipliers(const char *app0, Segment *segments, uint64
 }
 #if GOW3_DEV_TOOLS
 /* MediEvil PhysX / AI query stats (dev build only; src/physx_query_hook.h, src/runtime_physx_queries.c, card
- * tooling/physx-queries): GOW3_PHYSX_QUERY_STATS=1. Off: nothing is installed. On: PhysX's lockReader entry jumps
- * to a counting stub, and the four Blueprint path natives' slots point at counting wrappers. */
+ * tooling/physx-queries): GOW3_PHYSX_QUERY_STATS=1. Off: nothing is installed. On: PhysX's lockReader and
+ * unlockReader entries jump to counting / timing stubs, and the Blueprint natives' slots (AI path queries, sound
+ * posts, emitter and decal spawns) point at counting wrappers. */
 static void install_physx_query_stats(Segment *segments, uint64_t count, uint64_t size, const char *user_dir) {
     const char *env = getenv("GOW3_PHYSX_QUERY_STATS");
     if (!env || env[0] != '1') return;
     const MedievilPhysxQuerySites *s = medievil_physx_query_find(image, size, (uintptr_t)image);
-    int ok = s && mapped(segments, count, s->lock_reader, MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE);
+    int ok = s && mapped(segments, count, s->lock_reader, MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE) &&
+             mapped(segments, count, s->unlock_reader, MEDIEVIL_PHYSX_UNLOCK_READER_PROLOGUE);
     for (unsigned i = 0; ok && i < MEDIEVIL_PHYSX_NATIVES; ++i) ok = mapped(segments, count, s->slot[i], 8);
     if (!ok) {
         printf("PhysX query stats: unavailable (not an analysed MediEvil eboot: 01.00 or 01.02)\n");
         return;
     }
-    unsigned char *stub = allocate(page_size);
+    /* One page: the lockReader stub at 0, the unlockReader stub at 128. */
+    unsigned char *stub = allocate(page_size), *unlock_stub = stub + 128;
     int32_t rel;
-    if (!rel32_to(s->lock_reader, stub, &rel)) {
+    if (!rel32_to(s->lock_reader, stub, &rel) || !rel32_to(s->unlock_reader, unlock_stub, &rel)) {
         printf("PhysX query stats: unavailable (stub outside relative-jump range)\n");
         return;
     }
     if (!medievil_physx_build_entry_stub(stub, (uintptr_t)runtime_physx_query_hit, 0, image + s->lock_reader,
                                          MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE,
-                                         (uintptr_t)(image + s->lock_reader + MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE)))
+                                         (uintptr_t)(image + s->lock_reader + MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE)) ||
+        !medievil_physx_build_entry_stub(unlock_stub, (uintptr_t)runtime_physx_query_unlock, 0,
+                                         image + s->unlock_reader, MEDIEVIL_PHYSX_UNLOCK_READER_PROLOGUE,
+                                         (uintptr_t)(image + s->unlock_reader + MEDIEVIL_PHYSX_UNLOCK_READER_PROLOGUE)))
         return;
     protect(stub, page_size, 5);
     runtime_physx_queries_start((uintptr_t)image, size, user_dir, s->build, NULL);
-    install_jump(s->lock_reader, MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE, stub);
+    unsigned wrapped = 0, chained = 0;
     for (unsigned i = 0; i < MEDIEVIL_PHYSX_NATIVES; ++i) {
-        const PqExec wrapper = runtime_physx_queries_wrap(i + 1, (PqExec)(uintptr_t)(image + s->exec[i]));
+        const MedievilPhysxNative *n = &medievil_physx_natives[i];
+        /* The slot's current exec: the game's thunk, or a port wrapper installed before this (pc-settings-entry's
+         * on PostEventAtLocationWithMotion: install_pc_settings runs first), which then runs inside ours. */
+        uint64_t current;
+        memcpy(&current, image + s->slot[i], 8);
+        chained += current != (uint64_t)(uintptr_t)(image + s->exec[i]);
+        const PqExec wrapper = runtime_physx_queries_wrap(i, n->kind, n->name, (PqExec)(uintptr_t)current);
+        if (!wrapper) continue;
         memcpy(image + s->slot[i], &wrapper, 8);
+        ++wrapped;
     }
-    printf("PhysX query stats: on (game build %s): PhysX scene read lock + FindPathToLocation / ToActor, "
-           "MoveToLocation / ToActor; %u guest frames; written at exit to %s\n", s->build,
-           runtime_physx_queries_depth(), runtime_physx_queries_path());
+    /* The unlock first: a lock counted before its unlock is hooked would stay open on that thread. */
+    install_jump(s->unlock_reader, MEDIEVIL_PHYSX_UNLOCK_READER_PROLOGUE, unlock_stub);
+    install_jump(s->lock_reader, MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE, stub);
+    printf("PhysX query stats: on (game build %s): PhysX scene read lock / unlock (count + time) and %u Blueprint "
+           "natives (AI paths, sound posts, emitter / decal spawns; %u around an earlier port wrapper); %u guest "
+           "frames; CPU per thread every second (%u threads at start); written at exit to %s\n", s->build, wrapped,
+           chained, runtime_physx_queries_depth(),
+           runtime_physx_queries_cpu_threads(), runtime_physx_queries_path());
 }
 #endif
 /* G3PATCH2 (patches.py): the patches' image base, then byte writes at image offsets, applied

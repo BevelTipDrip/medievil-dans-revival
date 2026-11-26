@@ -1,6 +1,6 @@
 ---
 id: physx-queries
-title: GOW3_PHYSX_QUERY_STATS: PhysX scene queries and Blueprint AI path queries per frame, per thread and per caller (dev build)
+title: GOW3_PHYSX_QUERY_STATS: PhysX scene queries (count + time), Blueprint natives (AI paths, sound posts, emitter / decal spawns) and CPU per thread, per frame / thread / caller (dev build)
 area: tooling
 status: diagnostic
 platforms: all
@@ -9,82 +9,87 @@ default_deck: off
 origin: ours
 class: M
 commits: 37d2f76
-files: src/physx_query_hook.h, src/runtime_physx_queries.c, src/runtime_physx_queries.h, src/probe.c, gpu/shadps4/core/libraries/videoout/video_out.cpp, gpu/shim/gow3gpu.cpp, gpu/shim/gow3_levels.cpp, gpu/CMakeLists.txt, tests/test_physx_queries.c, research/tools/physx_queries.py
-symbols: medievil_physx_query_builds, medievil_physx_query_find, medievil_physx_build_entry_stub, install_physx_query_stats, runtime_physx_query_hit, runtime_physx_queries_wrap, runtime_physx_queries_flip, runtime_physx_queries_start, runtime_physx_queries_write, gow3_fname_text
+files: src/physx_query_hook.h, src/runtime_physx_queries.c, src/runtime_physx_queries.h, src/probe.c, src/runtime_thread.c, gpu/shadps4/core/libraries/videoout/video_out.cpp, gpu/shim/gow3gpu.cpp, gpu/shim/gow3_levels.cpp, gpu/CMakeLists.txt, tests/test_physx_queries.c, research/tools/physx_queries.py
+symbols: medievil_physx_query_builds, medievil_physx_natives, medievil_physx_query_find, medievil_physx_unlock_reader_match, medievil_physx_build_entry_stub, install_physx_query_stats, runtime_physx_query_hit, runtime_physx_query_unlock, runtime_physx_queries_wrap, runtime_physx_queries_flip, runtime_physx_queries_tick, runtime_physx_queries_thread_name, runtime_physx_queries_start, runtime_physx_queries_write, cpu_thread_attach, detail_frames, gow3_fname_text, note_guest_name
 switches: GOW3_PHYSX_QUERY_STATS, GOW3_PHYSX_QUERY_DEPTH
 tests: physx-queries-test
 docs: study-physics-ai-tick.md#11-where-physx-runs-ue-421-frame-ue-421, study-physics-ai-tick.md#22-decide-at-30-60-hz-move-every-frame, study-physics-ai-tick.md#open-questions, study-sv-hotspots.md#8-next-steps-ideas-each-launch-needs-the-users-go-one-change-per-launch
 depends_on: dev-tools-build
-related: wait-sites, mutex-holders, flip-trace, game-update-0102
+related: wait-sites, mutex-holders, flip-trace, game-update-0102, pc-settings-entry
 checked:
 ---
 ## What it does
 
-Counts for the Sleeping Village game-thread study (study-physics-ai-tick.md: sampling gave the queries' time, not
-their number or callers). Dev build only, `GOW3_PHYSX_QUERY_STATS=1`:
-- **Scene queries**: PhysX `ReadWriteLock::lockReader` (01.02 0x319c9c0, 01.00 0x3199c00; NpScene's read lock takes
-  it once per outermost scene read = once per sweep / overlap / raycast). Its first 5 bytes jump to an entry stub that
-  calls `runtime_physx_query_hit` with the return address and the caller's rbp, then replays them. The record is the
-  guest frame-pointer chain, `GOW3_PHYSX_QUERY_DEPTH` frames (default 10, 1-12), as eboot image offsets.
-- **AI path queries**: the Blueprint natives `FindPathToLocationSynchronously`, `FindPathToActorSynchronously`,
-  `MoveToLocation`, `MoveToActor`, wrapped through their FNameNativePtrPair slots. The record is the calling
-  Blueprint function, its owner class and the class of the object running it (FFrame Node / Object FNames), plus
-  the native's time.
-- Frames end at the guest's flip submit (`sceVideoOutSubmitEopFlip`, where the flip trace notes `submit`).
-- At exit (game exit, window close, crash): `user/logs/physx-queries/physx-queries-<date-time>.csv` (one per run)
-  and a run-log summary: calls per frame per kind (all threads / `main` = the game thread) and the top 20 callers.
+Dev build only, `GOW3_PHYSX_QUERY_STATS=1`: where the game thread's and the process's CPU time goes, per frame.
+- **Scene queries**: PhysX `ReadWriteLock::lockReader` (01.02 0x319c9c0, 01.00 0x3199c00; once per outermost scene
+  read) jumps to an entry stub, keyed by the guest frame-pointer chain (`GOW3_PHYSX_QUERY_DEPTH`, default 10, 1-12).
+  `unlockReader` (01.02 0x319ca30, 01.00 0x3199c70) gets a stub too: per thread, outermost lock to matching unlock
+  (depth counter, the scene mutex wait included; nested read locks count as calls, no time) = the query's time.
+- **Blueprint natives** at their FNameNativePtrPair slots (34): the AI path natives (FindPathTo*Synchronously,
+  MoveTo*), sound posts (UAkComponent PostAkEvent* / PostAssociatedAkEvent* / PostTrigger, UAkGameplayStatics
+  PostEvent* / PostAndWaitForEndOfEvent / PostTrigger, the game's *WithMotion library, UGameplayStatics PlaySound* /
+  SpawnSound*), SpawnEmitterAtLocation / Attached, SpawnDecalAtLocation / Attached. Key: calling Blueprint function,
+  owner class, self class, the native; plus its time.
+- **CPU per thread per second**: every thread (Windows: a TLS callback registers each thread that starts, a Toolhelp
+  list at start the ones already running; QueryThreadCycleTime. Linux: /proc/self/task, thread CPU clocks), sampled
+  by the window thread's event loop once a second, rows buffered. Guest threads by guest name, host by description.
+- Frames end at the guest's flip submit. Times are rdtsc, scaled to ns at exit against the monotonic clock.
+- At exit: `user/logs/physx-queries/physx-queries-<date-time>.csv` (CSV v2; rows `meta`, `thread`, `flip`, `frame`
+  (calls per kind, query ns, native ns), `key`, `count`, `fkey` (game thread, per frame per caller: every 10th frame
+  and the slowest 3% of each 2,000 frames plus the frame before), `cpu`) and a run-log summary.
+- `research/tools/physx_queries.py <csv> --from S --to S [--vs S S]`: calls / query ms / native ms per frame, query
+  ms by issuer group (audio, character movement, spring arm, Blueprint traces, foliage / particle / skeletal
+  physics, other; 01.02 names), CPU ms/s per thread, and the slow-frame table (median vs slowest 1% / 0.1% frames:
+  frame time, query calls / ms by group, events and their callers, CPU; `--lag`). Reads v1 files too.
 
-CSV rows: `meta`, `thread` (index, tid, name, calls lost), `flip` (frame, ns since start, flip arg), `frame` (per
-thread per frame: calls per kind), `key` (one per caller per thread: kind, totals, chain or Blueprint caller),
-`count` (per second per key: calls, ns). `research/tools/physx_queries.py <csv> --from S --to S [--vs S S]`: calls
-per frame per kind and thread class with p50 / p99 / max, the top callers, two windows side by side (calm vs fight),
-`--issuer` (group by the first frame outside PhysX), `--depth` / `--skip`, `--timeline`. Frames are named from the
-01.02 research data (`research-data/sv-hunt-20261125/analysis`: function starts, hand names, UClass virtuals,
-source areas) and the image's native table (`exec LineTraceSingle` etc., both builds); `?` = a frame not right
-after a call (a stale rbp link).
-
-**How to run it**: the launcher's Advanced > Diagnostics > "Development build", and the line
-`GOW3_PHYSX_QUERY_STATS=1` in `extra-env.txt` (the main session sets it up). The log shows `PhysX query stats: on
-(game build ...)` at start and the summary at exit. Quit the game normally (or close the window).
+**How to run it**: launcher Advanced > Diagnostics > "Development build", `GOW3_PHYSX_QUERY_STATS=1` in
+`extra-env.txt`. Log: `PhysX query stats: on (game build ...)` at start, the summary at exit. Quit normally.
 
 ## Invariants
 
-- Release build: compiled out (`#if GOW3_DEV_TOOLS` around the install, the flip call, the exit calls, the FName
-  export and the whole .c). Checked 2026-11-25: no `GOW3_PHYSX_QUERY*` / `PhysX query stats` / `physx-queries`
-  string and no `physx_quer*` symbol in `out/medievil-runtime.exe`.
-- Dev build, off: nothing is patched; the only cost is one load and branch per flip (`runtime_physx_queries_flip`).
-- A build is hooked only if lockReader's 0x31 bytes (call displacements masked; the atomicIncrement call checked
-  by target and bytes) and all four native slots (relocated exec pointer, name string, thunk prologue) match
-  (`medievil_physx_query_find`; `physx-queries-test --images` checks both real images).
-- The stub replays exactly `push rbp; mov rbp, rsp; push rbx` and keeps rdi..r9; the helper is System V. A change to
-  lockReader's prologue in a new build must fail the signature check, never be replayed blind.
-- The frame walk reads only `[caller rsp, stack top - 16)` of the thread's own stack (`GetCurrentThreadStackLimits`;
-  Linux `pthread_getattr_np`, the guest main thread there gets no walk), strictly upwards, and stops at the first
-  return address outside the image: it cannot fault. Frames past a function without a frame pointer can be skipped
-  or stale.
-- Hot path: no lock, no log line, no allocation after a thread's first query (a 0.7 MB table per querying thread,
-  8,192 callers, 32 probes; overflow counted as `lost`). A frame change costs one clock read on that thread.
-- Second buckets follow the flip timeline; queries made by workers for frame N count in whichever frame the flip
-  counter shows then.
-- The exit write stops counting first (later hits return) and is done once.
+- Release build: compiled out (`#if GOW3_DEV_TOOLS`: the install, the flip and tick calls, the exit calls, the
+  guest-name hook, the FName export, the whole .c with its TLS callback).
+- Dev build, off: nothing is patched or registered; one load and branch per flip, per window-loop pass (~2 ms) and
+  per guest thread start / rename.
+- A build is hooked only if lockReader's 0x31 bytes, unlockReader's 12 (both atomic helpers checked by target and
+  bytes) and all 34 native slots (relocated exec pointer, name string, `push rbp; mov rbp, rsp`) match
+  (`physx-queries-test --images` checks both real images).
+- The stubs replay exactly `push rbp; mov rbp, rsp; push rbx` / `mov rdi, [rdi]; add rdi, 8` and keep rdi..r9. The
+  unlock hook is written before the lock hook (an open lock with no unlock hook would never close).
+- A native slot may already hold a port wrapper (a pointer outside the image): the stats call it as the original.
+  `install_pc_settings` must run before `install_physx_query_stats` (it checks for the game's thunk in its slot).
+- Unlock pairing is per thread; an unlock at depth 0 is counted (`unmatched`), never subtracted.
+- The frame walk reads only `[caller rsp, stack top - 16)` of its own stack and stops outside the image.
+- Hot path: no lock, no log line, no allocation after a thread's first query (0.9 MB per querying thread, 8,192
+  callers, 32 probes; overflow counted as `lost`; per-frame caller list 1,024, overflow `detail lost`).
+- The exit write stops counting first, holds the CPU sampler's lock, and is done once.
 
 ## Interactions
 
 - wait-sites / mutex-holders: same idea (guest call sites, dev build), independent.
-- flip-trace: both note the flip submit; a run can have both (the flip trace's file is separate).
-- game-update-0102: the 01.00 / 01.02 tables follow its rule (every hook has a row per build, found by a masked
-  search; here one match each).
+- flip-trace: both note the flip submit; separate files.
+- game-update-0102: every site has a row per build, found by a masked search (one match each).
+- pc-settings-entry wraps PostEventAtLocationWithMotion's slot first; the stats wrap its wrapper (the start line
+  says `1 around an earlier port wrapper`), so the PC Settings row keeps working with the stats on.
 
 ## Evidence
 
-- `physx-queries-test` (2026-11-25, dev tree): synthetic and real sites (image_0100.bin -> 01.00, image_0102.bin ->
-  01.02), the stub on hand-made guest code (chain = return into mid, into outer), the walk's stack and image bounds,
-  per-frame and per-thread rows, the native wrapper's FName key, write once: all passed. A counted call through the
-  stub: 9.9-10.7 ns (one caller, hot caches). In game expect ~20-60 ns a query (10-frame walk, more callers, cache
-  misses): at 500-2,000 queries a frame, ~0.01-0.1 ms of a 4.2 ms frame. Not run in the game yet.
+- `physx-queries-test` (2026-11-26, dev tree): both real images matched (lockReader, unlockReader, 34 slots); the
+  stubs on hand-made guest code (the unlock's replayed bytes decrement the counter); a 3 ms outer lock with a nested
+  lock inside: outer chain >= 3 ms, nested chain 1 call, 0 ns; an extra unlock counted unmatched; native wrappers by
+  index (MoveToLocation, PostEventAtLocation 3 x 0.5 ms = 1.50 ms); per-frame and fkey rows; a thread started after
+  the stats, named like a guest thread, 400 ms busy: CPU row 398 ms (QueryThreadCycleTime is TSC ticks); passed.
+  Counted lock + unlock pair: 20-23 ns vs 4.6 ns unhooked (hot caches, depth 2). In game expect ~40-90 ns a query
+  pair: at 800-1,300 queries a frame ~0.05-0.12 ms of the game thread; the CPU sample ~0.1 ms a second on the
+  window thread. Not run in the game yet.
+- Run 2026-11-25 23:47 (v1, counts only): ~90% of the game thread's ~820 queries a frame come from AkComponent
+  sound occlusion (0x5337c2 -> 0x51e716 -> 0x524f25 -> 0x27fe3b0).
 
 ## History and pitfalls
 
-- The path natives are wrapped at their exec slots, not their impls: both A* impl callers and the MoveTo impl's one
-  caller are these thunks (01.02 static call graph), and the slot gives the Blueprint caller's FFrame.
-- lockReader has 153 call sites in 55 functions (PhysX and APEX internals too): read chains with `--issuer`.
+- The path natives are wrapped at their exec slots, not their impls: the slot gives the Blueprint caller's FFrame.
+  Static call graph (01.02): SpawnDecal*, SpawnEmitterAttached, UAkGameplayStatics PostEventAtLocation and
+  UAkComponent PostAkEvent impls are called only from their thunks (and the *WithMotion impls, themselves
+  thunk-only); SpawnEmitterAtLocation's impl has one C++ caller (0x2309d) not counted. Posts from C++ straight to
+  FAkAudioDevice (AkComponent auto-post, C++ anim notifies) do not pass a native and are not counted.
+- lockReader has 153 call sites in 55 functions (PhysX and APEX too): read chains with `--issuer` / `--groups`.

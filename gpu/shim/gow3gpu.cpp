@@ -320,6 +320,7 @@ static void StartProfileWriter() {
 
 #if GOW3_DEV_TOOLS
 extern "C" void runtime_physx_queries_write(void); // src/runtime_physx_queries.c (dev build)
+extern "C" void runtime_physx_queries_tick(void);  // its CPU-per-thread sample, once a second
 #endif
 extern "C" void gow3gpu_flip_trace_write(void) {
     Gow3FlipTrace::Write();
@@ -351,6 +352,9 @@ extern "C" int gow3gpu_init(const Gow3GpuConfig* config) {
         g_window_cv.notify_all();
         while (window->PollEvents()) {
             SDL_Delay(2);
+#if GOW3_DEV_TOOLS
+            runtime_physx_queries_tick(); // GOW3_PHYSX_QUERY_STATS: off, one load and branch
+#endif
         }
         LOG_INFO(Frontend, "Window closed by user");
         Gow3FlipTrace::Write(); // _Exit skips atexit

@@ -125,15 +125,25 @@ GuestThread *runtime_thread_current(void) {
     attach(t); publish(t);
     return t;
 }
+#if GOW3_DEV_TOOLS
+/* GOW3_PHYSX_QUERY_STATS (dev build, src/runtime_physx_queries.c): the CPU rows name guest threads by their full
+ * guest name. Off: one load and branch. */
+void runtime_physx_queries_thread_name(const char *name);
+#define note_guest_name(name) runtime_physx_queries_thread_name(name)
+#else
+#define note_guest_name(name) ((void)0)
+#endif
 /* Host threads that call guest code (HLE decoders invoking guest callbacks) need
  * a TCB/TLS like guest threads; the record lives until process exit. */
 void runtime_thread_attach_host(const char *name) {
     GuestThread *t=runtime_thread_current();
     snprintf(t->name,sizeof(t->name),"%s",name ? name : "host");
+    note_guest_name(t->name);
 }
 void runtime_thread_attach_main(void) {
     GuestThread *t=runtime_thread_current();
     snprintf(t->name,sizeof(t->name),"main");
+    note_guest_name(t->name);
 }
 static GuestThread *find_thread(void *handle) {
     GuestThread *found=NULL;
@@ -263,6 +273,7 @@ static void set_host_name(const char *name) {
     char host[16]={0};
     memcpy(host,name,strnlen(name,sizeof(host)-1));
     pthread_setname_np(pthread_self(),host);
+    note_guest_name(name);
 }
 #ifdef _WIN32
 #define exit_setjmp(t) gow3_setjmp((t)->exit_jump)

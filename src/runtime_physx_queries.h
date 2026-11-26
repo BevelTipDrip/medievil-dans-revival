@@ -7,21 +7,31 @@
 #ifndef ABI
 #define ABI __attribute__((sysv_abi))
 #endif
-/* Query kinds: 0 a PhysX scene query (lockReader), 1-4 the Blueprint path natives in src/physx_query_hook.h order. */
-enum { PQ_KINDS = 5, PQ_MAX_DEPTH = 12 };
+/* Query kinds: 0 a PhysX scene query (lockReader), 1-4 the Blueprint path natives, 5 a sound post (Wwise / UE sound
+ * natives), 6 an emitter spawn, 7 a decal spawn (src/physx_query_hook.h medievil_physx_natives). */
+enum { PQ_KINDS = 8, PQ_FIRST_EVENT_KIND = 5, PQ_MAX_DEPTH = 12, PQ_MAX_NATIVES = 64 };
 typedef ABI void (*PqExec)(void *context, void *stack, void *result);
 /* Before the game runs: the image range frames are kept in, the CSV path (NULL: <user_dir>/logs/physx-queries/
- * physx-queries-<date-time>.csv). Registers the exit write with atexit. */
+ * physx-queries-<date-time>.csv). Registers the exit write with atexit and starts the per-thread CPU registry. */
 int runtime_physx_queries_start(uintptr_t image, uint64_t size, const char *user_dir, const char *build,
                                 const char *file);
-/* The entry stub's helper (System V, from guest code). */
+/* The entry stubs' helpers (System V, from guest code): lockReader (a scene query starts) and unlockReader (the
+ * outermost one ends: its time goes to the lock's caller). */
 ABI void runtime_physx_query_hit(uintptr_t return_address, uintptr_t rbp, uintptr_t caller_rsp, uint32_t kind);
-/* The wrapper that counts and times native `kind` (1-4) and then calls `original`. */
-PqExec runtime_physx_queries_wrap(unsigned kind, PqExec original);
+ABI void runtime_physx_query_unlock(uintptr_t return_address, uintptr_t rbp, uintptr_t caller_rsp, uint32_t kind);
+/* The wrapper that counts and times native `index` (medievil_physx_natives order, counted as `kind`) and then
+ * calls `original`. NULL for an index or kind out of range. */
+PqExec runtime_physx_queries_wrap(unsigned index, unsigned kind, const char *name, PqExec original);
 /* The guest's flip submit: ends the current frame (sceVideoOutSubmitEopFlip). */
 void runtime_physx_queries_flip(int64_t flip_arg);
+/* From an existing host loop (the window thread's event loop, every ~2 ms): once a second, every thread's CPU
+ * time since the last sample. Off: one load and branch. */
+void runtime_physx_queries_tick(void);
+/* A guest thread's name for the CPU rows (runtime_thread.c, on the thread itself, at start and rename). */
+void runtime_physx_queries_thread_name(const char *name);
 /* The CSV and the run-log summary, once (exit, window close, crash). Later hits are not counted. */
 void runtime_physx_queries_write(void);
 unsigned runtime_physx_queries_depth(void);
 const char *runtime_physx_queries_path(void);
+unsigned runtime_physx_queries_cpu_threads(void);
 #endif

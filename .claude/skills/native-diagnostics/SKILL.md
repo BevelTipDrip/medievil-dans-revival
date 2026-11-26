@@ -42,7 +42,7 @@ Read the card's Invariants before using one: they say what it costs while on and
 | `GOW3_FRAME_STATS=1` | 5 s stats blocks (uploads, faults, region cache, backing copies, fences ...) | log | **periodic**: diagnostic runs only |
 | `GOW3_COPY_FAULT_LOG` (dev build only: default on, `0` off; not in the release build since P5) | a guest fault inside a host copy, before / after handling | log | event only (first 20, then powers of two); off = no per-copy work |
 | `GOW3_WAIT_SITES` | every guest wait by call site, requested vs actual time | log | see card `tooling/wait-sites` |
-| `GOW3_PHYSX_QUERY_STATS=1` (dev build only) | PhysX scene queries and Blueprint AI path queries per frame, per thread, per caller chain | `user/logs/physx-queries/physx-queries-<date-time>.csv` + a summary in the log at exit; `research/tools/physx_queries.py` | no periodic lines; ~20-60 ns a query while on (card `tooling/physx-queries`) |
+| `GOW3_PHYSX_QUERY_STATS=1` (dev build only) | PhysX scene queries (count and time, lock to unlock), Blueprint natives (AI paths, sound posts, emitter / decal spawns) per frame, per thread, per caller; CPU ms per thread per second | `user/logs/physx-queries/physx-queries-<date-time>.csv` (v2) + a summary in the log at exit; `research/tools/physx_queries.py` (slow-frame table: median vs slowest 1% / 0.1%) | no periodic lines; ~40-90 ns a query (lock + unlock) while on, a CPU sample once a second on the window thread (card `tooling/physx-queries`) |
 | `GOW3_MOUSE_LOG=1` (dev build only since P5) | mouse read / look diagnostics | log | **periodic**, caused frame-time waves |
 | AvPlayer trace (always on) | movie player calls and events | log | events only |
 | Save trace (always on) | every save call with the guest caller | log | events only |
