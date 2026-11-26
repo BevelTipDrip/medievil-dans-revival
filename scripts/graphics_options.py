@@ -538,12 +538,18 @@ PERF_SWITCHES = {
     'perf_lean_binding': {'GOW3_LEAN_BINDING': '0'},
     'perf_ring_reuse': {'GOW3_RING_REUSE': '0'},
     'perf_particle_flip_guard': {},  # off: nothing set (the guard is installed only with its variable)
+    'perf_reverb_gate': {},  # off: nothing set (the gate is installed only with its variable)
+    'perf_hit_fx_once': {},  # off: the override pak keeps the game's own weapon Blueprint
 }
 # The environment that switches a patch on (perf_*=1), for patches the runtime runs only when asked:
 # the particle flip guard (research/patches/ue4/particle-flip-guard.md), a Steam Deck switch until
 # 2026-11-13, on by default since (the user's PC test).
 PERF_ON_SWITCHES = {
     'perf_particle_flip_guard': {'GOW3_PARTICLE_FLIP_GUARD': '1'},
+    # Wwise reverb gate R1a + R1b (research/patches/ue4/ak-reverb-gate.md) and one hit effect per contact (E1,
+    # research/docs/study-sword-hit-effects.md): on by default since 2026-11-26 (the user, after the A/B runs).
+    'perf_reverb_gate': {'GOW3_AK_REVERB_GATE': '2'},
+    'perf_hit_fx_once': {'GOW3_HIT_FX_ONCE': '1'},
 }
 # Off where medievil.ini has no key. Empty since 2026-11-13: the single particle pass (off before: without the
 # flip guard it slows some torches to a crawl and leaves an ember stream in Dan's crypt, plan-0102.md T-0102-4) is

@@ -1418,6 +1418,23 @@ study-sv-vs-other-level.md	213	2	6-what-these-captures-cannot-answer	6. What the
 study-sv-vs-other-level.md	228	2	7-a-targeted-capture-that-would-answer-it-proposal-each-launch-needs-the-users-go	7. A targeted capture that would answer it (proposal; each launch needs the user's go)
 study-sv-vs-other-level.md	249	2	where-this-left-off-2026-11-25-after-the-v250-release	Where this left off (2026-11-25, after the v2.5.0 release)
 study-sv-vs-other-level.md	290	2	files-research-datasv-hunt-20261125analysis-crosslevel	Files (`research-data/sv-hunt-20261125/analysis-crosslevel/`)
+study-sword-hit-effects.md	1	1	study-why-one-sword-swing-at-a-wall-makes-dozens-of-hit-effects-and-a-de-duplication-patch	Study: why one sword swing at a wall makes dozens of hit effects, and a de-duplication patch
+study-sword-hit-effects.md	10	2	summary	Summary
+study-sword-hit-effects.md	42	2	1-the-hit-pipeline-confirmed-both-builds	1. The hit pipeline (confirmed, both builds)
+study-sword-hit-effects.md	51	3	11-detection-begin-overlap-of-collision-capsules-not-a-trail-of-sockets	1.1 Detection: begin-overlap of collision capsules, not a trail of sockets
+study-sword-hit-effects.md	71	3	12-begin-overlap-handlers	1.2 Begin-overlap handlers
+study-sword-hit-effects.md	83	3	13-the-per-tick-effect-loop-the-bug	1.3 The per-tick effect loop (the bug)
+study-sword-hit-effects.md	109	3	14-what-one-effect-call-does-invokehitfxhandlers	1.4 What one effect call does (`InvokeHitFXHandlers`)
+study-sword-hit-effects.md	134	2	2-the-counting-run-confirmed-in-the-csv-attack-counter-found	2. The counting run (confirmed in the CSV; attack counter found)
+study-sword-hit-effects.md	163	2	3-de-duplication-designs-ranked	3. De-duplication designs, ranked
+study-sword-hit-effects.md	172	3	e1-recommended-the-approximated-branch-removes-its-entry-bytecode-same-length	E1 (recommended): the approximated branch removes its entry (bytecode, same length)
+study-sword-hit-effects.md	206	3	e0-alternative-defaultprimitiveforhitfxduration-005---00-class-default-4-bytes	E0 (alternative): `DefaultPrimitiveForHitFXDuration` 0.05 -> 0.0 (class default, 4 bytes)
+study-sword-hit-effects.md	216	3	e3-after-e1s-run-a-feel-decision-merge-contacts-within-an-attack	E3 (after E1's run, a feel decision): merge contacts within an attack
+study-sword-hit-effects.md	224	3	n-not-recommended-a-runtime-gate-on-the-natives	N (not recommended): a runtime gate on the natives
+study-sword-hit-effects.md	232	2	4-what-a-run-must-show-one-launch-the-users-go	4. What a run must show (one launch, the user's go)
+study-sword-hit-effects.md	247	2	5-open-questions	5. Open questions
+study-sword-hit-effects.md	258	2	e1-run-2026-11-26-1041-dev-build-gow3_hit_fx_once1-with-the-reverb-gate-and-the-query-stats	E1 run (2026-11-26 10:41, dev build, `GOW3_HIT_FX_ONCE=1` with the reverb gate and the query stats)
+study-sword-hit-effects.md	268	2	e1-release-ab-2026-11-26-release-build-reverb-gate-on-in-both-flip-traces	E1 release A/B (2026-11-26, release build, reverb gate on in both, flip traces)
 study-taau-frame-map.md	1	1	study-frame-map-under-temporal-upsampling-step-u0-of-the-dlss--fsr-plan	Study: frame map under temporal upsampling (step U0 of the DLSS / FSR plan)
 study-taau-frame-map.md	14	2	answer-in-short	Answer in short
 study-taau-frame-map.md	45	2	1-taa-draws-or-compute-inputs-outputs	1. TAA: draws or compute, inputs, outputs

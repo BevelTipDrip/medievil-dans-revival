@@ -427,6 +427,18 @@ PERF_PATCHES = [
      'video memory instead of being copied again (about 13 -> 4 MB a frame written over PCIe): heavy-area '
      '0.1% lows ~145 -> ~185 FPS. Applies at once in the in-game menu.',
      {'GOW3_RING_REUSE': '0'}),
+    ('perf_reverb_gate', 'Lighter sound reverb checks',
+     "The game's sound engine checked every reverb zone with a collision query each time a sound source moved, "
+     'about 930 queries a frame in the Sleeping Village, mostly for sources whose result is never used. Those '
+     'are skipped and the rest are checked at most 60 times a second: the reverb sounds the same, ~0.25 ms less '
+     'game-thread work a frame. Applies at the next start.',
+     {}),
+    ('perf_hit_fx_once', 'One hit effect per contact',
+     "When a weapon's blade is already inside a wall or prop, the game repeated its spark and impact sound every "
+     'frame for 50 ms: about 12 copies at 237 FPS (2 on the PS4), so sword swings near walls made big frame-time '
+     'spikes. Each contact now makes one effect: swinging at a wall 1% lows ~130 -> ~205 FPS. Damage is '
+     'unchanged; combat looks a little less busy. Applies at the next start.',
+     {}),
 ]
 INI_FLAGS.update(entry[0] for entry in PERF_PATCHES)
 INI_DEFAULTS.update({entry[0]: '0' if entry[0] in graphics_options.PERF_DEFAULT_OFF else '1'
