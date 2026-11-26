@@ -264,3 +264,12 @@ compared with the 09:51 run (same setup without E1). Trolls Head wall, swinging 
 5,408, RenderThread 737 -> 341, stage B (DrawRec) 936 -> 620, game thread 884 -> 647. The user: "the massive spikes
 no longer happen on wall hits, CPU usage stays fairly low". Run: the level loads and the weapon works with the edit.
 One run each; a release A/B and the user's feel check over more play decide the default.
+
+## E1 release A/B (2026-11-26, release build, reverb gate on in both, flip traces)
+
+A = `flip-trace-20261126-100533.csv` (10:05, no E1), swinging 49-90 s; B = `flip-trace-20261126-104721.csv` (10:47,
+`GOW3_HIT_FX_ONCE=1`), swinging 30-51 + 53-56 s. Swinging: average 190.9 -> 221.8 FPS, 1% low 130.3 -> 205.4,
+0.1% low 117.3 -> 200.2, p99.9 8.10 -> 4.96 ms, frames over 5 ms 6,697 -> 8 a minute, over 6 ms 1,586 -> 0. Calm
+(B 16-29 + 67-110 s): 1% low 201.4 (A 160.8), p99 4.65 ms. The user: "it no longer causes the spikes, the frametime
+graph stays relatively flat". Open: B's 59-63 s (frames to 21 ms, then 95 / 728 ms frames at 63-64 s) right after
+the swinging: asked the user (menu / pause / event?). Status: run (release A/B, one run each).
