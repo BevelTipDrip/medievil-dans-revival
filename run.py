@@ -269,7 +269,9 @@ def main():
                                                            ini.get('button_prompts', ''),
                                                            prompt_controls(env),
                                                            ini.get('pc_settings_entry', '1') == '1',
-                                                           ini.get('hdr_ui_nits', '100')),
+                                                           ini.get('hdr_ui_nits', '100'),
+                                                           # E1 (study-sword-hit-effects.md): test switch
+                                                           hit_fx_once=env.get('GOW3_HIT_FX_ONCE') == '1'),
                   flush=True)
         except (OSError, ValueError) as error:
             print(f'Render resolution: unchanged ({error})', flush=True)

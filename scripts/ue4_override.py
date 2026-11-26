@@ -351,6 +351,22 @@ INFINITE_AMMO_EDITS = [
 ]
 
 
+# One hit effect per contact (E1, research/docs/study-sword-hit-effects.md; GOW3_HIT_FX_ONCE=1, off by default):
+# BP_WeaponBase.UpdateHitFXDetectionForPrimitiveList keeps each weapon contact 50 ms; when no exact contact point is
+# found (the blade already inside the geometry), its "approximated" branch fires the whole hit effect (emitter,
+# impact sound with a new AkComponent, the struck prop's effect) on every tick until the 50 ms end: 2 effects per
+# contact at the PS4's 30 FPS, 12-13 at 237. Its debug-only GetDebugWeaponImpact call becomes 4 x `RemoveIt = true`
+# + 2 x EX_Nothing (same 30 bytes on disk and 46 in memory, same object-reference count): one effect, then the entry
+# is removed. Exact contacts, damage (DamagedActorList), the hit lists and the wall knock-back are untouched.
+HIT_FX = 'OVERBITE/Content/Blueprints/Weapons/BP_WeaponBase.uexp'
+HIT_FX_ONCE_EDITS = [
+    [(bytes.fromhex('19205dffffff18000000000000001ba20100000000000017000b01000016'),
+      bytes.fromhex('14001201000027' * 4 + '0b0b'), 1),  # 01.02
+     (bytes.fromhex('192062ffffff18000000000000001b980100000000000017000a01000016'),
+      bytes.fromhex('14001101000027' * 4 + '0b0b'), 1)],  # 01.00
+]
+
+
 # Voice language (medievil.ini ue4_voice): the game takes its spoken language from its text
 # language (GetWWiseLanguageFromLanguageID: LanguageIDToWWiseLanguageMap, else 'English(US)').
 # Both versions ship 15 voice languages. With a voice language chosen, that function skips the map
@@ -478,7 +494,7 @@ def hdr_ui_level(nits):
 
 def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_menu=False,
           infinite_ammo=False, hzb=False, effects='75', aa='taa', voice='', graphics=None, glyphs='',
-          controls=('', ''), pc_settings=False, hdr_ui_nits='100'):
+          controls=('', ''), pc_settings=False, hdr_ui_nits='100', hit_fx_once=False):
     """Writes or removes the override pak. Returns a short description of the active state.
     `glyphs`: the button prompt style (medievil.ini button_prompts, ue4_glyphs.STYLES); `controls`: the
     launcher's (GOW3_KEY_MAP, GOW3_PAD_MAP), so the prompts show the mapped key or pad button.
@@ -571,7 +587,7 @@ def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_
     if glyphs not in ue4_glyphs.STYLES or glyphs == 'playstation':
         glyphs = ''
     if (not values and not engine and not debug_menu and not infinite_ammo and not voice and not glyphs
-            and not pc_settings):
+            and not pc_settings and not hit_fx_once):
         pak.unlink(missing_ok=True)
         return '1920x1080 output, render scale 100%, console quality, 60 FPS'
     files = {CONFIG: set_values(read_file(game, CONFIG), values, engine)}
@@ -592,6 +608,12 @@ def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_
         except (ValueError, FileNotFoundError) as error:
             print(f'Unlimited ammo: not available for this game build ({error})', flush=True)
             infinite_ammo = False
+    if hit_fx_once:
+        try:
+            files[HIT_FX] = edited_asset(game, HIT_FX, HIT_FX_ONCE_EDITS)
+        except (ValueError, FileNotFoundError) as error:
+            print(f'Hit effects once per contact: not available for this game build ({error})', flush=True)
+            hit_fx_once = False
     if voice:
         try:
             files[GAME_INSTANCE] = voice_language(game, voice)
@@ -624,6 +646,7 @@ def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_
             f'{f"up to {fps}" if fps > 60 else 60} FPS{", debug menu (R3; 01.02: L1 + R1 + R3)" if debug_menu else ""}'
             f'{f", anti-aliasing {aa}" if aa_quality is not None else ""}'
             f'{", unlimited ammo" if infinite_ammo else ""}{f", voices {voice}" if voice else ""}'
+            f'{", hit effects once per contact (GOW3_HIT_FX_ONCE)" if hit_fx_once else ""}'
             f'{f", button prompts {glyphs}" if glyphs else ""}'
             f'{", PC Settings in the pause menu" if pc_settings else ""}'
             f'{"; extra cvars " + ", ".join(f"{k}={v}" for k, v in extra.items()) if extra else ""}')
