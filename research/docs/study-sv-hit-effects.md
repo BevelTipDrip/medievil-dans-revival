@@ -60,7 +60,9 @@ by the same ratios (RenderThread x2.0, Wwise x1.5, stages A / B x1.35-1.4).
 1. **Fewer hit effects per swing** (the cause of the bursts): de-duplicate in the game's hit logic, e.g. one
    effect (sound + emitter) per surface per weapon swing or per ~30 ms, in `BP_WeaponBase_C::GenerateHit` /
    `BP_Weapon_BroadSword_C::Audio` (Blueprint bytecode patch, like the Grain Grinder plan). Needs the hit path read
-   first: is the duplicate count from clipping, both swing directions, or per-frame overlap?
+   first: is the duplicate count from clipping, both swing directions, or per-frame overlap? **Read in
+   [study-sword-hit-effects.md](study-sword-hit-effects.md) (2026-11-26):** mostly a per-tick repeat of the
+   "approximated" effect for 50 ms per contact (frame-rate dependent); patch E1 proposed there.
 2. **Audio occlusion at a fixed rate** (0.25-0.38 ms per frame at 237): refresh each emitter's occlusion at e.g. 30
    or 60 Hz instead of every frame; the code (AkComponent -> 0x51e6a0 -> 0x524d40 -> trace wrapper 0x27fe360) still
    has to be identified against the Wwise UE4 integration of UE 4.21.
