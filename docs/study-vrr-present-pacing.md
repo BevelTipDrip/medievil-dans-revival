@@ -1,5 +1,11 @@
 # Study: frame pacing under G-Sync / VRR, and where it goes in this pipeline
 
+**Outdated (the user, 2026-11-25):** the OLED VRR flicker this study chases has been gone since the Reflex frame
+pacing and the later performance fixes. Keep it for background only; do not plan from it. What remains of the
+present-vs-display difference (the NVIDIA overlay's lower 1% lows with VSync on, larger in the Sleeping Village
+than the Graveyard) traces back to late frames from the game thread (study-sv-vs-other-level.md; Reflex R1 run,
+no gain, card present/reflex-markers-r1.md on branch `reflex-markers`).
+
 Status: study, 2026-10-23. Nothing built, run or committed. I re-analysed the existing flip traces and ran
 `vulkaninfo` (read only). Parent: [START-HERE.md](START-HERE.md). Background:
 [plan-stage-b-split.md](plan-stage-b-split.md), sections T-L2 to "Presentation settings in the launcher".
