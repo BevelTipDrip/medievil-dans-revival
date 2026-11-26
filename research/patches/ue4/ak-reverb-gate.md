@@ -68,7 +68,15 @@ nothing is patched. Release and dev builds. One start-up line `Wwise reverb gate
   runs at 17.5 ms; 60 frames of 4.2 ms: 15 lookups, closest 16.80 ms apart; counting outcomes exact; table: 100 /
   1,000 components 75.0% skipped (ideal), 4,000 70.1%, 20,000 11.8% (evictions run), never a wrong or late skip.
   Cost a call (hot): unpatched 3.2-3.4 ns, R1a skip 2.4-2.6, R1a pass-through 3.4-3.6, R1b tick-off 2.4, R1b gated
-  17.8 (the QPC read). `physx-queries-test` (gate kinds in the frame rows): passed. Not run in the game yet.
+  17.8 (the QPC read). `physx-queries-test` (gate kinds in the frame rows): passed.
+- **Run (2026-11-26, Trolls Head).** Counting run (dev build, `=2`, 09:51): 97% of the lookups skipped (per frame
+  112 tick off, 21 by the 1/60 s gate, 4 run); game-thread scene queries 1,047 -> 138 calm and 1,434 -> 162
+  swinging per frame; audio query time 0.25 -> 0.05 ms calm, 0.38 -> 0.06 ms swinging; Wwise thread unchanged
+  (positions still sent per update). Release A/B (A off 10:02, B `=2` 10:05, flip traces): calm p99 4.87 -> 4.53
+  ms, frames over 5 ms 84 -> 24 a minute, over 6 ms 33 -> 16; B's last calm stretch flat at 237. Swinging: no clear
+  change (1% low 134.1 vs 135.5 without B's heavier stretch; spikes come from the hit effects' load on other
+  threads). One run each. The user (2026-11-26): keep it switchable in extra-env.txt (`GOW3_AK_REVERB_GATE=2`) until
+  more testing; not a launcher default yet.
 
 ## History and pitfalls
 
