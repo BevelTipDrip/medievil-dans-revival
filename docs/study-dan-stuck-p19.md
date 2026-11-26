@@ -1,0 +1,381 @@
+# Study: Dan stuck in level geometry at 237 FPS (P19, 2026-11-26)
+
+Static analysis only: no launch, no build, no code edit. Builds: 01.02 (`out/eboot.elf`, image offsets = vaddr) and
+01.00 (`research-data/fname-research-20261122/image_0100.bin`); XML patch addresses add 0x400000. Scripts and
+disassembly dumps: `research-data/dan-stuck-research-20261126/` (on D:; `dscan.py` first, then `refs.py`,
+`vtdiff.py`, `map0100.py` (01.02 -> 01.00 masked byte search), `cmp0100.py` (layout + rip targets in both builds)).
+Builds on [study-physics-ai-tick.md](study-physics-ai-tick.md) section 5, [study-npc-tick-rate.md](study-npc-tick-rate.md)
+3b / 3d and [study-sword-hit-effects.md](study-sword-hit-effects.md) 1.4.
+
+Status words: **confirmed** = read in the eboot code here (01.02; 01.00 has the same instruction layout, matched by a
+masked byte search with one hit per function); **found** = arithmetic or reasoning on top of confirmed code, not yet
+seen in a run. Nothing here is fix built, run or verified.
+
+The report (P19, plan-work-queue.md): the third wedge on the Sleeping Village level, fighting next to a wall, Dan
+between a door frame and a drain pipe, frame times flat. The screenshot (`...Screenshot 2026.11.25 - 01.41.10.82.jxr`,
+read here as a PNG) shows Dan on the raised stone kerb in front of an arched door, his sword sparking on the stone
+arch, the drain pipe's spout sticking out at knee height on his right, a wooden post behind the pipe. No enemy in
+view at that moment.
+
+## Summary
+
+1. **Dan does not move through stock UE 4.21 code alone.** `UOBCharacterMovementComponent` (the game's CMC, vtable
+   0x4ec97e0 in both builds) overrides PhysWalking, PhysFalling, PhysFlying (all add the game's slide vector),
+   StartNewPhysics (slide deceleration), TickComponent (involuntary impulses) and **MoveUpdatedComponentImpl**: every
+   move of Dan is swept once per registered "custom collider" (Dan registers his root capsule 96/50 and
+   `PlayerCollision` 96/25) by resizing the root capsule, sweeping with the game's own copy of
+   `UPrimitiveComponent::MoveComponentImpl`, and committing the shortest result [confirmed]. Penetration resolution,
+   step-up, floor finding and MoveAlongFloor are stock 4.21 [confirmed].
+2. **The frame-rate-dependent step that keeps Dan in a wedge is `ResolvePenetrationImpl`'s last fallback**, as
+   suspected: (iv) sweeps by MTD + *this frame's attempted move*. In a two-surface wedge the stuck path keeps Dan's
+   velocity (OnCharacterStuckInGeometry sets bJustTeleported), so the attempted move is 812 cm/s x dt:
+   **27 cm at 30 FPS, 3.4 cm at 237**. At 30 FPS (iv) moves in the stick's direction with a small MTD tilt; at 237 the
+   MTD dominates the direction and (iv) degenerates into the MTD sweep (ii) that already failed. It is the only branch
+   that uses the player's input [confirmed code, found effect].
+3. **The wedge is tighter at 237 FPS before it is entered.** Every blocked sweep is pulled back by
+   `PullBackHit`: 1 cm for moves of 10 cm or more, 0.1 x the move for 1-10 cm, 0.1 cm below that [confirmed in the
+   game's sweep copy]. Pushing into a corner leaves Dan ~1 cm off each surface at 30 FPS and 0.1-0.34 cm at 237. The
+   MTD sweeps (ii)/(iii) of a short MTD (< 1 cm) fail when another surface lies within 0.1 cm along the MTD, so the
+   smaller standoff also starves the other fallbacks [found].
+4. Further frame-rate-dependent steps ranked below: step-up probes 8x shorter (MaxStepHeight 100 > capsule
+   half-height 96, the pipe spout and kerb are step-up candidates), restart-from-rest moves scaling with dt^2,
+   per-tick involuntary pushes (book pedestals, 28 references in the Sleeping Village) that accumulate above ~52 FPS.
+   The wall knock-back while swinging is time-gated (one per >= 0.2 s) and dt-correct: not amplified at 237. Enemy
+   capsules cannot push Dan (no pawn pushing in the CMC; NPC moves are swept).
+5. **Recommendation: build the Dan state trace (S1, section 6) first**, then the native minimum-move patch for
+   fallback (iv) (fix B) and, as a separate launch, `p.MoveIgnoreFirstBlockingOverlap=1` (fix A). Fix B is the only one
+   that removes the confirmed frame-rate dependence; fix A is frame-rate independent help. The unstick net (fix D) only
+   if both fail.
+
+Side finding for P18 [confirmed]: the custom-collider move calls `UCapsuleComponent::SetCapsuleSize(..., true)` six
+times per Dan move (two per collider, two to restore), each with `UpdateBodyScale` (a PhysX shape update under the
+scene write lock) and an overlap update. That is a per-move cost on the game thread, x FPS.
+
+---
+
+## 1. What moves Dan (eboot map)
+
+### 1.1 Functions [confirmed; 01.00 by masked search, same layout]
+
+| Function | 01.02 | 01.00 | Notes |
+|---|---|---|---|
+| `UMovementComponent::SafeMoveUpdatedComponent` (FQuat) | 0x1edadb0 | 0x1ed8130 | flags \|= 0xC (NeverIgnoreBlockingOverlaps \| DisableBlockingOverlapDispatch) unless `p.MoveIgnoreFirstBlockingOverlap`; cvar read at +0x5e: `cmp dword [rip], 0` -> 0x5bffd20 (01.00 0x5bffce0); then `ResolvePenetration` and a retry of the original move |
+| SafeMove (FRotator) / SlideAlongSurface (two inlined SafeMoves) | 0x1edabc0 / 0x1edb460 | 0x1ed7f40 / 0x1ed87e0 | same cvar test |
+| `UMovementComponent::GetPenetrationAdjustment` | 0x1edaf50 | 0x1ed82d0 | Normal x (depth > 0 ? depth : 0.125) + \|PenetrationPullbackDistance\| (0x56078f0 = 0.125, both builds), then ConstrainDirectionToPlane |
+| `UCharacterMovementComponent::GetPenetrationAdjustment` (vtable +0x478) | 0x1ea1e00 | 0x1e9f180 | super, then clamp to MaxDepenetrationWithGeometry (+0x2d0 = 500) or WithPawn (+0x2d8 = 100) when the hit actor is a pawn (proxy values +0x2d4 = 100, +0x2dc = 2) |
+| `UMovementComponent::ResolvePenetrationImpl` | 0x1edafc0 | 0x1ed8340 | the four branches, section 2 |
+| `UCharacterMovementComponent::ResolvePenetrationImpl` (vtable +0x480) | 0x1ea1f80 | 0x1e9f300 | super, `bJustTeleported \|= result` (byte +0x3b3 bit 5) |
+| `UCharacterMovementComponent::MoveAlongFloor` (+0x830) | 0x1ea81c0 | 0x1ea5540 | stock: SafeMove(ramp delta); start-penetrating -> HandleImpact, SlideAlongSurface, still penetrating -> OnCharacterStuckInGeometry; blocking -> StepUp (+0x6c8) or slide |
+| `UCharacterMovementComponent::OnCharacterStuckInGeometry` (+0x838) | 0x1ea8100 | 0x1ea5480 | sets bJustTeleported. Its warning counter (+0x2c0 / +0x2c4) is dead: `p.CharacterStuckWarningPeriod` (0x56078dc) is **-1.0** in both builds |
+| `UCharacterMovementComponent::StepUp` (+0x6c8) | 0x1eaef20 | 0x1eac2a0 | MaxStepHeight at +0x194 |
+| `UCharacterMovementComponent::StartNewPhysics` (+0x608) | 0x1ea1bc0 | 0x1e9ef40 | mode switch: Walking +0x7f8, NavWalking +0x800, Falling +0x708, Flying +0x808, Swimming +0x810, Custom +0x818 |
+| UOB `PhysWalking` (+0x7f8) | 0x6514d0 | 0x64f1f0 | stock + slide: MoveVelocity = Velocity + Slide (+0x780) unless paused (+0x750); after the move `Velocity = (Loc - OldLoc) / dt - Slide` (0x652096 / 0x64fdb6) |
+| UOB `PhysFalling` (+0x708) / `PhysFlying` (+0x808) | 0x652380 / 0x653620 | 0x6500a0 / 0x651340 | same slide treatment |
+| UOB `StartNewPhysics` (+0x608) | 0x6510e0 | 0x64ee00 | super, then slide -= GroundDecel (+0x75c, 2571.75) or AirDecel (+0x760, 1714.5) x dt |
+| UOB `TickComponent` (+0x320) | 0x653b10 | 0x651830 | duration timer (+0x770) -= dt; pending impulse (+0x774, flag +0x74e) added once: slide += impulse x 16 (+0x730) / CustomMass (+0x764, Dan 14); then UCMC tick |
+| UOB `MoveUpdatedComponentImpl` (+0x470) | 0x653cb0 | 0x6519d0 | custom colliders, 1.2 |
+| game copy of `MoveComponentImpl` (sweep, no commit) / commit | 0x64d470 / 0x64ec60 | 0x64b190 / 0x64c980 | `ShouldIgnoreHitResult` copy at 0x64e5b0: honours flag 4, tolerance **hard-coded 0.0** (0x3c56f68) |
+| UOB `RegisterCustomColliders` impl / exec | 0x650d60 / 0x6609e0 | 0x64ea80 / 0x65e700 | sets +0x74c = 1 |
+| `SetInvoluntaryMove` exec (pair slot 0x4ece9d0, both builds) | 0x660ea0 | 0x65ebc0 | |
+| `AActor::K2_TeleportTo` exec (pair 0x5116fe0 / 0x5116a60) | 0x28430a0 | 0x28402e0 | for fix D |
+| UCMC ctor / UOB ctor | 0x1e9a8a0 / 0x6616f0 | 0x1e97c20 / 0x65f410 | UCMC vtable 0x51691a8 (01.00 0x5168c28); UOB vtable **0x4ec97e0 in both** (slot values checked: each points at the mapped function) |
+
+Cvar globals: `p.MoveIgnoreFirstBlockingOverlap` 0x5bffd20 (01.00 0x5bffce0) = 0; `p.PenetrationPullbackDistance`
+0x56078f0 = 0.125 and `p.PenetrationOverlapCheckInflation` 0x56078f4 = 0.1 (both builds); `p.InitialOverlapTolerance`
+0x5bffda8 = 0, read only by the engine's MoveComponentImpl (0x1ee2000 / 01.00 0x1edf380), **not by Dan's sweep copy**.
+
+Defaults (UCMC ctor 0x1e9a8a0) [confirmed]: MaxSimulationTimeStep 0.05 (+0x2c8), MaxSimulationIterations 8
+(+0x2cc), MaxDepenetrationWithGeometry 500, ...AsProxy 100, WithPawn 100, ...AsProxy 2. Dan's asset
+(`BP_df_character` `CharMoveComp`) overrides none of these; MaxStepHeight 100, MaxWalkSpeed 812, MaxAcceleration 15000
+(the Blueprint sets 5120 / 10000 at run time), root capsule `CollisionCylinder` (OBCapsuleComponent) half-height 96,
+radius 50 [asset].
+
+Object offsets used below (UCMC / UOB): UpdatedComponent +0xf0, UpdatedPrimitive +0xf8, MoveComponentFlags +0x100,
+Velocity +0x104, CharacterOwner +0x188, MaxStepHeight +0x194, MovementMode +0x1a8, Acceleration (input) +0x264,
+CurrentFloor +0x318 (flags; FloorDist +0x31c; HitResult +0x328), bJustTeleported +0x3b3 bit 5, custom colliders on
++0x74c, impulse pending +0x74e, paused +0x750, duration +0x770, pending impulse +0x774, slide +0x780, collider entries
++0x790 (stride 0x28: half-height, radius, 32 bytes of placement). Component location: +0x190 (ComponentToWorld
+translation), rotation +0x180. FHitResult: flags +0 (bit0 blocking, bit1 start penetrating), Time +8, Normal +0x28,
+ImpactNormal +0x34, TraceStart +0x40, TraceEnd +0x4c, PenetrationDepth +0x58, Actor (weak) +0x68, Component (weak)
++0x70.
+
+### 1.2 The custom-collider move [confirmed]
+
+`BP_df_character` BeginPlay: `RegisterCustomColliders([CapsuleComponent as OBCapsuleComponent, PlayerCollision])`
+(dis_BP_df_character.txt m049d3). The native stores {half-height, radius, placement} per collider and sets +0x74c.
+From then on every `MoveUpdatedComponent` of Dan (UOB vtable +0x470):
+
+1. For each collider: `SetCapsuleSize(root radius, collider half-height, true)`, `SetCapsuleSize(collider radius,
+   half-height, true)`, root capsule vtable +0x800 with the collider's placement, then the sweep copy 0x64d470
+   (Delta, rotation, flags, OutHit). The result with the shortest distance from the start wins.
+2. Restore 96 / 50 (+0x7a0 / +0x7a4) and the default placement (+0x7a8); commit the winner with 0x64ec60.
+
+Consequences: PlayerCollision (25 radius, same centre) sits inside the 50-radius root and is swept with the root's
+collision responses, so the root always wins: the second collider changes nothing except cost (summary side finding).
+ResolvePenetration's overlap test uses the restored root shape, consistent with the winning sweep. The sweep copy's
+hit filter is the engine's: an initial overlap is ignored only when flag 4 is clear and ImpactNormal . MoveDir > 0.
+
+## 2. Penetration resolution in this build [confirmed]
+
+`SafeMoveUpdatedComponent` (0x1edadb0): the move runs with flags 4|8 (the cvar is 0), so any initial overlap blocks it
+and returns `bStartPenetrating`. Then `ResolvePenetration(GetPenetrationAdjustment(Hit), Hit, Rot)` and, if that moved
+Dan, a retry of the original move.
+
+`UMovementComponent::ResolvePenetrationImpl` (0x1edafc0), branches as in 4.21 (no fifth "original move" branch):
+
+| Branch | Code | Move |
+|---|---|---|
+| (i) | 0x1edb063-0x1edb0ea, 0x1edb1a9 | OverlapTest at TraceStart + MTD with the shape inflated by 0.1; clear -> teleport by the MTD (no sweep) |
+| (ii) | 0x1edb0f0-0x1edb168 | flag 4 cleared; sweep by the MTD with a hit |
+| (iii) | 0x1edb1e9-0x1edb2ab | if (ii) started penetrating: second MTD from that hit (UCMC +0x478, clamped), sweep by MTD1 + MTD2 |
+| (iv) | **0x1edb2ad-0x1edb380** | MoveDelta = ConstrainDirectionToPlane(Hit.TraceEnd - Hit.TraceStart) (= this frame's attempted Delta); if non-zero, sweep by MTD + MoveDelta |
+
+01.00: same function at 0x1ed8340, (iv) at 0x1ed862d; the 0x2a bytes of (iv)'s set-up are byte-identical:
+`488b4c2418 498b4500 4c89ef c5fb10414c c5fb104940 c5f85cc1 c5fa104954 c5f25c4948 ff90d8040000`.
+
+The stuck path [confirmed]: MoveAlongFloor -> SafeMove start-penetrating and not resolved -> SlideAlongSurface ->
+still penetrating -> OnCharacterStuckInGeometry -> bJustTeleported -> PhysWalking does not recompute velocity from the
+(zero) displacement (the test at 0x65205a). So while stuck Dan's velocity is CalcVelocity's: full input reaches 812 cm/s
+in ~0.16 s (5120 cm/s^2) and stays there; each frame's attempted move is 812 x dt.
+
+## 3. Frame-rate-dependent steps, ranked
+
+Numbers per frame at 30 / 60 / 120 / 237 FPS:
+
+| Quantity | 30 | 60 | 120 | 237 | Source |
+|---|---|---|---|---|---|
+| attempted move while stuck, 812 x dt | 27.1 cm | 13.5 | 6.8 | 3.4 | section 2 |
+| (iv) direction off the stick direction for a 1 / 3 / 5 cm MTD at right angles | 2 / 6 / 11 deg | 4 / 13 / 20 | 8 / 24 / 36 | 16 / 41 / 56 | atan(MTD / move) |
+| standoff left by PullBackHit after a blocked walking move | 1.0 cm | 1.0 | 0.68 | 0.34 | 0x64da14-0x64da76: back-off = max(0.1, 0.1 x Dist) up to 10 cm, then 1 cm, + 0.1% |
+| move from rest (after a frame that set velocity to the displacement), a x dt^2 at 5120 | 5.7 cm | 1.4 | 0.36 | 0.09 | PhysWalking 0x652096 |
+| step-up forward probe (the blocked remainder of the move) | <= 27 cm | <= 13.5 | <= 6.8 | <= 3.4 | MoveAlongFloor -> StepUp |
+| per-tick involuntary impulse that survives the frame's deceleration (book pedestal, 49 cm/s per tick) | none (85.7 decel) | +6 | +28 | +38 cm/s per tick | study-npc-tick-rate 3b arithmetic |
+
+### R1 (high). Fallback (iv) loses the player's input [confirmed code; effect found]
+
+In a corner made of two separate meshes (door-frame stone and the pipe) the first MTD points out of one surface and
+into the other; (ii) fails, (iii) fails when the combined MTD still points into one of them or another surface is within
+the back-off distance. (iv) is the escape: "MTD plus the way the player pushes". At 30 FPS its direction is the stick's
+(2-11 deg off for MTDs of 1-5 cm), so pushing away from the corner gets Dan out in one frame. At 237 FPS the same
+push is 3.4 cm against the same MTD: the direction swings 16-56 deg toward the MTD, i.e. back toward the sweep that
+already failed. Pushing away no longer works reliably; Dan stays wedged for as long as each frame repeats the same
+failure. With no stick input MoveDelta is zero and (iv) is skipped entirely (both frame rates).
+
+### R2 (medium). Tighter approach, less room for (ii)/(iii) [confirmed arithmetic; link to wedging found]
+
+Fighting against a wall means many short blocked moves. Each leaves Dan 0.34 cm (walking) or 0.1 cm (moves under
+1 cm) off the surface at 237 FPS, vs ~1 cm at 30. A sweep shorter than 1 cm whose first hit lies within 0.1 cm is
+pulled back to Time 0 and does not move (the copy's "sanity check" sets the new location to the start). In a two-surface
+corner the MTD of one surface is a short sweep toward the other, which is now within that distance: (ii) and (iii)
+fail more often, leaving (iv), which R1 has weakened. 8x more sweeps per second against the same seams also means 8x
+more chances to start a move in a reported initial overlap at a mesh seam.
+
+### R3 (medium). Step-up onto narrow features with 3.4 cm probes [found; the trace decides]
+
+MaxStepHeight 100 > half-height 96; StepUp is tried for any blocking hit whose impact is less than 46 cm above the
+capsule centre (142 cm above the feet). At the P19 spot the kerb edge, the arch's base stones and the pipe's
+knee-high spout are all step-up candidates. StepUp lifts by up to 100, moves forward by the blocked remainder of this
+frame's move and steps down 104.8. At 30 FPS a 27 cm probe overshoots a narrow top or runs into the wall/pipe above it
+(rejected, reverted); at 237 the 3.4 cm probe lands Dan on the near edge of the spout or a stone and the down-sweep
+accepts it (edge tolerance = inside the 50 cm radius; perching is off: PerchRadiusThreshold 0). Dan then stands half
+on a feature between the frame and the pipe, a position from which every move starts in contact with two or three
+surfaces.
+
+### R4 (medium-low). Restart from rest after a blocked frame [confirmed code; effect found]
+
+When a move is blocked without the stuck path (slid to a stop against a corner), PhysWalking sets
+`Velocity = displacement / dt - slide` = ~0. The next frame accelerates from zero: 0.09 cm at 237 vs 5.7 cm at 30 per
+frame (dt^2). Moves under 1 cm are pulled back 0.1 cm when they hit anything, so at 237 the alternation "tiny move,
+pulled back, velocity zero" can hold Dan in place in a corner with the stick held, and if a penetration occurs in that
+state the (iv) MoveDelta is 0.09 cm.
+
+### R5 (spot-dependent). Per-tick involuntary pushes [confirmed native, Blueprint list from study-npc-tick-rate]
+
+Duration-0 impulses added every tick (`Interactive_Book_Pedestal.RepelDan` while Dan is on a pedestal, the Scarecrow
+Fields Grain Grinder, `Slide_Pusher`, the TD wheels) build up above ~52 FPS (pedestal) / ~79 FPS (grinder outer ring)
+to MaxSlideSpeed 1828.8 cm/s, 2.25x Dan's walk, and pin him into whatever lies in the push direction. Not visible in
+the P19 screenshot (no pedestal in view), so probably not this instance; the trace's impulse rows settle it.
+
+### R6 (low). Wall knock-back while swinging [confirmed: dt-correct]
+
+`BP_PlayerWeaponBase.GenerateHitFX` -> `SetInvoluntaryMotion(-forward x 10, 0, force)`: 10 x 0.9525 x 30 x 16/14 =
+326.6 cm/s of slide, once per >= 0.2 s, only with no enemy near. The slide decays at 2571.75 cm/s^2 x dt: ~21 cm at
+237 FPS, ~26 cm at 30 (the PS4's coarse steps hold it a whole frame). Not amplified at high FPS; with E1 (one hit
+effect per contact, on by default) the repeats that feed it are gone anyway. It does push Dan backwards from the struck
+surface, at this spot toward the pipe and post: an input to the wedge geometry, not a frame-rate cause.
+
+### R7 (low). Enemies [confirmed engine behaviour]
+
+The CMC has no pawn-pushes-pawn path; NPC moves are swept against Dan's capsule and stop. NPCs reach Dan only through
+impulses: Dan's own knock-back when hit (`ProcessDamageInternal`, one-shot, dt-correct) can throw him into the corner.
+The depenetration cap against pawns (100) is irrelevant at these depths.
+
+### Not frame-rate dependent, noted
+
+- `p.InitialOverlapTolerance` does not reach Dan (sweep copy hard-codes 0.0); movers without custom colliders (NPCs included: their UOB move falls through to the engine's MoveComponent when +0x74c is 0) use it.
+- The custom colliders: redundant second capsule, six SetCapsuleSize per move (P18 cost, summary).
+- OnCharacterStuckInGeometry's counter is disabled (period -1): no free stuck counter to read.
+
+## 4. Fixes
+
+One change per launch; each behind a switch, off until the trace has shown the failing branch.
+
+### Fix B: minimum move for fallback (iv) (native, removes the confirmed frame-rate dependence) — recommended fix
+
+Site (both builds, byte-checked 0x2a-byte block above): the call `ff 90 d8 04 00 00` (`call [rax+0x4d8]`,
+ConstrainDirectionToPlane of MoveDelta) at **01.02 0x1edb2d1 / 01.00 0x1ed8651** (XML 0x22db2d1 / 0x22d8651) becomes
+`e8 <rel32> 90`, a call into a near trampoline (the physx-query hook's stub pattern) that calls a SysV helper:
+
+```
+FVector helper(UMovementComponent *self, FVector d)    /* xmm0 = d.xy, xmm1 = d.z in and out */
+  d = self->vtable[0x4d8/8](self, d)                    /* the call it replaces */
+  len = |d|; if len == 0 return d                       /* no input: unchanged, as stock */
+  m = min(|*(FVector*)(self + 0x104)| / 30, 50)          /* one PS4 frame of the current velocity, capped */
+  if m > len: d *= m / len
+  return d
+```
+
+- Effect: (iv) behaves at any frame rate as at 30 FPS: MTD plus one 30 FPS frame of movement in the attempted
+  direction. At 30 FPS it changes nothing (m = len).
+- Scope: every movement component's fallback (iv) (Dan, NPCs); (i)-(iii) and normal moves untouched. It runs only after
+  three failed resolutions.
+- Risks: a 27 cm swept step in one 4 ms frame (a visible pop, but swept: it cannot cross geometry, and the same step
+  happened on PS4); the velocity is the last CalcVelocity result, so a stale high velocity (just after a knock-back)
+  gives a longer step, capped at 50 cm. Release build needs the hook (not a dev tool): a switch such as
+  `GOW3_DEPEN_MIN_MOVE` / a Performance-patches style launcher row, default off until verified.
+- Not possible as a pure XML byte patch: no room in place for the length test.
+
+### Fix A: cvars through the override pak (no code)
+
+Route [confirmed]: `GOW3_UE4_CVARS="name=value;..."` -> `[SystemSettings]` of the override pak's PS4Engine.ini
+(`scripts/ue4_override.py` `apply`, lines ~577-584). Both are `FAutoConsoleVariableRef`s read on every call
+(`cmp [rip]` in SafeMove, `vmovss [rip]` in GetPenetrationAdjustment), so start-up values work; for a permanent
+setting, add them to `values` behind a medievil.ini switch.
+
+| Cvar | Effect on Dan [confirmed path] | Risk |
+|---|---|---|
+| `p.MoveIgnoreFirstBlockingOverlap=1` | SafeMove no longer forces flags 4\|8; Dan's sweep copy then ignores an initial overlap whenever the move points out of that surface (dot > 0). Moves out of a wedge proceed without ResolvePenetration; moves into it are still blocked. Frame-rate independent | all movers (NPCs, projectiles via 0x1ecc820). Flag 8 cleared: blocking-overlap hit events are dispatched for such moves (Blueprint OnHit handlers may fire more). Epic's pre-4.x behaviour, low-medium |
+| `p.PenetrationPullbackDistance=0.5` (from 0.125) | every MTD 0.375 cm longer: Dan leaves a penetration with more clearance, fewer re-penetrations next frame; partly offsets R2 | small visible pushes off walls; all movers. Low |
+| `p.InitialOverlapTolerance` | **no effect on Dan** (hard-coded 0 in the game's sweep copy) | - |
+
+### Fix C: per-tick involuntary pushes (only if the trace shows impulses at the wedge)
+
+The native impulse path is one-shot and dt-correct; the problem is Blueprint callers adding an impulse every tick.
+Plain dt-scaling is wrong: on the PS4 an impulse below the per-frame deceleration acts as a constant tug of its own
+size for the whole frame (pedestal: 49 cm/s), dt-scaled at 237 it becomes 4 cm/s. Two options:
+- per asset (preferred, as planned for the Grain Grinder, S4 of study-physics-ai-tick.md): same-length Blueprint edits
+  in `Interactive_Book_Pedestal.RepelDan`, `BP_GrainGrinder.Update`, `Slide_Pusher.RepelDan`, after reading each
+  tick path;
+- native, in the UOB TickComponent slot (+0x320, 0x653b10 / 0x651830): when a duration-0 non-forced impulse arrives on
+  consecutive ticks, add it as slide x (30 x dt) and hold a non-accumulating push of the impulse's own size for that
+  tick (reproduces both PS4 regimes). Medium risk: every per-tick caller in the game changes at once.
+
+### Fix D: unstick safety net (last resort)
+
+In the UOB TickComponent slot, Dan only (release build): if the stick is held (Acceleration +0x264 non-zero) for
+0.75 s, Dan's location moved < 1 cm in that time, and the frame showed stuck evidence (a start-penetrating move each
+frame, OnCharacterStuckInGeometry, or Falling with |dz| < 0.5 cm for 0.5 s), call the engine's
+`AActor::TeleportTo(current location, rotation, bIsATest=false, bNoCheck=false)` (behind `K2_TeleportTo`, exec 0x28430a0
+/ 0x28402e0), which runs `UWorld::FindTeleportSpot`'s encroachment search; if that fails, the game's own
+`LastSafeLocation` (BP_df_character's pit / water respawn point). Risks: can pop Dan through a thin wall when the search
+picks the far side; hides the cause; must not run during scripted movement, cutscenes or the death lift. Build only if
+B and A leave wedges.
+
+## 5. Recommendation
+
+1. **S1, the Dan state trace (section 6)**, dev build, off by default. It answers which branch fails at the P19 spot and
+   whether R3 (step-up), R5 (impulses) or R2/R4 are involved, so the fix order below follows data, not toggles.
+2. **Fix B** if the trace shows the stuck frames ending in a failed (iv) with a short MoveDelta (expected).
+3. **Fix A** (`p.MoveIgnoreFirstBlockingOverlap=1`) as its own launch, then `p.PenetrationPullbackDistance=0.5` as
+   another.
+4. Fix C only with impulse rows at the wedge; fix D only if B + A leave wedges.
+
+## 6. Dan state trace (S1) design
+
+Dev build only (`GOW3_DEV_TOOLS`), `GOW3_DAN_TRACE=1`, pattern of `src/runtime_physx_queries.c` /
+`src/physx_query_hook.h`: a build table per game version, every site checked before anything is written, no log
+line while the game runs.
+
+### 6.1 Hook points (both builds)
+
+**Vtable slot wraps in the UOB vtable at 0x4ec97e0 (same address in 01.00 and 01.02; data writes only, no code
+bytes)**. Check per build: slot value == base + expected function (table in 1.1) and the function's first bytes are
+the expected prologue. Each wrapper is a SysV host function that calls the original from the saved slot; for calls on
+objects other than Dan's CMC it only compares one pointer and forwards.
+
+| Slot | Function (01.02 / 01.00) | Signature (SysV) | Records |
+|---|---|---|---|
+| +0x320 | TickComponent 0x653b10 / 0x651830 | (this, float dt xmm0, int TickType, FTickFunction*) | frame row start/end; Dan detection; stuck detector |
+| +0x470 | MoveUpdatedComponentImpl 0x653cb0 / 0x6519d0 | bool (this, const FVector* Delta, const FQuat* Rot, bool bSweep, FHitResult* OutHit, int Teleport) | M row: Delta, sweep, teleport, result, location before/after, OutHit summary, nesting (inside resolve / step-up / slide) |
+| +0x478 | UCMC GetPenetrationAdjustment 0x1ea1e00 / 0x1e9f180 | FVector (this, const FHitResult*) | P row: MTD, clamped or not, pawn or geometry |
+| +0x480 | UCMC ResolvePenetrationImpl 0x1ea1f80 / 0x1e9f300 | bool (this, const FVector* Adj, const FHitResult* Hit, const FQuat*) | R row: Adj, Hit, MoveDelta = TraceEnd - TraceStart, the nested M rows' sequence -> branch (i: non-sweep move; ii: first sweep; iii: sweep after a start-penetrating (ii); iv: last sweep = Adj + MoveDelta), result |
+| +0x6c8 | StepUp 0x1eaef20 / 0x1eac2a0 | bool (this, const FVector* GravDir, const FVector* Delta, const FHitResult* InHit, FStepDownResult*) | S row: Delta, InHit, result, dz |
+| +0x838 | OnCharacterStuckInGeometry 0x1ea8100 / 0x1ea5480 | void (this, const FHitResult*) | K row |
+| +0x490 | SlideAlongSurface 0x1ea1fc0 / 0x1e9f340 | float (this, const FVector*, float, const FVector*, FHitResult*, bool) | count, result (optional detail) |
+| +0x7f8 / +0x708 / +0x808 | PhysWalking / PhysFalling / PhysFlying (table 1.1) | void (this, float dt, int Iterations) | mode iterations per frame |
+
+**Native pair wrap** (as the physx-query natives): `SetInvoluntaryMove` (pair slot 0x4ece9d0, exec 0x660ea0 /
+0x65ebc0): I row with the impulse, duration, force flag and the calling Blueprint function from the FFrame (who
+pushed Dan).
+
+**Optional detail, code patch**: the direct call to the sweep copy in MoveUpdatedComponentImpl (`call 0x64d470` at
+01.02 0x653ea3 / 01.00 0x651bc3, an E8 rel32) retargeted to a trampoline: per-collider results. Only if the M rows are
+not enough.
+
+**Finding Dan's CMC**: in the TickComponent wrapper, CharacterOwner (+0x188) -> UObject class (+0x10) -> class
+FName (+0x18) text == `BP_df_character_C` (`gow3_fname_text`); cache the CMC pointer with the owner's InternalIndex
+(+0xc) and re-check when either changes (level loads). Hit actors / components: resolve the weak pointers (+0x68 /
++0x70) with the game's own `TWeakObjectPtr::Get` (01.02 0xb28260 / 01.00 0xb255e0, as GetPenetrationAdjustment calls
+it) on the game thread and store the object's FName and its class FName (indices; text at dump time).
+
+### 6.2 Per-frame row (F)
+
+frame (flip counter), time, dt, MovementMode (+0x1a8), location (UpdatedComponent +0x190) before and after the tick,
+yaw, Velocity (+0x104) before / after, input Acceleration (+0x264), slide (+0x780), pending impulse (+0x774) + flag
+(+0x74e), duration (+0x770), paused (+0x750), CurrentFloor flags / FloorDist / ImpactNormal / floor actor
+(+0x318 / +0x31c / +0x328+0x34 / +0x328+0x68), bJustTeleported (+0x3b3 bit 5), and this frame's counts: moves,
+start-penetrating moves, resolves by branch and result, step-ups tried / taken, stuck calls, slides, impulses.
+
+### 6.3 Buffers, triggers, output
+
+- Two rings written by the game thread only: frame rows (8192, ~35 s at 237) and event rows (131072, ~13 s at
+  ~10k events/s); fixed-size records, ~10 MB. On a trigger the game thread swaps in a second pair of rings (one
+  pointer store) and the window thread writes the full one: no game-thread hitch, no lock on the hot path.
+- Triggers: a dev hotkey (as the other dev triggers), and the **automatic stuck detector** in the TickComponent
+  wrapper: stick held for 0.5 s of game time, net displacement < 2 cm, and at least one of: a start-penetrating move,
+  OnCharacterStuckInGeometry, a failed resolve, Falling with |dz| < 1 cm for 0.3 s. At most one dump per 15 s, 10 per
+  run; one line in the run log per dump (file name and reason), nothing else while running.
+- File: `user/logs/dan-trace/dan-trace-<date-time>-<n>.csv` (under the D: junctions per the large-data rule), header
+  `# dan-trace v1 build=<01.00|01.02> reason=<hotkey|auto-stuck> frame=<n>`, then rows `F,...`, `M,...`, `R,...`,
+  `P,...`, `S,...`, `K,...`, `I,...` with the frame number as the join key and names as text.
+- Analysis: `research/tools/dan_trace.py` (to write with the tool): the last 2 s before the trigger, the first frame
+  with a start-penetrating move, the resolve branch histogram, MoveDelta and MTD lengths, step-up outcomes, the actors
+  and components touched, the impulse sources.
+- Cost when on: one pointer compare per wrapped call for NPC CMCs; Dan's ~10-40 events a frame at a few ns each.
+  When off: nothing installed.
+
+## 7. Repro and test plan
+
+Each step is one launch with the user's go; no periodic logging; medievil.ini re-read before each launch.
+
+| # | Build / change | Where / what | Expect / decides |
+|---|---|---|---|
+| T1 | dev build + `GOW3_DAN_TRACE=1`, 237 cap | Sleeping Village, the door of the screenshot (arched door, drain pipe with a low spout, kerb): walk and attack into the corner between arch and pipe, push away with the stick, 2-3 min; also fight an enemy there | auto or hotkey dumps. Read: which branch the last frames end in, MoveDelta / MTD lengths, step-up onto the spout or kerb, impulse rows |
+| T2 | same, cap 60 (then 30 if the limiter allows) | same routine, same time | the same corner should produce fewer or no dumps; compare standoffs (M rows' distance to the surface), (iv) lengths, step-up results |
+| T3 | fix B on, 237 | same | stuck frames end in a successful (iv); no wedge in the same time. Watch for visible pops |
+| T4 | fix B off, `GOW3_UE4_CVARS=p.MoveIgnoreFirstBlockingOverlap=1`, 237 | same | fewer resolves (moves out of an overlap pass directly); watch NPCs and projectiles for odd hits |
+| T5 | `p.PenetrationPullbackDistance=0.5` alone | same | fewer repeated start-penetrating moves |
+| T6 | regression pass with the chosen fix | Scarecrow Fields grinder, a book pedestal, pushables, stairs and ledges in SV / Hilltop | no new behaviour beyond the fix's |
+
+Determinism aid if the spot does not reproduce: a manual save next to the door (the user's save rules), and a fixed
+camera; the trace's location rows give the exact capsule position to return to.
+
+## Open questions
+
+1. Which branch fails at the P19 spot (T1). Everything above R1 is a ranking until then.
+2. The root capsule's placement call (OBCapsuleComponent vtable +0x800) and the 32-byte placement from collider
+   vtable +0x4a8 were not decoded; if PlayerCollision had an offset the second collider could matter. The trace's
+   optional per-collider rows answer it.
+3. `UWorld::FindTeleportSpot` behaviour for fix D in this build (not read).
+4. Whether `Interactive_Book_Pedestal.RepelDan` really runs every tick on a pedestal (study-npc-tick-rate.md list,
+   not re-read here), and where the SV pedestals are relative to the P19 door.
