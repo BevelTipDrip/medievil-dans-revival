@@ -357,6 +357,13 @@ if (WIN32)
     target_compile_options(pad-map-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
     target_include_directories(pad-map-test PRIVATE .. ../src)
     target_link_libraries(pad-map-test PRIVATE PkgConfig::SDL3 bcrypt -pthread)
+    # gow3: GOW3_PHYSX_QUERY_STATS (card tooling/physx-queries; a dev-build tool): site tables, the entry stub on
+    # hand-made guest code, the CSV, the cost per counted call: ninja -C out/gpu physx-queries-test.
+    add_executable(physx-queries-test EXCLUDE_FROM_ALL ../tests/test_physx_queries.c ../src/runtime_physx_queries.c)
+    set_target_properties(physx-queries-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
+    target_compile_options(physx-queries-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+    target_include_directories(physx-queries-test PRIVATE .. ../src)
+    target_link_libraries(physx-queries-test PRIVATE -pthread)
     add_executable(medievil-gpu-check ../tools/gpu_capabilities.c ../packaging/windows/medievil-gpu-check.rc)
     target_link_libraries(medievil-gpu-check PRIVATE Vulkan::Vulkan)
     # "Play God of War III.exe": the game with the launcher's saved settings, no launcher window.

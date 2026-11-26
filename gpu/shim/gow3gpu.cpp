@@ -4,6 +4,7 @@
 #include "gow3_png.h"
 #include "gow3_settings.h"
 #include "gow3_copy.h"
+#include "gow3_dev_tools.h"
 #include "gow3_flip_trace.h"
 #ifndef _WIN32
 #include <sys/resource.h>
@@ -317,6 +318,9 @@ static void StartProfileWriter() {
 }
 #endif
 
+#if GOW3_DEV_TOOLS
+extern "C" void runtime_physx_queries_write(void); // src/runtime_physx_queries.c (dev build)
+#endif
 extern "C" void gow3gpu_flip_trace_write(void) {
     Gow3FlipTrace::Write();
 }
@@ -350,6 +354,9 @@ extern "C" int gow3gpu_init(const Gow3GpuConfig* config) {
         }
         LOG_INFO(Frontend, "Window closed by user");
         Gow3FlipTrace::Write(); // _Exit skips atexit
+#if GOW3_DEV_TOOLS
+        runtime_physx_queries_write(); // GOW3_PHYSX_QUERY_STATS
+#endif
 #ifdef GOW3_PGO_GENERATE
         WriteProfile("window closed");
 #endif

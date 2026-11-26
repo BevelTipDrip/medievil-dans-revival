@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "gow3_levels.h"
+#include "gow3_dev_tools.h"
 #include "gow3_settings.h"
 
 #include <atomic>
@@ -104,6 +105,13 @@ std::string Title(const std::string& level) {
 }
 
 } // namespace Gow3Levels
+
+#if GOW3_DEV_TOOLS
+// src/runtime_physx_queries.c (GOW3_PHYSX_QUERY_STATS, dev build): the callers' FNames as text at exit.
+extern "C" int gow3_fname_text(uint64_t fname, char* out, size_t size) {
+    return FNameText(fname, out, size) ? 1 : 0;
+}
+#endif
 
 // src/probe.c install_level_hook: whether the movies are suspended at a level change, and the name table (0: none).
 // The boot map is loaded without OpenLevel (DefaultEngine.ini GameDefaultMap): it is the running level until the

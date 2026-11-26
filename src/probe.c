@@ -17,6 +17,10 @@
 #include "camera_hook.h"
 #include "mouse_hook.h"
 #include "pc_settings_hook.h"
+#if GOW3_DEV_TOOLS
+#include "physx_query_hook.h"
+#include "runtime_physx_queries.h"
+#endif
 #include "gpu/gow3gpu.h"
 #if !defined(__x86_64__) || !defined(__GNUC__)
 #error This prototype requires x86-64 GCC or Clang (including MinGW).
@@ -283,6 +287,9 @@ static LONG fatal_exception(EXCEPTION_POINTERS *info) {
     fflush(NULL);
     write_crash_dump(info);
     fflush(NULL);
+#if GOW3_DEV_TOOLS
+    runtime_physx_queries_write(); /* after the report and the dump: it may block on a lock the fault left held */
+#endif
     TerminateProcess(GetCurrentProcess(),3);
     return EXCEPTION_CONTINUE_SEARCH;
 }
@@ -1283,6 +1290,42 @@ static void install_stat_multipliers(const char *app0, Segment *segments, uint64
     printf("Multipliers: damage %s, green/blue/gold orbs %s\n", damage ? "ready" : "unavailable",
            pickup ? "ready" : "unavailable");
 }
+#if GOW3_DEV_TOOLS
+/* MediEvil PhysX / AI query stats (dev build only; src/physx_query_hook.h, src/runtime_physx_queries.c, card
+ * tooling/physx-queries): GOW3_PHYSX_QUERY_STATS=1. Off: nothing is installed. On: PhysX's lockReader entry jumps
+ * to a counting stub, and the four Blueprint path natives' slots point at counting wrappers. */
+static void install_physx_query_stats(Segment *segments, uint64_t count, uint64_t size, const char *user_dir) {
+    const char *env = getenv("GOW3_PHYSX_QUERY_STATS");
+    if (!env || env[0] != '1') return;
+    const MedievilPhysxQuerySites *s = medievil_physx_query_find(image, size, (uintptr_t)image);
+    int ok = s && mapped(segments, count, s->lock_reader, MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE);
+    for (unsigned i = 0; ok && i < MEDIEVIL_PHYSX_NATIVES; ++i) ok = mapped(segments, count, s->slot[i], 8);
+    if (!ok) {
+        printf("PhysX query stats: unavailable (not an analysed MediEvil eboot: 01.00 or 01.02)\n");
+        return;
+    }
+    unsigned char *stub = allocate(page_size);
+    int32_t rel;
+    if (!rel32_to(s->lock_reader, stub, &rel)) {
+        printf("PhysX query stats: unavailable (stub outside relative-jump range)\n");
+        return;
+    }
+    if (!medievil_physx_build_entry_stub(stub, (uintptr_t)runtime_physx_query_hit, 0, image + s->lock_reader,
+                                         MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE,
+                                         (uintptr_t)(image + s->lock_reader + MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE)))
+        return;
+    protect(stub, page_size, 5);
+    runtime_physx_queries_start((uintptr_t)image, size, user_dir, s->build, NULL);
+    install_jump(s->lock_reader, MEDIEVIL_PHYSX_LOCK_READER_PROLOGUE, stub);
+    for (unsigned i = 0; i < MEDIEVIL_PHYSX_NATIVES; ++i) {
+        const PqExec wrapper = runtime_physx_queries_wrap(i + 1, (PqExec)(uintptr_t)(image + s->exec[i]));
+        memcpy(image + s->slot[i], &wrapper, 8);
+    }
+    printf("PhysX query stats: on (game build %s): PhysX scene read lock + FindPathToLocation / ToActor, "
+           "MoveToLocation / ToActor; %u guest frames; written at exit to %s\n", s->build,
+           runtime_physx_queries_depth(), runtime_physx_queries_path());
+}
+#endif
 /* G3PATCH2 (patches.py): the patches' image base, then byte writes at image offsets, applied
  * after relocation. A write may replace a whole base-relative pointer slot (60/90 FPS++ swap
  * function pointers): the patch holds the address at the patches' base, rebased here. */
@@ -1653,6 +1696,9 @@ int main(int argc, char **argv) {
     if (gpu_enabled) install_pc_settings(segments, ns, size);
     if (gpu_enabled) install_camera_moves(segments, ns, size);
     if (gpu_enabled) install_particle_flip_guard(segments, ns, size);
+#if GOW3_DEV_TOOLS
+    if (gpu_enabled) install_physx_query_stats(segments, ns, size, user_dir ? user_dir : "user");
+#endif
 #ifdef _WIN32
     printf("Guest TCB loads redirected to the TEB TLS slot: %" PRIu64 "\n", patch_tcb_loads(segments, ns));
 #endif
