@@ -562,6 +562,10 @@ up-sweeps blocked, resolves that moved Dan, ticks walking with no floor, stuck-w
   for quite a while at 240 FPS". 23 unstick lines, almost all 2.3-2.4 cm along the blocking normals (one 8.5 cm, one
   25.2 cm). Gap: twice at (68192.5, -8387.4, 989.4), stage 2 about 1 m up, "no free spot (86 candidates within 60 cm
   and LastSafeLocation tested, 86 occupied); left in place" — the stage-2 search should look downward to the floor.
+  Correction (the user, 2026-11-27): he never felt stuck in that run; after both moments Dan moved on by himself (the
+  next fix D lines are elsewhere; the second had 2 of 460 moves pointing out of their surface: pushing into the wall,
+  turning the stick freed him). A small downward search is still worth having; stage 2 may also skip states where the
+  stick pushes into the blocking surface.
 - **The user, 2026-11-27:** movement generally feels fine; interpolated fixed-step movement is too heavy-handed; clamp
   the step-up probe, the pull-back and the first move from rest to a minimum. Even at 60 FPS Dan gets hung up on
   raised tiles / bumped-out geometry when starting from a stop; at 30 FPS he steps over while holding the stick; at
