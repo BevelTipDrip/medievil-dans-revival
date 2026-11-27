@@ -8,7 +8,7 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: 5bafe27
+commits: 5bafe27, 16b1d36
 files: src/dan_unstick_hook.h, src/dan_unstick_logic.h, src/runtime_dan_unstick.c, src/runtime_dan_unstick.h, src/probe.c, gpu/shim/gow3_levels.cpp, gpu/CMakeLists.txt, tests/test_dan_unstick.c
 symbols: medievil_dus_builds, medievil_dus_check, medievil_dus_find, dus_note_move, dus_tick, dus_fired, dus_find_spot, dus_path_down, dus_find_down, install_dan_unstick, runtime_dan_unstick_start, runtime_dan_unstick_wrap, gow3_fname_equals, last_safe, occupied, prepare, act
 switches: GOW3_DAN_UNSTICK
@@ -76,7 +76,7 @@ into the surfaces escapes by turning the stick: left to the player). Release and
 - `dan-unstick-test` (2026-11-27): the old checks plus the stick-held stage 2 without evidence not firing (the
   literal rule still does, released fires), the downward search on a synthetic 1 m drop (25 cm free below a 22 cm
   pinch), its floor limit (15 / 25 / 28 cm for a floor 30 cm below), everything occupied, no floor distance; the
-  wrappers' stage 2 "again" case now moves Dan 15 cm straight down and sets falling. Fix built; not run.
+  wrappers' stage 2 "again" case now moves Dan 15 cm straight down and sets falling. Fix built `16b1d36`; not run.
 
 ## History and pitfalls
 

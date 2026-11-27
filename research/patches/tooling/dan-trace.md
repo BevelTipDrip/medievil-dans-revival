@@ -8,7 +8,7 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: f87f511, 5bafe27
+commits: f87f511, 5bafe27, 16b1d36
 files: src/dan_trace_hook.h, src/runtime_dan_trace.c, src/runtime_dan_trace.h, src/dan_unstick_logic.h, src/probe.c, src/runtime_depen_min_move.c, gpu/shim/gow3_overlay.cpp, gpu/CMakeLists.txt, tests/test_dan_trace.c, research/tools/dan_trace.py
 symbols: medievil_dan_trace_builds, medievil_dan_trace_check, medievil_dan_trace_find, medievil_dan_slot_offsets, install_dan_trace, runtime_dan_trace_start, runtime_dan_trace_wrap, runtime_dan_trace_wrap_native, runtime_dan_trace_hotkey, runtime_dan_trace_fallback, runtime_dan_trace_unstick, runtime_dan_trace_min_step, runtime_dan_trace_wrapper, runtime_dan_trace_test_events, is_dan, tick_end, trigger, event, write_ring
 switches: GOW3_DAN_TRACE
@@ -85,7 +85,7 @@ OnCharacterStuckInGeometry, PhysWalking / Falling / Flying) and the SetInvolunta
 
 - `dan-trace-test` (2026-11-27, dev tree): the old checks plus N rows (6 written inside two ticks, one between ticks
   dropped); auto-nofloor now on the decision's literal bit (`DUS_NOFLOOR_ALL`), unchanged by fix D's stick guard.
-  `dan_trace.py --compare`: fix (b) rows per kind with before -> after medians. Fix built; not run.
+  `dan_trace.py --compare`: fix (b) rows per kind with before -> after medians. Fix built `16b1d36`; not run.
 
 ## History and pitfalls
 

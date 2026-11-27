@@ -576,7 +576,7 @@ up-sweeps blocked, resolves that moved Dan, ticks walking with no floor, stuck-w
 
 ## 11. Fix (b): Dan's 30 FPS minimum steps (GOW3_DAN_MIN_STEP), fix built
 
-Card [ue4/dan-min-step](../patches/ue4/dan-min-step.md). **Fix built (2026-11-27); not run.** The user's request
+Card [ue4/dan-min-step](../patches/ue4/dan-min-step.md). **Fix built `16b1d36` (2026-11-27); not run.** The user's request
 (section 10): no interpolated fixed-step movement; clamp the step-up probe, the pull-back and the first move from rest
 to minimums of their 30 FPS sizes. Release and dev builds, `GOW3_DAN_MIN_STEP=1` (all) or `b1` / `b2` / `b3` joined by
 `+`, off by default (unset: nothing patched). Dan's movement component only. A tick takes part only when dt < 1/30 s -
