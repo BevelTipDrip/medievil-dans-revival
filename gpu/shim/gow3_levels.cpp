@@ -106,6 +106,13 @@ std::string Title(const std::string& level) {
 
 } // namespace Gow3Levels
 
+// src/runtime_dan_unstick.c (GOW3_DAN_UNSTICK, fix D; both builds): whether an FName's text is `text` (Dan's class,
+// a property name), looked up once per class.
+extern "C" int gow3_fname_equals(uint64_t fname, const char* text) {
+    char buffer[128];
+    return text && FNameText(fname, buffer, sizeof(buffer)) && std::strcmp(buffer, text) == 0 ? 1 : 0;
+}
+
 #if GOW3_DEV_TOOLS
 // src/runtime_physx_queries.c (GOW3_PHYSX_QUERY_STATS, dev build): the callers' FNames as text at exit.
 extern "C" int gow3_fname_text(uint64_t fname, char* out, size_t size) {

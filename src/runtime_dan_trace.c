@@ -16,10 +16,16 @@
  *   pair (no copy, no lock on the hot path) and a writer thread writes the full one to
  *   <user>/logs/dan-trace/<date-time>-<n>.csv, then prints one summary line in the run log. Nothing else is printed
  *   while the game runs.
- * - Dumps: F7 (src/../gpu/shim/gow3_overlay.cpp, runtime_dan_trace_hotkey; taken at Dan's next tick), and automatic
- *   when the stick has been held 0.5 s of game time while Dan stayed within 2 cm, with penetration evidence in that
+ * - Dumps: F7 (src/../gpu/shim/gow3_overlay.cpp, runtime_dan_trace_hotkey; taken at Dan's next tick), and automatic:
+ *   auto-stuck: the stick held 0.5 s of game time while Dan stayed within 2 cm, with penetration evidence in that
  *   time (a start-penetrating move, OnCharacterStuckInGeometry, a failed resolve, or falling with |dz| < 1 cm for
- *   0.3 s). Automatic dumps at most one per 15 s and 10 a run; 20 dumps a run in all. */
+ *   0.3 s); auto-blocked: the same with every swept move blocked at t = 0 (no penetration needed) and auto-nofloor:
+ *   walking with no walkable floor in reach for 0.5 s within 2 cm (both src/dan_unstick_logic.h); and 1 s after an
+ *   event (the aftermath in the dump): event-stuck-call (OnCharacterStuckInGeometry), event-resolve-moved (a resolve
+ *   that moved Dan 1 cm or more), event-teleport (Dan moved 1 cm or more outside his movement component between two
+ *   ticks: J row), event-land-nofloor (a fall ended in walking with no walkable floor: W row), event-unstick (fix D:
+ *   U row). Automatic dumps at most one per 15 s and 10 a run; 20 dumps a run in all. A dump's events are those of
+ *   the ticks it has F rows for. */
 #define _GNU_SOURCE
 #include "runtime.h"
 #if GOW3_DEV_TOOLS
@@ -37,6 +43,7 @@
 #else
 #include <sys/stat.h>
 #endif
+#include "dan_unstick_logic.h"
 #include "runtime_dan_trace.h"
 #include "runtime_depen_min_move.h"
 
@@ -45,6 +52,8 @@ int gow3_fname_text(uint64_t fname, char *out, size_t size);
 
 enum { FRAMES = 8192, EVENTS = 131072, REJECTS = 256, MAX_DUMPS = 20, MAX_AUTO = 10, RESOLVE_DEPTH = 4, NAME_CACHE = 4096 };
 #define AUTO_GAP_NS 15000000000ull
+#define EVENT_DELAY_S 1.0 /* an event dump waits 1 s of game time so the aftermath is in it */
+#define EVENT_MOVED_CM 1.0f          /* a resolve or an outside move of at least this is an event */
 #define HELD_S 0.5f
 #define STILL_CM 2.0f
 #define FALL_FLAT_S 0.3f
@@ -63,14 +72,14 @@ enum {
     HIT_FLAGS = 0, HIT_TIME = 8, HIT_IMPACT_POINT = 0x1c, HIT_NORMAL = 0x28, HIT_IMPACT_NORMAL = 0x34,
     HIT_START = 0x40, HIT_END = 0x4c, HIT_DEPTH = 0x58, HIT_ACTOR = 0x68, HIT_COMPONENT = 0x70,
     FRAME_NODE = 0x10, FRAME_OBJECT = 0x18, FRAME_PREVIOUS = 0x70,
-    MODE_FALLING = 3
+    MODE_WALKING = 1, MODE_FALLING = 3
 };
 /* Branches of ResolvePenetrationImpl a resolve ended in. */
 enum { BRANCH_NONE, BRANCH_I, BRANCH_II, BRANCH_III, BRANCH_IV, BRANCH_IV_ZERO, BRANCHES };
 /* F row flags. */
 enum {
     F_TELEPORTED = 1, F_PAUSED = 2, F_IMPULSE_PENDING = 4, F_INVOLUNTARY = 8, F_HELD = 16, F_EVIDENCE = 32,
-    F_TRIGGER = 64
+    F_TRIGGER = 64, F_NO_FLOOR = 128, F_JUMPED = 256, F_LANDED_NO_FLOOR = 512, F_UNSTUCK = 1024
 };
 
 typedef struct { float x, y, z; } V3;
@@ -87,6 +96,10 @@ typedef struct {
     uint64_t floor_actor, floor_class;
     uint8_t mode, floor_flags, last_branch, evidence;
     Counts c;
+    /* the shared stuck decision (src/dan_unstick_logic.h, 2 cm): this tick's free / stuck moves, the window */
+    uint16_t moves_free, moves_stuck;
+    float window_time;
+    uint8_t window_state; /* 1 open, 2 stage 1 (stick held, every move blocked), 4 stage 2 (no floor), 8 evidence */
 } FrameRow;
 typedef struct {
     uint32_t tick;
@@ -108,7 +121,7 @@ typedef struct {
     FrameRow *frames;
     EventRow *events;
     /* the dump's metadata (set by the game thread before the hand-over) */
-    char reason[16];
+    char reason[24];
     unsigned dump;
     uint32_t trigger_tick;
     uint64_t trigger_ns;
@@ -144,6 +157,13 @@ static V3 window_loc;
 static uint64_t last_auto_ns;
 static unsigned auto_dumps, dumps_started, busy_skips;
 static int hotkey_request;
+static DusState decision;          /* the shared stuck decision with the trace's 2 cm */
+static uint8_t prev_mode, prev_no_floor;
+static V3 prev_loc;
+static int have_prev, events_on = 1;
+static char pending_reason[24];    /* an event dump waiting for its 1 s of aftermath */
+static double pending_due, game_s; /* game time (sum of Dan's dt) */
+static unsigned event_dumps, events_dropped;
 
 static Ring rings[2];
 static Ring *rec;
@@ -275,6 +295,14 @@ static void trigger(const char *reason) {
     pthread_mutex_unlock(&writer_lock);
 }
 
+/* An event that asks for a dump 1 s later (the aftermath in it), within the automatic dumps' limits; one at a time. */
+static unsigned tick_extra;
+static void event(const char *reason) {
+    if (!events_on || pending_reason[0]) return;
+    snprintf(pending_reason, sizeof(pending_reason), "%s", reason);
+    pending_due = game_s + EVENT_DELAY_S;
+}
+
 /* ---- the wrappers (System V, called by the game) ---- */
 typedef ABI void (*TickFn)(uintptr_t, float, uint64_t, uint64_t);
 typedef ABI uint32_t (*MoveFn)(uintptr_t, const float *, const void *, uint32_t, unsigned char *, uint32_t);
@@ -291,9 +319,20 @@ static void tick_begin(uintptr_t self, float dt) {
     acc.tick = tick_n;
     acc.ns = now_ns() - start_ns;
     acc.dt = dt;
+    if (dt > 0 && dt < 1.0f) game_s += dt;
     acc.loc0 = location(self);
     acc.vel0 = rdv(self + CMC_VELOCITY);
     resolve_depth = stepup_depth = slide_depth = 0;
+    /* Moved outside his movement component since his last tick (a teleport: Blueprint, respawn, fix D)? */
+    const float jump = have_prev ? dist3(acc.loc0, prev_loc) : 0.0f;
+    if (jump > 0.01f) {
+        EventRow *e = event_row('J');
+        put3(e->v, prev_loc);
+        put3(e->v + 3, acc.loc0);
+        e->v[6] = jump;
+        tick_extra |= F_JUMPED;
+        if (jump >= EVENT_MOVED_CM) event("event-teleport");
+    }
 }
 static void tick_end(uintptr_t self) {
     acc.loc1 = location(self);
@@ -350,24 +389,78 @@ static void tick_end(uintptr_t self) {
     acc.evidence = (uint8_t)(evidence | window_evidence << 4);
     acc.held = held_time;
     acc.still = window_open ? dist3(acc.loc1, window_loc) : -1.0f;
+    /* Walking with no walkable floor in reach (stage 2); the tick it begins after a fall: a W row and an event. */
+    const int no_floor = acc.mode == MODE_WALKING && (!(acc.floor_flags & 2) || !(acc.floor_dist <= DUS_FLOOR_FAR_CM));
+    if (no_floor) {
+        acc.flags |= F_NO_FLOOR;
+        if (!prev_no_floor && (prev_mode == MODE_FALLING || acc.c.iterations[1])) {
+            EventRow *e = event_row('W');
+            put3(e->v, acc.loc1);
+            put3(e->v + 3, acc.floor_normal);
+            e->v[6] = acc.floor_dist;
+            put3(e->v + 7, acc.vel0);
+            e->flags = acc.floor_flags;
+            e->name[0] = acc.floor_actor;
+            e->name[1] = acc.floor_class;
+            acc.flags |= F_LANDED_NO_FLOOR;
+            event("event-land-nofloor");
+        }
+    }
+    prev_no_floor = (uint8_t)no_floor;
+    /* The shared decision (src/dan_unstick_logic.h) with 2 cm: every move blocked for 0.5 s with the stick held (no
+     * penetration needed), or stage 2. */
+    acc.moves_free = (uint16_t)(decision.t_free < UINT16_MAX ? decision.t_free : UINT16_MAX);
+    acc.moves_stuck = (uint16_t)(decision.t_stuck < UINT16_MAX ? decision.t_stuck : UINT16_MAX);
+    const DusTick dt_row = {acc.dt, acc.mode, held, (acc.flags & F_PAUSED) != 0, {acc.loc1.x, acc.loc1.y, acc.loc1.z},
+                            (acc.floor_flags & 2) != 0, acc.floor_dist};
+    const int decided = dus_tick(&decision, &dt_row);
+    acc.window_time = decision.open ? decision.time : -1.0f;
+    acc.window_state = (uint8_t)((decision.open ? 1 : 0) | (decision.open && decision.a_all ? 2 : 0) |
+                                 (decision.open && decision.b_all ? 4 : 0) |
+                                 (decision.startpen || decision.outward ? 8 : 0));
+    if (decided) dus_fired(&decision);
+    acc.flags |= tick_extra;
+    tick_extra = 0;
+    const int auto_ok = limits_off || (auto_dumps < MAX_AUTO && dumps_started < MAX_DUMPS &&
+                                       (!last_auto_ns || acc.ns - last_auto_ns >= AUTO_GAP_NS));
     const char *reason = NULL;
     if (__atomic_exchange_n(&hotkey_request, 0, __ATOMIC_ACQ_REL) && (limits_off || dumps_started < MAX_DUMPS))
         reason = "hotkey";
-    else if (window_open && held_time >= HELD_S && window_evidence &&
-             (limits_off || (auto_dumps < MAX_AUTO && dumps_started < MAX_DUMPS &&
-                             (!last_auto_ns || acc.ns - last_auto_ns >= AUTO_GAP_NS)))) {
+    else if (window_open && held_time >= HELD_S && window_evidence && auto_ok) {
         reason = "auto-stuck";
-        ++auto_dumps;
-        last_auto_ns = acc.ns;
         window_open = 0;
         held_time = 0;
+    } else if ((decided & DUS_ALL_BLOCKED) && auto_ok) {
+        reason = "auto-blocked";
+    } else if ((decided & DUS_NOFLOOR) && auto_ok) {
+        reason = "auto-nofloor";
+    } else if (pending_reason[0] && game_s >= pending_due) {
+        if (auto_ok) {
+            reason = pending_reason;
+            ++event_dumps;
+        } else {
+            ++events_dropped;
+            pending_reason[0] = 0;
+        }
+    }
+    if (reason && strcmp(reason, "hotkey")) {
+        ++auto_dumps;
+        last_auto_ns = acc.ns;
     }
     if (reason) acc.flags |= F_TRIGGER;
     rec->frames[rec->frames_n++ % FRAMES] = acc;
     memset(&acc.c, 0, sizeof(acc.c));
     acc.last_branch = 0;
     in_tick = 0;
-    if (reason) trigger(reason);
+    prev_loc = acc.loc1;
+    prev_mode = acc.mode;
+    have_prev = 1;
+    if (reason) {
+        char copy[24];
+        snprintf(copy, sizeof(copy), "%s", reason);
+        if (strcmp(copy, "hotkey")) pending_reason[0] = 0; /* an automatic dump covers a waiting event */
+        trigger(copy);
+    }
 }
 
 static ABI void w_tick(uintptr_t self, float dt, uint64_t a, uint64_t b) {
@@ -387,6 +480,9 @@ static ABI void w_tick(uintptr_t self, float dt, uint64_t a, uint64_t b) {
         ++dan_changes;
         window_open = fall_track = 0;
         floor_weak = ~0ull;
+        dus_init(&decision, 2.0f, 0.0f);
+        have_prev = 0;
+        prev_mode = prev_no_floor = 0;
     }
     last_dan_ns = now;
     trace_thread = 1;
@@ -427,6 +523,19 @@ static ABI uint32_t w_move(uintptr_t self, const float *delta, const void *rotat
     bump(&acc.c.moves);
     if (hf & 2) bump(&acc.c.start_pen);
     if (hf & 1) bump(&acc.c.blocked);
+    DusMove m;
+    memset(&m, 0, sizeof(m));
+    memcpy(&m.delta, delta, sizeof(m.delta));
+    m.moved = dist3(after, before);
+    m.sweep = (sweep & 0xff) != 0;
+    if (hit) {
+        m.has_hit = 1;
+        m.blocking = hf & 1;
+        m.start_pen = (hf & 2) != 0;
+        m.time = e->v[9];
+        m.normal = (DusVec){e->v[10], e->v[11], e->v[12]};
+    }
+    dus_note_move(&decision, &m);
     return result;
 }
 
@@ -474,6 +583,7 @@ static ABI uint32_t w_resolve(uintptr_t self, const float *adjustment, const uns
     if (result & 0xff) bump(&acc.c.resolved);
     bump(&acc.c.branch[r.branch < BRANCHES ? r.branch : 0]);
     acc.last_branch = r.branch;
+    if (dist3(before, after) >= EVENT_MOVED_CM) event("event-resolve-moved");
     return result;
 }
 
@@ -535,6 +645,7 @@ static ABI void w_stuck(uintptr_t self, const unsigned char *hit) {
         hit_names(hit, e->name);
     }
     bump(&acc.c.stuck);
+    event("event-stuck-call");
 }
 
 static inline void phys(unsigned slot, unsigned mode, uintptr_t self, float dt, uint32_t iterations) {
@@ -607,6 +718,24 @@ void runtime_dan_trace_fallback(uintptr_t component, const float raw[3], const f
         if (out_len > acc.c.adjusted_max) acc.c.adjusted_max = out_len;
     }
 }
+
+/* Fix D moved Dan (src/runtime_dan_unstick.c, on the game thread right after his tick): a U row, an event dump. */
+void runtime_dan_trace_unstick(int stage, const float from[3], const float to[3], int method, int kind, unsigned tested,
+                               unsigned occupied) {
+    if (!__atomic_load_n(&active, __ATOMIC_ACQUIRE) || !trace_thread) return;
+    EventRow *e = event_row('U');
+    memcpy(e->v, from, 3 * sizeof(float));
+    memcpy(e->v + 3, to, 3 * sizeof(float));
+    e->v[6] = dist3((V3){from[0], from[1], from[2]}, (V3){to[0], to[1], to[2]});
+    e->v[7] = (float)tested;
+    e->v[8] = (float)occupied;
+    e->branch = (uint8_t)stage;
+    e->flags = (uint8_t)method;
+    e->nest = (uint8_t)(kind + 1);
+    tick_extra |= F_UNSTUCK;
+    event("event-unstick");
+}
+void runtime_dan_trace_test_events(int on) { events_on = on; }
 
 /* ---- the writer thread ---- */
 typedef struct { uint64_t fname; char text[64]; } NameSlot;
@@ -681,12 +810,23 @@ static void write_frame(FILE *f, const FrameRow *r) {
     put_float(f, c->adjusted_max);
     put_float(f, r->held);
     put_float(f, r->still);
-    fprintf(f, ",%u\n", r->evidence);
+    fprintf(f, ",%u,%u,%u", r->evidence, r->moves_free, r->moves_stuck);
+    put_float(f, r->window_time);
+    fprintf(f, ",%u\n", r->window_state);
 }
 static void write_ring(Ring *ring) {
     const uint64_t nf = ring->frames_n < FRAMES ? ring->frames_n : FRAMES;
-    const uint64_t ne = ring->events_n < EVENTS ? ring->events_n : EVENTS;
-    const uint64_t f0 = ring->frames_n - nf, e0 = ring->events_n - ne;
+    uint64_t ne = ring->events_n < EVENTS ? ring->events_n : EVENTS;
+    const uint64_t f0 = ring->frames_n - nf;
+    uint64_t e0 = ring->events_n - ne, ne_all = ne;
+    /* The event ring holds more ticks than the frame ring when Dan is idle: only events of ticks with F rows. */
+    if (nf) {
+        const uint32_t first_tick = ring->frames[f0 % FRAMES].tick;
+        uint64_t older = 0;
+        while (older < ne && ring->events[(e0 + older) % EVENTS].tick < first_tick) ++older;
+        e0 += older;
+        ne -= older;
+    }
     char stamp[32];
     const time_t now = time(NULL);
     struct tm local;
@@ -706,17 +846,21 @@ static void write_ring(Ring *ring) {
         return;
     }
     setvbuf(f, NULL, _IOFBF, 1 << 20);
-    fprintf(f, "# dan-trace v1 build=%s reason=%s tick=%u dump=%u frames=%" PRIu64 " events=%" PRIu64
-               " fix_b_calls=%" PRIu64 " fix_b_lengthened=%" PRIu64 " busy_skips=%u dan_changes=%u\n",
-            build_name, ring->reason, ring->trigger_tick, ring->dump, nf, ne, runtime_depen_min_move_calls(),
-            runtime_depen_min_move_adjusted(), busy_skips, dan_changes);
+    fprintf(f, "# dan-trace v2 build=%s reason=%s tick=%u dump=%u frames=%" PRIu64 " events=%" PRIu64
+               " events_older_dropped=%" PRIu64 " fix_b_calls=%" PRIu64 " fix_b_lengthened=%" PRIu64
+               " busy_skips=%u dan_changes=%u event_dumps=%u events_dropped=%u\n",
+            build_name, ring->reason, ring->trigger_tick, ring->dump, nf, ne, ne_all - ne,
+            runtime_depen_min_move_calls(), runtime_depen_min_move_adjusted(), busy_skips, dan_changes, event_dumps,
+            events_dropped);
     fputs("# F,tick,ns,dt,mode,x0,y0,z0,x1,y1,z1,yaw,vx0,vy0,vz0,vx1,vy1,vz1,ax,ay,az,sx,sy,sz,px,py,pz,duration,"
           "flags,floor_flags,floor_dist,fnx,fny,fnz,floor_actor,floor_class,moves,start_pen,blocked,resolves,"
           "resolved,b_none,b_i,b_ii,b_iii,b_iv,b_iv_zero,last_branch,stepups,stepups_ok,stuck,slides,impulses,"
-          "walk_it,fall_it,fly_it,fallbacks,lengthened,lengthened_max,held,still,evidence\n", f);
+          "walk_it,fall_it,fly_it,fallbacks,lengthened,lengthened_max,held,still,evidence,moves_free,moves_stuck,"
+          "window_time,window_state\n", f);
     fputs("# <type>,tick,nest,branch,flags,v0..v14,name0,name1,name2 (research/tools/dan_trace.py names the v "
           "columns per type: M move, R resolve, P penetration adjustment, S step-up, K stuck, L slide, "
-          "I SetInvoluntaryMove, B fallback (iv))\n", f);
+          "I SetInvoluntaryMove, B fallback (iv), W landed with no walkable floor, J moved outside the movement "
+          "component, U fix D unstick)\n", f);
     uint64_t ei = 0;
     for (uint64_t i = 0; i < nf; ++i) {
         const FrameRow *r = &ring->frames[(f0 + i) % FRAMES];
@@ -798,6 +942,7 @@ int runtime_dan_trace_start(const char *user_dir, const char *build, DanWeakGet 
     if (dir) snprintf(dump_dir, sizeof(dump_dir), "%s", dir);
     else snprintf(dump_dir, sizeof(dump_dir), "%s/logs/dan-trace", user_dir ? user_dir : "user");
     start_ns = now_ns();
+    dus_init(&decision, 2.0f, 0.0f);
     pthread_t writer;
     if (pthread_create(&writer, NULL, writer_main, NULL)) return 0;
     pthread_detach(writer);
@@ -812,6 +957,13 @@ uintptr_t runtime_dan_trace_wrap(unsigned slot, uintptr_t function) {
     if (slot >= DAN_SLOTS || !function) return 0;
     original[slot] = function;
     return wrappers[slot];
+}
+uintptr_t runtime_dan_trace_wrapper(unsigned slot) {
+    static const uintptr_t wrappers[DAN_SLOTS] = {
+        (uintptr_t)w_tick, (uintptr_t)w_move, (uintptr_t)w_penadj, (uintptr_t)w_resolve, (uintptr_t)w_slide,
+        (uintptr_t)w_stepup, (uintptr_t)w_stuck, (uintptr_t)w_walk, (uintptr_t)w_fall, (uintptr_t)w_fly
+    };
+    return slot < DAN_SLOTS && __atomic_load_n(&active, __ATOMIC_ACQUIRE) ? wrappers[slot] : 0;
 }
 DanExec runtime_dan_trace_wrap_native(DanExec function) {
     if (!function) return NULL;

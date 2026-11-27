@@ -27,6 +27,8 @@
 #include "dan_trace_hook.h"
 #include "runtime_dan_trace.h"
 #endif
+#include "dan_unstick_hook.h"
+#include "runtime_dan_unstick.h"
 #include "gpu/gow3gpu.h"
 #if !defined(__x86_64__) || !defined(__GNUC__)
 #error This prototype requires x86-64 GCC or Clang (including MinGW).
@@ -1513,6 +1515,60 @@ static void install_dan_trace(Segment *segments, uint64_t count, uint64_t size, 
            (double)runtime_dan_trace_bytes() / (1024.0 * 1024.0), runtime_dan_trace_dir());
 }
 #endif
+/* MediEvil Dan unstick safety net (fix D; src/dan_unstick_hook.h, src/runtime_dan_unstick.c, card ue4/dan-unstick):
+ * GOW3_DAN_UNSTICK, read once here. Unset / 0: nothing installed. 1: UOBCharacterMovementComponent vtable slots
+ * +0x320 / +0x470 point at fix D's wrappers (data writes only). Release and dev builds. After install_dan_trace: the
+ * slots may hold the trace's wrappers, which fix D then calls (game -> fix D -> trace -> the game's function). */
+static void install_dan_unstick(Segment *segments, uint64_t count, uint64_t size) {
+    const char *env = getenv("GOW3_DAN_UNSTICK");
+    if (!env || env[0] != '1' || env[1]) {
+        if (env && env[0] && strcmp(env, "0"))
+            printf("Dan unstick (fix D): off, nothing patched (GOW3_DAN_UNSTICK=%s: 0 or 1)\n", env);
+        else
+            printf("Dan unstick (fix D): off (GOW3_DAN_UNSTICK %s; nothing patched)\n", env && env[0] ? "=0" : "unset");
+        return;
+    }
+    uint64_t accept_tick = 0, accept_move = 0;
+#if GOW3_DEV_TOOLS
+    accept_tick = runtime_dan_trace_wrapper(DAN_SLOT_TICK);
+    accept_move = runtime_dan_trace_wrapper(DAN_SLOT_MOVE);
+#endif
+    int reasons[MEDIEVIL_DUS_BUILDS];
+    const MedievilDusSites *s = medievil_dus_find(image, size, (uintptr_t)image, accept_tick, accept_move, reasons);
+    if (!s) {
+        char why[320] = "";
+        for (unsigned b = 0; b < MEDIEVIL_DUS_BUILDS; ++b)
+            snprintf(why + strlen(why), sizeof(why) - strlen(why), "%s%s: %s", b ? "; " : "",
+                     medievil_dus_builds[b].build, medievil_dus_reasons[reasons[b]]);
+        printf("Dan unstick (fix D): unavailable, nothing patched (not an analysed MediEvil eboot: %s)\n", why);
+        return;
+    }
+    if (!mapped(segments, count, s->vtable, MEDIEVIL_DUS_SLOT_SET_MODE + 8)) {
+        printf("Dan unstick (fix D): unavailable, nothing patched (vtable not in a loaded segment)\n");
+        return;
+    }
+    const DanUnstickGame game = {s->build, (uintptr_t)(image + s->move_component)};
+    if (!runtime_dan_unstick_start(&game)) {
+        printf("Dan unstick (fix D): unavailable, nothing patched (start failed)\n");
+        return;
+    }
+    static const unsigned slots[DUS_WRAPS] = {MEDIEVIL_DUS_SLOT_TICK, MEDIEVIL_DUS_SLOT_MOVE};
+    for (unsigned i = 0; i < DUS_WRAPS; ++i) {
+        uint64_t current;
+        memcpy(&current, image + s->vtable + slots[i], 8);
+        const uintptr_t wrapper = runtime_dan_unstick_wrap(i, (uintptr_t)current);
+        memcpy(image + s->vtable + slots[i], &wrapper, 8);
+    }
+    printf("Dan unstick (fix D): on (GOW3_DAN_UNSTICK=1; game build %s; UOBCharacterMovementComponent vtable 0x%x slots "
+           "+0x320 TickComponent and +0x470 MoveUpdatedComponentImpl wrapped%s; fires after 0.5 s with Dan within 1 cm: "
+           "walking with the stick held and every move blocked at t = 0 (with a start-penetrating move or a move "
+           "blocked while pointing out of its surface), or walking with no walkable floor in reach; at most once a "
+           "second; free spots tested with UMovementComponent::OverlapTest 0x%x (his capsule + 1 cm), Dan moved with "
+           "UPrimitiveComponent::MoveComponentImpl 0x%x (no sweep, TeleportPhysics), falling set with "
+           "SetMovementMode 0x%x)\n",
+           s->build, s->vtable, accept_tick ? ", in front of the Dan trace" : "", s->overlap_test, s->move_component,
+           s->set_mode);
+}
 /* G3PATCH2 (patches.py): the patches' image base, then byte writes at image offsets, applied
  * after relocation. A write may replace a whole base-relative pointer slot (60/90 FPS++ swap
  * function pointers): the patch holds the address at the patches' base, rebased here. */
@@ -1891,6 +1947,7 @@ int main(int argc, char **argv) {
 #if GOW3_DEV_TOOLS
     if (gpu_enabled) install_dan_trace(segments, ns, size, user_dir ? user_dir : "user");
 #endif
+    if (gpu_enabled) install_dan_unstick(segments, ns, size); /* after the Dan trace: it may wrap the trace's slots */
 #ifdef _WIN32
     printf("Guest TCB loads redirected to the TEB TLS slot: %" PRIu64 "\n", patch_tcb_loads(segments, ns));
 #endif

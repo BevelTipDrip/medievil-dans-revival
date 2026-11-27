@@ -194,7 +194,8 @@ static unsigned original_calls[DAN_SLOTS + 1];
 
 /* Simulated state of the wedge: the hit Dan starts each move in (start penetrating the wall), the stick. */
 static unsigned char wedge_hit[0x88];
-static int stuck_mode = 1;      /* 1: every move start-penetrates and every resolve fails */
+static int stuck_mode = 1;      /* 1: every move start-penetrates and every resolve fails; 2: blocked at t = 0 */
+static int walk_idle;           /* PhysWalking makes no move (Dan standing still) */
 static float dt_now = 1.0f / 237.0f;
 static void make_hit(unsigned char *hit, int start_pen, int32_t actor, int32_t component) {
     memset(hit, 0, 0x88);
@@ -218,6 +219,14 @@ static TABI uint32_t o_move(uintptr_t self, const float *delta, const void *rot,
     (void)rot; (void)teleport;
     ++original_calls[DAN_SLOT_MOVE];
     Obj *cap = (Obj *)(uintptr_t)*(uint64_t *)((unsigned char *)self + 0xf0);
+    if (stuck_mode == 2) {
+        if (hit) {
+            make_hit(hit, 0, 3, 2);
+            const float zero = 0.0f;
+            memcpy(hit + 8, &zero, 4); /* blocked at t = 0, not penetrating */
+        }
+        return 1;
+    }
     if (stuck_mode) {
         if (hit) make_hit(hit, 1, 1, 2);
         return 0;
@@ -272,6 +281,7 @@ static TABI void o_stuck(uintptr_t self, const unsigned char *hit) {
 static TABI void o_walk(uintptr_t self, float dt, uint32_t it) {
     (void)dt; (void)it;
     ++original_calls[DAN_SLOT_WALK];
+    if (walk_idle) return;
     /* MoveAlongFloor's shape: SafeMove (start penetrating) -> ResolvePenetration -> SlideAlongSurface -> stuck. */
     const float delta[3] = {812.0f * dt_now, 0, 0}, rot[4] = {0, 0, 0, 1};
     unsigned char hit[0x88];
@@ -334,6 +344,7 @@ static void trace_tests(const char *dir) {
     CHECK(!runtime_dan_trace_active() && !runtime_dan_trace_hotkey());
     CHECK(runtime_dan_trace_start("unused", "01.02", weak_get, dir));
     CHECK(runtime_dan_trace_active());
+    runtime_dan_trace_test_events(0); /* the event dumps are tested at the end (new_trigger_tests) */
     static const uintptr_t originals[DAN_SLOTS] = {
         (uintptr_t)o_tick, (uintptr_t)o_move, (uintptr_t)o_penadj, (uintptr_t)o_resolve, (uintptr_t)o_slide,
         (uintptr_t)o_stepup, (uintptr_t)o_stuck, (uintptr_t)o_walk, (uintptr_t)o_fall, (uintptr_t)o_fly
@@ -341,7 +352,9 @@ static void trace_tests(const char *dir) {
     for (unsigned i = 0; i < DAN_SLOTS; ++i) {
         wrapped[i] = runtime_dan_trace_wrap(i, originals[i]);
         CHECK(wrapped[i] && wrapped[i] != originals[i]);
+        CHECK(runtime_dan_trace_wrapper(i) == wrapped[i]);
     }
+    CHECK(runtime_dan_trace_wrapper(DAN_SLOTS) == 0);
     CHECK(runtime_dan_trace_wrap(DAN_SLOTS, originals[0]) == 0);
     wrapped_native = runtime_dan_trace_wrap_native(o_native);
     CHECK(wrapped_native != NULL);
@@ -391,7 +404,7 @@ static void trace_tests(const char *dir) {
     char first[4096];
     snprintf(first, sizeof(first), "%s", runtime_dan_trace_last_file());
     CHECK(strstr(first, "-1.csv") != NULL);
-    CHECK(file_has(first, "# dan-trace v1 build=01.02 reason=auto-stuck"));
+    CHECK(file_has(first, "# dan-trace v2 build=01.02 reason=auto-stuck"));
     const unsigned f_rows = count_lines(first, 'F');
     CHECK(f_rows == ticks);                      /* Dan's ticks only */
     CHECK(count_lines(first, 'R') == ticks);     /* one resolve a tick */
@@ -481,6 +494,103 @@ static void trace_tests(const char *dir) {
            "%.2f ns; Dan's tick recorded (F row + M row) %.2f ns\n", direct, through, npc_tick, dan_tick);
 }
 
+/* The triggers added 2026-11-26 (study 9): every move blocked at t = 0 with no penetration (auto-blocked), walking
+ * with no walkable floor (auto-nofloor), event dumps 1 s after a stuck call / an outside move / a landing with no
+ * floor / a fix D unstick, the W / J / U rows, and a dump's events limited to its F rows' ticks. */
+static unsigned dumps_now(void) {
+    runtime_dan_trace_wait_idle();
+    return runtime_dan_trace_dumps();
+}
+static unsigned tick_until_dump(unsigned limit) {
+    const unsigned before = dumps_now();
+    for (unsigned i = 1; i <= limit; ++i) {
+        tick(&dan);
+        if (dumps_now() != before) return i;
+    }
+    return 0;
+}
+static void new_trigger_tests(void) {
+    runtime_dan_trace_test_limits(1);
+    runtime_dan_trace_test_events(0);
+    walk_idle = 0;
+    dan.b[0x1a8] = 1; /* walking */
+    dan.b[0x318] = 0x1b; /* walkable floor 2 cm below */
+    const float near_cm = 2.1f, far_cm = 102.4f;
+    memcpy(dan.b + 0x31c, &near_cm, 4);
+    putv(&dan, 0x264, 5120.0f, 0, 0);
+    putv(&dan, 0x104, 812.0f, 0, 0);
+    /* Every move blocked at t = 0, no penetration, the stick held: auto-blocked after 0.5 s. */
+    stuck_mode = 2;
+    unsigned n = tick_until_dump(400);
+    CHECK(n >= 118 && n <= 122);
+    CHECK(file_has(runtime_dan_trace_last_file(), "reason=auto-blocked"));
+    CHECK(file_has(runtime_dan_trace_last_file(), "# dan-trace v2 build=01.02"));
+    /* Walking with no walkable floor, the stick released: auto-nofloor. */
+    putv(&dan, 0x264, 0, 0, 0);
+    dan.b[0x318] = 0x81;
+    memcpy(dan.b + 0x31c, &far_cm, 4);
+    n = tick_until_dump(400);
+    CHECK(n >= 118 && n <= 122);
+    CHECK(file_has(runtime_dan_trace_last_file(), "reason=auto-nofloor"));
+    /* A fall that ends walking with no walkable floor: a W row; with events on, a dump 1 s later. */
+    runtime_dan_trace_test_events(1);
+    stuck_mode = 0;
+    dan.b[0x318] = 0x1b;
+    memcpy(dan.b + 0x31c, &near_cm, 4);
+    for (unsigned i = 0; i < 5; ++i) tick(&dan);
+    dan.b[0x1a8] = 3; /* falling */
+    tick(&dan);
+    dan.b[0x1a8] = 1;
+    dan.b[0x318] = 0x81;
+    memcpy(dan.b + 0x31c, &far_cm, 4);
+    putv(&dan, 0x264, 5120.0f, 0, 0); /* the stick held and moving: no auto dump meanwhile */
+    n = tick_until_dump(400);
+    CHECK(n >= 235 && n <= 240);
+    CHECK(file_has(runtime_dan_trace_last_file(), "reason=event-land-nofloor"));
+    CHECK(count_lines(runtime_dan_trace_last_file(), 'W') == 1);
+    /* A stuck call: event-stuck-call 1 s later. */
+    dan.b[0x318] = 0x1b;
+    memcpy(dan.b + 0x31c, &near_cm, 4);
+    stuck_mode = 1;
+    tick(&dan);
+    stuck_mode = 0;
+    n = tick_until_dump(400);
+    CHECK(n >= 234 && n <= 240);
+    CHECK(file_has(runtime_dan_trace_last_file(), "reason=event-stuck-call"));
+    /* Moved 50 cm between two ticks (a teleport): a J row and event-teleport. */
+    float loc[3];
+    memcpy(loc, capsule.b + 0x190, 12);
+    loc[1] += 50.0f;
+    memcpy(capsule.b + 0x190, loc, 12);
+    n = tick_until_dump(400);
+    CHECK(n >= 235 && n <= 240);
+    CHECK(file_has(runtime_dan_trace_last_file(), "reason=event-teleport"));
+    CHECK(count_lines(runtime_dan_trace_last_file(), 'J') == 1);
+    /* Fix D's report: a U row and event-unstick. */
+    const float from[3] = {1, 2, 3}, to[3] = {1, 4, 5};
+    runtime_dan_trace_unstick(1, from, to, 1, 0, 3, 2);
+    n = tick_until_dump(400);
+    CHECK(n >= 235 && n <= 240);
+    CHECK(file_has(runtime_dan_trace_last_file(), "reason=event-unstick"));
+    CHECK(count_lines(runtime_dan_trace_last_file(), 'U') == 1);
+    CHECK(file_has(runtime_dan_trace_last_file(), "U,"));
+    /* Events older than the dump's first F row are left out: events, then more idle ticks than the frame ring. */
+    runtime_dan_trace_test_events(0);
+    for (unsigned i = 0; i < 50; ++i) tick(&dan);
+    walk_idle = 1;
+    putv(&dan, 0x264, 0, 0, 0);
+    for (unsigned i = 0; i < 8300; ++i) tick(&dan);
+    CHECK(runtime_dan_trace_hotkey());
+    tick(&dan);
+    runtime_dan_trace_wait_idle();
+    const char *last = runtime_dan_trace_last_file();
+    CHECK(count_lines(last, 'F') == 8192 && count_lines(last, 'M') == 0);
+    CHECK(file_has(last, " events=0 events_older_dropped="));
+    CHECK(!file_has(last, "events_older_dropped=0 "));
+    walk_idle = 0;
+    runtime_dan_trace_test_limits(0);
+}
+
 int main(int argc, char **argv) {
     int keep = 0;
     const char *images = NULL;
@@ -497,6 +607,7 @@ int main(int argc, char **argv) {
     snprintf(command, sizeof(command), "rmdir /s /q \"%s\" 2>nul", dir);
     system(command);
     trace_tests(dir);
+    new_trigger_tests();
     if (!keep) system(command);
     else printf("dumps kept in %s\n", dir);
     if (failures) {

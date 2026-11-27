@@ -29,6 +29,14 @@ int runtime_dan_trace_hotkey(void);
  * whether fix B is on. Recorded for Dan's component only. */
 void runtime_dan_trace_fallback(uintptr_t component, const float raw[3], const float constrained[3],
                                 const float out[3], float speed, float minimum, unsigned flags, int adjust);
+/* Fix D (src/runtime_dan_unstick.c) acted on Dan: stage 1 / 2, from, to, method (0 no free spot, 1 moved, 2 set
+ * falling, 3 move failed), the spot's kind (DUS_SPOT_*, -1 none), candidates tested, occupied. A U row and an event. */
+void runtime_dan_trace_unstick(int stage, const float from[3], const float to[3], int method, int kind, unsigned tested,
+                               unsigned occupied);
+/* The trace's wrapper of slot DAN_SLOT_* once started (fix D accepts it in the vtable), else 0. */
+uintptr_t runtime_dan_trace_wrapper(unsigned slot);
+/* Tests: event dumps on / off (on by default). */
+void runtime_dan_trace_test_events(int on);
 /* Tests and the start-up line. */
 void runtime_dan_trace_wait_idle(void);
 const char *runtime_dan_trace_dir(void);

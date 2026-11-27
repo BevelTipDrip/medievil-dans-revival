@@ -376,6 +376,13 @@ if (WIN32)
     set_target_properties(depen-min-move-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
     target_compile_options(depen-min-move-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
     target_include_directories(depen-min-move-test PRIVATE .. ../src)
+    # gow3: GOW3_DAN_UNSTICK (card ue4/dan-unstick; fix D, a game patch, both builds): site table, the stuck decision
+    # on synthetic histories, the free-spot search, the wrappers on simulated components:
+    # ninja -C out/gpu dan-unstick-test (and out/gpu-release).
+    add_executable(dan-unstick-test EXCLUDE_FROM_ALL ../tests/test_dan_unstick.c ../src/runtime_dan_unstick.c)
+    set_target_properties(dan-unstick-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
+    target_compile_options(dan-unstick-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+    target_include_directories(dan-unstick-test PRIVATE .. ../src)
     if (GOW3_DEV_TOOLS)
         # gow3: GOW3_DAN_TRACE (card tooling/dan-trace; a dev-build tool): site table, the wrappers on simulated
         # components, the dumps and their CSV, the cost per call: ninja -C out/gpu dan-trace-test.
