@@ -108,9 +108,12 @@ def pak_names(game):
     return names
 
 
-def read_file(game, name):
-    """A file of the game's own paks (stored or zlib-compressed)."""
+def read_file(game, name, pak_name=None):
+    """A file of the game's own paks (stored or zlib-compressed); `pak_name`: only that pak (a name can be in two:
+    01.02's pakchunk1 still holds the 01.00 Grain Grinder, pakchunk5 the live one)."""
     for pak in sorted(paks_dir(game).glob('pakchunk*-ps4.pak')):
+        if pak_name and pak.name != pak_name:
+            continue
         entries = read_index(pak)
         if name in entries:
             offset, size, compression, blocks = entries[name]
@@ -367,6 +370,57 @@ HIT_FX_ONCE_EDITS = [
 ]
 
 
+# Grain Grinder pull at the 60 FPS rate (G1-G3, research/docs/study-grain-grinder-pushables-fix.md; GOW3_GRINDER_FIX=1,
+# off by default). BP_GrainGrinder.Update pulled Dan with a fixed impulse every tick (no DeltaTime): above ~79 FPS he
+# could not walk out (the user). The edit makes the impulse force x Multiplier x DeltaTime x 60 (the 01.02 PS4's
+# unlocked 60 FPS; the user passed it at 60, failed at 144), keeping the cannons' boost: G1 rewrites the multiplier
+# block in the room of a dead first statement, G2 / G3 make the inner / outer force multiplies read it. Same 0x22e
+# bytes on disk and 0x38e in memory, 88 object references. 01.02 only, and only pakchunk5's copy (the live one;
+# pakchunk1 holds the old 01.00 grinder); its pak mounts at OVERBITE/Content, so the override names carry the prefix
+# and ship pakchunk5's .uasset unchanged next to the edited .uexp. 01.00's Update has no DeltaTime: no Blueprint fix.
+GRINDER_PAK = 'pakchunk5-ps4.pak'
+GRINDER = 'Maps/Level_05_SF/BP/BP_GrainGrinder'
+GRINDER_EDITS = [
+    (bytes.fromhex('0fc500000000c500000023' + '00' * 12 +
+                   '0f6000000000600000001e00000040'
+                   '0f5c000000005c00000068a5ffffff0018000000006000000016'
+                   '0f5f000000005f00000068a2ffffff0158000000005c00000016'
+                   '0f5b000000005b00000068a6ffffff005f0000001e0000003f1e0000a03f16'
+                   '0f580000000158000000005b000000'),
+     bytes.fromhex('0f6000000000600000001e00000040'
+                   '0f5c000000005c00000068a5ffffff0018000000' '1e00000040' '16'
+                   '0f5f000000005f00000068a2ffffff0158000000005c00000016'
+                   '0f580000000158000000' '68a6ffffff005f0000001e0000003f1e0000a03f16'
+                   '0f6000000000600000' '0068a5ffffff0158000000' '68a5ffffff0018000000' '1e' '00007042' '16' '16'
+                   '0b'), 1),
+    (bytes.fromhex('0f5e000000005e00000068a5ffffff0157000000015800000016'),
+     bytes.fromhex('0f5e000000005e00000068a5ffffff0157000000006000000016'), 1),
+    (bytes.fromhex('0f5d000000005d00000068a5ffffff0159000000015800000016'),
+     bytes.fromhex('0f5d000000005d00000068a5ffffff0159000000006000000016'), 1),
+]
+
+
+def grinder_files(game):
+    """{override name: data} of the Grain Grinder fix (raises ValueError / FileNotFoundError if not this build)."""
+    uexp = apply_edits(GRINDER, read_file(game, GRINDER + '.uexp', GRINDER_PAK), GRINDER_EDITS)
+    return {f'OVERBITE/Content/{GRINDER}.uexp': uexp,
+            f'OVERBITE/Content/{GRINDER}.uasset': read_file(game, GRINDER + '.uasset', GRINDER_PAK)}
+
+
+# Pushable objects at the 30 FPS speed (P1 + P2, the same study; GOW3_PUSHABLE_FIX=1, off by default): the spline
+# pushables' UpdateMovement scaled acceleration and friction by the frame time in a way that made pushing slower at
+# high frame rates (full stick 300 cm/s at 30 FPS, 83 at 237). Both GetWorldDeltaSeconds results become 1/30 (the
+# move itself keeps the real frame time): every stick position pushes at the 30 FPS speed at any frame rate. Same file
+# in 01.00 and 01.02 (pakchunk0); same size on disk and in memory (0xc55), 313 object references.
+PUSHABLE = 'OVERBITE/Content/Blueprints/InteractiveProps/PushableObjects/BP_SplinePushableObjectComponent.uexp'
+PUSHABLE_EDITS = [
+    (bytes.fromhex('0f8d000000008d000000192070ffffff0b0000008d0000001c99ffffff1716'),
+     bytes.fromhex('0f8d000000008d0000001e8988083d0f8f000000008f000000008d0000000b'), 1),
+    (bytes.fromhex('0f8a000000008a000000192070ffffff0b0000008a0000001c99ffffff1716'),
+     bytes.fromhex('0f8a000000008a0000001e8988083d0f8e000000008e000000008a0000000b'), 1),
+]
+
+
 # Voice language (medievil.ini ue4_voice): the game takes its spoken language from its text
 # language (GetWWiseLanguageFromLanguageID: LanguageIDToWWiseLanguageMap, else 'English(US)').
 # Both versions ship 15 voice languages. With a voice language chosen, that function skips the map
@@ -494,7 +548,8 @@ def hdr_ui_level(nits):
 
 def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_menu=False,
           infinite_ammo=False, hzb=False, effects='75', aa='taa', voice='', graphics=None, glyphs='',
-          controls=('', ''), pc_settings=False, hdr_ui_nits='100', hit_fx_once=False):
+          controls=('', ''), pc_settings=False, hdr_ui_nits='100', hit_fx_once=False, grinder_fix=False,
+          pushable_fix=False):
     """Writes or removes the override pak. Returns a short description of the active state.
     `glyphs`: the button prompt style (medievil.ini button_prompts, ue4_glyphs.STYLES); `controls`: the
     launcher's (GOW3_KEY_MAP, GOW3_PAD_MAP), so the prompts show the mapped key or pad button.
@@ -587,7 +642,7 @@ def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_
     if glyphs not in ue4_glyphs.STYLES or glyphs == 'playstation':
         glyphs = ''
     if (not values and not engine and not debug_menu and not infinite_ammo and not voice and not glyphs
-            and not pc_settings and not hit_fx_once):
+            and not pc_settings and not hit_fx_once and not grinder_fix and not pushable_fix):
         pak.unlink(missing_ok=True)
         return '1920x1080 output, render scale 100%, console quality, 60 FPS'
     files = {CONFIG: set_values(read_file(game, CONFIG), values, engine)}
@@ -614,6 +669,18 @@ def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_
         except (ValueError, FileNotFoundError) as error:
             print(f'Hit effects once per contact: not available for this game build ({error})', flush=True)
             hit_fx_once = False
+    if grinder_fix:
+        try:
+            files.update(grinder_files(game))
+        except (ValueError, FileNotFoundError) as error:
+            print(f'Grain Grinder fix: not available for this game build ({error})', flush=True)
+            grinder_fix = False
+    if pushable_fix:
+        try:
+            files[PUSHABLE] = edited_asset(game, PUSHABLE, PUSHABLE_EDITS)
+        except (ValueError, FileNotFoundError) as error:
+            print(f'Pushable objects fix: not available for this game build ({error})', flush=True)
+            pushable_fix = False
     if voice:
         try:
             files[GAME_INSTANCE] = voice_language(game, voice)
@@ -647,6 +714,8 @@ def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_
             f'{f", anti-aliasing {aa}" if aa_quality is not None else ""}'
             f'{", unlimited ammo" if infinite_ammo else ""}{f", voices {voice}" if voice else ""}'
             f'{", hit effects once per contact (GOW3_HIT_FX_ONCE)" if hit_fx_once else ""}'
+            f'{", Grain Grinder pull at 60 FPS rate (GOW3_GRINDER_FIX)" if grinder_fix else ""}'
+            f'{", pushables at 30 FPS speed (GOW3_PUSHABLE_FIX)" if pushable_fix else ""}'
             f'{f", button prompts {glyphs}" if glyphs else ""}'
             f'{", PC Settings in the pause menu" if pc_settings else ""}'
             f'{"; extra cvars " + ", ".join(f"{k}={v}" for k, v in extra.items()) if extra else ""}')

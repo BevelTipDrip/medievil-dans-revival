@@ -271,7 +271,10 @@ def main():
                                                            ini.get('pc_settings_entry', '1') == '1',
                                                            ini.get('hdr_ui_nits', '100'),
                                                            # E1 (study-sword-hit-effects.md): test switch
-                                                           hit_fx_once=env.get('GOW3_HIT_FX_ONCE') == '1'),
+                                                           hit_fx_once=env.get('GOW3_HIT_FX_ONCE') == '1',
+                                                           # study-grain-grinder-pushables-fix.md: test switches
+                                                           grinder_fix=env.get('GOW3_GRINDER_FIX') == '1',
+                                                           pushable_fix=env.get('GOW3_PUSHABLE_FIX') == '1'),
                   flush=True)
         except (OSError, ValueError) as error:
             print(f'Render resolution: unchanged ({error})', flush=True)
