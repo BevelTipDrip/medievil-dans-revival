@@ -33,6 +33,9 @@ void runtime_dan_trace_fallback(uintptr_t component, const float raw[3], const f
  * falling, 3 move failed), the spot's kind (DUS_SPOT_*, -1 none), candidates tested, occupied. A U row and an event. */
 void runtime_dan_trace_unstick(int stage, const float from[3], const float to[3], int method, int kind, unsigned tested,
                                unsigned occupied);
+/* Fix (b) (src/runtime_dan_min_step.c) changed one of Dan's moves inside his tick: an N row (kind = DMS_ROW_*;
+ * the values per kind in runtime_dan_trace.c). */
+void runtime_dan_trace_min_step(unsigned kind, float before, float after, float target, float extra);
 /* The trace's wrapper of slot DAN_SLOT_* once started (fix D accepts it in the vtable), else 0. */
 uintptr_t runtime_dan_trace_wrapper(unsigned slot);
 /* Tests: event dumps on / off (on by default). */

@@ -432,7 +432,7 @@ static void tick_end(uintptr_t self) {
         held_time = 0;
     } else if ((decided & DUS_ALL_BLOCKED) && auto_ok) {
         reason = "auto-blocked";
-    } else if ((decided & DUS_NOFLOOR) && auto_ok) {
+    } else if ((decided & DUS_NOFLOOR_ALL) && auto_ok) {
         reason = "auto-nofloor";
     } else if (pending_reason[0] && game_s >= pending_due) {
         if (auto_ok) {
@@ -735,6 +735,20 @@ void runtime_dan_trace_unstick(int stage, const float from[3], const float to[3]
     tick_extra |= F_UNSTUCK;
     event("event-unstick");
 }
+/* Fix (b) changed one of Dan's moves (src/runtime_dan_min_step.c, inside his tick): an N row. kind DMS_ROW_*: 1 a
+ * step-up probe (before, after, the 30 FPS target, 1 if the step-up was taken), 2 a stand-off (the game's, the new
+ * one in cm, the sweep's length, k), 4 a move from rest (stock, used, moved, |acceleration|), 8 a move shortened by
+ * the debt (stock, used, debt left). */
+void runtime_dan_trace_min_step(unsigned kind, float before, float after, float target, float extra) {
+    if (!__atomic_load_n(&active, __ATOMIC_ACQUIRE) || !trace_thread || !in_tick) return;
+    EventRow *e = event_row('N');
+    e->branch = (uint8_t)kind;
+    e->v[0] = before;
+    e->v[1] = after;
+    e->v[2] = target;
+    e->v[3] = extra;
+    e->v[4] = acc.dt;
+}
 void runtime_dan_trace_test_events(int on) { events_on = on; }
 
 /* ---- the writer thread ---- */
@@ -860,7 +874,7 @@ static void write_ring(Ring *ring) {
     fputs("# <type>,tick,nest,branch,flags,v0..v14,name0,name1,name2 (research/tools/dan_trace.py names the v "
           "columns per type: M move, R resolve, P penetration adjustment, S step-up, K stuck, L slide, "
           "I SetInvoluntaryMove, B fallback (iv), W landed with no walkable floor, J moved outside the movement "
-          "component, U fix D unstick)\n", f);
+          "component, U fix D unstick, N fix (b) minimum step)\n", f);
     uint64_t ei = 0;
     for (uint64_t i = 0; i < nf; ++i) {
         const FrameRow *r = &ring->frames[(f0 + i) % FRAMES];

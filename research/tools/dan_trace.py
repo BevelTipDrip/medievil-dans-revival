@@ -8,7 +8,7 @@ stick input, step-ups, stuck calls and the pushes (SetInvoluntaryMove with its B
     py -3.14 research/tools/dan_trace.py <dump.csv>                  summary of the last 2 s + the last 40 ticks
     py -3.14 research/tools/dan_trace.py <dump.csv> --seconds 5 --ticks 120 --events
     py -3.14 research/tools/dan_trace.py <dump.csv> --around 81234   ticks around one tick (from another dump's line)
-    py -3.14 research/tools/dan_trace.py --compare a.csv b.csv ...   one column per dump (237 vs 60 FPS: move sizes,
+    py -3.14 research/tools/dan_trace.py --compare a.csv b.csv ...   one column per dump (237 vs 60 FPS: move sizes, fix (b) N rows,
                                                                     blocked moves, pullbacks, step-ups, resolves)
 
 Dumps: user/logs/dan-trace/<date-time>-<n>.csv (one line per dump in the run log: "Dan trace: dump ...").
@@ -38,13 +38,17 @@ V_NAMES = {
     "W": "x y z fnx fny fnz floor_dist vx vy vz".split(),
     "J": "x0 y0 z0 x1 y1 z1 dist".split(),
     "U": "x0 y0 z0 x1 y1 z1 dist tested occupied".split(),
+    "N": "before after target extra dt".split(),
 }
 NAMES = {"M": ("actor", "class", "component"), "R": ("actor", "class", "component"),
          "P": ("actor", "class", "component"), "S": ("actor", "class", "component"),
          "K": ("actor", "class", "component"), "L": ("actor", "class", "component"),
          "I": ("function", "caller", "caller_class"), "B": ("", "", ""), "W": ("floor_actor", "floor_class", ""),
-         "J": ("", "", ""), "U": ("", "", "")}
-SPOTS = ["along the blocking normals", "along the normals and up", "straight up", "ring", "LastSafeLocation"]
+         "J": ("", "", ""), "U": ("", "", ""), "N": ("", "", "")}
+SPOTS = ["along the blocking normals", "along the normals and up", "straight up", "ring", "LastSafeLocation",
+         "straight down toward the floor"]
+# Fix (b) (GOW3_DAN_MIN_STEP, card ue4/dan-min-step): the N rows' kinds (the row's branch column).
+MIN_STEP = {1: "b1 probes", 2: "b2 stand-offs", 4: "b3 from rest", 8: "b1 debt moves"}
 UNSTICK_METHODS = {0: "no free spot, left in place", 1: "moved (MoveComponentImpl, no sweep)",
                    2: "set falling (free below)", 3: "move FAILED"}
 MODES = {0: "none", 1: "walk", 2: "navwalk", 3: "fall", 4: "swim", 5: "fly", 6: "custom"}
@@ -159,6 +163,18 @@ def describe(e):
                 (e["branch"], UNSTICK_METHODS.get(e["flags"], str(e["flags"])), e["x0"], e["y0"], e["z0"], e["x1"],
                  e["y1"], e["z1"], e["dist"], (" " + SPOTS[kind]) if 0 <= kind < len(SPOTS) else "",
                  int(e["tested"]), int(e["occupied"])))
+    if t == "N":
+        k = e["branch"]
+        if k == 1:
+            return ("N fix (b) b1: step-up probe |%.2f| -> |%.2f| (30 FPS target %.2f), step-up %s" %
+                    (e["before"], e["after"], e["target"], "taken" if e["extra"] else "rejected"))
+        if k == 2:
+            return ("N fix (b) b2: stand-off %.3f -> %.3f cm (sweep |%.2f|, k %.2f)" %
+                    (e["before"], e["after"], e["target"], e["extra"]))
+        if k == 4:
+            return ("N fix (b) b3: move from rest %.3f -> %.3f cm (moved %.3f, |a| %.0f)" %
+                    (e["before"], e["after"], e["target"], e["extra"]))
+        return "N fix (b) debt: move %.2f -> %.2f cm (debt left %.2f)" % (e["before"], e["after"], e["target"])
     if t == "B":
         f = e["flags"]
         return ("B (iv) attempted |%.3f| -> |%.3f|%s%s (speed %.0f, one 30 FPS frame %.2f)" %
@@ -257,6 +273,16 @@ def metrics(meta, frames, events):
     out["(iv) attempted move cm: median"] = "%.2f" % pct([e["before"] for e in fb], .5) if fb else "-"
     out["stuck calls / landed no floor / outside moves / fix D"] = "%d / %d / %d / %d" % tuple(
         sum(1 for e in evs if e["type"] == t) for t in "KWJU")
+    mins = [e for e in evs if e["type"] == "N"]
+    for kind, name in MIN_STEP.items():
+        rows = [e for e in mins if e["branch"] == kind]
+        if kind == 1:
+            out["fix (b) %s: n, taken / cm before -> after" % name] = "%d, %d / %.2f -> %.2f" % (
+                len(rows), sum(1 for e in rows if e["extra"]), pct([e["before"] for e in rows], .5),
+                pct([e["after"] for e in rows], .5)) if rows else "-"
+        else:
+            out["fix (b) %s: n / cm before -> after" % name] = "%d / %.3f -> %.3f" % (
+                len(rows), pct([e["before"] for e in rows], .5), pct([e["after"] for e in rows], .5)) if rows else "-"
     out["ticks walking with no walkable floor"] = "%d" % sum(1 for fr in frames if walking_no_floor(fr))
     if "window_state" in frames[0]:
         out["ticks in a stuck window >= 0.5 s (stage 1 / stage 2)"] = "%d / %d" % (

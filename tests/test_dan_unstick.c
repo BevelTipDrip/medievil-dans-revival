@@ -139,7 +139,8 @@ static void add_move(DusState *s, DusVec delta, float moved, int start_pen, floa
     dus_note_move(s, &m);
 }
 /* Ticks until the first fire with any of `bits` (or 0 after `limit` ticks). kind: the move pattern per tick. */
-enum { P_FREE_SLIDE, P_HEAD_ON, P_CORNER, P_STAGE1_PEN, P_PIPE_UP, P_NO_FLOOR, P_SLIDE_SAME_SURFACE, P_NONE };
+enum { P_FREE_SLIDE, P_HEAD_ON, P_CORNER, P_STAGE1_PEN, P_PIPE_UP, P_NO_FLOOR, P_SLIDE_SAME_SURFACE, P_NO_FLOOR_INTO,
+       P_NONE };
 static void pattern(DusState *s, int kind, float dt) {
     const DusVec wall = {-1, 0, 0}, wall2 = {0, -1, 0};
     const float step = 812.0f * dt;
@@ -171,6 +172,10 @@ static void pattern(DusState *s, int kind, float dt) {
     case P_SLIDE_SAME_SURFACE: /* dump 9: the slide along a wall face blocked at t = 0 by that face */
         add_move(s, (DusVec){0.06f, -0.06f, 0}, 0.0f, 0, 0.0f, (DusVec){-0.93f, -0.35f, -0.12f});
         add_move(s, (DusVec){0.022f, -0.058f, 0}, 0.0f, 0, 0.0f, (DusVec){-0.93f, -0.35f, -0.12f});
+        break;
+    case P_NO_FLOOR_INTO: /* the T8 run at (68192.5, -8387.4, 989.4): walking 1 m up, every move into a surface */
+        add_move(s, (DusVec){-2.0f, 0.5f, 0}, 0.0f, 0, 0.0f, (DusVec){0.32f, 0.95f, 0.07f});
+        add_move(s, (DusVec){-1.0f, -0.5f, 0}, 0.0f, 0, 0.0f, (DusVec){0.10f, 0.92f, 0.37f});
         break;
     default:
         break;
@@ -215,6 +220,17 @@ static void decision_tests(void) {
     CHECK(same >= 118 && same <= 121);
     const unsigned nofloor = run(P_NO_FLOOR, &stage2, 1000, DUS_NOFLOOR, DUS_STILL_CM);
     CHECK(nofloor >= 118 && nofloor <= 121);
+    /* Stage 2 with the stick pushing into the surfaces (no move pointing out of one): fix D waits (the player frees
+     * him by turning the stick); the trace's literal rule still fires; with the stick released fix D fires. */
+    Sim pushing = stage2;
+    pushing.held = 1;
+    CHECK(run(P_NO_FLOOR_INTO, &pushing, 1000, DUS_NOFLOOR | DUS_BLOCKED, DUS_STILL_CM) == 0);
+    const unsigned literal = run(P_NO_FLOOR_INTO, &pushing, 1000, DUS_NOFLOOR_ALL, DUS_STILL_CM);
+    CHECK(literal >= 118 && literal <= 121);
+    const unsigned released2 = run(P_NO_FLOOR_INTO, &stage2, 1000, DUS_NOFLOOR, DUS_STILL_CM);
+    CHECK(released2 >= 118 && released2 <= 121);
+    const unsigned pushing_out = run(P_NO_FLOOR, &pushing, 1000, DUS_NOFLOOR, DUS_STILL_CM); /* side step: evidence */
+    CHECK(pushing_out >= 118 && pushing_out <= 121);
     /* Not without the stick (stage 1), not with a walkable floor near (stage 2), not when no move is made. */
     Sim released = walk237;
     released.held = 0;
@@ -272,14 +288,16 @@ static void decision_tests(void) {
 }
 
 /* ---- the free-spot search ---- */
-typedef struct { unsigned calls; int wall_x, pipe, fail_after, all; DusVec safe; } World;
+typedef struct { unsigned calls; int wall_x, pipe, fail_after, all, drop; DusVec safe; float min_z; } World;
 /* A wall filling x < 0 (a capsule of radius 51 centred at x < 51 overlaps it) and optionally a pipe: a vertical
  * cylinder of radius 10 at (60, 0) (overlap when the centre is within 61 cm horizontally and below z 100). */
 static int world_occupied(void *context, DusVec c) {
     World *w = context;
     ++w->calls;
+    if (c.z < w->min_z) w->min_z = c.z;
     if (w->fail_after && w->calls > (unsigned)w->fail_after) return -1;
     if (w->all) return !(fabsf(c.x - w->safe.x) < 0.01f && fabsf(c.y - w->safe.y) < 0.01f && fabsf(c.z - w->safe.z) < 0.01f);
+    if (w->drop) return c.z > 78.0f || c.z < 2.0f;
     if (w->wall_x && c.x < 51.0f) return 1;
     if (w->pipe && hypotf(c.x - 60.0f, c.y) < 61.0f && c.z < 100.0f) return 1;
     return 0;
@@ -342,6 +360,31 @@ static void search_tests(void) {
     w.pipe = 1;
     CHECK(dus_path_down((DusVec){300, 0, 50}, world_occupied, &w, NULL) == 1);
     CHECK(dus_path_down((DusVec){60, -60, 101}, world_occupied, &w, NULL) == 0);
+    /* Stage 2's downward search on a synthetic 1 m drop: Dan 100 cm up, pinched for 22 cm below him (z > 78), the
+     * floor 102.4 cm below (centres below z 2 occupied). Room right below: none; straight down: 25 cm is free. */
+    {
+        World drop = {0};
+        drop.drop = 1;
+        const DusVec up_there = {300, 0, 100};
+        CHECK(dus_path_down(up_there, world_occupied, &drop, NULL) == 0);
+        DusSpot down;
+        CHECK(dus_find_down(up_there, 102.4f, world_occupied, &drop, &down) == 1);
+        CHECK(down.kind == DUS_SPOT_DOWN && fabsf(down.distance - 25.0f) < 1e-3f && down.tested == 2 &&
+              down.occupied == 1 && down.pos.x == 300.0f && down.pos.y == 0.0f);
+        printf("search: 1 m drop, pinched 22 cm below: %s %.1f cm (%u tested, %u occupied)\n",
+               dus_spot_names[down.kind], (double)down.distance, down.tested, down.occupied);
+        /* Everything occupied: no spot (the safety); never further than 2 cm above the floor (floor 30 cm below:
+         * 15, 25, 28 cm); no floor distance: nothing tested. */
+        World all = {0};
+        all.all = 1;
+        all.safe = (DusVec){1e9f, 0, 0};
+        all.min_z = 1e9f;
+        CHECK(dus_find_down(up_there, 30.0f, world_occupied, &all, &down) == 0 && down.tested == 3 &&
+              fabsf(all.min_z - 72.0f) < 1e-3f);
+        CHECK(dus_find_down(up_there, 102.4f, world_occupied, &all, &down) == 0 && down.tested == 6 && down.occupied == 6);
+        CHECK(dus_find_down(up_there, 0.0f, world_occupied, &all, &down) == 0 && down.tested == 0);
+        CHECK(dus_find_down(up_there, NAN, world_occupied, &all, &down) == 0 && down.tested == 0);
+    }
 }
 
 /* ---- the wrappers on simulated components ---- */

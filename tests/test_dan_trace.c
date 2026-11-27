@@ -302,10 +302,17 @@ static TABI void o_walk(uintptr_t self, float dt, uint32_t it) {
 }
 static TABI void o_fall(uintptr_t self, float dt, uint32_t it) { (void)self; (void)dt; (void)it; ++original_calls[DAN_SLOT_FALL]; }
 static TABI void o_fly(uintptr_t self, float dt, uint32_t it) { (void)self; (void)dt; (void)it; ++original_calls[DAN_SLOT_FLY]; }
+static int min_step_rows; /* fix (b)'s report from inside the tick (src/runtime_dan_min_step.c): N rows */
 static TABI void o_tick(uintptr_t self, float dt, uint64_t a, uint64_t b) {
     (void)a; (void)b;
     ++original_calls[DAN_SLOT_TICK];
     ((PhysFn)wrapped[DAN_SLOT_WALK])(self, dt, 0);
+    if (min_step_rows) {
+        --min_step_rows;
+        runtime_dan_trace_min_step(1, 3.43f, 15.0f, 15.0f, 1.0f);
+        runtime_dan_trace_min_step(2, 0.346f, 1.003f, 3.43f, 7.9f);
+        runtime_dan_trace_min_step(4, 0.091f, 5.689f, 5.689f, 5120.0f);
+    }
 }
 /* SetInvoluntaryMove's exec: stores the impulse (+0x774), duration (+0x770), pending (+0x74e); result true. */
 static TABI void o_native(void *context, void *stack, void *result) {
@@ -574,6 +581,16 @@ static void new_trigger_tests(void) {
     CHECK(file_has(runtime_dan_trace_last_file(), "reason=event-unstick"));
     CHECK(count_lines(runtime_dan_trace_last_file(), 'U') == 1);
     CHECK(file_has(runtime_dan_trace_last_file(), "U,"));
+    /* Fix (b)'s N rows: written inside Dan's tick only (a call between ticks is dropped). */
+    runtime_dan_trace_min_step(1, 1, 2, 3, 0);
+    min_step_rows = 2;
+    tick(&dan);
+    tick(&dan);
+    CHECK(runtime_dan_trace_hotkey());
+    tick(&dan);
+    runtime_dan_trace_wait_idle();
+    CHECK(count_lines(runtime_dan_trace_last_file(), 'N') == 6);
+    CHECK(file_has(runtime_dan_trace_last_file(), "N,") && file_has(runtime_dan_trace_last_file(), ",15.0000,"));
     /* Events older than the dump's first F row are left out: events, then more idle ticks than the frame ring. */
     runtime_dan_trace_test_events(0);
     for (unsigned i = 0; i < 50; ++i) tick(&dan);

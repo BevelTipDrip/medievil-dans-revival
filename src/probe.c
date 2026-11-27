@@ -29,6 +29,8 @@
 #endif
 #include "dan_unstick_hook.h"
 #include "runtime_dan_unstick.h"
+#include "dan_min_step_hook.h"
+#include "runtime_dan_min_step.h"
 #include "gpu/gow3gpu.h"
 #if !defined(__x86_64__) || !defined(__GNUC__)
 #error This prototype requires x86-64 GCC or Clang (including MinGW).
@@ -1561,13 +1563,115 @@ static void install_dan_unstick(Segment *segments, uint64_t count, uint64_t size
     }
     printf("Dan unstick (fix D): on (GOW3_DAN_UNSTICK=1; game build %s; UOBCharacterMovementComponent vtable 0x%x slots "
            "+0x320 TickComponent and +0x470 MoveUpdatedComponentImpl wrapped%s; fires after 0.5 s with Dan within 1 cm: "
-           "walking with the stick held and every move blocked at t = 0 (with a start-penetrating move or a move "
-           "blocked while pointing out of its surface), or walking with no walkable floor in reach; at most once a "
-           "second; free spots tested with UMovementComponent::OverlapTest 0x%x (his capsule + 1 cm), Dan moved with "
+           "walking with the stick held and every move blocked at t = 0 (with start-penetrating moves or moves "
+           "blocked while pointing out of their surface, 5%% of them or more), or walking with no walkable floor in "
+           "reach (with the stick held: the same evidence); at most once a second; stage 2: falling, then straight "
+           "down toward the floor; free spots tested with UMovementComponent::OverlapTest 0x%x (his capsule + 1 cm), Dan moved with "
            "UPrimitiveComponent::MoveComponentImpl 0x%x (no sweep, TeleportPhysics), falling set with "
            "SetMovementMode 0x%x)\n",
            s->build, s->vtable, accept_tick ? ", in front of the Dan trace" : "", s->overlap_test, s->move_component,
            s->set_mode);
+}
+/* MediEvil Dan's 30 FPS minimum steps (fix (b); src/dan_min_step_hook.h, src/runtime_dan_min_step.c, card
+ * ue4/dan-min-step): GOW3_DAN_MIN_STEP, read once here. Unset / 0: nothing installed. 1: b1 + b2 + b3; or any of
+ * b1 / b2 / b3 joined by '+' or ',' (A/B of one sub-fix). Six UOBCharacterMovementComponent vtable slots point at
+ * fix (b)'s wrappers (data writes); with b2 the sweep copy's pull-back block calls the host helper through a stub.
+ * Release and dev builds. The sites are checked against the vtable as shipped (dms_vtable, copied before fix B's
+ * check, the Dan trace and fix D replace slots); installed last, so it wraps whatever the slots hold then
+ * (game -> fix (b) -> fix D -> trace -> the game's function). */
+static unsigned char dms_vtable[MEDIEVIL_DMS_VTABLE_BYTES];
+static int dms_vtable_saved;
+static void save_dan_min_step_vtable(uint64_t size) {
+    const uint32_t vt = medievil_dms_builds[0].vtable;
+    if (size >= (uint64_t)vt + sizeof(dms_vtable)) {
+        memcpy(dms_vtable, image + vt, sizeof(dms_vtable));
+        dms_vtable_saved = 1;
+    }
+}
+static unsigned dan_min_step_mask(const char *env) {
+    if (!env || !env[0] || !strcmp(env, "0")) return 0;
+    if (!strcmp(env, "1")) return DMS_ALL;
+    unsigned m = 0;
+    for (const char *p = env; *p;) {
+        if (p[0] == 'b' && p[1] >= '1' && p[1] <= '3') {
+            m |= 1u << (p[1] - '1');
+            p += 2;
+        } else {
+            return ~0u;
+        }
+        if (*p == '+' || *p == ',') ++p;
+        else if (*p) return ~0u;
+    }
+    return m ? m : ~0u;
+}
+static void install_dan_min_step(Segment *segments, uint64_t count, uint64_t size) {
+    const char *env = getenv("GOW3_DAN_MIN_STEP");
+    const unsigned m = dan_min_step_mask(env);
+    if (!m || m == ~0u) {
+        if (m == ~0u)
+            printf("Dan minimum steps (fix (b)): off, nothing patched (GOW3_DAN_MIN_STEP=%s: 0, 1, or b1 / b2 / b3 "
+                   "joined by '+')\n", env);
+        else
+            printf("Dan minimum steps (fix (b)): off (GOW3_DAN_MIN_STEP %s; nothing patched)\n",
+                   env && env[0] ? "=0" : "unset");
+        return;
+    }
+    int reasons[MEDIEVIL_DMS_BUILDS];
+    const MedievilDmsSites *s =
+        dms_vtable_saved ? medievil_dms_find(image, size, (uintptr_t)image, dms_vtable, reasons) : NULL;
+    if (!s) {
+        char why[320] = "";
+        for (unsigned b = 0; dms_vtable_saved && b < MEDIEVIL_DMS_BUILDS; ++b)
+            snprintf(why + strlen(why), sizeof(why) - strlen(why), "%s%s: %s", b ? "; " : "",
+                     medievil_dms_builds[b].build, medievil_dms_reasons[reasons[b]]);
+        printf("Dan minimum steps (fix (b)): unavailable, nothing patched (not an analysed MediEvil eboot: %s)\n",
+               dms_vtable_saved ? why : "image too small");
+        return;
+    }
+    const uint32_t block = s->sweep + MEDIEVIL_DMS_PULL;
+    if (!mapped(segments, count, s->vtable, MEDIEVIL_DMS_VTABLE_BYTES) ||
+        !mapped(segments, count, block, MEDIEVIL_DMS_PULL_LENGTH)) {
+        printf("Dan minimum steps (fix (b)): unavailable, nothing patched (vtable or sweep not in a loaded segment)\n");
+        return;
+    }
+    unsigned char *stub = NULL;
+    int32_t rel = 0;
+    if (m & DMS_PULLBACK) {
+        stub = allocate(page_size);
+        if (!rel32_to(block + 0x09, stub, &rel)) {
+            printf("Dan minimum steps (fix (b)): unavailable, nothing patched (stub outside relative-call range)\n");
+            return;
+        }
+    }
+    if (!runtime_dan_min_step_start(m)) {
+        printf("Dan minimum steps (fix (b)): unavailable, nothing patched (start failed)\n");
+        return;
+    }
+    unsigned wrapped_other = 0;
+    for (unsigned i = 0; i < DMS_WRAPS; ++i) {
+        uint64_t current;
+        memcpy(&current, image + s->vtable + medievil_dms_slots[i], 8);
+        wrapped_other += current != (uint64_t)(uintptr_t)image + medievil_dms_function(s, i);
+        const uintptr_t wrapper = runtime_dan_min_step_wrap(i, (uintptr_t)current);
+        memcpy(image + s->vtable + medievil_dms_slots[i], &wrapper, 8);
+    }
+    char pull[200] = "";
+    if (m & DMS_PULLBACK) {
+        const size_t length = medievil_dms_build_stub(stub, (uintptr_t)runtime_dan_min_step_pullback);
+        protect(stub, page_size, 5);
+        unsigned char bytes[MEDIEVIL_DMS_PULL_LENGTH];
+        medievil_dms_block_bytes(bytes, rel);
+        memcpy(image + block, bytes, sizeof(bytes));
+        snprintf(pull, sizeof(pull), "; b2: the sweep copy 0x%x's pull-back block at 0x%x through a %zu-byte stub",
+                 s->sweep, block, length);
+    }
+    printf("Dan minimum steps (fix (b)): on (GOW3_DAN_MIN_STEP=%s:%s%s%s; ticks shorter than 1/30 s - 1 ms only, "
+           "lengths at most 15 cm; game build %s; UOBCharacterMovementComponent vtable 0x%x slots +0x320 +0x470 +0x480 "
+           "+0x6c8 +0x7f8 +0x830 wrapped%s%s)\n",
+           env, m & DMS_PROBE ? " b1 step-up probe at least the 30 FPS frame's rest (debt paid back)" : "",
+           m & DMS_PULLBACK ? " b2 stand-off of a blocked sideways sweep as at 30 FPS" : "",
+           m & DMS_FROM_REST ? " b3 move from rest at least a (1/30)^2" : "", s->build, s->vtable,
+           wrapped_other ? ", in front of the Dan trace / fix D" : "", pull);
 }
 /* G3PATCH2 (patches.py): the patches' image base, then byte writes at image offsets, applied
  * after relocation. A write may replace a whole base-relative pointer slot (60/90 FPS++ swap
@@ -1943,11 +2047,13 @@ int main(int argc, char **argv) {
     if (gpu_enabled) install_physx_query_stats(segments, ns, size, user_dir ? user_dir : "user");
 #endif
     if (gpu_enabled) install_ak_reverb_gate(segments, ns, size);
+    if (gpu_enabled) save_dan_min_step_vtable(size);             /* the vtable as shipped, for fix (b)'s check */
     if (gpu_enabled) install_depen_min_move(segments, ns, size); /* before the Dan trace: it checks the vtable */
 #if GOW3_DEV_TOOLS
     if (gpu_enabled) install_dan_trace(segments, ns, size, user_dir ? user_dir : "user");
 #endif
     if (gpu_enabled) install_dan_unstick(segments, ns, size); /* after the Dan trace: it may wrap the trace's slots */
+    if (gpu_enabled) install_dan_min_step(segments, ns, size); /* last: it wraps the trace's and fix D's slots */
 #ifdef _WIN32
     printf("Guest TCB loads redirected to the TEB TLS slot: %" PRIu64 "\n", patch_tcb_loads(segments, ns));
 #endif

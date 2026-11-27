@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* GOW3_DAN_UNSTICK=1 (fix D, the unstick safety net; card research/patches/ue4/dan-unstick.md,
- * research/docs/study-dan-stuck-p19.md section 9). Release and dev builds; off by default (nothing installed).
+ * research/docs/study-dan-stuck-p19.md sections 9 and 11.3). Release and dev builds; off by default (nothing installed).
  * - Wrappers in UOBCharacterMovementComponent's vtable slots +0x320 (TickComponent) and +0x470
  *   (MoveUpdatedComponentImpl) (src/dan_unstick_hook.h). For components other than Dan's: one compare and the call.
  * - Each of Dan's moves inside his tick is classified (free, blocked at t = 0 / start-penetrating, neutral) and each
@@ -8,8 +8,9 @@
  *   Dan within 1 cm, with penetration or "blocked while pointing out of the surface" evidence) or stage 2 (walking
  *   with no walkable floor in reach for 0.5 s within 1 cm).
  * - Then, on the game thread right after his tick: stage 2 first tries MOVE_Falling when the capsule is free 2 / 6 /
- *   12 cm below (not twice in a row at one spot); otherwise a free spot is searched (dus_find_spot: along the blocking
- *   normals, up, a ring up to 60 cm, then his Blueprint's LastSafeLocation), each candidate tested with the game's
+ *   12 cm below (not twice in a row at one spot), then straight down toward the floor its floor check reported
+ *   (dus_find_down: 15-100 cm, at most to 2 cm above the floor); otherwise a free spot is searched (dus_find_spot:
+ *   along the blocking normals, up, a ring up to 60 cm, then his Blueprint's LastSafeLocation), each candidate tested with the game's
  *   UMovementComponent::OverlapTest and his capsule inflated by 1 cm, and Dan is moved there with the component's own
  *   MoveComponentImpl (no sweep, TeleportPhysics), his velocity and the game's slide zeroed (stage 2: falling).
  * - At most one unstick a second; one log line per unstick (an event, not periodic); a spot with no free candidate is
@@ -256,6 +257,17 @@ static void act(uintptr_t cmc, int result, const DusTick *t) {
     DusVec safe;
     const int have_safe = last_safe(cmc, from, &safe);
     DusSpot spot;
+    int found = 0;
+    unsigned down_tested = 0;
+    /* Stage 2, no room right below: straight down toward the floor the floor check found (at most to 2 cm above it,
+     * each spot verified free), before the search around him. */
+    if (stage2) {
+        DusSpot down;
+        found = dus_find_down(from, t->floor_dist, occupied, &q, &down);
+        down_tested = down.tested;
+        tested += down.tested;
+        if (found == 1) spot = down;
+    }
     /* Stuck again near the spot of a recent unstick: skip candidates closer than twice that move (8-40 cm). */
     float min_cm = 0.0f;
     if (moved_age < REPEAT_S && dus_dist(from, moved_to) < REPEAT_CM) {
@@ -263,9 +275,11 @@ static void act(uintptr_t cmc, int result, const DusTick *t) {
         if (min_cm < 8.0f) min_cm = 8.0f;
         if (min_cm > 40.0f) min_cm = 40.0f;
     }
-    const int found = dus_find_spot(from, state.normals, state.n_normals, have_safe ? &safe : NULL, min_cm, occupied,
-                                    &q, &spot);
-    tested += spot.tested;
+    if (found != 1) {
+        found = dus_find_spot(from, state.normals, state.n_normals, have_safe ? &safe : NULL, min_cm, occupied, &q,
+                              &spot);
+        tested += spot.tested;
+    }
     if (found != 1) {
         const int repeat = fail_count && dus_dist(from, fail_pos) < 2.0f;
         fail_count = repeat ? fail_count + 1 : 1;
@@ -273,10 +287,13 @@ static void act(uintptr_t cmc, int result, const DusTick *t) {
         fail_age = 0;
         ++failures;
         if (!repeat) {
+            char down_text[64] = "";
+            if (down_tested)
+                snprintf(down_text, sizeof(down_text), ", %u straight down toward the floor", down_tested);
             snprintf(last_line, sizeof(last_line), "Dan unstick (fix D): %s at (%.1f, %.1f, %.1f): no free spot (%u "
-                     "candidates within 60 cm%s tested, %u occupied); left in place, retried every second (every 10 s "
+                     "candidates within 60 cm%s%s tested, %u occupied); left in place, retried every second (every 10 s "
                      "after 3 failures here)", why, (double)from.x, (double)from.y, (double)from.z, spot.tested,
-                     have_safe ? " and LastSafeLocation" : "", spot.occupied);
+                     have_safe ? " and LastSafeLocation" : "", down_text, spot.occupied + down_tested);
             printf("%s\n", last_line);
             fflush(stdout);
         }

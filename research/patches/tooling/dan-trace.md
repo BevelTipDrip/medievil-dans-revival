@@ -10,12 +10,12 @@ origin: ours
 class: M
 commits: f87f511, 5bafe27
 files: src/dan_trace_hook.h, src/runtime_dan_trace.c, src/runtime_dan_trace.h, src/dan_unstick_logic.h, src/probe.c, src/runtime_depen_min_move.c, gpu/shim/gow3_overlay.cpp, gpu/CMakeLists.txt, tests/test_dan_trace.c, research/tools/dan_trace.py
-symbols: medievil_dan_trace_builds, medievil_dan_trace_check, medievil_dan_trace_find, medievil_dan_slot_offsets, install_dan_trace, runtime_dan_trace_start, runtime_dan_trace_wrap, runtime_dan_trace_wrap_native, runtime_dan_trace_hotkey, runtime_dan_trace_fallback, runtime_dan_trace_unstick, runtime_dan_trace_wrapper, runtime_dan_trace_test_events, is_dan, tick_end, trigger, event, write_ring
+symbols: medievil_dan_trace_builds, medievil_dan_trace_check, medievil_dan_trace_find, medievil_dan_slot_offsets, install_dan_trace, runtime_dan_trace_start, runtime_dan_trace_wrap, runtime_dan_trace_wrap_native, runtime_dan_trace_hotkey, runtime_dan_trace_fallback, runtime_dan_trace_unstick, runtime_dan_trace_min_step, runtime_dan_trace_wrapper, runtime_dan_trace_test_events, is_dan, tick_end, trigger, event, write_ring
 switches: GOW3_DAN_TRACE
 tests: dan-trace-test
 docs: study-dan-stuck-p19.md#6-dan-state-trace-s1-design, study-dan-stuck-p19.md#7-repro-and-test-plan, study-dan-stuck-p19.md#8-fix-b-and-the-dan-trace-s1-fix-built-2026-11-26, study-dan-stuck-p19.md#9-the-2026-11-26-dumps-the-in-mesh-wedge-and-fix-d-fix-built-5bafe27
 depends_on: dev-tools-build, depen-min-move
-related: physx-queries, game-update-0102, dan-unstick
+related: physx-queries, game-update-0102, dan-unstick, dan-min-step
 checked:
 ---
 ## What it does
@@ -38,7 +38,8 @@ OnCharacterStuckInGeometry, PhysWalking / Falling / Flying) and the SetInvolunta
   0.5 s), and 1 s of game time after an event: `event-stuck-call`, `event-resolve-moved` / `event-teleport` (1 cm or
   more), `event-land-nofloor`, `event-unstick` (fix D). One automatic dump per 15 s, 10 a run, 20 dumps in all.
 - Rows W (a fall ended walking with no walkable floor), J (Dan moved outside his movement component between ticks),
-  U (fix D); F rows end with this tick's free / stuck moves and the shared decision's window (src/dan_unstick_logic.h).
+  U (fix D), N (fix (b) changed a move: kind 1 step-up probe, 2 stand-off, 4 move from rest, 8 move shortened by the
+  debt; before / after; written inside Dan's tick only); F rows end with this tick's free / stuck moves and the shared decision's window (src/dan_unstick_logic.h).
   A dump's events are those of its F rows' ticks (header `events_older_dropped=`). `research/tools/dan_trace.py
   <csv>`: the last 2 s, the game's stuck path per resolve branch, per-dump metrics, a tick timeline (`--events`);
   `--compare a.csv b.csv ...` one column per dump (237 vs 60 FPS).
@@ -81,6 +82,10 @@ OnCharacterStuckInGeometry, PhysWalking / Falling / Flying) and the SetInvolunta
   `SetInvoluntaryMotion <- Update <- BP_GrainGrinder_C`), no second automatic dump within 15 s, F7 dump at the next
   tick, no dump while walking free or with the stick released, an NPC's calls forwarded untouched. Cost (hot): an
   NPC's move through the wrapper +0.8 ns, Dan's recorded tick ~0.1 us. Fix built `f87f511`; not run in the game.
+
+- `dan-trace-test` (2026-11-27, dev tree): the old checks plus N rows (6 written inside two ticks, one between ticks
+  dropped); auto-nofloor now on the decision's literal bit (`DUS_NOFLOOR_ALL`), unchanged by fix D's stick guard.
+  `dan_trace.py --compare`: fix (b) rows per kind with before -> after medians. Fix built; not run.
 
 ## History and pitfalls
 

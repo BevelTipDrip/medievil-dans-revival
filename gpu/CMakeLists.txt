@@ -383,6 +383,13 @@ if (WIN32)
     set_target_properties(dan-unstick-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
     target_compile_options(dan-unstick-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
     target_include_directories(dan-unstick-test PRIVATE .. ../src)
+    # gow3: GOW3_DAN_MIN_STEP (card ue4/dan-min-step; fix (b), a game patch, both builds): site table, the rules at
+    # 237 / 60 / 30 FPS, the game's own pull-back block and loops run unpatched and patched (--images), the wrappers
+    # on a simulated Dan: ninja -C out/gpu dan-min-step-test (and out/gpu-release).
+    add_executable(dan-min-step-test EXCLUDE_FROM_ALL ../tests/test_dan_min_step.c ../src/runtime_dan_min_step.c)
+    set_target_properties(dan-min-step-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
+    target_compile_options(dan-min-step-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+    target_include_directories(dan-min-step-test PRIVATE .. ../src)
     if (GOW3_DEV_TOOLS)
         # gow3: GOW3_DAN_TRACE (card tooling/dan-trace; a dev-build tool): site table, the wrappers on simulated
         # components, the dumps and their CSV, the cost per call: ninja -C out/gpu dan-trace-test.

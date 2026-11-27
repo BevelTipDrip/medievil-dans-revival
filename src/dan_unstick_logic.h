@@ -19,7 +19,12 @@
  *   below), Dan within 1 cm for 0.5 s, every swept move blocked: PhysFalling's two-wall rule "side step blocked at
  *   Hit.Time == 0 -> ProcessLanded" puts him back in walking mode every tick, in mid-air. No stick needed.
  * A move is "free" when the component moved more than 2% of it (+ 0.002 cm): any free move closes the window. Moves
- * shorter than 0.01 cm and non-sweep moves (teleports) count neither way. */
+ * shorter than 0.01 cm and non-sweep moves (teleports) count neither way.
+ * Fix D's rules need, while the stick is held, at least 5% of the window's stuck moves as evidence (start-penetrating
+ * or pointing out of their surface), stage 2 too (2026-11-27, the T8 run: at (68192.5, -8387.4, 989.4) Dan walked
+ * 1 m up between the farmhouse, Building_25 and a roof with every move pointing into a surface, 0 of ~520 out of
+ * one; turning the stick freed him each time, so that state is left to the player). Every successful stage 1
+ * unstick of that run had 30-100% evidence. DUS_ALL_BLOCKED / DUS_NOFLOOR_ALL are the literal rules (the trace). */
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -34,12 +39,13 @@ typedef struct { float x, y, z; } DusVec;
 #define DUS_FLOOR_FAR_CM 10.0f   /* walking with the floor further than this below: no floor in reach */
 #define DUS_STICK_MIN 1.0f       /* |Acceleration| above this: the stick is held */
 #define DUS_MIN_STUCK_MOVES 10   /* stage 1 needs at least this many stuck moves in the window */
+#define DUS_EVIDENCE_SHARE 0.05f /* with the stick held: evidence on at least this share of the stuck moves */
 
 enum { DUS_MOVE_NEUTRAL, DUS_MOVE_FREE, DUS_MOVE_STUCK };
 /* dus_tick's result bits. DUS_ALL_BLOCKED: every move blocked for 0.5 s with the stick held (no penetration evidence
  * needed: the trace's literal rule); DUS_BLOCKED: the same with the guard's evidence (fix D's rule); DUS_NOFLOOR:
- * stage 2. */
-enum { DUS_NONE = 0, DUS_ALL_BLOCKED = 1, DUS_BLOCKED = 2, DUS_NOFLOOR = 4 };
+ * stage 2 (fix D's: with the stick held, the evidence share too); DUS_NOFLOOR_ALL: stage 2 without it (the trace). */
+enum { DUS_NONE = 0, DUS_ALL_BLOCKED = 1, DUS_BLOCKED = 2, DUS_NOFLOOR = 4, DUS_NOFLOOR_ALL = 8 };
 enum { DUS_MODE_WALKING = 1, DUS_MODE_FALLING = 3 };
 enum { DUS_MAX_NORMALS = 4 };
 
@@ -70,7 +76,7 @@ typedef struct {
     DusVec t_normals[DUS_MAX_NORMALS];
     unsigned t_n_normals;
     /* the window */
-    int open, a_all, b_all;
+    int open, a_all, b_all, held_any;
     float time;
     DusVec start;
     unsigned stuck, startpen, outward, ticks;
@@ -133,6 +139,7 @@ static inline int dus_tick(DusState *s, const DusTick *t) {
         s->time = 0;
         s->a_all = a_ok;
         s->b_all = b_ok;
+        s->held_any = t->held;
         s->stuck = s->t_stuck;
         s->startpen = s->t_startpen;
         s->outward = s->t_outward;
@@ -142,6 +149,7 @@ static inline int dus_tick(DusState *s, const DusTick *t) {
         s->time += t->dt > 0 && t->dt < 1.0f ? t->dt : 0.0f;
         s->a_all &= a_ok;
         s->b_all &= b_ok;
+        s->held_any |= t->held;
         s->stuck += s->t_stuck;
         s->startpen += s->t_startpen;
         s->outward += s->t_outward;
@@ -149,11 +157,16 @@ static inline int dus_tick(DusState *s, const DusTick *t) {
     }
     for (unsigned i = 0; s->open && i < s->t_n_normals; ++i) dus_add_normal(s->normals, &s->n_normals, s->t_normals[i]);
     if (s->open && s->time >= DUS_HELD_S && s->since_fire >= s->cooldown_s) {
+        const int evidence = (float)(s->startpen + s->outward) >= DUS_EVIDENCE_SHARE * (float)s->stuck &&
+                             (s->startpen || s->outward);
         if (s->a_all && s->stuck >= DUS_MIN_STUCK_MOVES) {
             result |= DUS_ALL_BLOCKED;
-            if (s->startpen || s->outward) result |= DUS_BLOCKED;
+            if (evidence) result |= DUS_BLOCKED;
         }
-        if (s->b_all) result |= DUS_NOFLOOR;
+        if (s->b_all) {
+            result |= DUS_NOFLOOR_ALL;
+            if (!s->held_any || evidence) result |= DUS_NOFLOOR;
+        }
     }
     s->t_free = s->t_stuck = s->t_startpen = s->t_outward = s->t_n_normals = 0;
     return result;
@@ -167,9 +180,11 @@ static inline void dus_fired(DusState *s) {
 /* ---- the free-spot search ---- */
 /* 1: the capsule at `centre` overlaps blocking geometry, 0: free, < 0: the query cannot be made (search stops). */
 typedef int (*DusOccupied)(void *ctx, DusVec centre);
-enum { DUS_SPOT_NORMAL, DUS_SPOT_NORMAL_UP, DUS_SPOT_UP, DUS_SPOT_RING, DUS_SPOT_LAST_SAFE, DUS_SPOT_KINDS };
+enum { DUS_SPOT_NORMAL, DUS_SPOT_NORMAL_UP, DUS_SPOT_UP, DUS_SPOT_RING, DUS_SPOT_LAST_SAFE, DUS_SPOT_DOWN,
+       DUS_SPOT_KINDS };
 static const char *const dus_spot_names[DUS_SPOT_KINDS] = {
-    "along the blocking normals", "along the normals and up", "straight up", "ring", "LastSafeLocation"
+    "along the blocking normals", "along the normals and up", "straight up", "ring", "LastSafeLocation",
+    "straight down toward the floor"
 };
 typedef struct {
     DusVec pos;
@@ -265,6 +280,28 @@ static inline int dus_find_spot(DusVec origin, const DusVec *normals, unsigned n
             }
     if (last_safe && dus_finite(*last_safe) && dus_len(*last_safe) > 0.0f)
         if ((r = dus_try(f, ctx, out, origin, *last_safe, DUS_SPOT_LAST_SAFE, min_cm))) return r;
+    return 0;
+}
+/* Stage 2's downward search (after dus_path_down found no room right below): straight down, along the floor check's
+ * own sweep (FindFloor sweeps straight down and found nothing before the floor at floor_dist), at 15 / 25 / 40 / 60 /
+ * 80 / 100 cm and floor_dist - 2 cm, never further than floor_dist - 2 cm (so never into or below the floor); each
+ * candidate verified free with the same test. The first free one (nearest first). 1 / 0 / -1; *out as
+ * dus_find_spot's. */
+static inline int dus_find_down(DusVec origin, float floor_dist, DusOccupied f, void *ctx, DusSpot *out) {
+    static const float steps[] = {15, 25, 40, 60, 80, 100};
+    memset(out, 0, sizeof(*out));
+    if (!(floor_dist > 4.0f) || !isfinite(floor_dist)) return 0;
+    const float limit = (floor_dist > 152.0f ? 152.0f : floor_dist) - 2.0f;
+    float last = 0.0f;
+    int r;
+    for (unsigned i = 0; i < sizeof(steps) / sizeof(steps[0]) && steps[i] <= limit; ++i) {
+        last = steps[i];
+        if ((r = dus_try(f, ctx, out, origin, (DusVec){origin.x, origin.y, origin.z - steps[i]}, DUS_SPOT_DOWN, 0.0f)))
+            return r;
+    }
+    if (limit > last + 1.0f &&
+        (r = dus_try(f, ctx, out, origin, (DusVec){origin.x, origin.y, origin.z - limit}, DUS_SPOT_DOWN, 0.0f)))
+        return r;
     return 0;
 }
 /* Stage 2's "fall first": the capsule free 2, 6 and 12 cm straight below (gravity has room). 1 / 0 / -1. */
