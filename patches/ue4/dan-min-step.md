@@ -8,7 +8,7 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits:
+commits: 16b1d36
 files: src/dan_min_step_hook.h, src/runtime_dan_min_step.c, src/runtime_dan_min_step.h, src/probe.c, src/runtime_dan_trace.c, gpu/CMakeLists.txt, tests/test_dan_min_step.c, research/tools/dan_trace.py
 symbols: medievil_dms_builds, medievil_dms_check, medievil_dms_find, medievil_dms_build_stub, medievil_dms_block_bytes, install_dan_min_step, save_dan_min_step_vtable, dan_min_step_mask, runtime_dan_min_step_start, runtime_dan_min_step_wrap, runtime_dan_min_step_pullback, runtime_dan_min_step_game_pullback, runtime_dan_min_step_pullback_rule, runtime_dan_min_step_probe, runtime_dan_min_step_rest_move, runtime_dan_trace_min_step, w_stepup, w_along
 switches: GOW3_DAN_MIN_STEP
@@ -75,7 +75,7 @@ at 30 FPS and below nothing changes. Lengths are capped at 15 cm.
   hit 0.5 cm ahead of a 3.43 cm move: Time 0.045 -> 0 (the move shorter than the stand-off stays at its start); the
   wrappers: b3 5.69 cm from rest at 237 / 60, 30 FPS stock (the game's MoveVelocity pointer handed through); b1 3.43
   -> 15 at a slab, velocity 812 kept, debt 11.57 paid, 7 ticks = 7 stock moves; 60 FPS 13.5 -> 15; 30 FPS 27.07
-  unchanged; from rest 5.69; b2 only sideways, not in a resolve, not at 30 FPS, not for an NPC. Fix built; not run.
+  unchanged; from rest 5.69; b2 only sideways, not in a resolve, not at 30 FPS, not for an NPC. Fix built `16b1d36`; not run.
 
 ## History and pitfalls
 
