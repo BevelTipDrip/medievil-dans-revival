@@ -427,3 +427,9 @@ still push him". The edited Blueprint loads (pakchunk5's copy is the live one). 
 ## Pushables fix run (2026-11-26, `GOW3_PUSHABLE_FIX=1`)
 
 The user, the hay bale next to the Scarecrow Fields Barn: "the fix works on the hay bales". Status: run (the user).
+
+**Defaults (2026-11-26):** the user tested both at 30, 60 and 237 FPS (bales and grinder the same at each). Both are
+launcher Performance patches, on by default: "Grain Grinder at any frame rate" (`perf_grinder_fix`) and "Pushable
+objects at any frame rate" (`perf_pushable_fix`). The spline pushables are in Level_04_GY2, 03_HM (the Hilltop
+Mausoleum's "on the rails" push, slow before: the user), 05_SF, 08_SV and 09_AG; Slide_Pusher only in Level_10_IA;
+Level_20_TD uses another pushable class (not covered).
