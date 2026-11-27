@@ -8,7 +8,7 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits:
+commits: f87f511
 files: src/dan_trace_hook.h, src/runtime_dan_trace.c, src/runtime_dan_trace.h, src/probe.c, src/runtime_depen_min_move.c, gpu/shim/gow3_overlay.cpp, gpu/CMakeLists.txt, tests/test_dan_trace.c, research/tools/dan_trace.py
 symbols: medievil_dan_trace_builds, medievil_dan_trace_check, medievil_dan_trace_find, medievil_dan_slot_offsets, install_dan_trace, runtime_dan_trace_start, runtime_dan_trace_wrap, runtime_dan_trace_wrap_native, runtime_dan_trace_hotkey, runtime_dan_trace_fallback, is_dan, tick_end, trigger, write_ring
 switches: GOW3_DAN_TRACE
@@ -68,7 +68,7 @@ OnCharacterStuckInGeometry, PhysWalking / Falling / Flying) and the SetInvolunta
   (4 M, 2 P, 1 R ending in iv with fix B's 3.43 -> 27.07 cm, 1 B, 1 L, 1 K per tick; the push named
   `SetInvoluntaryMotion <- Update <- BP_GrainGrinder_C`), no second automatic dump within 15 s, F7 dump at the next
   tick, no dump while walking free or with the stick released, an NPC's calls forwarded untouched. Cost (hot): an
-  NPC's move through the wrapper +0.8 ns, Dan's recorded tick ~0.1 us. Not run in the game.
+  NPC's move through the wrapper +0.8 ns, Dan's recorded tick ~0.1 us. Fix built `f87f511`; not run in the game.
 
 ## History and pitfalls
 

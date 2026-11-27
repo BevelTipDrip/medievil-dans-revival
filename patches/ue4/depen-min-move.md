@@ -8,7 +8,7 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits:
+commits: f87f511
 files: src/depen_min_move_hook.h, src/runtime_depen_min_move.c, src/runtime_depen_min_move.h, src/probe.c, gpu/CMakeLists.txt, tests/test_depen_min_move.c
 symbols: medievil_dmm_builds, medievil_dmm_check, medievil_dmm_find, medievil_dmm_build_stub, medievil_dmm_site_bytes, install_depen_min_move, runtime_depen_min_move, runtime_depen_min_move_rule, runtime_depen_min_move_start
 switches: GOW3_DEPEN_MIN_MOVE
@@ -61,7 +61,7 @@ lengthens the result to `min(|Velocity| / 30, 50)` cm in its own direction (the 
   from the game's own block and ConstrainDirectionToPlane: unpatched and observe-only results identical; 237 FPS
   3.43 cm -> 27.07 cm; 30 FPS unchanged; zero move with 600 cm/s -> 20 cm along the velocity; 3000 cm/s capped at
   50 cm; the plane constraint applied first; rbx / r13-r15, rbp, rsp and the stack slots intact. Cost (hot):
-  game's call ~3.5 ns, stub + helper ~6-8 ns, only after three failed resolutions. Not run in the game.
+  game's call ~3.5 ns, stub + helper ~6-8 ns, only after three failed resolutions. Fix built `f87f511`; not run in the game.
 
 ## History and pitfalls
 
