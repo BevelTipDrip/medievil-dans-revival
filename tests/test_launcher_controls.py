@@ -32,7 +32,7 @@ class ControlMapTest(unittest.TestCase):
         # Without keys every patch is on: the single particle pass with the particle flip guard (its variable
         # switches it on: PERF_ON_SWITCHES), since 2026-11-13; an explicit 0 turns the pass off.
         # ... plus the Wwise reverb gate and one hit effect per contact (on by default since 2026-11-26).
-        guard = {'GOW3_PARTICLE_FLIP_GUARD': '1', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1'}
+        guard = {'GOW3_PARTICLE_FLIP_GUARD': '1', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1'}
         self.assertEqual(graphics_options.PERF_DEFAULT_OFF, set())
         self.assertEqual(graphics_options.perf_environment({}), guard)
         self.assertEqual(graphics_options.perf_environment({'perf_particle_single_pass': '0'}),
@@ -40,7 +40,7 @@ class ControlMapTest(unittest.TestCase):
         self.assertEqual(graphics_options.perf_environment({'perf_particle_single_pass': '1'}), guard)
         self.assertEqual(graphics_options.perf_environment({'perf_texture_memo': '0', 'perf_particle_single_pass': '1',
                                                             'perf_particle_flip_guard': '0'}),
-                         {'GOW3_TEXSET_REGIONS': '0', 'GOW3_TEXSET_TWO_WAY': '0', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1'})
+                         {'GOW3_TEXSET_REGIONS': '0', 'GOW3_TEXSET_TWO_WAY': '0', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1'})
         env = launcher.game_environment({**launcher.APP_DEFAULTS})
         self.assertEqual(env.get('GOW3_FRAME_STATS'), launcher.os.environ.get('GOW3_FRAME_STATS'))
 

@@ -439,6 +439,16 @@ PERF_PATCHES = [
      'spikes. Each contact now makes one effect: swinging at a wall 1% lows ~130 -> ~205 FPS. Damage is '
      'unchanged; combat looks a little less busy. Applies at the next start.',
      {}),
+    ('perf_grinder_fix', 'Grain Grinder at any frame rate',
+     "Scarecrow Fields' Grain Grinder pulled Dan towards its blades with the same push every frame, so above about "
+     '79 FPS he could not walk out. The pull now follows the frame time and feels the same at any frame rate as at '
+     "60 FPS; the grain cannons still push. Game version 01.02 only. Applies at the next start.",
+     {}),
+    ('perf_pushable_fix', 'Pushable objects at any frame rate',
+     'Objects Dan pushes along a track (hay bales, the Hilltop Mausoleum rail and others) moved slower the higher '
+     'the frame rate: full stick 300 cm/s at 30 FPS, 83 at 237. They now move at the 30 FPS speed at any frame rate. '
+     'Applies at the next start.',
+     {}),
 ]
 INI_FLAGS.update(entry[0] for entry in PERF_PATCHES)
 INI_DEFAULTS.update({entry[0]: '0' if entry[0] in graphics_options.PERF_DEFAULT_OFF else '1'
