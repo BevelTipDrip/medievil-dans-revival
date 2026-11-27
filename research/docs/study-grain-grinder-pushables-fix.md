@@ -423,3 +423,7 @@ fixed: he is no longer pushed off quickly (the creep caveat).
 
 The user, Scarecrow Fields (POI Barn): "the grain grinder fix works, it feels the same at 240 and 60 FPS, the cannons
 still push him". The edited Blueprint loads (pakchunk5's copy is the live one). Status: run (the user).
+
+## Pushables fix run (2026-11-26, `GOW3_PUSHABLE_FIX=1`)
+
+The user, the hay bale next to the Scarecrow Fields Barn: "the fix works on the hay bales". Status: run (the user).
