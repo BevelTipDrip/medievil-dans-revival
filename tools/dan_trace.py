@@ -8,6 +8,8 @@ stick input, step-ups, stuck calls and the pushes (SetInvoluntaryMove with its B
     py -3.14 research/tools/dan_trace.py <dump.csv>                  summary of the last 2 s + the last 40 ticks
     py -3.14 research/tools/dan_trace.py <dump.csv> --seconds 5 --ticks 120 --events
     py -3.14 research/tools/dan_trace.py <dump.csv> --around 81234   ticks around one tick (from another dump's line)
+    py -3.14 research/tools/dan_trace.py --compare a.csv b.csv ...   one column per dump (237 vs 60 FPS: move sizes,
+                                                                    blocked moves, pullbacks, step-ups, resolves)
 
 Dumps: user/logs/dan-trace/<date-time>-<n>.csv (one line per dump in the run log: "Dan trace: dump ...").
 """
@@ -20,7 +22,8 @@ from collections import Counter, defaultdict
 F_COLUMNS = ("tick,ns,dt,mode,x0,y0,z0,x1,y1,z1,yaw,vx0,vy0,vz0,vx1,vy1,vz1,ax,ay,az,sx,sy,sz,px,py,pz,duration,"
              "flags,floor_flags,floor_dist,fnx,fny,fnz,floor_actor,floor_class,moves,start_pen,blocked,resolves,"
              "resolved,b_none,b_i,b_ii,b_iii,b_iv,b_iv_zero,last_branch,stepups,stepups_ok,stuck,slides,impulses,"
-             "walk_it,fall_it,fly_it,fallbacks,lengthened,lengthened_max,held,still,evidence").split(",")
+             "walk_it,fall_it,fly_it,fallbacks,lengthened,lengthened_max,held,still,evidence,moves_free,moves_stuck,"
+             "window_time,window_state").split(",")
 TEXT_F = {"floor_actor", "floor_class", "last_branch"}
 # Event rows: <type>,tick,nest,branch,flags,v0..v14,name0,name1,name2. The v columns per type (src/runtime_dan_trace.c).
 V_NAMES = {
@@ -32,11 +35,18 @@ V_NAMES = {
     "L": "dx dy dz time nx ny nz result x1 y1 z1".split(),
     "I": "ix iy iz duration sx sy sz".split(),
     "B": "rawx rawy rawz cx cy cz ox oy oz speed minimum before after".split(),
+    "W": "x y z fnx fny fnz floor_dist vx vy vz".split(),
+    "J": "x0 y0 z0 x1 y1 z1 dist".split(),
+    "U": "x0 y0 z0 x1 y1 z1 dist tested occupied".split(),
 }
 NAMES = {"M": ("actor", "class", "component"), "R": ("actor", "class", "component"),
          "P": ("actor", "class", "component"), "S": ("actor", "class", "component"),
          "K": ("actor", "class", "component"), "L": ("actor", "class", "component"),
-         "I": ("function", "caller", "caller_class"), "B": ("", "", "")}
+         "I": ("function", "caller", "caller_class"), "B": ("", "", ""), "W": ("floor_actor", "floor_class", ""),
+         "J": ("", "", ""), "U": ("", "", "")}
+SPOTS = ["along the blocking normals", "along the normals and up", "straight up", "ring", "LastSafeLocation"]
+UNSTICK_METHODS = {0: "no free spot, left in place", 1: "moved (MoveComponentImpl, no sweep)",
+                   2: "set falling (free below)", 3: "move FAILED"}
 MODES = {0: "none", 1: "walk", 2: "navwalk", 3: "fall", 4: "swim", 5: "fly", 6: "custom"}
 BRANCHES = ["none", "i", "ii", "iii", "iv", "iv-zero"]
 BRANCH_TEXT = {"none": "no branch (zero MTD / no primitive)", "i": "(i) teleport by MTD", "ii": "(ii) MTD sweep",
@@ -136,6 +146,19 @@ def describe(e):
         return ("I SetInvoluntaryMove %s: impulse (%.1f %.1f %.1f) duration %.2f, slide before |%.1f|, from %s"
                 % ("accepted" if f & 1 else "refused (involuntary active)", e["ix"], e["iy"], e["iz"], e["duration"],
                    length(e["sx"], e["sy"], e["sz"]), " <- ".join(n for n in e["names"] if n) or "?"))
+    if t == "W":
+        return ("W landed (PhysFalling's Hit.Time == 0 rule) walking with no walkable floor: floor %.1f cm below, "
+                "normal (%.2f %.2f %.2f) flags 0x%x, velocity before (%.0f %.0f %.0f) %s" %
+                (e["floor_dist"], e["fnx"], e["fny"], e["fnz"], e["flags"], e["vx"], e["vy"], e["vz"], who))
+    if t == "J":
+        return "J moved outside the movement component: (%.1f %.1f %.1f) -> (%.1f %.1f %.1f), %.2f cm" % (
+            e["x0"], e["y0"], e["z0"], e["x1"], e["y1"], e["z1"], e["dist"])
+    if t == "U":
+        kind = e["nest"] - 1
+        return ("U fix D (stage %d): %s, (%.1f %.1f %.1f) -> (%.1f %.1f %.1f), %.1f cm%s, %d tested, %d occupied" %
+                (e["branch"], UNSTICK_METHODS.get(e["flags"], str(e["flags"])), e["x0"], e["y0"], e["z0"], e["x1"],
+                 e["y1"], e["z1"], e["dist"], (" " + SPOTS[kind]) if 0 <= kind < len(SPOTS) else "",
+                 int(e["tested"]), int(e["occupied"])))
     if t == "B":
         f = e["flags"]
         return ("B (iv) attempted |%.3f| -> |%.3f|%s%s (speed %.0f, one 30 FPS frame %.2f)" %
@@ -144,14 +167,133 @@ def describe(e):
     return t
 
 
+def walking_no_floor(fr):
+    """Walking with CurrentFloor not walkable (flags bit 1) or more than 10 cm below (stage 2)."""
+    return int(fr["mode"]) == 1 and (not int(fr["floor_flags"]) & 2 or fr["floor_dist"] > 10.0)
+
+
+def game_stuck_path(evs):
+    """What the game's own stuck handling did to Dan (study-dan-stuck-p19.md section 9): resolves by branch and
+    whether they moved him, OnCharacterStuckInGeometry, landings with no floor, outside moves, fix D."""
+    print("\ngame stuck path (what the engine did about it):")
+    resolves = [e for e in evs if e["type"] == "R"]
+    for b in range(len(BRANCHES)):
+        rs = [e for e in resolves if e["branch"] == b]
+        if not rs:
+            continue
+        moved = [dist((e["x0"], e["y0"], e["z0"]), (e["x1"], e["y1"], e["z1"])) for e in rs]
+        ok = sum(1 for e in rs if e["flags"] & 1)
+        e = rs[-1]
+        target = (e["x0"] + e["adjx"], e["y0"] + e["adjy"], e["z0"] + e["adjz"])
+        print("  game unstick %-34s %5d: reported resolved %d, moved Dan in %d (max %.2f cm); last: from (%.1f, %.1f, "
+              "%.1f) to (%.1f, %.1f, %.1f), MTD target (%.1f, %.1f, %.1f)%s" %
+              (BRANCH_TEXT[BRANCHES[b]], len(rs), ok, sum(1 for m in moved if m >= 0.01), max(moved), e["x0"], e["y0"],
+               e["z0"], e["x1"], e["y1"], e["z1"], *target,
+               "  [Dan's non-sweep moves are dropped by the game's custom-collider move]" if BRANCHES[b] == "i" else ""))
+    ks = [e for e in evs if e["type"] == "K"]
+    if ks:
+        print("  OnCharacterStuckInGeometry (01.02 0x1ea8100): %d calls; it only sets bJustTeleported (the velocity is "
+              "kept), Dan is not moved (last at (%.1f, %.1f, %.1f))" % (len(ks), ks[-1]["x"], ks[-1]["y"], ks[-1]["z"]))
+    if not resolves and not ks:
+        print("  none: no resolve, no stuck call (no move started penetrating)")
+    for e in [e for e in evs if e["type"] in "WJU"][-12:]:
+        print("  %s" % describe(e))
+
+
+def pct(values, q):
+    if not values:
+        return float("nan")
+    values = sorted(values)
+    return values[min(len(values) - 1, int(q * (len(values) - 1) + 0.5))]
+
+
+def pullback(size):
+    """The game's sweep copy's PullBackHit back-off for a blocked move of this length (study 3, R2)."""
+    if size >= 10.0:
+        return 1.0
+    return max(0.1, 0.1 * size)
+
+
+def metrics(meta, frames, events):
+    """Per-dump numbers that change with the frame rate (237 vs 60 FPS: study-dan-stuck-p19.md sections 3 and 9)."""
+    out = {}
+    ticks = [int(fr["tick"]) for fr in frames]
+    evs = [e for t in ticks for e in events.get(t, [])]
+    dts = [fr["dt"] for fr in frames if fr["dt"] > 0]
+    out["reason / build"] = "%s / %s" % (meta.get("reason", "?"), meta.get("build", "?"))
+    out["FPS (median dt)"] = "%.0f" % (1.0 / statistics.median(dts)) if dts else "-"
+    out["ticks (s)"] = "%d (%.1f s)" % (len(frames), sum(dts))
+    held = [fr for fr in frames if int(fr["flags"]) & 16]
+    out["stick held, ticks"] = "%d" % len(held)
+    moves = [e for e in evs if e["type"] == "M" and e["flags"] & 1]
+    main_moves = [e for e in moves if not e["nest"]]
+    out["swept moves per tick"] = "%.2f" % (len(moves) / max(1, len(frames)))
+    out["main move cm: median / p90"] = "%.3f / %.3f" % (pct([e["len"] for e in main_moves], .5),
+                                                         pct([e["len"] for e in main_moves], .9))
+    blocked = [e for e in moves if e["flags"] & 8]
+    at0 = [e for e in blocked if e["time"] <= 0.01 or e["flags"] & 16]
+    out["swept moves blocked / at t = 0 (share of all)"] = "%d / %d (%.0f%%)" % (
+        len(blocked), len(at0), 100.0 * len(at0) / max(1, len(moves)))
+    out["pullback of blocked moves cm (the rule): median"] = "%.3f" % pct([pullback(e["len"]) for e in blocked], .5)
+    out["blocked moves' hit time: median"] = "%.3f" % pct([e["time"] for e in blocked], .5)
+    rest = [fr for fr in held if length(fr["vx0"], fr["vy0"], fr["vz0"]) < 1.0]
+    out["held ticks starting from rest (|v| < 1 cm/s)"] = "%d (%.0f%%)" % (len(rest), 100.0 * len(rest) / max(1, len(held)))
+    steps = [e for e in evs if e["type"] == "S"]
+    out["step-ups tried / taken"] = "%d / %d" % (len(steps), sum(1 for e in steps if e["flags"] & 1))
+    probes = [length(e["dx"], e["dy"], e["dz"]) for e in steps]
+    out["step-up forward probe cm: median / p90"] = "%.3f / %.3f" % (pct(probes, .5), pct(probes, .9))
+    out["step-ups with the impact > 46 cm above the centre"] = "%d" % sum(1 for e in steps if e["impact_above"] > 46)
+    ups = [e for e in moves if e["nest"] & 2 and e["dz"] > 1 and abs(e["dx"]) + abs(e["dy"]) < 0.01]
+    out["step-up up-sweeps / blocked at t = 0"] = "%d / %d" % (
+        len(ups), sum(1 for e in ups if e["flags"] & 8 and e["time"] <= 0.01))
+    out["start-penetrating moves"] = "%d" % sum(1 for e in moves if e["flags"] & 16)
+    resolves = [e for e in evs if e["type"] == "R"]
+    by = Counter(BRANCHES[e["branch"]] for e in resolves)
+    moved = Counter(BRANCHES[e["branch"]] for e in resolves
+                    if dist((e["x0"], e["y0"], e["z0"]), (e["x1"], e["y1"], e["z1"])) >= 0.01)
+    out["resolves by branch (of them moved Dan)"] = ", ".join(
+        "%s %d (%d)" % (b, by[b], moved[b]) for b in BRANCHES if by[b]) or "-"
+    fb = [e for e in evs if e["type"] == "B"]
+    out["(iv) attempted move cm: median"] = "%.2f" % pct([e["before"] for e in fb], .5) if fb else "-"
+    out["stuck calls / landed no floor / outside moves / fix D"] = "%d / %d / %d / %d" % tuple(
+        sum(1 for e in evs if e["type"] == t) for t in "KWJU")
+    out["ticks walking with no walkable floor"] = "%d" % sum(1 for fr in frames if walking_no_floor(fr))
+    if "window_state" in frames[0]:
+        out["ticks in a stuck window >= 0.5 s (stage 1 / stage 2)"] = "%d / %d" % (
+            sum(1 for fr in frames if fr["window_time"] >= 0.5 and int(fr["window_state"]) & 2),
+            sum(1 for fr in frames if fr["window_time"] >= 0.5 and int(fr["window_state"]) & 4))
+    return out
+
+
+def compare(paths):
+    cols, names = [], []
+    for path in paths:
+        meta, frames, events = read(path)
+        col = metrics(meta, frames, events) if frames else {}
+        cols.append(col)
+        for name in col:
+            if name not in names:
+                names.append(name)
+    short = [p.replace("\\", "/").split("/")[-1] for p in paths]
+    width = max(20, max(len(n) for n in short) + 2)
+    print("%-56s" % "" + "".join("%-*s" % (width, n) for n in short))
+    for name in names:
+        print("%-56s" % name + "".join("%-*s" % (width, c.get(name, "-")) for c in cols))
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("dump")
+    parser.add_argument("dump", nargs="+", help="a dump (several with --compare)")
+    parser.add_argument("--compare", action="store_true", help="one column of metrics per dump")
     parser.add_argument("--seconds", type=float, default=2.0, help="summary window before the trigger (2)")
     parser.add_argument("--ticks", type=int, default=40, help="timeline ticks before the trigger (40)")
     parser.add_argument("--around", type=int, help="centre the timeline on this tick")
     parser.add_argument("--events", action="store_true", help="every event under its tick in the timeline")
     args = parser.parse_args()
+    if args.compare:
+        return compare(args.dump)
+    args.dump = args.dump[0]
     meta, frames, events = read(args.dump)
     if not frames:
         sys.exit("no F rows in %s" % args.dump)
@@ -173,7 +315,8 @@ def main():
                                        *loc1(window[0]), *loc1(window[-1])))
     modes = Counter(MODES.get(int(fr["mode"]), str(fr["mode"])) for fr in window)
     held = sum(1 for fr in window if int(fr["flags"]) & 16)
-    print("modes: %s; stick held %d of %d ticks; just-teleported (stuck path) %d ticks" %
+    print("modes: %s; stick held %d of %d ticks; bJustTeleported set (a resolve reported success, or a stuck call) "
+          "%d ticks" %
           (", ".join("%s %d" % kv for kv in modes.most_common()), held, len(window),
            sum(1 for fr in window if int(fr["flags"]) & 1)))
     # The stuck episode: the last stretch within 2 cm of the trigger position.
@@ -224,6 +367,14 @@ def main():
     floors = Counter("%s (%s)" % (fr["floor_actor"], fr["floor_class"]) for fr in window if fr["floor_actor"])
     if floors:
         print("floor: %s" % ", ".join("%s %d" % kv for kv in floors.most_common(4)))
+    nofloor = sum(1 for fr in window if walking_no_floor(fr))
+    if nofloor:
+        print("walking with no walkable floor in reach: %d ticks (floor %.1f cm below at the end, flags 0x%x)" %
+              (nofloor, end["floor_dist"], int(end["floor_flags"])))
+    game_stuck_path(wev)
+    print("\n== per-dump metrics (compare dumps with --compare)")
+    for name, value in metrics(meta, frames, events).items():
+        print("  %-56s %s" % (name, value))
     # Timeline.
     centre = args.around if args.around is not None else int(end["tick"])
     idx = min(range(len(frames)), key=lambda i: abs(frames[i]["tick"] - centre))
