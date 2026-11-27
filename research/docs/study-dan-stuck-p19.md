@@ -9,7 +9,7 @@ Builds on [study-physics-ai-tick.md](study-physics-ai-tick.md) section 5, [study
 
 Status words: **confirmed** = read in the eboot code here (01.02; 01.00 has the same instruction layout, matched by a
 masked byte search with one hit per function); **found** = arithmetic or reasoning on top of confirmed code, not yet
-seen in a run. **Fix B (`GOW3_DEPEN_MIN_MOVE`) and the Dan state trace S1 (`GOW3_DAN_TRACE`): fix built (section 8);
+seen in a run. **Fix B (`GOW3_DEPEN_MIN_MOVE`) and the Dan state trace S1 (`GOW3_DAN_TRACE`): fix built `f87f511` (section 8);
 not run.** Nothing else here is built.
 
 The report (P19, plan-work-queue.md): the third wedge on the Sleeping Village level, fighting next to a wall, Dan
@@ -374,7 +374,7 @@ camera; the trace's location rows give the exact capsule position to return to.
 ## 8. Fix B and the Dan trace S1: fix built (2026-11-26)
 
 Cards [ue4/depen-min-move](../patches/ue4/depen-min-move.md) and [tooling/dan-trace](../patches/tooling/dan-trace.md).
-**Fix built; not run.** Tests `depen-min-move-test` (dev and release trees) and `dan-trace-test` (dev tree) pass,
+**Fix built `f87f511`; not run.** Tests `depen-min-move-test` (dev and release trees) and `dan-trace-test` (dev tree) pass,
 both with `--images research-data/fname-research-20261122` (the real 01.00 / 01.02 images).
 
 **Fix B** (`src/depen_min_move_hook.h`, `src/runtime_depen_min_move.c`, `install_depen_min_move` in `src/probe.c`;
