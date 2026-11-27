@@ -40,6 +40,9 @@ extern "C" void runtime_ue4_particle_single_pass(int on); // src/runtime_extra.c
 u32 Gow3DisplayRefreshHz(); // gow3gpu.cpp: the display refresh rate
 extern "C" void gow3gpu_choice_style(const char* dir); // gow3gpu.cpp: the game UI cache's look, loaded once
 extern "C" const char* runtime_file_user_dir(void); // src/runtime_file.c: the saves folder
+#if GOW3_DEV_TOOLS
+extern "C" int runtime_dan_trace_hotkey(void); // src/runtime_dan_trace.c (GOW3_DAN_TRACE): F7 asks for a dump
+#endif
 #include "common/elf_info.h"
 #include "imgui.h"
 #include "imgui_internal.h" // RegisterUserTexture (save pictures)
@@ -3609,6 +3612,13 @@ bool HandleEvent(const SDL_Event& event) {
             screenshot_requested.store(true, std::memory_order_release);
             return true;
         }
+#if GOW3_DEV_TOOLS
+        // F7 (dev build, GOW3_DAN_TRACE=1): a Dan state trace dump at his next tick (card tooling/dan-trace).
+        // With the trace off the key goes on as before.
+        if (down && !event.key.repeat && plain_key && event.key.key == SDLK_F7 && runtime_dan_trace_hotkey()) {
+            return true;
+        }
+#endif
         if (down && !event.key.repeat && plain_key && event.key.key == SDLK_F12) {
             frame_dump_requested.store(true, std::memory_order_release);
             std::printf("Overlay: F12 frame dump requested\n");

@@ -370,6 +370,22 @@ if (WIN32)
     set_target_properties(ak-reverb-gate-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
     target_compile_options(ak-reverb-gate-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
     target_include_directories(ak-reverb-gate-test PRIVATE .. ../src)
+    # gow3: GOW3_DEPEN_MIN_MOVE (card ue4/depen-min-move; fix B, a game patch, both builds): site table, the rule,
+    # the stub on the game's own fallback (iv) block: ninja -C out/gpu depen-min-move-test (and out/gpu-release).
+    add_executable(depen-min-move-test EXCLUDE_FROM_ALL ../tests/test_depen_min_move.c ../src/runtime_depen_min_move.c)
+    set_target_properties(depen-min-move-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
+    target_compile_options(depen-min-move-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+    target_include_directories(depen-min-move-test PRIVATE .. ../src)
+    if (GOW3_DEV_TOOLS)
+        # gow3: GOW3_DAN_TRACE (card tooling/dan-trace; a dev-build tool): site table, the wrappers on simulated
+        # components, the dumps and their CSV, the cost per call: ninja -C out/gpu dan-trace-test.
+        add_executable(dan-trace-test EXCLUDE_FROM_ALL ../tests/test_dan_trace.c ../src/runtime_dan_trace.c
+                       ../src/runtime_depen_min_move.c)
+        set_target_properties(dan-trace-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
+        target_compile_options(dan-trace-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+        target_include_directories(dan-trace-test PRIVATE .. ../src)
+        target_link_libraries(dan-trace-test PRIVATE -pthread)
+    endif()
     add_executable(medievil-gpu-check ../tools/gpu_capabilities.c ../packaging/windows/medievil-gpu-check.rc)
     target_link_libraries(medievil-gpu-check PRIVATE Vulkan::Vulkan)
     # "Play God of War III.exe": the game with the launcher's saved settings, no launcher window.

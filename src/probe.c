@@ -19,9 +19,13 @@
 #include "pc_settings_hook.h"
 #include "ak_reverb_hook.h"
 #include "runtime_ak_reverb_gate.h"
+#include "depen_min_move_hook.h"
+#include "runtime_depen_min_move.h"
 #if GOW3_DEV_TOOLS
 #include "physx_query_hook.h"
 #include "runtime_physx_queries.h"
+#include "dan_trace_hook.h"
+#include "runtime_dan_trace.h"
 #endif
 #include "gpu/gow3gpu.h"
 #if !defined(__x86_64__) || !defined(__GNUC__)
@@ -1403,6 +1407,112 @@ static void install_ak_reverb_gate(Segment *segments, uint64_t count, uint64_t s
            interval, mode, s->build, s->call, s->lookup, length, helper ? "" : ", no host call",
            counting ? "; outcomes counted by the PhysX query stats" : "");
 }
+/* MediEvil depenetration minimum move (fix B; src/depen_min_move_hook.h, src/runtime_depen_min_move.c, card
+ * ue4/depen-min-move): GOW3_DEPEN_MIN_MOVE, read once here. Unset / 0: nothing is patched, unless the dev build's
+ * Dan trace (GOW3_DAN_TRACE=1) observes the site: then the helper hands every move back unchanged. 1: the last
+ * fallback (iv) of ResolvePenetrationImpl moves at least one 30 FPS frame of the component's velocity (Velocity / 30,
+ * at most 50 cm). Release and dev builds. Before install_dan_trace: this checks the vtable slots the trace replaces. */
+static void install_depen_min_move(Segment *segments, uint64_t count, uint64_t size) {
+    const char *env = getenv("GOW3_DEPEN_MIN_MOVE");
+    const int mode = env && env[0] && !env[1] && (env[0] == '0' || env[0] == '1') ? env[0] - '0' : env && env[0] ? -1 : 0;
+    int observe = 0;
+#if GOW3_DEV_TOOLS
+    const char *trace = getenv("GOW3_DAN_TRACE");
+    observe = trace && trace[0] == '1' && !trace[1];
+#endif
+    if (mode <= 0 && !observe) {
+        if (mode < 0)
+            printf("Depenetration minimum move (fix B): off, nothing patched (GOW3_DEPEN_MIN_MOVE=%s: 0 or 1)\n", env);
+        else
+            printf("Depenetration minimum move (fix B): off (GOW3_DEPEN_MIN_MOVE %s; nothing patched)\n",
+                   env && env[0] ? "=0" : "unset");
+        return;
+    }
+    const int adjust = mode == 1;
+    int reasons[MEDIEVIL_DMM_BUILDS];
+    const MedievilDmmSites *s = medievil_dmm_find(image, size, (uintptr_t)image, reasons);
+    if (!s) {
+        char why[320] = "";
+        for (unsigned b = 0; b < MEDIEVIL_DMM_BUILDS; ++b)
+            snprintf(why + strlen(why), sizeof(why) - strlen(why), "%s%s: %s", b ? "; " : "",
+                     medievil_dmm_builds[b].build, medievil_dmm_reasons[reasons[b]]);
+        printf("Depenetration minimum move (fix B): unavailable, nothing patched (not an analysed MediEvil eboot: %s)\n",
+               why);
+        return;
+    }
+    if (!mapped(segments, count, s->call, MEDIEVIL_DMM_CALL_LENGTH)) {
+        printf("Depenetration minimum move (fix B): unavailable, nothing patched (call site 0x%x not in a loaded "
+               "segment)\n", s->call);
+        return;
+    }
+    unsigned char *stub = allocate(page_size);
+    int32_t rel;
+    if (!rel32_to(s->call, stub, &rel)) {
+        printf("Depenetration minimum move (fix B): unavailable, nothing patched (stub outside relative-call range)\n");
+        return;
+    }
+    runtime_depen_min_move_start(adjust);
+    const size_t length = medievil_dmm_build_stub(stub, (uintptr_t)runtime_depen_min_move);
+    protect(stub, page_size, 5);
+    unsigned char site[MEDIEVIL_DMM_CALL_LENGTH];
+    medievil_dmm_site_bytes(site, rel);
+    memcpy(image + s->call, site, sizeof(site));
+    printf("Depenetration minimum move (fix B): %s (GOW3_DEPEN_MIN_MOVE=%s; game build %s; 1 of 1 sites matched: "
+           "UMovementComponent::ResolvePenetrationImpl 0x%x, fallback (iv)'s ConstrainDirectionToPlane call at 0x%x, "
+           "through a %zu-byte stub to the host helper)\n",
+           adjust ? "on, fallback (iv) moves at least one 30 FPS frame of the velocity (Velocity / 30, at most 50 cm) "
+                    "in the move's own direction (the velocity's below 0.05 cm)"
+                  : "off, site observed for the Dan trace (every move handed back unchanged)",
+           env && env[0] ? env : "unset", s->build, s->resolve, s->call, length);
+}
+#if GOW3_DEV_TOOLS
+/* MediEvil Dan state trace S1 (dev build only; src/dan_trace_hook.h, src/runtime_dan_trace.c, card tooling/dan-trace):
+ * GOW3_DAN_TRACE=1, read once here. Off: nothing is installed. On: ten UOBCharacterMovementComponent vtable slots
+ * and the SetInvoluntaryMove native's exec pointer point at recording wrappers (data writes only); fallback (iv) is
+ * observed through fix B's site (install_depen_min_move, before this). Dumps on F7 and when Dan looks stuck. */
+static void install_dan_trace(Segment *segments, uint64_t count, uint64_t size, const char *user_dir) {
+    const char *env = getenv("GOW3_DAN_TRACE");
+    if (!env || env[0] != '1' || env[1]) {
+        if (env && env[0] && strcmp(env, "0")) printf("Dan trace: off, nothing patched (GOW3_DAN_TRACE=%s: 1 or 0)\n", env);
+        return;
+    }
+    int reasons[MEDIEVIL_DAN_TRACE_BUILDS];
+    unsigned slots[MEDIEVIL_DAN_TRACE_BUILDS];
+    const MedievilDanTraceSites *s = medievil_dan_trace_find(image, size, (uintptr_t)image, reasons, slots);
+    if (!s) {
+        char why[512] = "";
+        for (unsigned b = 0; b < MEDIEVIL_DAN_TRACE_BUILDS; ++b)
+            snprintf(why + strlen(why), sizeof(why) - strlen(why), "%s%s: %s%s%s", b ? "; " : "",
+                     medievil_dan_trace_builds[b].build, medievil_dan_reasons[reasons[b]],
+                     slots[b] < DAN_SLOTS ? " at " : "", slots[b] < DAN_SLOTS ? medievil_dan_slot_names[slots[b]] : "");
+        printf("Dan trace: unavailable, nothing patched (not an analysed MediEvil eboot: %s)\n", why);
+        return;
+    }
+    if (!mapped(segments, count, s->vtable, 0x840) || !mapped(segments, count, s->native_slot - 8, 16)) {
+        printf("Dan trace: unavailable, nothing patched (vtable or native slot not in a loaded segment)\n");
+        return;
+    }
+    if (!runtime_dan_trace_start(user_dir, s->build, (DanWeakGet)(uintptr_t)(image + s->weak_get), NULL)) {
+        printf("Dan trace: unavailable, nothing patched (no memory for the rings or no writer thread)\n");
+        return;
+    }
+    for (unsigned i = 0; i < DAN_SLOTS; ++i) {
+        uint64_t current;
+        memcpy(&current, image + s->vtable + medievil_dan_slot_offsets[i], 8);
+        const uintptr_t wrapper = runtime_dan_trace_wrap(i, (uintptr_t)current);
+        memcpy(image + s->vtable + medievil_dan_slot_offsets[i], &wrapper, 8);
+    }
+    uint64_t exec;
+    memcpy(&exec, image + s->native_slot, 8);
+    const DanExec wrapper = runtime_dan_trace_wrap_native((DanExec)(uintptr_t)exec);
+    memcpy(image + s->native_slot, &wrapper, 8);
+    printf("Dan trace: on (GOW3_DAN_TRACE=1; game build %s; %u of %u UOBCharacterMovementComponent vtable slots at "
+           "0x%x and the SetInvoluntaryMove native wrapped; fallback (iv) through the fix B site; rings 2 x (8192 "
+           "ticks + 131072 events), %.0f MB; dumps on F7 and when Dan is stuck, to %s)\n",
+           s->build, (unsigned)DAN_SLOTS, (unsigned)DAN_SLOTS, s->vtable,
+           (double)runtime_dan_trace_bytes() / (1024.0 * 1024.0), runtime_dan_trace_dir());
+}
+#endif
 /* G3PATCH2 (patches.py): the patches' image base, then byte writes at image offsets, applied
  * after relocation. A write may replace a whole base-relative pointer slot (60/90 FPS++ swap
  * function pointers): the patch holds the address at the patches' base, rebased here. */
@@ -1777,6 +1887,10 @@ int main(int argc, char **argv) {
     if (gpu_enabled) install_physx_query_stats(segments, ns, size, user_dir ? user_dir : "user");
 #endif
     if (gpu_enabled) install_ak_reverb_gate(segments, ns, size);
+    if (gpu_enabled) install_depen_min_move(segments, ns, size); /* before the Dan trace: it checks the vtable */
+#if GOW3_DEV_TOOLS
+    if (gpu_enabled) install_dan_trace(segments, ns, size, user_dir ? user_dir : "user");
+#endif
 #ifdef _WIN32
     printf("Guest TCB loads redirected to the TEB TLS slot: %" PRIu64 "\n", patch_tcb_loads(segments, ns));
 #endif
