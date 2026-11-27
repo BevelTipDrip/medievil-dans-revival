@@ -418,3 +418,8 @@ fixed: he is no longer pushed off quickly (the creep caveat).
 2. Target 30 or 60 (FPS Lock) for the grinder: one float.
 3. Pedestal / Slide_Pusher / 01.00 grinder: per-device dt scaling, native A, or native B (30 Hz slide).
 4. The spinning device and a full audit of per-tick transforms without dt.
+
+## Grinder fix run (2026-11-26, commit `236bfa2`, `GOW3_GRINDER_FIX=1`, target 60 FPS)
+
+The user, Scarecrow Fields (POI Barn): "the grain grinder fix works, it feels the same at 240 and 60 FPS, the cannons
+still push him". The edited Blueprint loads (pakchunk5's copy is the live one). Status: run (the user).
