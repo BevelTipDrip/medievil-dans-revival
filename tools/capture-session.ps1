@@ -154,9 +154,10 @@ try {
             continue
         }
         try {
-            if ([int]$msg.wParam -eq $PM_ID) {
+            $id = [int]$msg.wParam.ToUInt32()   # UIntPtr: [int] cannot convert it in PowerShell 5.1
+            if ($id -eq $PM_ID) {
                 if ($pm) { Write-Note 'PresentMon: stopping early'; Stop-Pm } else { Start-Pm }
-            } elseif ([int]$msg.wParam -eq $WPR_ID) {
+            } elseif ($id -eq $WPR_ID) {
                 Save-Ring
                 Write-Note "Ready: $PmKey for PresentMon, $WprKey to save WPR."
             }
