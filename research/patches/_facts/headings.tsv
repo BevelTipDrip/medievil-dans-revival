@@ -1317,6 +1317,30 @@ study-npc-tick-rate.md	173	3	3c-pushables-slow-down-above-667-fps-asset	3c. Push
 study-npc-tick-rate.md	182	3	3d-dan-stuck-in-walls-p19-no-frame-rate-cause-found	3d. Dan stuck in walls (P19): no frame-rate cause found
 study-npc-tick-rate.md	200	2	4-ranked-experiments-one-change-per-launch-each-needs-the-users-go	4. Ranked experiments (one change per launch, each needs the user's go)
 study-npc-tick-rate.md	224	2	open-questions	Open questions
+study-p20-60fps-pacing.md	1	1	study-p20-uneven-frame-pacing-at-a-60-fps-cap-windows-nvidia-240-hz-vrr-qd-oled	Study P20: uneven frame pacing at a 60 FPS cap (Windows, NVIDIA, 240 Hz VRR QD-OLED)
+study-p20-60fps-pacing.md	28	2	1-summary	1. Summary
+study-p20-60fps-pacing.md	91	2	2-the-configuration-actually-in-force	2. The configuration actually in force
+study-p20-60fps-pacing.md	129	2	3-q1-from-the-game-finished-a-frame-to-vkqueuepresentkhr-at-a-60-cap	3. Q1: from "the game finished a frame" to `vkQueuePresentKHR` at a 60 cap
+study-p20-60fps-pacing.md	166	2	4-q2-where-a-frame-could-come-out-one-tick-early-or-late-tick--cap-at-60	4. Q2: where a frame could come out one tick early or late; "tick = cap" at 60
+study-p20-60fps-pacing.md	209	2	5-q3-timers-waits-their-overshoot-and-the-spins	5. Q3: timers, waits, their overshoot, and the spins
+study-p20-60fps-pacing.md	240	2	6-q4-what-reflex-does-at-60-here-would-the-reflex-markers-branch-change-it	6. Q4: what Reflex does at 60 here; would the reflex-markers branch change it?
+study-p20-60fps-pacing.md	297	2	7-q5-skipped-users-decision	7. Q5: skipped (user's decision)
+study-p20-60fps-pacing.md	303	2	8-q6-capture-plan-wpr--flip-trace-aligned-the-users-next-session-after-the-drive-copy	8. Q6: capture plan (WPR + flip trace, aligned; the user's next session after the drive copy)
+study-p20-60fps-pacing.md	305	3	81-rules-for-every-run	8.1 Rules for every run
+study-p20-60fps-pacing.md	324	3	82-runs-phase-a-current-build-settings-only	8.2 Runs (phase A: current build, settings only)
+study-p20-60fps-pacing.md	345	3	83-what-to-record-and-read	8.3 What to record and read
+study-p20-60fps-pacing.md	412	3	84-phase-b-new-instrumentation-described-not-built-dev-build-or-flip-trace-build	8.4 Phase B: new instrumentation (described, not built; dev build or flip-trace build)
+study-p20-60fps-pacing.md	446	2	9-q7-ranked-hypotheses	9. Q7: ranked hypotheses
+study-p20-60fps-pacing.md	448	3	h1-display-path-at-an-exact-divisor-of-the-refresh-60--240--4	H1: display path at an exact divisor of the refresh (60 = 240 / 4)
+study-p20-60fps-pacing.md	487	3	h2-reflexs-adaptive-sleep-is-uneven-at-a-low-cap	H2: Reflex's adaptive sleep is uneven at a low cap
+study-p20-60fps-pacing.md	514	3	h3-the-guests-timing-at-60-vblank-silence-during-the-inline-sleep-11988-hz-assumption-makes-frames-late-or-irregular	H3: the guest's timing at 60 (vblank silence during the inline sleep, 119.88 Hz assumption) makes frames late or irregular
+study-p20-60fps-pacing.md	543	3	h4-timer--scheduling-granularity	H4: timer / scheduling granularity
+study-p20-60fps-pacing.md	559	3	h5-hooks-in-the-present-rtss-layer-nvidia-overlay-other-implicit-layers	H5: hooks in the present (RTSS layer, NVIDIA overlay, other implicit layers)
+study-p20-60fps-pacing.md	571	3	ranking-rationale	Ranking rationale
+study-p20-60fps-pacing.md	581	2	10-other-findings-on-the-way-found-not-acted-on	10. Other findings on the way (found, not acted on)
+study-p20-60fps-pacing.md	593	2	11-questions-for-the-user-before-the-session	11. Questions for the user before the session
+study-p20-60fps-pacing.md	602	2	12-the-users-answers-2026-11-28-and-the-new-ranking	12. The user's answers (2026-11-28) and the new ranking
+study-p20-60fps-pacing.md	628	2	13-run-a1-2026-11-28-0135-0141-60-cap-reflex-vsync-on-vrr-hdr-frames_queued2	13. Run A1 (2026-11-28 01:35-01:41, 60 cap, Reflex, VSync on, VRR, HDR, frames_queued=2)
 study-p8-history.md	1	1	study-p8-history-guest-write-faults-that-need-no-gpu-work-drain-the-draw-pipe	Study: P8 history (guest write faults that need no GPU work drain the draw pipe)
 study-p8-history.md	8	2	verdict-in-short	Verdict in short
 study-p8-history.md	28	2	1-timeline-everything-related	1. Timeline: everything related

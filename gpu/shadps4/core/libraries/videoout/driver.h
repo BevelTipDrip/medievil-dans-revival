@@ -114,6 +114,10 @@ private:
     void Flip(const Request& req);
     /// The guest side of a flip: flip status, flip events, buffer labels (Flip ends with it).
     void CompleteFlip(const Request& req);
+    /// gow3 P20: resets the label of the buffer flipped before `req` and remembers `req`'s buffer.
+    void ReleasePrevBuffer(const Request& req);
+    /// gow3 GOW3_EARLY_LABEL=1: labels are reset at release / drop instead of flip completion.
+    static bool EarlyLabel(const Request& req);
     /// gow3 newest-frame mode: completes the flip of a frame that is never shown.
     void DropFlip(const Request& req);
     void DrawBlankFrame(); // Video port out not open

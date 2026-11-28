@@ -380,6 +380,9 @@ void VideoOutDriver::Flip(const Request& req) {
     last_game_flip.store(std::chrono::steady_clock::now().time_since_epoch().count(),
                          std::memory_order_relaxed);
     Gow3FlipTrace::Note("release", req.flip_arg);
+    if (EarlyLabel(req)) {
+        ReleasePrevBuffer(req); // GOW3_EARLY_LABEL: the guest's next frame may start now (P20)
+    }
     // Update HDR status before presenting, then present the frame (gow3: on the swap thread).
     const auto deadline = std::exchange(flip_deadline, {});
     RunPresenter([this, frame = req.frame, hdr = req.port->is_hdr, flip_arg = req.flip_arg, deadline] {
@@ -1315,6 +1318,9 @@ void VideoOutDriver::DropFlip(const Request& req) {
     if (req.frame != nullptr) {
         presenter->DiscardFrame(req.frame);
     }
+    if (EarlyLabel(req)) {
+        ReleasePrevBuffer(req); // as a shown flip would (GOW3_EARLY_LABEL, P20)
+    }
     if (!req.completed) {
         CompleteFlip(req);
     }
@@ -1350,13 +1356,36 @@ void VideoOutDriver::CompleteFlip(const Request& req) {
     }
 
     Gow3FlipTrace::Note("flipdone", req.flip_arg);
-    // Reset prev flip label
+    // gow3 GOW3_EARLY_LABEL=1: the previous buffer's label was already reset when this flip was
+    // released or dropped (ReleasePrevBuffer). Resetting it here again could clear the label of a
+    // newer frame already rendered into that buffer.
+    if (!EarlyLabel(req)) {
+        ReleasePrevBuffer(req);
+    }
+}
+
+// gow3 P20 (study-p20-60fps-pacing.md): the buffer shown before `req` is no longer needed (its
+// contents were copied out by PrepareFrame on the draw scheduler, before any later guest write to
+// it in stream order): reset its label so the guest may render into it again.
+void VideoOutDriver::ReleasePrevBuffer(const Request& req) {
+    auto* port = req.port;
     if (port->prev_index != -1) {
         port->buffer_labels[port->prev_index] = 0;
         port->SignalVoLabel();
     }
-    // save to prev buf index
     port->prev_index = req.index;
+}
+
+// gow3 GOW3_EARLY_LABEL=1 (P20): stock frees the previous display buffer at flip completion,
+// right after the present. The guest's next frame waits for that label, so its whole GPU stream
+// started at the same instant as the driver's present work and raced it: at a 60 cap the frames
+// reached the screen 0.4-3.8 ms after the present (A1: 1% low 53 FPS on screen, 59.7 presented).
+// With the switch the label is reset when the flip is released to the present (or dropped):
+// the next frame renders during the wait for the cap, not on top of the present. Not with
+// requests completed at queue time (newest-frame mode), which keep the stock order.
+bool VideoOutDriver::EarlyLabel(const Request& req) {
+    static const bool on = EmulatorSettingsImpl::Flag("GOW3_EARLY_LABEL", false);
+    return on && !req.completed;
 }
 
 void VideoOutDriver::DrawBlankFrame() {
@@ -1613,6 +1642,9 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
     };
     std::printf("VideoOut: vblank %u Hz, frame limit %u FPS\n",
                 EmulatorSettings.GetVblankFrequency(), frame_limit);
+    std::printf("VideoOut: display buffer freed %s\n",
+                EarlyLabel(Request{}) ? "when the next flip is released (GOW3_EARLY_LABEL=1)"
+                                      : "at flip completion (GOW3_EARLY_LABEL=1 frees it at release)");
     set_one_clock(frame_limit);
 
     const auto receive_request = [this] -> Request {
