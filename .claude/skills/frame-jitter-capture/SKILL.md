@@ -42,7 +42,12 @@ Cards: `research/patches/tooling/flip-trace.md`, `tooling/wpr-capture.md`.
    `user\logs\flip-traces\flip-trace-<date-time>.csv` each start, written at exit). Byte-safe edit with a backup
    (see the build-ab skill), or have the user tick it (the launcher rewrites the ini). `extra-env.txt`: no periodic logging
    (`GOW3_FPS_LOG=0`, no `GOW3_FRAME_STATS`, `GOW3_COPY_FAULT_LOG=0` if the copy-fault trace is not wanted).
-2. The user, after the profiler-free stretch, runs `research\tools\wpr-session.ps1` (right-click > Run with
+2. Since 2026-11-28 the user runs **`research\tools\capture-session.ps1`** (one administrator prompt at its start,
+   before the game): **F6** starts / stops a PresentMon recording (hidden, no focus change; `-PmSeconds`, default 60;
+   CSV with QPC times in `research-data\pm\<tag>-<date-time>.csv` + `.times.txt` with the QPC frequency), **F8**
+   saves the WPR ring (`-Gpu` for JitterGpu, `-NoWpr` for PresentMon only). Beeps: one = started, two = saved, low =
+   failed. Untested end to end when written (first P20 use). The older way, WPR only:
+   after the profiler-free stretch, `research\tools\wpr-session.ps1` (right-click > Run with
    PowerShell; it asks for administrator rights itself; F8 and the Jitter profile by default; `-Tag <name>`
    optional):
    `powershell -ExecutionPolicy Bypass -File C:\Users\Ty\MediEvil\medievil_2019_pc_port\research\tools\wpr-session.ps1 -Tag <tag>`
