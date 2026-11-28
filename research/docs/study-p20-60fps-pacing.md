@@ -900,8 +900,10 @@ Run: release build `437cbac`, 200 cap (Reflex interval 5000 us), overlays off, s
   With ~0.33 ms of GPU idle per frame (4.67 ms of GPU work in 5.00 ms), NVIDIA's layer no longer shares the GPU
   with the next frame. **Confirmed: the 237 jitter is GPU saturation stretching the layer's work.**
 - 49-54 s: a 23.4 ms present (and 28.8 ms on screen) with disturbed frames around it. That is a hitch in our
-  presents, CPU or game side, not the layer. It sets the whole run's 0.1% low (93.6) and is not in the WPR trace.
-  Unexplained; ask the user what happened (about 50 s into the capture, 04:47:31).
+  presents, not the layer. It sets the whole run's 0.1% low (93.6). **Cause (the user, matched by time): WPR
+  restarting its ring** after the F8 save. The save ran 04:47:06-04:47:31, the ETL was finished at 04:47:31, and the
+  hitch is at 04:47:31.9. The 25 s of saving itself showed no stall. `capture-session.ps1` now restarts the ring only
+  after a running PresentMon recording ends.
 
 Practical rule (inferred): cap a little below what the GPU sustains in the heaviest views you care about. The cost
 is the average (214 -> 200 here); the gain is steadier frames (on-screen 1% low +21 FPS, spread / 3.5).
