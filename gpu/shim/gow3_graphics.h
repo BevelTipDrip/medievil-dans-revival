@@ -22,8 +22,9 @@ inline constexpr std::array<const char*, DisplayModeCount> DisplayModeNames = {
 ///     on a fixed-refresh display the refresh itself.
 /// -3: with VRR one under half the refresh (119 at 240 Hz: at exactly 120 the VRR display
 ///     flickered, T-F19 / T-F27); on a fixed-refresh display exactly half (each frame two
-///     refreshes). 119 / 141 / 237: fixed values for VRR on 240 and 144 Hz displays.
-inline constexpr std::array<int, 11> FpsLimits = {-2, -3, 30, 60, 119, 120, 141, 237, 240, 0, -1};
+///     refreshes). 119 / 141 / 237: fixed values for VRR on 240 and 144 Hz displays. 200: below what
+///     the GPU sustains in heavy 4K views (P20: a saturated GPU stretched NVIDIA's DXGI present work unevenly).
+inline constexpr std::array<int, 12> FpsLimits = {-2, -3, 30, 60, 119, 120, 141, 200, 237, 240, 0, -1};
 /// The limit in FPS of a FpsLimits value (or any 20-1000) on a `refresh` Hz display, with or
 /// without VRR (Gow3Settings::display_vrr); 0: none.
 inline int ResolveFpsLimit(int value, unsigned refresh, bool vrr = true) {

@@ -1487,7 +1487,7 @@ void DisplayTab() {
                   "The highest frame rate the game itself runs at.");
         static const char* const fps_labels[] = {"Auto: refresh (VRR: below it, Reflex rule)",
                                                  "Auto: half refresh (VRR: one below)", "30", "60", "119 (VRR, 240 Hz)",
-                                                 "120", "141 (VRR, 144 Hz)", "237 (VRR, 240 Hz)", "240", "Unlimited",
+                                                 "120", "141 (VRR, 144 Hz)", "200", "237 (VRR, 240 Hz)", "240", "Unlimited",
                                                  "Half display refresh (fixed refresh)"};
         ChoiceRow("Frame rate limit", s.fps_limit, fps_labels, G::FpsLimits.data(), int(G::FpsLimits.size()),
                   "Caps the frame rate. The engine frame rate (above) is the highest it can go.");

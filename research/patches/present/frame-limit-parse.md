@@ -1,6 +1,6 @@
 ---
 id: frame-limit-parse
-title: Any frame limit 20-1000 accepted (an unlisted value such as 119 had become unlimited); 119 / 237 in the menus
+title: Any frame limit 20-1000 accepted (an unlisted value such as 119 had become unlimited); 119 / 200 / 237 in the menus
 area: present
 status: active
 platforms: all
@@ -55,3 +55,5 @@ display. No switch: the parse runs on every start.
 - The bug was silent: no log line says a value was rejected. Check the log for "VideoOut: frame limit N FPS", or with Reflex
   "Swapchain: Reflex sleep mode, minimum interval N us" (with Reflex the VideoOut line always says 0: the driver
   paces), whenever an ini limit is changed by hand.
+- 2026-11-28 (P20): 200 added to `FpsLimits`, the in-game labels and the launcher (`FPS_LIMITS`), for a cap below
+  what the GPU sustains in heavy 4K views; study-p20-60fps-pacing.md section 20.

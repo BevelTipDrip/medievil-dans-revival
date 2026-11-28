@@ -172,7 +172,7 @@ _presentation, frame pacing, limiters, vblank, Reflex, VSync, overlay_
 |---|---|---|---|---|---|
 | [display-trace](present/display-trace.md) | rejected | off / off | lab | GOW3_DISPLAY_TRACE | Display times through VK_KHR_present_wait (GOW3_DISPLAY_TRACE) |
 | [early-label](present/early-label.md) | rejected | off / off | - | GOW3_EARLY_LABEL | Display buffer freed when the next flip is released, not after its present (GOW3_EARLY_LABEL, P20) |
-| [frame-limit-parse](present/frame-limit-parse.md) | active | on / on | lab |  | Any frame limit 20-1000 accepted (an unlisted value such as 119 had become unlimited); 119 / 237 in the menus |
+| [frame-limit-parse](present/frame-limit-parse.md) | active | on / on | lab |  | Any frame limit 20-1000 accepted (an unlisted value such as 119 had become unlimited); 119 / 200 / 237 in the menus |
 | [frames-queued-2](present/frames-queued-2.md) | rejected | off / off | - | GOW3_FRAMES_AHEAD | Frames queued 2: stage B's flip stops waiting for the GPU to finish the previous frame |
 | [hdr-output](present/hdr-output.md) | active | off / off | - | GOW3_HDR, GOW3_HDR_GAME, GOW3_UE4_GRADE … | HDR10 output through the game's own UE4 path (route A): log lines, GOW3_HDR_GAME reports an HDR display and sets the pak cvars, a 10-bit frame image, the UI composite LUT compiled on the spot, the overlay in HDR, UI brightness and colour grading in the menu |
 | [inline-present](present/inline-present.md) | active | on / on | lab | present_inline, GOW3_PRESENT_THREAD | Present on the vblank thread instead of a swap thread (default) |

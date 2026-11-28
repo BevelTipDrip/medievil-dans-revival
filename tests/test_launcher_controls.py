@@ -353,7 +353,7 @@ class ControlMapTest(unittest.TestCase):
         d = launcher.INI_DEFAULTS
         self.assertEqual((d['display_mode'], d['vsync'], d['fps_limit'], d['engine_fps']), ('windowed', '1', '-3', '60'))
         self.assertEqual([v for v, _t in launcher.FPS_LIMITS],
-                         ['-2', '-3', '30', '60', '119', '120', '141', '237', '240', '0', '-1'])
+                         ['-2', '-3', '30', '60', '119', '120', '141', '200', '237', '240', '0', '-1'])
         self.assertEqual((d['present_limiter'], d['present_mode'], d['present_tick_hz']), ('reflex', 'auto', '960'))
         self.assertEqual((d['fsr1'], d['rcas'], d['rcas_strength'], d['frames_queued']), ('0', '1', '75', '1'))
         # AMD FSR's own sharpening: its own key and default, apart from the RCAS strength (plan-fsr.md T-F6).
