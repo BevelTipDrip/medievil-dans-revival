@@ -174,6 +174,11 @@ public:
         return low_latency2;
     }
 
+    /// gow3 P20: VK_EXT_full_screen_exclusive enabled (GOW3_FULLSCREEN_EXCLUSIVE, diagnostic)
+    bool IsFullScreenExclusiveEnabled() const {
+        return full_screen_exclusive;
+    }
+
     /// Returns true if VK_EXT_attachment_feedback_loop_layout is supported
     bool IsAttachmentFeedbackLoopLayoutSupported() const {
         return attachment_feedback_loop;
@@ -606,6 +611,7 @@ private:
     bool present_wait{};
     bool present_id{};
     bool low_latency2{};
+    bool full_screen_exclusive{};
     bool attachment_feedback_loop{};
     bool image_2d_view_of_3d{};
     bool memory_priority{};        ///< gow3: VK_EXT_memory_priority (for pageable memory)

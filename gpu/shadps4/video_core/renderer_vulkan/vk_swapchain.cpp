@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <string_view>
 #include <cstdio>
+#include <cstdlib>
 #include <limits>
 #include "common/assert.h"
 #include "common/logging/log.h"
@@ -12,6 +13,7 @@
 #include "gow3_settings.h"
 #include "imgui/renderer/imgui_core.h"
 #include "sdl_window.h"
+#include "video_core/renderer_vulkan/vk_platform.h"
 #include "video_core/renderer_vulkan/vk_instance.h"
 #include "video_core/renderer_vulkan/vk_swapchain.h"
 
@@ -21,6 +23,26 @@ static constexpr vk::SurfaceFormatKHR SURFACE_FORMAT_HDR = {
     .format = vk::Format::eA2B10G10R10UnormPack32,
     .colorSpace = vk::ColorSpaceKHR::eHdr10St2084EXT,
 };
+
+// gow3 P20 GOW3_HDR_SWAPCHAIN=scrgb (diagnostic, study-p20-60fps-pacing.md section 22): an HDR swapchain in scRGB
+// (16-bit float, linear, extended sRGB) instead of HDR10, to see whether NVIDIA's driver keeps it on its native
+// present path (HDR10 always went through its DXGI layer). The HDR pass still writes PQ values, so the picture is
+// wrong (dim and flat, white ~80 nits): for the PresentMon Runtime column only. HDR is still detected by the HDR10
+// pair (Windows HDR on); the overlay does not draw (its HDR pipeline is for the 10-bit format).
+bool Swapchain::ScrgbTest() {
+    static const bool on = [] {
+        const char* env = std::getenv("GOW3_HDR_SWAPCHAIN");
+        return env && std::string_view{env} == "scrgb";
+    }();
+    return on;
+}
+
+static vk::SurfaceFormatKHR HdrSurfaceFormat() {
+    if (Swapchain::ScrgbTest()) {
+        return {.format = vk::Format::eR16G16B16A16Sfloat, .colorSpace = vk::ColorSpaceKHR::eExtendedSrgbLinearEXT};
+    }
+    return SURFACE_FORMAT_HDR;
+}
 
 Swapchain::Swapchain(const Instance& instance_, const Frontend::WindowSDL& window_)
     : instance{instance_}, window{window_}, surface{CreateSurface(instance.GetInstance(), window)} {
@@ -83,10 +105,14 @@ void Swapchain::Create(u32 width_, u32 height_) {
     const u32 queue_family_indices_count = exclusive ? 1u : 2u;
     const vk::SharingMode sharing_mode =
         exclusive ? vk::SharingMode::eExclusive : vk::SharingMode::eConcurrent;
-    const auto format = needs_hdr ? SURFACE_FORMAT_HDR : surface_format;
+    const auto format = needs_hdr ? HdrSurfaceFormat() : surface_format;
     const vk::SwapchainLatencyCreateInfoNV latency_info = {.latencyModeEnable = true};
+    const void* next = instance.IsLowLatency2Enabled() ? &latency_info : nullptr;
+    if (instance.IsFullScreenExclusiveEnabled()) {
+        next = FullScreenExclusiveNext(window, next); // gow3 P20 GOW3_FULLSCREEN_EXCLUSIVE
+    }
     const vk::SwapchainCreateInfoKHR swapchain_info = {
-        .pNext = instance.IsLowLatency2Enabled() ? &latency_info : nullptr,
+        .pNext = next,
         .surface = surface,
         .minImageCount = image_count,
         .imageFormat = format.format,
@@ -109,6 +135,14 @@ void Swapchain::Create(u32 width_, u32 height_) {
     ASSERT_MSG(swapchain_result == vk::Result::eSuccess, "Failed to create swapchain: {}",
                vk::to_string(swapchain_result));
     swapchain = chain;
+    std::printf("Swapchain: %s %s, %ux%u\n", vk::to_string(format.format).c_str(),
+                vk::to_string(format.colorSpace).c_str(), extent.width, extent.height);
+    // gow3 P20 GOW3_FULLSCREEN_EXCLUSIVE=app: exclusive fullscreen for this swapchain. It fails while the window is
+    // not in front; a loss (alt-tab) comes back as eErrorFullScreenExclusiveModeLostEXT and recreates the swapchain.
+    if (instance.IsFullScreenExclusiveEnabled() && FullScreenExclusiveMode() == 2) {
+        const auto result = AcquireFullScreenExclusive(instance.GetDevice(), swapchain);
+        std::printf("Swapchain: exclusive fullscreen acquire: %s\n", vk::to_string(result).c_str());
+    }
 
     SetupImages();
     RefreshSemaphores();
@@ -187,7 +221,7 @@ void Swapchain::SetHDR(bool hdr) {
     needs_hdr = hdr;
     std::printf("Swapchain: HDR output %s (the game's video-out mode)\n", hdr ? "on" : "off");
     Recreate(width, height);
-    ImGui::Core::OnSurfaceFormatChange(needs_hdr ? SURFACE_FORMAT_HDR.format
+    ImGui::Core::OnSurfaceFormatChange(needs_hdr ? HdrSurfaceFormat().format
                                                  : surface_format.format);
 }
 
@@ -204,6 +238,7 @@ bool Swapchain::AcquireNextImage() {
     case vk::Result::eErrorSurfaceLostKHR:
     case vk::Result::eErrorOutOfDateKHR:
     case vk::Result::eErrorUnknown:
+    case static_cast<vk::Result>(VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT): // gow3 P20 GOW3_FULLSCREEN_EXCLUSIVE
         needs_recreation = true;
         break;
     default:
@@ -254,7 +289,8 @@ bool Swapchain::Present() {
         pending_cv.notify_one();
     }
     present_tag = -1;
-    if (result == vk::Result::eErrorOutOfDateKHR || result == vk::Result::eSuboptimalKHR) {
+    if (result == vk::Result::eErrorOutOfDateKHR || result == vk::Result::eSuboptimalKHR ||
+        result == static_cast<vk::Result>(VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT)) {
         needs_recreation = true;
     } else {
         ASSERT_MSG(result == vk::Result::eSuccess, "Swapchain presentation failed: {}",
@@ -469,7 +505,7 @@ void Swapchain::SetupImages() {
         auto [im_view_result, im_view] = device.createImageView(vk::ImageViewCreateInfo{
             .image = images[i],
             .viewType = vk::ImageViewType::e2D,
-            .format = needs_hdr ? SURFACE_FORMAT_HDR.format : surface_format.format,
+            .format = needs_hdr ? HdrSurfaceFormat().format : surface_format.format,
             .subresourceRange =
                 {
                     .aspectMask = vk::ImageAspectFlagBits::eColor,

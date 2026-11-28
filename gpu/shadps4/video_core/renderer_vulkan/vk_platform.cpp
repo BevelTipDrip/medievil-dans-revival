@@ -14,6 +14,7 @@
 #endif
 
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 #include <fmt/ranges.h>
@@ -127,6 +128,59 @@ vk::SurfaceKHR CreateSurface(vk::Instance instance, const Frontend::WindowSDL& e
     return surface;
 }
 
+// gow3 P20 (study-p20-60fps-pacing.md section 22): does exclusive fullscreen keep an HDR10 swapchain on NVIDIA's
+// native present path instead of its DXGI layer? The structs and the entry point exist only with the Win32
+// platform defined, which only this file does, so they live here (raw C structs, the function by name).
+int FullScreenExclusiveMode() {
+    static const int mode = [] {
+        const char* env = std::getenv("GOW3_FULLSCREEN_EXCLUSIVE");
+        if (!env || !env[0] || env[0] == '0') {
+            return 0;
+        }
+        const std::string value{env};
+        return value == "app" || value == "2" ? 2 : 1;
+    }();
+    return mode;
+}
+
+const void* FullScreenExclusiveNext(const Frontend::WindowSDL& window, const void* next) {
+#if defined(VK_USE_PLATFORM_WIN32_KHR)
+    const int mode = FullScreenExclusiveMode();
+    const auto& info = window.GetWindowInfo();
+    if (mode == 0 || info.type != Frontend::WindowSystemType::Windows) {
+        return next;
+    }
+    static VkSurfaceFullScreenExclusiveWin32InfoEXT win32{};
+    static VkSurfaceFullScreenExclusiveInfoEXT exclusive{};
+    win32 = {.sType = VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_WIN32_INFO_EXT,
+             .pNext = const_cast<void*>(next),
+             .hmonitor = MonitorFromWindow(static_cast<HWND>(info.render_surface), MONITOR_DEFAULTTONEAREST)};
+    exclusive = {.sType = VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_INFO_EXT,
+                 .pNext = &win32,
+                 .fullScreenExclusive = mode == 2 ? VK_FULL_SCREEN_EXCLUSIVE_APPLICATION_CONTROLLED_EXT
+                                                  : VK_FULL_SCREEN_EXCLUSIVE_ALLOWED_EXT};
+    return &exclusive;
+#else
+    (void)window;
+    return next;
+#endif
+}
+
+vk::Result AcquireFullScreenExclusive(vk::Device device, vk::SwapchainKHR swapchain) {
+#if defined(VK_USE_PLATFORM_WIN32_KHR)
+    const auto acquire = reinterpret_cast<PFN_vkAcquireFullScreenExclusiveModeEXT>(
+        device.getProcAddr("vkAcquireFullScreenExclusiveModeEXT"));
+    if (!acquire) {
+        return vk::Result::eErrorExtensionNotPresent;
+    }
+    return static_cast<vk::Result>(acquire(static_cast<VkDevice>(device), static_cast<VkSwapchainKHR>(swapchain)));
+#else
+    (void)device;
+    (void)swapchain;
+    return vk::Result::eErrorExtensionNotPresent;
+#endif
+}
+
 static auto GetLayerExtensions(std::vector<const char*>&& extensions,
                                const std::vector<const char*>& layers) {
     auto all_missing_vk_settings = true;
@@ -197,6 +251,11 @@ std::vector<const char*> GetInstanceExtensions(Frontend::WindowSystemType window
 
     if (window_type != Frontend::WindowSystemType::Headless) {
         extensions.push_back(VK_KHR_SURFACE_EXTENSION_NAME);
+    }
+
+    // gow3 P20 GOW3_FULLSCREEN_EXCLUSIVE: VK_EXT_full_screen_exclusive needs this instance extension.
+    if (FullScreenExclusiveMode() != 0) {
+        extensions.push_back(VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME);
     }
 
     if (EmulatorSettings.IsHdrAllowed()) {

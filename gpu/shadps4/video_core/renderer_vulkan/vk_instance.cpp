@@ -370,6 +370,14 @@ bool Instance::CreateDevice() {
                     low_latency2 ? "enabled" : "not available");
     }
     present_id = present_id || present_wait;
+    // gow3 P20 GOW3_FULLSCREEN_EXCLUSIVE (diagnostic): does exclusive fullscreen keep HDR off NVIDIA's DXGI layer?
+    // (The extension's name macro is in vulkan_win32.h, which only vk_platform.cpp includes.)
+    if (FullScreenExclusiveMode() != 0) {
+        full_screen_exclusive = add_extension("VK_EXT_full_screen_exclusive");
+        std::printf("Vulkan: VK_EXT_full_screen_exclusive %s (GOW3_FULLSCREEN_EXCLUSIVE=%s)\n",
+                    full_screen_exclusive ? "enabled" : "not available",
+                    FullScreenExclusiveMode() == 2 ? "app" : "allowed");
+    }
     attachment_feedback_loop =
         !VulkanCompat() && add_extension(VK_EXT_ATTACHMENT_FEEDBACK_LOOP_LAYOUT_EXTENSION_NAME);
     if (attachment_feedback_loop) {

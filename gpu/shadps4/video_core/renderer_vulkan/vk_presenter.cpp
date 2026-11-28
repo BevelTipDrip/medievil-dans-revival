@@ -831,7 +831,9 @@ void Presenter::PresentLoadingFrame() {
                            range);
     barrier(vk::ImageLayout::eTransferDstOptimal, vk::ImageLayout::eColorAttachmentOptimal,
             vk::AccessFlagBits::eTransferWrite, vk::AccessFlagBits::eColorAttachmentWrite);
-    Gow3Overlay::Render(cmdbuf, swapchain.ImageView(), extent, swapchain.GetHDR());
+    if (!(Swapchain::ScrgbTest() && swapchain.GetHDR())) { // gow3 P20 scRGB test: no overlay
+        Gow3Overlay::Render(cmdbuf, swapchain.ImageView(), extent, swapchain.GetHDR());
+    }
     barrier(vk::ImageLayout::eColorAttachmentOptimal, vk::ImageLayout::ePresentSrcKHR,
             vk::AccessFlagBits::eColorAttachmentWrite, {});
     SubmitInfo info{};
@@ -950,7 +952,8 @@ void Presenter::Present(Frame* frame, bool is_reusing_frame, bool is_game_frame)
         if (auto& active = Gow3Settings::Get().hdr_active; active.load(std::memory_order_relaxed) != swapchain.GetHDR()) {
             active.store(swapchain.GetHDR(), std::memory_order_relaxed); // on a change only: the renderer reads it
         }
-        const bool overlay = Gow3Overlay::Visible();
+        // gow3 P20 GOW3_HDR_SWAPCHAIN=scrgb (diagnostic): no overlay on an scRGB swapchain (its HDR pipeline is 10-bit).
+        const bool overlay = Gow3Overlay::Visible() && !(Swapchain::ScrgbTest() && swapchain.GetHDR());
         const std::array post_barriers{
             vk::ImageMemoryBarrier{
                 .srcAccessMask = vk::AccessFlagBits::eTransferWrite,

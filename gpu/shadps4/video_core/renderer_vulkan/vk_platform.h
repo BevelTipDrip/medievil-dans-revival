@@ -25,6 +25,15 @@ constexpr u32 TargetVulkanApiVersion = VK_API_VERSION_1_3;
 
 vk::SurfaceKHR CreateSurface(vk::Instance instance, const Frontend::WindowSDL& emu_window);
 
+/// gow3 P20 GOW3_FULLSCREEN_EXCLUSIVE (diagnostic, Windows): 0 off (default), 1 `allowed` (the driver may use
+/// exclusive fullscreen), 2 `app` (the presenter acquires it after each swapchain creation). Read once.
+int FullScreenExclusiveMode();
+/// A swapchain pNext chain with VK_EXT_full_screen_exclusive's structs in front of `next` (static storage: one
+/// swapchain is created at a time); `next` unchanged when the mode is off or not on Windows.
+const void* FullScreenExclusiveNext(const Frontend::WindowSDL& window, const void* next);
+/// vkAcquireFullScreenExclusiveModeEXT for mode 2 (eErrorExtensionNotPresent when unavailable).
+vk::Result AcquireFullScreenExclusive(vk::Device device, vk::SwapchainKHR swapchain);
+
 vk::UniqueInstance CreateInstance(Frontend::WindowSystemType window_type, bool enable_validation,
                                   bool enable_crash_diagnostic);
 

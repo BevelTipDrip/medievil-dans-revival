@@ -110,6 +110,9 @@ public:
     /// changed. Present thread only.
     void UpdateVsync();
 
+    /// gow3 P20 GOW3_HDR_SWAPCHAIN=scrgb: HDR swapchains in scRGB (diagnostic; vk_swapchain.cpp).
+    static bool ScrgbTest();
+
     bool GetHDR() const {
         return needs_hdr;
     }
