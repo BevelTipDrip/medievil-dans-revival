@@ -542,6 +542,8 @@ PERF_SWITCHES = {
     'perf_hit_fx_once': {},  # off: the override pak keeps the game's own weapon Blueprint
     'perf_grinder_fix': {},  # off: the game's own Grain Grinder Blueprint
     'perf_pushable_fix': {},  # off: the game's own pushable component
+    'perf_dan_unstick': {},  # off: nothing patched
+    'perf_dan_min_step': {},  # off: nothing patched
 }
 # The environment that switches a patch on (perf_*=1), for patches the runtime runs only when asked:
 # the particle flip guard (research/patches/ue4/particle-flip-guard.md), a Steam Deck switch until
@@ -557,6 +559,11 @@ PERF_ON_SWITCHES = {
     # 237 FPS).
     'perf_grinder_fix': {'GOW3_GRINDER_FIX': '1'},
     'perf_pushable_fix': {'GOW3_PUSHABLE_FIX': '1'},
+    # Dan stuck in geometry (P19, research/docs/study-dan-stuck-p19.md): fix D unsticks him when every move is blocked
+    # or he walks with no floor, fix (b) gives the step-up retry, the stand-off and the first move from rest their
+    # 30 FPS sizes. On by default since 2026-11-27 (the user's T8 / T10 / T10e runs at 240 FPS).
+    'perf_dan_unstick': {'GOW3_DAN_UNSTICK': '1'},
+    'perf_dan_min_step': {'GOW3_DAN_MIN_STEP': '1'},
 }
 # Off where medievil.ini has no key. Empty since 2026-11-13: the single particle pass (off before: without the
 # flip guard it slows some torches to a crawl and leaves an ember stream in Dan's crypt, plan-0102.md T-0102-4) is

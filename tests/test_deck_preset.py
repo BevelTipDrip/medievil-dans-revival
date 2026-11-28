@@ -76,7 +76,7 @@ class DeckPresetTest(unittest.TestCase):
         # Only the 4K memory patch is off (above 1080p only); every other performance patch stays on, the
         # particle flip guard with them (the single pass needs it).
         self.assertEqual(graphics_options.perf_environment(p),
-                         {'GOW3_PS4_MEMORY': '1', 'GOW3_PARTICLE_FLIP_GUARD': '1', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1'})
+                         {'GOW3_PS4_MEMORY': '1', 'GOW3_PARTICLE_FLIP_GUARD': '1', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1', 'GOW3_DAN_UNSTICK': '1', 'GOW3_DAN_MIN_STEP': '1'})
 
     def test_switches_come_with_the_preset_only(self):
         self.assertEqual(launcher.DECK_SWITCHES, {
@@ -103,9 +103,9 @@ class DeckPresetTest(unittest.TestCase):
         self.assertEqual(keys.index('perf_particle_flip_guard'), keys.index('perf_particle_single_pass') + 1)
         self.assertEqual(launcher.INI_DEFAULTS['perf_particle_flip_guard'], '1')
         self.assertEqual(graphics_options.perf_environment({'perf_particle_single_pass': '1'}),
-                         {'GOW3_PARTICLE_FLIP_GUARD': '1', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1'})
+                         {'GOW3_PARTICLE_FLIP_GUARD': '1', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1', 'GOW3_DAN_UNSTICK': '1', 'GOW3_DAN_MIN_STEP': '1'})
         self.assertEqual(graphics_options.perf_environment({'perf_particle_single_pass': '1',
-                                                            'perf_particle_flip_guard': '0'}), {'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1'})
+                                                            'perf_particle_flip_guard': '0'}), {'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1', 'GOW3_DAN_UNSTICK': '1', 'GOW3_DAN_MIN_STEP': '1'})
 
 
 class DeckSwitchItemsTest(unittest.TestCase):

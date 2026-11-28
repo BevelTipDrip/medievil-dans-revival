@@ -449,6 +449,16 @@ PERF_PATCHES = [
      'the frame rate: full stick 300 cm/s at 30 FPS, 83 at 237. They now move at the 30 FPS speed at any frame rate. '
      'Applies at the next start.',
      {}),
+    ('perf_dan_unstick', 'Unstick Dan from geometry',
+     'At high frame rates Dan could get wedged in some corners (the Sleeping Village drain pipes, for example) or hang '
+     'in the air after a jump, unable to move. If every move of his stays blocked for half a second, he is moved to the '
+     'nearest spot checked to be free, or dropped to the ground. Applies at the next start.',
+     {}),
+    ('perf_dan_min_step', 'Movement steps like 30 FPS',
+     "At high frame rates Dan's movement steps are tiny, so he got caught on raised tiles and lips he walks over at 30 "
+     'FPS. A step-up the game rejects is retried a little further ahead, he keeps a small gap to walls, and his first '
+     'step from a standstill is the 30 FPS size. Nothing changes at 30 FPS or on stairs. Applies at the next start.',
+     {}),
 ]
 INI_FLAGS.update(entry[0] for entry in PERF_PATCHES)
 INI_DEFAULTS.update({entry[0]: '0' if entry[0] in graphics_options.PERF_DEFAULT_OFF else '1'
