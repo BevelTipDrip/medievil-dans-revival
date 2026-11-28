@@ -4,8 +4,8 @@ title: Dan's 30 FPS minimum steps (GOW3_DAN_MIN_STEP, fix (b), P19): above ~31 F
 area: ue4
 status: active
 platforms: all
-default_windows: off
-default_deck: off
+default_windows: on
+default_deck: on
 origin: ours
 class: M
 commits: 16b1d36, a5025ac
@@ -97,3 +97,4 @@ at 30 FPS and below nothing changes. Lengths are capped at 15 cm.
 - Velocity after a taken retry: without the reset in w_walk, PhysWalking would make it displacement / dt (8 cm in a
   4 ms tick: ~1,900 cm/s). The reset restores only the horizontal part and only when the recompute made it faster;
   bJustTeleported is not used for b1.
+- **On by default since 2026-11-27** (the user, after T8 / T10b / T10d / T10e at 240 FPS: "Dan never got stuck"): launcher > Performance (medievil.ini `perf_dan_unstick` / `perf_dan_min_step`, graphics_options.PERF_ON_SWITCHES). Unticked: nothing patched.

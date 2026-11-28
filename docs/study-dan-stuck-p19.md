@@ -734,3 +734,11 @@ previously hung him up at 240" (237 FPS, then a 60 FPS lock in the same launch; 
 dumps with 106 / 139 retries none taken (pushing into walls: stock result kept); b2 stand-offs ~0.2-0.35 -> 1.0 cm;
 b3 from rest 0.09 -> ~4.8 cm. Status: run (the user). Next: T10e (fix (b) + fix D at the drain-pipe corner), then
 defaults.
+
+## 14. T10e and defaults (2026-11-27)
+
+T10e (fix (b) `=1` + fix D, trace, 237 FPS, the drain-pipe / farmhouse corner, jumps and wall swings): the user,
+"over numerous attempts, Dan never got stuck; he might hang in the air for a moment, then drops to the ground"; 28 fix
+D unsticks, all "moved to" a verified free spot, no "no free spot". Both are launcher Performance patches, on by
+default: "Unstick Dan from geometry" (`perf_dan_unstick`) and "Movement steps like 30 FPS" (`perf_dan_min_step`).
+Fix B (`GOW3_DEPEN_MIN_MOVE`) stays off: no run ever reached fallback (iv).

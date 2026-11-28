@@ -4,8 +4,8 @@ title: Dan unstick safety net (GOW3_DAN_UNSTICK, fix D, P19): after 0.5 s stuck 
 area: ue4
 status: active
 platforms: all
-default_windows: off
-default_deck: off
+default_windows: on
+default_deck: on
 origin: ours
 class: M
 commits: 5bafe27, 16b1d36
@@ -83,3 +83,4 @@ into the surfaces escapes by turning the stick: left to the player). Release and
 - Study 4 planned `AActor::TeleportTo` / `FindTeleportSpot`; replaced by the own search because the dumps showed the
   game's own teleport path ((i), non-sweep) cannot move Dan, and OverlapTest is what (i) already trusts.
 - Risks to watch: a visible pop (2-60 cm), unsticks in scripted moves (it needs walking, 0.5 s without progress).
+- **On by default since 2026-11-27** (the user, after T8 / T10b / T10d / T10e at 240 FPS: "Dan never got stuck"): launcher > Performance (medievil.ini `perf_dan_unstick` / `perf_dan_min_step`, graphics_options.PERF_ON_SWITCHES). Unticked: nothing patched.
