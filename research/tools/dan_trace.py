@@ -48,7 +48,7 @@ NAMES = {"M": ("actor", "class", "component"), "R": ("actor", "class", "componen
 SPOTS = ["along the blocking normals", "along the normals and up", "straight up", "ring", "LastSafeLocation",
          "straight down toward the floor"]
 # Fix (b) (GOW3_DAN_MIN_STEP, card ue4/dan-min-step): the N rows' kinds (the row's branch column).
-MIN_STEP = {1: "b1 probes", 2: "b2 stand-offs", 4: "b3 from rest", 8: "b1 debt moves"}
+MIN_STEP = {1: "b1 retries", 2: "b2 stand-offs", 4: "b3 from rest"}
 UNSTICK_METHODS = {0: "no free spot, left in place", 1: "moved (MoveComponentImpl, no sweep)",
                    2: "set falling (free below)", 3: "move FAILED"}
 MODES = {0: "none", 1: "walk", 2: "navwalk", 3: "fall", 4: "swim", 5: "fly", 6: "custom"}
@@ -165,8 +165,11 @@ def describe(e):
                  int(e["tested"]), int(e["occupied"])))
     if t == "N":
         k = e["branch"]
-        if k == 1:
-            return ("N fix (b) b1: step-up probe |%.2f| -> |%.2f| (30 FPS target %.2f), step-up %s" %
+        if k == 1 and e["target"] >= 1 and e["target"] == int(e["target"]) and e["target"] <= 4:
+            return ("N fix (b) b1: stock step-up rejected (probe |%.2f|), %d retries, %s" %
+                    (e["before"], int(e["target"]), "taken at %.0f cm" % e["after"] if e["extra"] else "all rejected"))
+        if k == 1:  # 16b1d36 (lengthened probe, debt)
+            return ("N fix (b) b1 (16b1d36): step-up probe |%.2f| -> |%.2f| (30 FPS target %.2f), step-up %s" %
                     (e["before"], e["after"], e["target"], "taken" if e["extra"] else "rejected"))
         if k == 2:
             return ("N fix (b) b2: stand-off %.3f -> %.3f cm (sweep |%.2f|, k %.2f)" %
@@ -174,7 +177,7 @@ def describe(e):
         if k == 4:
             return ("N fix (b) b3: move from rest %.3f -> %.3f cm (moved %.3f, |a| %.0f)" %
                     (e["before"], e["after"], e["target"], e["extra"]))
-        return "N fix (b) debt: move %.2f -> %.2f cm (debt left %.2f)" % (e["before"], e["after"], e["target"])
+        return "N fix (b) debt (16b1d36): move %.2f -> %.2f cm (debt left %.2f)" % (e["before"], e["after"], e["target"])
     if t == "B":
         f = e["flags"]
         return ("B (iv) attempted |%.3f| -> |%.3f|%s%s (speed %.0f, one 30 FPS frame %.2f)" %
@@ -277,9 +280,10 @@ def metrics(meta, frames, events):
     for kind, name in MIN_STEP.items():
         rows = [e for e in mins if e["branch"] == kind]
         if kind == 1:
-            out["fix (b) %s: n, taken / cm before -> after" % name] = "%d, %d / %.2f -> %.2f" % (
-                len(rows), sum(1 for e in rows if e["extra"]), pct([e["before"] for e in rows], .5),
-                pct([e["after"] for e in rows], .5)) if rows else "-"
+            taken = [e for e in rows if e["extra"]]
+            out["fix (b) %s: n, taken / probe -> cm" % name] = "%d, %d / %.2f -> %.0f" % (
+                len(rows), len(taken), pct([e["before"] for e in rows], .5),
+                pct([e["after"] for e in taken], .5)) if rows else "-"
         else:
             out["fix (b) %s: n / cm before -> after" % name] = "%d / %.3f -> %.3f" % (
                 len(rows), pct([e["before"] for e in rows], .5), pct([e["after"] for e in rows], .5)) if rows else "-"

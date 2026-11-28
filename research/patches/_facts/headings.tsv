@@ -754,45 +754,49 @@ study-compiler-optimizations.md	63	2	rejected	Rejected
 study-compiler-optimizations.md	72	2	ranked-candidates	Ranked candidates
 study-compiler-optimizations.md	88	2	scratch-material	Scratch material
 study-dan-stuck-p19.md	1	1	study-dan-stuck-in-level-geometry-at-237-fps-p19-2026-11-26	Study: Dan stuck in level geometry at 237 FPS (P19, 2026-11-26)
-study-dan-stuck-p19.md	24	2	summary	Summary
-study-dan-stuck-p19.md	60	2	1-what-moves-dan-eboot-map	1. What moves Dan (eboot map)
-study-dan-stuck-p19.md	62	3	11-functions-confirmed-0100-by-masked-search-same-layout	1.1 Functions [confirmed; 01.00 by masked search, same layout]
-study-dan-stuck-p19.md	106	3	12-the-custom-collider-move-confirmed	1.2 The custom-collider move [confirmed]
-study-dan-stuck-p19.md	122	2	2-penetration-resolution-in-this-build-confirmed	2. Penetration resolution in this build [confirmed]
-study-dan-stuck-p19.md	145	2	3-frame-rate-dependent-steps-ranked	3. Frame-rate-dependent steps, ranked
-study-dan-stuck-p19.md	158	3	r1-high-fallback-iv-loses-the-players-input-confirmed-code-effect-found	R1 (high). Fallback (iv) loses the player's input [confirmed code; effect found]
-study-dan-stuck-p19.md	168	3	r2-medium-tighter-approach-less-room-for-iiiii-confirmed-arithmetic-link-to-wedging-found	R2 (medium). Tighter approach, less room for (ii)/(iii) [confirmed arithmetic; link to wedging found]
-study-dan-stuck-p19.md	177	3	r3-medium-step-up-onto-narrow-features-with-34-cm-probes-found-the-trace-decides	R3 (medium). Step-up onto narrow features with 3.4 cm probes [found; the trace decides]
-study-dan-stuck-p19.md	188	3	r4-medium-low-restart-from-rest-after-a-blocked-frame-confirmed-code-effect-found	R4 (medium-low). Restart from rest after a blocked frame [confirmed code; effect found]
-study-dan-stuck-p19.md	196	3	r5-spot-dependent-per-tick-involuntary-pushes-confirmed-native-blueprint-list-from-study-npc-tick-rate	R5 (spot-dependent). Per-tick involuntary pushes [confirmed native, Blueprint list from study-npc-tick-rate]
-study-dan-stuck-p19.md	203	3	r6-low-wall-knock-back-while-swinging-confirmed-dt-correct	R6 (low). Wall knock-back while swinging [confirmed: dt-correct]
-study-dan-stuck-p19.md	211	3	r7-low-enemies-confirmed-engine-behaviour	R7 (low). Enemies [confirmed engine behaviour]
-study-dan-stuck-p19.md	217	3	not-frame-rate-dependent-noted	Not frame-rate dependent, noted
-study-dan-stuck-p19.md	223	2	4-fixes	4. Fixes
-study-dan-stuck-p19.md	227	3	fix-b-minimum-move-for-fallback-iv-native-removes-the-confirmed-frame-rate-dependence--recommended-fix	Fix B: minimum move for fallback (iv) (native, removes the confirmed frame-rate dependence) — recommended fix
-study-dan-stuck-p19.md	252	3	fix-a-cvars-through-the-override-pak-no-code	Fix A: cvars through the override pak (no code)
-study-dan-stuck-p19.md	265	3	fix-c-per-tick-involuntary-pushes-only-if-the-trace-shows-impulses-at-the-wedge	Fix C: per-tick involuntary pushes (only if the trace shows impulses at the wedge)
-study-dan-stuck-p19.md	277	3	fix-d-unstick-safety-net-last-resort	Fix D: unstick safety net (last resort)
-study-dan-stuck-p19.md	288	2	5-recommendation	5. Recommendation
-study-dan-stuck-p19.md	297	2	6-dan-state-trace-s1-design	6. Dan state trace (S1) design
-study-dan-stuck-p19.md	303	3	61-hook-points-both-builds	6.1 Hook points (both builds)
-study-dan-stuck-p19.md	335	3	62-per-frame-row-f	6.2 Per-frame row (F)
-study-dan-stuck-p19.md	343	3	63-buffers-triggers-output	6.3 Buffers, triggers, output
-study-dan-stuck-p19.md	361	2	7-repro-and-test-plan	7. Repro and test plan
-study-dan-stuck-p19.md	377	2	8-fix-b-and-the-dan-trace-s1-fix-built-2026-11-26	8. Fix B and the Dan trace S1: fix built (2026-11-26)
-study-dan-stuck-p19.md	435	2	9-the-2026-11-26-dumps-the-in-mesh-wedge-and-fix-d-fix-built-5bafe27	9. The 2026-11-26 dumps, the in-mesh wedge and fix D (fix built 5bafe27)
-study-dan-stuck-p19.md	441	3	91-the-dumps-found-from-the-trace	9.1 The dumps [found, from the trace]
-study-dan-stuck-p19.md	458	3	92-what-the-games-stuck-path-does-confirmed-in-code-the-i-effect-found-in-the-dumps	9.2 What the game's stuck path does [confirmed in code; the (i) effect found in the dumps]
-study-dan-stuck-p19.md	489	3	93-frame-rate-for-the-60-fps-run	9.3 Frame rate (for the 60 FPS run)
-study-dan-stuck-p19.md	498	3	94-fix-d-gow3_dan_unstick-fix-built-5bafe27	9.4 Fix D (GOW3_DAN_UNSTICK): fix built 5bafe27
-study-dan-stuck-p19.md	537	3	95-running-it-each-one-launch-with-the-users-go	9.5 Running it (each one launch with the user's go)
-study-dan-stuck-p19.md	545	2	open-questions	Open questions
-study-dan-stuck-p19.md	556	2	10-runs-t7--t8-2026-11-27	10. Runs T7 / T8 (2026-11-27)
-study-dan-stuck-p19.md	577	2	11-fix-b-dans-30-fps-minimum-steps-gow3_dan_min_step-fix-built	11. Fix (b): Dan's 30 FPS minimum steps (GOW3_DAN_MIN_STEP), fix built
-study-dan-stuck-p19.md	586	3	111-sites-confirmed-in-both-builds-identical-layout	11.1 Sites [confirmed in both builds, identical layout]
-study-dan-stuck-p19.md	606	3	112-rules-and-what-they-change-dans-acceleration-5120-cms2-walk-812-cms	11.2 Rules and what they change (Dan's acceleration 5120 cm/s^2, walk 812 cm/s)
-study-dan-stuck-p19.md	644	3	113-fix-d-changes-in-the-same-commit-section-10s-gap	11.3 Fix D changes in the same commit (section 10's gap)
-study-dan-stuck-p19.md	659	3	114-running-it-each-one-launch-with-the-users-go-fix-d-off-so-b-alone-is-judged	11.4 Running it (each one launch with the user's go; fix D off so (b) alone is judged)
+study-dan-stuck-p19.md	25	2	summary	Summary
+study-dan-stuck-p19.md	61	2	1-what-moves-dan-eboot-map	1. What moves Dan (eboot map)
+study-dan-stuck-p19.md	63	3	11-functions-confirmed-0100-by-masked-search-same-layout	1.1 Functions [confirmed; 01.00 by masked search, same layout]
+study-dan-stuck-p19.md	107	3	12-the-custom-collider-move-confirmed	1.2 The custom-collider move [confirmed]
+study-dan-stuck-p19.md	123	2	2-penetration-resolution-in-this-build-confirmed	2. Penetration resolution in this build [confirmed]
+study-dan-stuck-p19.md	146	2	3-frame-rate-dependent-steps-ranked	3. Frame-rate-dependent steps, ranked
+study-dan-stuck-p19.md	159	3	r1-high-fallback-iv-loses-the-players-input-confirmed-code-effect-found	R1 (high). Fallback (iv) loses the player's input [confirmed code; effect found]
+study-dan-stuck-p19.md	169	3	r2-medium-tighter-approach-less-room-for-iiiii-confirmed-arithmetic-link-to-wedging-found	R2 (medium). Tighter approach, less room for (ii)/(iii) [confirmed arithmetic; link to wedging found]
+study-dan-stuck-p19.md	178	3	r3-medium-step-up-onto-narrow-features-with-34-cm-probes-found-the-trace-decides	R3 (medium). Step-up onto narrow features with 3.4 cm probes [found; the trace decides]
+study-dan-stuck-p19.md	189	3	r4-medium-low-restart-from-rest-after-a-blocked-frame-confirmed-code-effect-found	R4 (medium-low). Restart from rest after a blocked frame [confirmed code; effect found]
+study-dan-stuck-p19.md	197	3	r5-spot-dependent-per-tick-involuntary-pushes-confirmed-native-blueprint-list-from-study-npc-tick-rate	R5 (spot-dependent). Per-tick involuntary pushes [confirmed native, Blueprint list from study-npc-tick-rate]
+study-dan-stuck-p19.md	204	3	r6-low-wall-knock-back-while-swinging-confirmed-dt-correct	R6 (low). Wall knock-back while swinging [confirmed: dt-correct]
+study-dan-stuck-p19.md	212	3	r7-low-enemies-confirmed-engine-behaviour	R7 (low). Enemies [confirmed engine behaviour]
+study-dan-stuck-p19.md	218	3	not-frame-rate-dependent-noted	Not frame-rate dependent, noted
+study-dan-stuck-p19.md	224	2	4-fixes	4. Fixes
+study-dan-stuck-p19.md	228	3	fix-b-minimum-move-for-fallback-iv-native-removes-the-confirmed-frame-rate-dependence--recommended-fix	Fix B: minimum move for fallback (iv) (native, removes the confirmed frame-rate dependence) — recommended fix
+study-dan-stuck-p19.md	253	3	fix-a-cvars-through-the-override-pak-no-code	Fix A: cvars through the override pak (no code)
+study-dan-stuck-p19.md	266	3	fix-c-per-tick-involuntary-pushes-only-if-the-trace-shows-impulses-at-the-wedge	Fix C: per-tick involuntary pushes (only if the trace shows impulses at the wedge)
+study-dan-stuck-p19.md	278	3	fix-d-unstick-safety-net-last-resort	Fix D: unstick safety net (last resort)
+study-dan-stuck-p19.md	289	2	5-recommendation	5. Recommendation
+study-dan-stuck-p19.md	298	2	6-dan-state-trace-s1-design	6. Dan state trace (S1) design
+study-dan-stuck-p19.md	304	3	61-hook-points-both-builds	6.1 Hook points (both builds)
+study-dan-stuck-p19.md	336	3	62-per-frame-row-f	6.2 Per-frame row (F)
+study-dan-stuck-p19.md	344	3	63-buffers-triggers-output	6.3 Buffers, triggers, output
+study-dan-stuck-p19.md	362	2	7-repro-and-test-plan	7. Repro and test plan
+study-dan-stuck-p19.md	378	2	8-fix-b-and-the-dan-trace-s1-fix-built-2026-11-26	8. Fix B and the Dan trace S1: fix built (2026-11-26)
+study-dan-stuck-p19.md	436	2	9-the-2026-11-26-dumps-the-in-mesh-wedge-and-fix-d-fix-built-5bafe27	9. The 2026-11-26 dumps, the in-mesh wedge and fix D (fix built 5bafe27)
+study-dan-stuck-p19.md	442	3	91-the-dumps-found-from-the-trace	9.1 The dumps [found, from the trace]
+study-dan-stuck-p19.md	459	3	92-what-the-games-stuck-path-does-confirmed-in-code-the-i-effect-found-in-the-dumps	9.2 What the game's stuck path does [confirmed in code; the (i) effect found in the dumps]
+study-dan-stuck-p19.md	490	3	93-frame-rate-for-the-60-fps-run	9.3 Frame rate (for the 60 FPS run)
+study-dan-stuck-p19.md	499	3	94-fix-d-gow3_dan_unstick-fix-built-5bafe27	9.4 Fix D (GOW3_DAN_UNSTICK): fix built 5bafe27
+study-dan-stuck-p19.md	538	3	95-running-it-each-one-launch-with-the-users-go	9.5 Running it (each one launch with the user's go)
+study-dan-stuck-p19.md	546	2	open-questions	Open questions
+study-dan-stuck-p19.md	557	2	10-runs-t7--t8-2026-11-27	10. Runs T7 / T8 (2026-11-27)
+study-dan-stuck-p19.md	578	2	11-fix-b-dans-30-fps-minimum-steps-gow3_dan_min_step-fix-built	11. Fix (b): Dan's 30 FPS minimum steps (GOW3_DAN_MIN_STEP), fix built
+study-dan-stuck-p19.md	587	3	111-sites-confirmed-in-both-builds-identical-layout	11.1 Sites [confirmed in both builds, identical layout]
+study-dan-stuck-p19.md	607	3	112-rules-and-what-they-change-dans-acceleration-5120-cms2-walk-812-cms	11.2 Rules and what they change (Dan's acceleration 5120 cm/s^2, walk 812 cm/s)
+study-dan-stuck-p19.md	645	3	113-fix-d-changes-in-the-same-commit-section-10s-gap	11.3 Fix D changes in the same commit (section 10's gap)
+study-dan-stuck-p19.md	660	3	114-running-it-each-one-launch-with-the-users-go-fix-d-off-so-b-alone-is-judged	11.4 Running it (each one launch with the user's go; fix D off so (b) alone is judged)
+study-dan-stuck-p19.md	670	2	12-run-t10-b1-judders-on-stairs-b1-redesigned-as-a-retry-fix-built	12. Run T10: b1 judders on stairs; b1 redesigned as a retry (fix built)
+study-dan-stuck-p19.md	678	3	121-b1-now-decided-with-the-user	12.1 b1 now (decided with the user)
+study-dan-stuck-p19.md	698	3	122-dumps-6-8-dan-on-the-drain-pipe-15-m-up-found-from-the-trace	12.2 Dumps 6-8: Dan on the drain pipe 1.5 m up [found, from the trace]
+study-dan-stuck-p19.md	718	3	123-t10-retest	12.3 T10 retest
 study-debug-menu-automation.md	1	1	study-the-debug-menu-ue4-facilities-and-an-automated-benchmark-2026-11-24	Study: the debug menu, UE4 facilities and an automated benchmark (2026-11-24)
 study-debug-menu-automation.md	11	2	summary	Summary
 study-debug-menu-automation.md	47	2	1-the-debug-menu-debughud-in-full	1. The debug menu (DebugHUD) in full

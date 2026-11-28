@@ -3,8 +3,9 @@
  * one-byte change) and the real 01.00 / 01.02 images (--images <dir>); the rules' numbers at 237 / 60 / 30 FPS;
  * the game's pull-back math replicated bit for bit (an asm copy of the block's instructions); with --images, the
  * game's own pull-back block and loops run from a copy of each image, unpatched and patched (the stub, the helper,
- * al kept), on hit arrays of 3 and 11 hits; the wrappers on a simulated Dan (b3 from rest, b1 against a slab with
- * the debt paid back, b2's context: sideways sweeps only, not in a resolve, not at 30 FPS, not for an NPC).
+ * al kept), on hit arrays of 3 and 11 hits; the wrappers on a simulated Dan (b3 from rest; b1's retry: a stair the
+ * stock step-up takes left untouched, a lip it rejects taken at the shortest retry, all retries rejected = the stock
+ * result, no repayment afterwards; b2's context: sideways sweeps only, not in a resolve, not at 30 FPS, not an NPC).
  * ninja -C out/gpu dan-min-step-test (and out/gpu-release); dan-min-step-test [--images <dir>]. */
 #include <math.h>
 #include <stdio.h>
@@ -211,15 +212,10 @@ static void rule_tests(void) {
     CHECK(CLOSE(runtime_dan_min_step_rest_move(5120.0f), 5.689f, 1e-3f) &&
           CLOSE(runtime_dan_min_step_rest_move(10000.0f), 11.111f, 1e-3f) &&
           runtime_dan_min_step_rest_move(20000.0f) == DMS_CAP_CM);
-    /* The probe: + (m30 - this tick's move), capped at 15 (never shorter). */
-    const float m30 = 812.0f / 30;
-    CHECK(CLOSE(runtime_dan_min_step_probe(walk237, m30, walk237), 15.0f, 1e-4f));      /* blocked at t = 0 */
-    CHECK(CLOSE(runtime_dan_min_step_probe(1.0f, m30, walk237), 15.0f, 1e-4f));
-    CHECK(CLOSE(runtime_dan_min_step_probe(walk60, m30, walk60), 15.0f, 1e-4f));
-    CHECK(CLOSE(runtime_dan_min_step_probe(0.5f, 6.0f, 2.0f), 4.5f, 1e-4f));            /* below the cap */
-    CHECK(runtime_dan_min_step_probe(m30, m30, m30) == m30);                            /* 30 FPS: unchanged */
-    CHECK(runtime_dan_min_step_probe(20.0f, m30, 3.0f) == 20.0f);                       /* never shorter */
-    CHECK(CLOSE(runtime_dan_min_step_probe(rest237, 5.689f, rest237), 5.689f, 1e-3f)); /* from rest */
+    /* b1's retry probes: 2, 4, 8, 15 cm, increasing, the cap last. */
+    CHECK(DMS_RETRIES == 4 && runtime_dan_min_step_retries[0] == 2.0f && runtime_dan_min_step_retries[1] == 4.0f &&
+          runtime_dan_min_step_retries[2] == 8.0f && runtime_dan_min_step_retries[3] == DMS_CAP_CM);
+    (void)rest237;
 }
 
 /* ---- the game's own block and loops, from a copy of each image ---- */
@@ -478,6 +474,7 @@ static void setup(void) {
     put64(&dan, 0x188, (uintptr_t)&dan_owner);
     put64(&dan_owner, 0x10, (uintptr_t)&dan_class);
     put64(&dan_class, 0x18, N_DAN_CLASS);
+    dan.b[0x1a8] = 1; /* MOVE_Walking */
     put64(&npc, 0xf0, (uintptr_t)&npc_capsule);
     put64(&npc, 0x188, (uintptr_t)&npc_owner);
     put64(&npc_owner, 0x10, (uintptr_t)&npc_class);
@@ -525,61 +522,78 @@ static void wrapper_tests(void) {
            "(stock); velocity after it %.1f / %.1f / %.1f cm/s (CalcVelocity's)\n", (double)first[0],
            (double)(5120.0f / (237.0f * 237.0f)), (double)first[1], (double)(5120.0f / 3600), (double)first[2],
            (double)vel[0], (double)vel[1], (double)vel[2]);
-    /* b1 at full speed against a slab: 237 FPS. Dan touching the slab face (blocked at t = 0). */
+    /* b1, a retry only. 237 FPS full speed, Dan touching the step's face (blocked at t = 0): probe 3.43 cm. */
     runtime_dan_min_step_start(DMS_PROBE);
     const float walk = 812.0f / 237;
+    const uint64_t retries0 = runtime_dan_min_step_count(DMS_ROW_PROBE);
+    /* A stair the stock step-up takes (needs 2 cm): untouched, one call, the stock probe, the stock velocity. */
+    need = 2.0f;
     slab_x = 100.0f;
     stepups = stepups_ok = 0;
     dan_at(100.0f, 812.0f, 5120.0f);
     tick(&dan, 237);
-    CHECK(stepups == 1 && stepups_ok == 1 && CLOSE(seen_probe, 15.0f, 1e-3f));
-    CHECK(CLOSE(getf(&dan, 0x104), 812.0f, 0.01f));               /* velocity kept, not 15 / dt */
-    CHECK(CLOSE(runtime_dan_min_step_debt(), 15.0f - walk, 1e-3f));
-    /* The debt: the next ticks' moves are shortened until the extra 11.57 cm are paid; then the stock move. */
-    float travelled = loc_x((uintptr_t)&dan) - 100.0f;
-    unsigned paid_ticks = 0;
-    for (unsigned i = 0; i < 6; ++i) {
-        const float x0 = loc_x((uintptr_t)&dan);
-        tick(&dan, 237);
-        travelled += loc_x((uintptr_t)&dan) - x0;
-        paid_ticks += runtime_dan_min_step_debt() > 0.0f || CLOSE(loc_x((uintptr_t)&dan) - x0, 0.0f, 1e-4f);
-        CHECK(CLOSE(getf(&dan, 0x104), 812.0f, 0.01f));
-    }
-    CHECK(CLOSE(travelled, 7 * walk, 2e-3f) && runtime_dan_min_step_debt() == 0.0f);
-    printf("wrappers: b1 at a slab, 237 FPS full speed: probe %.2f -> %.2f cm, stepped up; debt %.2f cm paid in %u "
-           "ticks; 7 ticks travelled %.2f cm (stock speed: %.2f)\n", (double)walk, (double)15.0f,
-           (double)(15.0f - walk), paid_ticks, (double)travelled, (double)(7 * walk));
-    /* 60 FPS: 13.53 -> 15. 30 FPS: 27.07 unchanged (and the step-up then needs 27: need 5 passes). */
+    CHECK(stepups == 1 && stepups_ok == 1 && CLOSE(seen_probe, walk, 1e-4f));
+    CHECK(CLOSE(loc_x((uintptr_t)&dan), 100.0f + walk, 1e-3f) && CLOSE(getf(&dan, 0x104), walk * 237, 0.01f));
+    CHECK(!(dan.b[0x3b3] & 0x20) && runtime_dan_min_step_count(DMS_ROW_PROBE) == retries0);
+    /* A lip the stock step-up rejects (needs 3.5 cm): retried at 4 cm (the shortest longer one), taken; the velocity
+     * the tick had (812), not 4 cm / dt; the next tick moves the stock 3.43 cm (no repayment). */
+    need = 3.5f;
     slab_x = 100.0f;
+    stepups = stepups_ok = 0;
     dan_at(100.0f, 812.0f, 5120.0f);
-    tick(&dan, 60);
-    CHECK(CLOSE(seen_probe, 15.0f, 1e-3f));
-    runtime_dan_min_step_start(DMS_PROBE);
-    slab_x = 0;
-    dan_at(100.0f, 812.0f, 5120.0f);
-    for (unsigned i = 0; i < 30; ++i) tick(&dan, 237); /* the debt paid */
-    CHECK(runtime_dan_min_step_debt() == 0.0f);
+    tick(&dan, 237);
+    CHECK(stepups == 2 && stepups_ok == 1 && CLOSE(seen_probe, 4.0f, 1e-4f));
+    CHECK(CLOSE(loc_x((uintptr_t)&dan), 104.0f, 1e-3f) && CLOSE(getf(&dan, 0x104), 812.0f, 0.01f));
+    CHECK(!(dan.b[0x3b3] & 0x20));
+    const float x1 = loc_x((uintptr_t)&dan);
+    tick(&dan, 237);
+    CHECK(CLOSE(seen_delta, walk, 1e-4f) && CLOSE(loc_x((uintptr_t)&dan) - x1, walk, 1e-3f) &&
+          CLOSE(getf(&dan, 0x104), 812.0f, 0.01f));
+    /* Needs 6 cm: 4 rejected, 8 taken. */
+    need = 6.0f;
     slab_x = 100.0f;
+    stepups = stepups_ok = 0;
     dan_at(100.0f, 812.0f, 5120.0f);
-    tick(&dan, 30);
-    CHECK(CLOSE(seen_probe, 812.0f / 30, 1e-3f));
-    /* From rest, b1 alone: the probe gets the 30 FPS from-rest move; a step-up that still fails: no debt. */
+    tick(&dan, 237);
+    CHECK(stepups == 3 && stepups_ok == 1 && CLOSE(seen_probe, 8.0f, 1e-4f) && CLOSE(loc_x((uintptr_t)&dan), 108.0f, 1e-3f));
+    /* Needs 20 cm: 4, 8, 15 rejected; the stock result (not moved, velocity from the blocked move: 0). */
     need = 20.0f;
     slab_x = 100.0f;
+    stepups = stepups_ok = 0;
+    dan_at(100.0f, 812.0f, 5120.0f);
+    tick(&dan, 237);
+    CHECK(stepups == 4 && stepups_ok == 0 && CLOSE(seen_probe, 15.0f, 1e-4f) && loc_x((uintptr_t)&dan) == 100.0f &&
+          getf(&dan, 0x104) == 0.0f);
+    printf("wrappers: b1 at 237 FPS full speed (probe %.2f): a stair the stock step-up takes: 1 call, untouched; a "
+           "3.5 cm lip: retried at 4 cm, taken, velocity 812 kept; a 6 cm lip: 8 cm; a 20 cm one: 4 calls, the stock "
+           "result\n", (double)walk);
+    /* 60 FPS: probe 13.53, lip 14 cm: retried at 15. 30 FPS: no retry. */
+    need = 14.0f;
+    slab_x = 100.0f;
+    stepups = 0;
+    dan_at(100.0f, 812.0f, 5120.0f);
+    tick(&dan, 60);
+    CHECK(stepups == 2 && CLOSE(seen_probe, 15.0f, 1e-4f));
+    need = 30.0f;
+    slab_x = 100.0f;
+    stepups = 0;
+    dan_at(100.0f, 812.0f, 5120.0f);
+    tick(&dan, 30);
+    CHECK(stepups == 1 && CLOSE(seen_probe, 812.0f / 30, 1e-3f));
+    /* From rest (b1 alone), a 5 cm lip: 0.09 rejected, 2 and 4 rejected, 8 taken; velocity the tick's 21.6. */
+    need = 5.0f;
+    slab_x = 100.0f;
+    stepups = 0;
     dan_at(100.0f, 0, 5120.0f);
     tick(&dan, 237);
-    CHECK(CLOSE(seen_probe, rest, 1e-3f) && runtime_dan_min_step_debt() == 0.0f);
-    slab_x = 100.0f;
-    dan_at(100.0f, 0, 5120.0f);
-    tick(&dan, 60);
-    CHECK(CLOSE(seen_probe, rest, 1e-3f));
-    need = 5.0f;
-    /* b1 + b3 from rest: the move is already 5.69, the probe is its rest (no further lengthening). */
+    CHECK(stepups == 4 && CLOSE(seen_probe, 8.0f, 1e-4f) && CLOSE(getf(&dan, 0x104), 5120.0f / 237, 0.01f));
+    /* b1 + b3 from rest: the 5.69 cm move's rest is the stock probe; the step-up takes it: no retry. */
     runtime_dan_min_step_start(DMS_PROBE | DMS_FROM_REST);
     slab_x = 100.0f;
+    stepups = 0;
     dan_at(100.0f, 0, 5120.0f);
     tick(&dan, 237);
-    CHECK(CLOSE(seen_delta, rest, 1e-3f) && CLOSE(seen_probe, rest, 1e-3f));
+    CHECK(CLOSE(seen_delta, rest, 1e-3f) && CLOSE(seen_probe, rest, 1e-3f) && stepups == 1);
     /* b2: a sideways sweep of Dan's at 237 gets the 30 FPS stand-off; the step-up's vertical sweep, a sweep inside a
      * resolve, a 30 FPS tick and an NPC keep the game's. */
     runtime_dan_min_step_start(DMS_PULLBACK);
@@ -615,15 +629,14 @@ static void wrapper_tests(void) {
     tick(&npc, 237);
     CHECK(CLOSE(seen_delta, 5120.0f / (237.0f * 237.0f), 1e-4f));
 #if GOW3_DEV_TOOLS
-    CHECK(trace_rows[DMS_ROW_PROBE] >= 3 && trace_rows[DMS_ROW_FROM_REST] >= 3 && trace_rows[DMS_ROW_DEBT] >= 3 &&
-          trace_rows[DMS_ROW_PULLBACK] >= 1);
+    CHECK(trace_rows[DMS_ROW_PROBE] == 5 && trace_rows[DMS_ROW_FROM_REST] >= 3 && trace_rows[DMS_ROW_PULLBACK] >= 1 &&
+          trace_rows[8] == 0);
 #endif
-    printf("wrappers: counts: %llu probes lengthened (%llu stepped up), %llu stand-offs raised, %llu moves from rest, "
-           "%llu moves shortened by the debt\n", (unsigned long long)runtime_dan_min_step_count(DMS_ROW_PROBE),
+    printf("wrappers: counts: %llu b1 retries (%llu stepped up), %llu stand-offs raised, %llu moves from rest\n",
+           (unsigned long long)runtime_dan_min_step_count(DMS_ROW_PROBE),
            (unsigned long long)runtime_dan_min_step_probe_taken(),
            (unsigned long long)runtime_dan_min_step_count(DMS_ROW_PULLBACK),
-           (unsigned long long)runtime_dan_min_step_count(DMS_ROW_FROM_REST),
-           (unsigned long long)runtime_dan_min_step_count(DMS_ROW_DEBT));
+           (unsigned long long)runtime_dan_min_step_count(DMS_ROW_FROM_REST));
 }
 
 int main(int argc, char **argv) {

@@ -735,10 +735,10 @@ void runtime_dan_trace_unstick(int stage, const float from[3], const float to[3]
     tick_extra |= F_UNSTUCK;
     event("event-unstick");
 }
-/* Fix (b) changed one of Dan's moves (src/runtime_dan_min_step.c, inside his tick): an N row. kind DMS_ROW_*: 1 a
- * step-up probe (before, after, the 30 FPS target, 1 if the step-up was taken), 2 a stand-off (the game's, the new
- * one in cm, the sweep's length, k), 4 a move from rest (stock, used, moved, |acceleration|), 8 a move shortened by
- * the debt (stock, used, debt left). */
+/* Fix (b) changed one of Dan's moves (src/runtime_dan_min_step.c, inside his tick): an N row. kind DMS_ROW_*: 1 b1's
+ * retries after a rejected stock step-up (the stock probe, the retry length that stepped up or 0, the retries made,
+ * 1 if one was taken), 2 a stand-off (the game's, the new one in cm, the sweep's length, k), 4 a move from rest
+ * (stock, used, moved, |acceleration|). (Kind 8, the debt of 16b1d36, is gone.) */
 void runtime_dan_trace_min_step(unsigned kind, float before, float after, float target, float extra) {
     if (!__atomic_load_n(&active, __ATOMIC_ACQUIRE) || !trace_thread || !in_tick) return;
     EventRow *e = event_row('N');

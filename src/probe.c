@@ -1668,7 +1668,7 @@ static void install_dan_min_step(Segment *segments, uint64_t count, uint64_t siz
     printf("Dan minimum steps (fix (b)): on (GOW3_DAN_MIN_STEP=%s:%s%s%s; ticks shorter than 1/30 s - 1 ms only, "
            "lengths at most 15 cm; game build %s; UOBCharacterMovementComponent vtable 0x%x slots +0x320 +0x470 +0x480 "
            "+0x6c8 +0x7f8 +0x830 wrapped%s%s)\n",
-           env, m & DMS_PROBE ? " b1 step-up probe at least the 30 FPS frame's rest (debt paid back)" : "",
+           env, m & DMS_PROBE ? " b1 a step-up the game rejects retried with a 2 / 4 / 8 / 15 cm probe" : "",
            m & DMS_PULLBACK ? " b2 stand-off of a blocked sideways sweep as at 30 FPS" : "",
            m & DMS_FROM_REST ? " b3 move from rest at least a (1/30)^2" : "", s->build, s->vtable,
            wrapped_other ? ", in front of the Dan trace / fix D" : "", pull);
