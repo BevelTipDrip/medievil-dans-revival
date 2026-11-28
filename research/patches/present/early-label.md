@@ -2,7 +2,7 @@
 id: early-label
 title: Display buffer freed when the next flip is released, not after its present (GOW3_EARLY_LABEL, P20)
 area: present
-status: active
+status: rejected
 platforms: all
 default_windows: off
 default_deck: off
@@ -29,7 +29,8 @@ displayed 0.4-3.8 ms after their present, following `msUntilRenderComplete`.
 
 With `GOW3_EARLY_LABEL=1`, `ReleasePrevBuffer` runs in `Flip` (the release to the present) and in `DropFlip`
 instead of `CompleteFlip`. The next frame then renders while the present waits for the cap, not on top of the
-present. The start-up line is "VideoOut: display buffer freed ...". Built 2026-11-28, not run yet.
+present. The start-up line is "VideoOut: display buffer freed ...". Built 2026-11-28 (`71ccb8d`), run the
+same day: worse (Evidence); off, the code stays behind the switch.
 
 ## Invariants
 
@@ -60,4 +61,12 @@ present. The start-up line is "VideoOut: display buffer freed ...". Built 2026-1
 ## Evidence
 
 - P20 A1 (study-p20-60fps-pacing.md section 13): the race found, stock order.
-- Run with the switch: pending.
+- F1 runs (2026-11-28 02:22-02:37, five launches, the user; no PresentMon, and the frame trace was off because the
+  launcher had written `present_frame_trace=0` back): worse at every cap. 1% lows ~50 FPS at 60 (A1 stock: 53),
+  in the 80s at a 119 cap, as low as 150 at 237, very visible judder when panning where it was smooth before;
+  flicker arguably worse.
+- Why (inferred from code and A1's timings, not measured): with Reflex the release of flip N comes right after
+  the present of N-1 (the vblank thread is inside that present until then). So `Flip`'s reset still lands on a
+  present boundary: it frees the buffer one whole flip earlier than `CompleteFlip` did, not at another point of
+  the interval. The next frame's GPU work still starts at a present, and the game now runs one frame further
+  ahead (two flips queued at the vblank thread): more latency, uneven game-time steps (the panning judder).
