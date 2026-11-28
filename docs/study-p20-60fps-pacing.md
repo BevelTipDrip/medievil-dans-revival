@@ -672,8 +672,8 @@ Next:
 
 ## 14. F1 run (2026-11-28, `71ccb8d`, GOW3_EARLY_LABEL=1): worse, rejected
 
-The user's five launches from 02:22 to 02:37, by the overlays (no PresentMon; the frame trace was off because the
-launcher wrote `present_frame_trace=0` back):
+The user's five launches from 02:22 to 02:37, a first check of the behaviour by the overlays and on screen (no trace or
+PresentMon, by design):
 - 1% lows about 50 at 60;
 - in the 80s at a 119 cap;
 - as low as 150 at 237, with very visible judder when panning;

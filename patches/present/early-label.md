@@ -61,8 +61,8 @@ same day: worse (Evidence); off, the code stays behind the switch.
 ## Evidence
 
 - P20 A1 (study-p20-60fps-pacing.md section 13): the race found, stock order.
-- F1 runs (2026-11-28 02:22-02:37, five launches, the user; no PresentMon, and the frame trace was off because the
-  launcher had written `present_frame_trace=0` back): worse at every cap. 1% lows ~50 FPS at 60 (A1 stock: 53),
+- F1 runs (2026-11-28 02:22-02:37, five launches by the user: a first check of the behaviour, judged by the overlays and on
+  screen, no trace or PresentMon by design): worse at every cap. 1% lows ~50 FPS at 60 (A1 stock: 53),
   in the 80s at a 119 cap, as low as 150 at 237, very visible judder when panning where it was smooth before;
   flicker arguably worse.
 - Why (inferred from code and A1's timings, not measured): with Reflex the release of flip N comes right after
