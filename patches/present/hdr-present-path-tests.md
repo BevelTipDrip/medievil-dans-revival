@@ -43,6 +43,12 @@ copy on three GPU contexts stretched to 1.5-2.5 ms at a saturated GPU. Two switc
 - Acquiring fails while the window is not in front; presenting continues without exclusive mode until the next
   swapchain creation.
 
+## Interactions
+
+- hdr-output: the scRGB test bypasses its 10-bit swapchain; the frame image and HDR pass are unchanged.
+- reflex: the full-screen-exclusive structs chain in front of VkSwapchainLatencyCreateInfoNV.
+- NVIDIA's present method setting (driver, not ours): every P20 HDR run went through DXGI with Prefer native set.
+
 ## History and pitfalls
 
 - Bash heredocs ate the `\n` in two printf strings (the frame-jitter-capture skill's pitfall): edit C++ with the
