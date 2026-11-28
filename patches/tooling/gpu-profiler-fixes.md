@@ -11,7 +11,7 @@ class: G
 commits: 0a038d334a, 121952a72e, 10683445b0, 32586bcb44
 files: gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.h, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
 symbols: GpuProfiler, BeginFrame, Collect, skip_frame, WriteTimestamp, NumSlices, in_display_pass, NoteFrameStart, display_target
-switches: GOW3_GPU_PROFILE
+switches: GOW3_GPU_PROFILE, GOW3_GPU_PROFILE_SLOW
 tests: T-F1, N-19, N-20, N-23
 docs: fix-inventory.md#9-diagnostics-worth-taking, plan-stage-b-split.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames, study-upstream-commits.md#3-conflicts-with-ours, plan-frame-pacing.md#n-19-what-the-fights-slow-frames-are-per-pass-2026-10-29-launched-by-claude-with-the-users-go-t-prof1-fight-burstslog
 depends_on:
@@ -27,7 +27,8 @@ when `camera_motion` is off. `121952a`: only at the first draw of a display pass
 draws into the display buffer about four times a frame. `1068344`: `Collect` reads the oldest slice without
 `eWait`. When it is not ready, the current frame is skipped (`skip_frame`: `WriteTimestamp` and the close do
 nothing) and the slice is retried at the next frame. `32586bc`: each 5 s window splits scene parts (frames >= 1 ms)
-into slow (>= 1.35x the median of the last 128) and other, and prints the labels by growth.
+into slow (>= 1.35x the median of the last 128) and other, and prints the labels by growth. P20 (2026-11-28):
+`GOW3_GPU_PROFILE_SLOW=<ratio>` sets that threshold (default 1.35; the GPU-bound 237 FPS frames were 1.23x).
 
 ## Invariants
 
