@@ -12,7 +12,8 @@
 #       a low beep = failed. CSV: research-data\pm\<tag>-<date-time>.csv, with QPC times (--qpc_time) so rows line up
 #       with the flip trace's `start` row; <name>.times.txt holds the start / stop times and the QPC frequency.
 #   F8  WPR: saves the ring buffer (the seconds before the press) as research-data\wpr\<tag>-<date-time>.etl
-#       (wpr-hotkey.ps1's ring mode); one beep saving, two beeps saved, a low beep failed.
+#       (wpr-hotkey.ps1's ring mode); one beep saving, two beeps saved, a low beep failed. Restarting the ring
+#       stalls the game briefly, so during a PresentMon recording it waits for the recording's end.
 # The frame-jitter-capture skill's rules hold: ~60 s with no WPR first (run with -NoWpr, or start this script only
 # after that stretch), wait ~1 min after alt-tab, never overwrite a capture (every name is new). Ctrl+C ends it.
 param([string]$Tag = 'session', [string]$PmKey = 'F6', [int]$PmSeconds = 60, [string]$WprKey = 'F8',
@@ -69,6 +70,7 @@ function Get-UniquePmName([string]$tag) {
 }
 
 $pm = $null        # the running PresentMon process
+$ringPending = $false   # WPR saved during a PresentMon recording: its ring restarts after the recording
 $pmName = $null
 function Start-Pm {
     $script:pmName = Get-UniquePmName $Tag
@@ -102,6 +104,11 @@ function Finish-Pm {
         Beep-Failed
     }
     $script:pm = $null
+    if ($script:ringPending) {
+        $script:ringPending = $false
+        Start-Ring
+        Write-Note 'WPR ring restarted (it waited for the PresentMon recording)'
+    }
     Write-Note "Ready: $PmKey for PresentMon$(if (-not $NoWpr) { ", $WprKey to save WPR" })."
 }
 
@@ -126,7 +133,14 @@ function Save-Ring {
     Write-Note "WPR saved $etl"
     $free = Get-TraceFreeGB
     if ($free -lt $MinFreeGB) { throw ("Only {0:N1} GB free on {1}: WPR not restarted." -f $free, $TraceDir.Substring(0, 2)) }
-    Start-Ring
+    # Starting the ring stalls the game for a moment (P20 04:47:31: a 23 ms present, uneven frames for ~1 s):
+    # during a PresentMon recording it waits for the recording's end.
+    if ($pm -and -not $pm.HasExited) {
+        $script:ringPending = $true
+        Write-Note 'WPR ring restarts when the PresentMon recording ends'
+    } else {
+        Start-Ring
+    }
     Beep-Saved
 }
 
@@ -158,6 +172,7 @@ try {
             if ($id -eq $PM_ID) {
                 if ($pm) { Write-Note 'PresentMon: stopping early'; Stop-Pm } else { Start-Pm }
             } elseif ($id -eq $WPR_ID) {
+                if ($ringPending) { Write-Note 'WPR: nothing recording yet (the ring restarts after PresentMon)'; continue }
                 Save-Ring
                 Write-Note "Ready: $PmKey for PresentMon, $WprKey to save WPR."
             }
