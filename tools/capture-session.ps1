@@ -26,11 +26,14 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     Start-Process powershell -Verb RunAs -ArgumentList $argList
     return
 }
-$ErrorActionPreference = 'Stop'
+# 'Continue', not 'Stop': in Windows PowerShell 5.1 a native program's stderr (wpr -cancel with no session running)
+# is an error record even when redirected, and 'Stop' made it fatal at start-up (2026-11-28). WPR calls are judged by
+# $LASTEXITCODE; the PowerShell calls that must not fail carry -ErrorAction Stop.
+$ErrorActionPreference = 'Continue'
 . (Join-Path $PSScriptRoot 'wpr-common.ps1')   # $TraceDir (real path), Get-UniqueTraceName, Get-TraceFreeGB, $wpr
 $PresentMon = 'C:\mgspf_tools\pw\presentmon\PresentMon-2.5.1-x64.exe'   # used read-only
 $PmDir = 'C:\Users\Ty\MediEvil\research-data\pm'
-New-Item -ItemType Directory -Force $PmDir | Out-Null
+New-Item -ItemType Directory -Force $PmDir -ErrorAction Stop | Out-Null
 $PmDir = Get-RealPath $PmDir
 $PmSession = 'MediEvilPM'
 $wprProfile = (Join-Path $PSScriptRoot 'wpr-jitter.wprp') + $(if ($Gpu) { '!JitterGpu' } else { '!Jitter' })
@@ -82,7 +85,7 @@ function Start-Pm {
     $pmArgs = @('--process_name', $Process, '--output_file', "`"$csv`"", '--v1_metrics', '--qpc_time',
               '--no_console_stats', '--session_name', $PmSession, '--stop_existing_session')
     if ($PmSeconds -gt 0) { $pmArgs += @('--timed', $PmSeconds, '--terminate_after_timed') }
-    $script:pm = Start-Process -FilePath $PresentMon -ArgumentList $pmArgs -WindowStyle Hidden -PassThru
+    $script:pm = Start-Process -FilePath $PresentMon -ArgumentList $pmArgs -WindowStyle Hidden -PassThru -ErrorAction Stop
     Write-Note "PresentMon recording ($(if ($PmSeconds -gt 0) { "$PmSeconds s" } else { 'until F6' })): $csv"
     Beep-Start
 }
@@ -126,7 +129,7 @@ function Save-Ring {
     if ($LASTEXITCODE -ne 0) {
         $code = $LASTEXITCODE
         "stop failed ($code)" | Out-File -Encoding utf8 -Append (Join-Path $TraceDir "$name.times.txt")
-        & $wpr -cancel 2>$null | Out-Null
+        & $wpr -cancel *> $null
         Start-Ring
         throw "wpr -stop failed ($code): nothing saved; recording restarted."
     }
@@ -154,7 +157,7 @@ try {
         if (-not [Gow3CaptureKeys]::RegisterHotKey([IntPtr]::Zero, $WPR_ID, $MOD_NOREPEAT, $wprVk)) {
             throw "Could not register $WprKey (another program has it): pick another with -WprKey."
         }
-        & $wpr -cancel 2>$null | Out-Null
+        & $wpr -cancel *> $null
         Start-Ring
         Write-Note "WPR recording into its ring buffer ($wprProfile). Traces: $TraceDir"
     }
@@ -187,5 +190,5 @@ try {
     [Gow3CaptureKeys]::UnregisterHotKey([IntPtr]::Zero, $PM_ID) | Out-Null
     [Gow3CaptureKeys]::UnregisterHotKey([IntPtr]::Zero, $WPR_ID) | Out-Null
     if ($pm -and -not $pm.HasExited) { Stop-Pm }
-    if (-not $NoWpr) { & $wpr -cancel 2>$null | Out-Null }
+    if (-not $NoWpr) { & $wpr -cancel *> $null }
 }
