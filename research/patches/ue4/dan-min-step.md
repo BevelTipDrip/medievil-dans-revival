@@ -8,7 +8,7 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: 16b1d36
+commits: 16b1d36, a5025ac
 files: src/dan_min_step_hook.h, src/runtime_dan_min_step.c, src/runtime_dan_min_step.h, src/probe.c, src/runtime_dan_trace.c, gpu/CMakeLists.txt, tests/test_dan_min_step.c, research/tools/dan_trace.py
 symbols: medievil_dms_builds, medievil_dms_check, medievil_dms_find, medievil_dms_build_stub, medievil_dms_block_bytes, install_dan_min_step, save_dan_min_step_vtable, dan_min_step_mask, runtime_dan_min_step_start, runtime_dan_min_step_wrap, runtime_dan_min_step_pullback, runtime_dan_min_step_game_pullback, runtime_dan_min_step_pullback_rule, runtime_dan_min_step_retries, runtime_dan_min_step_rest_move, runtime_dan_trace_min_step, w_stepup, w_walk, w_along
 switches: GOW3_DAN_MIN_STEP
@@ -86,7 +86,7 @@ at 30 FPS and below nothing changes. Lengths are capped at 15 cm.
   retried at 4 cm (the shortest), taken, velocity 812 kept, the next tick the stock 3.43 cm (no repayment); a 6 cm lip:
   4 rejected, 8 taken; a 20 cm one: 4 / 8 / 15 rejected, the stock result; 60 FPS 13.5 -> 15; 30 FPS no retry; from
   rest 0.09 -> 2 / 4 rejected, 8 taken, velocity 21.6 kept; b1 + b3 from rest: the stock step-up takes the 5.69 cm
-  move, no retry. Fix built (study 12); not run.
+  move, no retry. Fix built `a5025ac` (study 12); not run.
 
 ## History and pitfalls
 
