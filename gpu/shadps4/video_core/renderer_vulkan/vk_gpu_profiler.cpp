@@ -30,7 +30,16 @@ GpuProfiler::GpuProfiler(const Instance& instance, Scheduler& scheduler_)
     for (auto& k : keys) {
         k.reserve(SliceQueries);
     }
-    std::printf("GPU profile: on (timestamp period %.2f ns)\n", period_ns);
+    // GOW3_GPU_PROFILE_SLOW=<ratio>: a scene part is slow at this multiple of the recent median
+    // (default 1.35; P20's GPU-bound 237 FPS frames were 1.23x: 5.64 vs 4.57 ms).
+    if (const char* slow = std::getenv("GOW3_GPU_PROFILE_SLOW")) {
+        const double ratio = std::atof(slow);
+        if (ratio > 1.0 && ratio < 10.0) {
+            slow_ratio = ratio;
+        }
+    }
+    std::printf("GPU profile: on (timestamp period %.2f ns, slow scene parts at %.2fx the median)\n",
+                period_ns, slow_ratio);
 }
 
 void GpuProfiler::WriteTimestamp(u64 key) {
@@ -106,7 +115,7 @@ bool GpuProfiler::Collect(u32 which) {
             std::nth_element(sorted_recent.begin(), middle, sorted_recent.begin() + recent_count);
             median = *middle;
         }
-        const bool slow = median > 0 && frame_ms >= 1.35 * median;
+        const bool slow = median > 0 && frame_ms >= slow_ratio * median;
         auto& bucket = slow ? slow_totals : scene_totals;
         for (const auto& [key, ms] : frame_segments) {
             auto& total = bucket[key];
@@ -150,9 +159,9 @@ void GpuProfiler::Print() {
             scene_sum += total.ms;
         }
         const double other = scene_frames ? double(scene_frames) : 1.0;
-        std::printf("GPU profile, slow scene parts (>= 1.35x median): %llu of %llu, %.2f ms each "
+        std::printf("GPU profile, slow scene parts (>= %.2fx median): %llu of %llu, %.2f ms each "
                     "vs %.2f; by growth (slow / other ms, segments):\n",
-                    static_cast<unsigned long long>(slow_frames),
+                    slow_ratio, static_cast<unsigned long long>(slow_frames),
                     static_cast<unsigned long long>(slow_frames + scene_frames),
                     slow_sum / slow_frames, scene_sum / other);
         std::vector<std::pair<u64, double>> growth;
