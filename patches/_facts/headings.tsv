@@ -1345,6 +1345,11 @@ study-p20-60fps-pacing.md	673	2	14-f1-run-2026-11-28-71ccb8d-gow3_early_label1-w
 study-p20-60fps-pacing.md	693	2	15-a1-re-read-what-the-late-frames-coincide-with-2026-11-28-no-new-run	15. A1 re-read: what the late frames coincide with (2026-11-28, no new run)
 study-p20-60fps-pacing.md	724	2	16-overlays-off-2026-11-28-0251-stock-build-ed284fb-settings-f1-off-h6-confirmed	16. Overlays off (2026-11-28 02:51, stock build `ed284fb` settings, F1 off): H6 confirmed
 study-p20-60fps-pacing.md	753	2	17-237-cap-overlays-off-2026-11-28-0259	17. 237 cap, overlays off (2026-11-28 02:59)
+study-p20-60fps-pacing.md	774	2	18-237-heavy-frames-more-work-and-only-when-the-gpu-is-saturated-2026-11-28	18. 237 heavy frames: more work, and only when the GPU is saturated (2026-11-28)
+study-p20-60fps-pacing.md	806	2	19-gpu-profiler-run-dev-0329-and-the-wpr-gpu-timeline-at-237-0337-0341	19. GPU profiler run (dev, 03:29) and the WPR GPU timeline at 237 (03:37-03:41)
+study-p20-60fps-pacing.md	853	2	20-c1-c3-is-nvidias-dxgi-present-layer-prefer-native-did-not-apply-2026-11-28-0412-0415	20. C1-C3 is NVIDIA's DXGI present layer; "Prefer native" did not apply (2026-11-28 04:12-04:15)
+study-p20-60fps-pacing.md	886	2	21-200-cap-new-launcher--menu-value-437cbac-the-present-layer-runs-alone-again-2026-11-28-0446	21. 200 cap (new launcher / menu value, `437cbac`): the present layer runs alone again (2026-11-28 04:46)
+study-p20-60fps-pacing.md	911	2	22-sdr-presents-natively-hdr-always-goes-through-nvidias-dxgi-layer-2026-11-28-0508-0511	22. SDR presents natively, HDR always goes through NVIDIA's DXGI layer (2026-11-28 05:08-05:11)
 study-p8-history.md	1	1	study-p8-history-guest-write-faults-that-need-no-gpu-work-drain-the-draw-pipe	Study: P8 history (guest write faults that need no GPU work drain the draw pipe)
 study-p8-history.md	8	2	verdict-in-short	Verdict in short
 study-p8-history.md	28	2	1-timeline-everything-related	1. Timeline: everything related
