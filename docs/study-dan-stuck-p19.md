@@ -669,6 +669,8 @@ and 21-80 % with 6-15 cm probes: the reason to expect b1 to matter most.
 
 ## 12. Run T10: b1 judders on stairs; b1 redesigned as a retry (fix built)
 
+Fix built `a5025ac`; not run.
+
 **T10** (2026-11-27 19:16-19:27, 237 FPS, dev build, `GOW3_DAN_TRACE=1`, `GOW3_DAN_MIN_STEP=1`, fix D off; dumps
 `user/logs/dan-trace/20261127-191647-1.csv` .. `20261127-192704-9.csv`). The user: b3 (first move from rest) looks
 normal; b1 with its debt judders badly on stairs. Dump 9 [found]: at each stair edge one tick moved 15-18 cm (+5-17 cm
