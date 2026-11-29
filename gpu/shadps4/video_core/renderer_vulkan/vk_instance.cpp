@@ -3,6 +3,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <string_view>
 #include <boost/container/static_vector.hpp>
 #include <fmt/format.h>
 #include <fmt/ranges.h>
@@ -521,7 +522,26 @@ bool Instance::CreateDevice() {
     }
 
     static constexpr std::array queue_priorities = {1.0f};
+    // gow3 P20 GOW3_QUEUE_PRIORITY=low|medium|high (diagnostic, study-p20-60fps-pacing.md section 24): the graphics
+    // queue's global priority for Windows' GPU scheduler. Under NVIDIA's DXGI present layer (every HDR swapchain), the
+    // layer's copy runs on its own contexts beside our next frame and stretched unevenly (1.5 / 2.5 ms) at a saturated
+    // GPU; with our queue at LOW the scheduler should run the layer's (normal priority) work first. Unset: no struct.
+    static vk::DeviceQueueGlobalPriorityCreateInfo global_priority{};
+    bool use_global_priority = false;
+    if (const char* env = std::getenv("GOW3_QUEUE_PRIORITY"); env && env[0]) {
+        const std::string_view value{env};
+        global_priority.globalPriority = value == "low"    ? vk::QueueGlobalPriority::eLow
+                                         : value == "high" ? vk::QueueGlobalPriority::eHigh
+                                                           : vk::QueueGlobalPriority::eMedium;
+        use_global_priority = add_extension(VK_KHR_GLOBAL_PRIORITY_EXTENSION_NAME) ||
+                              add_extension(VK_EXT_GLOBAL_PRIORITY_EXTENSION_NAME);
+        std::printf("Vulkan: graphics queue global priority %s (GOW3_QUEUE_PRIORITY=%s)\n",
+                    use_global_priority ? vk::to_string(global_priority.globalPriority).c_str()
+                                        : "not available",
+                    env);
+    }
     const vk::DeviceQueueCreateInfo queue_info = {
+        .pNext = use_global_priority ? &global_priority : nullptr,
         .queueFamilyIndex = queue_family_index,
         .queueCount = static_cast<u32>(queue_priorities.size()),
         .pQueuePriorities = queue_priorities.data(),

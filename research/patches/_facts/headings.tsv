@@ -1350,6 +1350,8 @@ study-p20-60fps-pacing.md	806	2	19-gpu-profiler-run-dev-0329-and-the-wpr-gpu-tim
 study-p20-60fps-pacing.md	853	2	20-c1-c3-is-nvidias-dxgi-present-layer-prefer-native-did-not-apply-2026-11-28-0412-0415	20. C1-C3 is NVIDIA's DXGI present layer; "Prefer native" did not apply (2026-11-28 04:12-04:15)
 study-p20-60fps-pacing.md	886	2	21-200-cap-new-launcher--menu-value-437cbac-the-present-layer-runs-alone-again-2026-11-28-0446	21. 200 cap (new launcher / menu value, `437cbac`): the present layer runs alone again (2026-11-28 04:46)
 study-p20-60fps-pacing.md	911	2	22-sdr-presents-natively-hdr-always-goes-through-nvidias-dxgi-layer-2026-11-28-0508-0511	22. SDR presents natively, HDR always goes through NVIDIA's DXGI layer (2026-11-28 05:08-05:11)
+study-p20-60fps-pacing.md	954	2	23-r1--r2--r2b-no-way-to-keep-hdr-native-on-this-driver-2026-11-29	23. R1 / R2 / R2b: no way to keep HDR native on this driver (2026-11-29)
+study-p20-60fps-pacing.md	980	2	24-sdr-through-the-dxgi-layer-nvidia-prefer-layered-on-dxgi-swapchain-the-users-idea-2026-11-29	24. SDR through the DXGI layer (NVIDIA "Prefer layered on DXGI swapchain", the user's idea; 2026-11-29)
 study-p8-history.md	1	1	study-p8-history-guest-write-faults-that-need-no-gpu-work-drain-the-draw-pipe	Study: P8 history (guest write faults that need no GPU work drain the draw pipe)
 study-p8-history.md	8	2	verdict-in-short	Verdict in short
 study-p8-history.md	28	2	1-timeline-everything-related	1. Timeline: everything related
