@@ -1064,3 +1064,15 @@ Open:
 - A launcher setting or default is to be proposed after Q0.
 - Research on DXGI-layered pacing (present modes, image count, other costs):
   `scratchpad/p20/research-dxgi-layer.md` (pending).
+
+### 25a. Q0, the same-day baseline (18:31, `p20-q0-default-20261129-183112`)
+
+Same exe as Q1 (16:03 build), default priority (no priority line in the log), HDR10, 237 cap, same spot.
+
+| HDR10, 237 | avg | 1% low | 0.1% low | sd | % > 5.3 ms per 5 s | msUntilRenderComplete |
+|---|---|---|---|---|---|---|
+| Q0 default | 215.9 | 165.5 | 152.6 | 0.255 | 7 3 4 4 4 3 6 5 6 5 6 3 | 4.28 |
+| Q1 LOW | 226.5 | 209.0 | 188.8 | 0.098 | 1 0 0 0 0 0 0 0 0 0 0 0 | 2.67 |
+
+**Confirmed on the same day:** LOW priority is worth +10.6 FPS average, +43.5 on the 1% low, +36 on the 0.1% low,
+and the 5.3 ms+ frames (3-7% of every 5 s) go away.
