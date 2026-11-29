@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-246 cards.
+247 cards.
 
 ## memory
 
@@ -185,6 +185,7 @@ _presentation, frame pacing, limiters, vblank, Reflex, VSync, overlay_
 | [present-mode-select](present/present-mode-select.md) | active | off / off | lab | GOW3_PRESENT_MODE, present_mode | GOW3_PRESENT_MODE read by Swapchain::FindPresentMode; a forced Immediate the surface lacks falls back to Mailbox |
 | [present-side-limiter](present/present-side-limiter.md) | rejected | off / off | lab | GOW3_LIMIT_IN_PRESENT, GOW3_LIMIT_AFTER_PRESENT | Limiter wait right before / inside / after vkQueuePresentKHR (RTSS-style), spin holding submit_mutex |
 | [reflex](present/reflex.md) | active | mixed / off | lab | GOW3_REFLEX, GOW3_REFLEX_SLEEP_BEFORE_PRESENT, present_limiter | NVIDIA Reflex frame limiter through VK_NV_low_latency2, sleep right before vkQueuePresentKHR, falls back to Precise |
+| [reflex-markers-r1](present/reflex-markers-r1.md) | active | off / off | - | GOW3_REFLEX_MARKERS | "Reflex R1 (tabled, no gain): per-frame IDs from stage A as present IDs, every queue submission tagged, render-submit markers at stage A and `queued`" |
 | [upstream-vsync-limit-rule](present/upstream-vsync-limit-rule.md) | active | on / on | lab |  | Upstream VSync frame-limit rule: VSync on and limit >= refresh - 1 leaves the cap to VSync |
 | [vblank-sync](present/vblank-sync.md) | rejected | off / n/a | lab | GOW3_VBLANK_SYNC | Vblank tick locked to the display's vblank (GOW3_VBLANK_SYNC) |
 | [vrr-auto-limits](present/vrr-auto-limits.md) | active | on / off | lab |  | Auto frame limits for VRR: below refresh (Reflex rule) and below half refresh; refresh / refresh/2 without VRR |
