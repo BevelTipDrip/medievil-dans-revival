@@ -665,6 +665,15 @@ repo-boundaries.md	1	1	repo-boundaries	Repo boundaries
 repo-boundaries.md	5	2	remotes-set-2026-10-18	Remotes (set 2026-10-18)
 repo-boundaries.md	12	2	branches	Branches
 repo-boundaries.md	22	2	other-repos	Other repos
+research-dxgi-layer-2026-11-29.md	1	1	nvidias-dxgi-layered-vulkan-present-path-modes-cost-pacing-tools-priority-settings-p20-research-2026-11-29	NVIDIA's DXGI-layered Vulkan present path: modes, cost, pacing tools, priority, settings (P20 research, 2026-11-29)
+research-dxgi-layer-2026-11-29.md	13	2	0-what-this-machines-driver-exposes-measured-vulkaninfo-driver-61692-2026-11-29	0. What this machine's driver exposes (measured, `vulkaninfo`, driver 616.92, 2026-11-29)
+research-dxgi-layer-2026-11-29.md	49	2	1-how-the-layer-maps-present-modes-and-image-counts-onto-dxgi	1. How the layer maps present modes and image counts onto DXGI
+research-dxgi-layer-2026-11-29.md	114	2	2-the-layers-gpu-work-per-present-and-what-an-app-can-do-about-it	2. The layer's GPU work per present, and what an app can do about it
+research-dxgi-layer-2026-11-29.md	161	2	3-pacing-tools-on-this-path	3. Pacing tools on this path
+research-dxgi-layer-2026-11-29.md	177	2	4-gpu-scheduling-priority	4. GPU scheduling priority
+research-dxgi-layer-2026-11-29.md	227	2	5-windows--nvidia-settings-for-layered-vulkan-presents	5. Windows / NVIDIA settings for layered Vulkan presents
+research-dxgi-layer-2026-11-29.md	241	2	6-ranked-changes-to-try-frame-time-consistency-first	6. Ranked changes to try (frame-time consistency first)
+research-dxgi-layer-2026-11-29.md	335	2	sources	Sources
 review-active-patches-20261124.md	1	1	review-the-active-patches-the-user-can-toggle-2026-11-24	Review: the active patches the user can toggle (2026-11-24)
 review-active-patches-20261124.md	11	2	summary	Summary
 review-active-patches-20261124.md	35	2	1-inventory	1. Inventory
@@ -1352,6 +1361,7 @@ study-p20-60fps-pacing.md	886	2	21-200-cap-new-launcher--menu-value-437cbac-the-
 study-p20-60fps-pacing.md	911	2	22-sdr-presents-natively-hdr-always-goes-through-nvidias-dxgi-layer-2026-11-28-0508-0511	22. SDR presents natively, HDR always goes through NVIDIA's DXGI layer (2026-11-28 05:08-05:11)
 study-p20-60fps-pacing.md	954	2	23-r1--r2--r2b-no-way-to-keep-hdr-native-on-this-driver-2026-11-29	23. R1 / R2 / R2b: no way to keep HDR native on this driver (2026-11-29)
 study-p20-60fps-pacing.md	980	2	24-sdr-through-the-dxgi-layer-nvidia-prefer-layered-on-dxgi-swapchain-the-users-idea-2026-11-29	24. SDR through the DXGI layer (NVIDIA "Prefer layered on DXGI swapchain", the user's idea; 2026-11-29)
+study-p20-60fps-pacing.md	1025	2	25-our-graphics-queue-at-low-global-priority-the-dxgi-layers-work-runs-first-2026-11-29-confirmed	25. Our graphics queue at LOW global priority: the DXGI layer's work runs first (2026-11-29, confirmed)
 study-p8-history.md	1	1	study-p8-history-guest-write-faults-that-need-no-gpu-work-drain-the-draw-pipe	Study: P8 history (guest write faults that need no GPU work drain the draw pipe)
 study-p8-history.md	8	2	verdict-in-short	Verdict in short
 study-p8-history.md	28	2	1-timeline-everything-related	1. Timeline: everything related
