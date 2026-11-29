@@ -61,4 +61,6 @@ copy on three GPU contexts stretched to 1.5-2.5 ms at a saturated GPU. Two switc
 ## Evidence
 
 - R1 (HDR10 + exclusive `app`): acquire Success, still DXGI. R2 (scRGB, main menu): still DXGI. Section 23.
-- GOW3_QUEUE_PRIORITY: built 2026-11-29, run pending.
+- GOW3_QUEUE_PRIORITY=low (2026-11-29, study section 25): HDR10 at 237 on-screen 1% low 160 -> 209, 0.1% low 151 ->
+  189, sd 0.372 -> 0.098 ms; the DXGI layer's work per flip 1.97 -> 0.26 ms (WPR). Confirmed; same-day baseline
+  pending.
