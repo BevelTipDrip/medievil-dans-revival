@@ -36,7 +36,17 @@ sleep / at the present, with the frame's ID).
 - `Gow3Reflex::GameFrames` reserves the ID there and queues it (at most 4). Stage A's frame start takes it and sets
   SIMULATION_END + RENDERSUBMIT_START. With none queued, both are set at stage A as with `=2`.
 - One line after 5,000 frames: "Reflex R2a: of 5000 frames at stage A, N had the game thread's start ...".
-- The Reflex sleep is unchanged (before the present). R2b (the sleep at the game thread's frame start) is not built.
+- The Reflex sleep is unchanged (before the present).
+
+`=4` (P20 R2b, 2026-11-29): as `=3`, and the Reflex sleep moves to the game thread's frame start. When the wake
+starts a frame (`runtime_reflex_game_wake` returns 1), `cond_wait_until`:
+- releases the guest mutex the wait re-took (`mutex_unlock_impl`);
+- calls `runtime_reflex_game_sleep` (`GameFrames::SleepAndStart`: `Gow3Reflex::Sleep` ->
+  `Swapchain::GameThreadSleep`, vkLatencySleepNV with its own timeline semaphore, the sink lock only around that
+  call, the wait at most 100 ms; then SIMULATION_START);
+- takes the mutex again.
+
+The sleeps at the present (before: `vk_presenter.cpp`; after: `driver.cpp` Flip) are skipped in this mode.
 
 ## Invariants
 

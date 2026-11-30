@@ -23,9 +23,10 @@
 
 #include <vk_mem_alloc.h>
 
-// gow3 P20 R2a (src/runtime_mutex.c): called on the game thread at each successful timed condition wait
-// return while GOW3_REFLEX_MARKERS=3; null otherwise.
-extern "C" void (*runtime_reflex_game_wake)(void);
+// gow3 P20 R2a / R2b (src/runtime_mutex.c): called on the game thread at each successful timed condition
+// wait return while GOW3_REFLEX_MARKERS=3 / 4; null otherwise. The wake returns 1 when the sleep should follow.
+extern "C" int (*runtime_reflex_game_wake)(void);
+extern "C" void (*runtime_reflex_game_sleep)(void);
 
 namespace Vulkan {
 
@@ -379,7 +380,8 @@ bool Instance::CreateDevice() {
     // pipeline's stages. One line whatever the switch.
     Gow3Reflex::SetActive(low_latency2);
     std::printf("Vulkan: Reflex frame markers R1 (GOW3_REFLEX_MARKERS) %s, VK_NV_low_latency2 %s\n",
-                Gow3Reflex::Mode() == 3   ? "on, R2a: simulation start from the game thread"
+                Gow3Reflex::Mode() == 4   ? "on, R2b: simulation start and the Reflex sleep on the game thread"
+                : Gow3Reflex::Mode() == 3 ? "on, R2a: simulation start from the game thread"
                 : Gow3Reflex::Mode() == 2 ? "on, simulation markers at stage A"
                 : Gow3Reflex::Mode()      ? "on"
                                           : "off",
@@ -387,7 +389,10 @@ bool Instance::CreateDevice() {
     // gow3 P20 R2a: the runtime's condition waits call this on the game thread (runtime_mutex.c); a
     // pointer, so the C targets without the GPU library link as before. Null (off): one load per wait.
     if (Gow3Reflex::GameThreadMarkers() && Gow3Reflex::On()) {
-        runtime_reflex_game_wake = [] { Gow3Reflex::Game().GameWake(); };
+        runtime_reflex_game_wake = [] { return Gow3Reflex::Game().GameWake() && Gow3Reflex::SleepOnGameThread() ? 1 : 0; };
+        if (Gow3Reflex::SleepOnGameThread()) {
+            runtime_reflex_game_sleep = [] { Gow3Reflex::Game().SleepAndStart(); };
+        }
     }
     present_id = present_id || present_wait;
     // gow3 P20 GOW3_FULLSCREEN_EXCLUSIVE (diagnostic): does exclusive fullscreen keep HDR off NVIDIA's DXGI layer?

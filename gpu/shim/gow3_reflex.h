@@ -14,6 +14,9 @@
 //    runtime_reflex_game_wake). The ID is reserved there and queued; stage A's frame start takes it and
 //    sets SIMULATION_END + RENDERSUBMIT_START, so Reflex sees the whole CPU span of the frame, from the
 //    game thread's start to the frame queued for present. The Reflex sleep is unchanged (before the present).
+// 4 (P20 R2b): as 3, and the Reflex sleep moves to the game thread's frame start, as Reflex is meant to be
+//    used: there the runtime releases the guest mutex, calls vkLatencySleepNV and waits, sets
+//    SIMULATION_START, and takes the mutex again; the sleeps at the present are skipped.
 // Off (default): On() is false after one static load, nothing here runs, present IDs count up at the
 // present as before.
 #pragma once
@@ -28,11 +31,11 @@
 namespace Gow3Reflex {
 
 /// GOW3_REFLEX_MARKERS at start: 0 off (default), 1 on, 2 on with the simulation markers at stage A,
-/// 3 the simulation start from the game thread (R2a).
+/// 3 the simulation start from the game thread (R2a), 4 that and the Reflex sleep there (R2b).
 inline int Mode() {
     static const int mode = [] {
         const char* env = std::getenv("GOW3_REFLEX_MARKERS");
-        return env && env[0] >= '1' && env[0] <= '3' && env[1] == '\0' ? env[0] - '0' : 0;
+        return env && env[0] >= '1' && env[0] <= '4' && env[1] == '\0' ? env[0] - '0' : 0;
     }();
     return mode;
 }
@@ -60,15 +63,20 @@ inline bool SimulationAtStageA() {
     return Mode() >= 2;
 }
 
-/// GOW3_REFLEX_MARKERS=3 (R2a): the simulation start comes from the game thread.
+/// GOW3_REFLEX_MARKERS=3 / 4 (R2a / R2b): the simulation start comes from the game thread.
 inline bool GameThreadMarkers() {
-    return Mode() == 3;
+    return Mode() >= 3;
 }
 
-/// video_out.cpp, the guest's flip registration (sceVideoOutSubmitEopFlip): R2a takes the game
+/// GOW3_REFLEX_MARKERS=4 (R2b): the Reflex sleep runs on the game thread, none at the present.
+inline bool SleepOnGameThread() {
+    return Mode() == 4;
+}
+
+/// video_out.cpp, the guest's flip registration (sceVideoOutSubmitEopFlip): R2a / R2b take the game
 /// thread's first wake after it as the next frame's start.
 inline void NoteFlipSubmit() {
-    if (Mode() == 3) {
+    if (Mode() >= 3) {
         Detail::flip_submits.fetch_add(1, std::memory_order_relaxed);
     }
 }
@@ -154,9 +162,13 @@ inline std::uint64_t TakeFlipFrame() {
 /// Markers come from stage A, stage B and the presenting thread; all go through one sink (the
 /// swapchain) under one lock, which Swapchain::Create / Destroy also take around the handle.
 using MarkerSink = void (*)(void* context, int marker, std::uint64_t id);
+/// R2b: the Reflex sleep on the game thread (vk_swapchain.cpp); it takes the sink lock itself, only
+/// around vkLatencySleepNV, never while it waits.
+using SleepSink = void (*)(void* context);
 struct Sink {
     std::mutex mutex;
     MarkerSink fn{};
+    SleepSink sleep{};
     void* context{};
 };
 inline Sink& GetSink() {
@@ -166,11 +178,27 @@ inline Sink& GetSink() {
 inline std::mutex& SinkMutex() {
     return GetSink().mutex;
 }
-inline void SetSink(MarkerSink fn, void* context) {
+inline void SetSink(MarkerSink fn, void* context, SleepSink sleep = nullptr) {
     auto& sink = GetSink();
     std::scoped_lock lock{sink.mutex};
     sink.fn = fn;
+    sink.sleep = sleep;
     sink.context = context;
+}
+/// R2b: the Reflex sleep, on the calling (game) thread. The swapchain object outlives every frame (the
+/// sink is cleared only in its destructor), so the callback runs outside the lock.
+inline void Sleep() {
+    auto& sink = GetSink();
+    SleepSink sleep;
+    void* context;
+    {
+        std::scoped_lock lock{sink.mutex};
+        sleep = sink.sleep;
+        context = sink.context;
+    }
+    if (sleep) {
+        sleep(context);
+    }
 }
 inline void SetMarker(int marker, std::uint64_t id) {
     if (id == 0) {
@@ -192,13 +220,15 @@ class GameFrames {
 public:
     static constexpr std::size_t Depth = 4;
 
-    void GameWake() {
+    /// True when this wake starts a frame. R2a sets SIMULATION_START here; R2b (sleep on the game thread)
+    /// leaves it to SleepAndStart, which the runtime calls with the guest mutex released.
+    bool GameWake() {
         const std::uint64_t submits = Detail::flip_submits.load(std::memory_order_relaxed);
         std::uint64_t id;
         {
             std::scoped_lock lock{mutex};
             if (submits == seen_submits) {
-                return; // not the first wake since the last flip submission: a wait inside the frame
+                return false; // not the first wake since the last flip submission: a wait inside the frame
             }
             seen_submits = submits;
             id = Ids().Reserve();
@@ -208,7 +238,16 @@ public:
             }
             pending.push_back(id);
         }
-        SetMarker(SimulationStart, id);
+        started = id; // the game thread only
+        if (!SleepOnGameThread()) {
+            SetMarker(SimulationStart, id);
+        }
+        return true;
+    }
+    /// R2b, on the game thread after GameWake returned true: the Reflex sleep, then the frame's start.
+    void SleepAndStart() {
+        Sleep();
+        SetMarker(SimulationStart, started);
     }
     std::uint64_t TakeStageA(bool& from_game) {
         std::uint64_t id = 0;
@@ -237,6 +276,7 @@ private:
     std::deque<std::uint64_t> pending;
     std::uint64_t seen_submits = 0;
     std::uint64_t taken = 0, fallback = 0, dropped = 0;
+    std::uint64_t started = 0; ///< the frame the game thread started last (its thread only)
 };
 
 inline GameFrames& Game() {
