@@ -1277,16 +1277,10 @@ void Liverpool::OpenReflexFrame() {
     // gow3 Reflex R1 (gow3_reflex.h): the frame's ID, also its present ID. Its render submit
     // starts here (stage A's first packet of the frame); stage B tags the queue submissions it
     // makes from this point of the stream with it.
-    // R2a (=3): the ID the game thread reserved when it started this frame (its SIMULATION_START);
-    // the simulation ends here. Without one queued, both are set here as with =2.
-    bool from_game = false;
-    const u64 frame = Gow3Reflex::GameThreadMarkers() ? Gow3Reflex::Game().TakeStageA(from_game)
-                                                      : Gow3Reflex::Ids().Reserve();
+    const u64 frame = Gow3Reflex::Ids().Reserve();
     reflex_frame = frame;
     if (Gow3Reflex::SimulationAtStageA()) {
-        if (!from_game) {
-            Gow3Reflex::SetMarker(Gow3Reflex::SimulationStart, frame);
-        }
+        Gow3Reflex::SetMarker(Gow3Reflex::SimulationStart, frame);
         Gow3Reflex::SetMarker(Gow3Reflex::SimulationEnd, frame);
     }
     Gow3Reflex::SetMarker(Gow3Reflex::RendersubmitStart, frame);
