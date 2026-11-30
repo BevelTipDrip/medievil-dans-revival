@@ -10,8 +10,8 @@ origin: ours
 class: G
 commits:
 files: gpu/shadps4/video_core/renderer_vulkan/vk_platform.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_platform.h, gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_instance.h, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.h, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
-symbols: global_priority, FullScreenExclusiveMode, FullScreenExclusiveNext, AcquireFullScreenExclusive, IsFullScreenExclusiveEnabled, ScrgbTest, HdrSurfaceFormat
-switches: GOW3_FULLSCREEN_EXCLUSIVE, GOW3_HDR_SWAPCHAIN, GOW3_QUEUE_PRIORITY
+symbols: FullScreenExclusiveMode, FullScreenExclusiveNext, AcquireFullScreenExclusive, IsFullScreenExclusiveEnabled, ScrgbTest, HdrSurfaceFormat
+switches: GOW3_FULLSCREEN_EXCLUSIVE, GOW3_HDR_SWAPCHAIN
 tests: P20
 docs: study-p20-60fps-pacing.md
 depends_on:
@@ -33,10 +33,7 @@ copy on three GPU contexts stretched to 1.5-2.5 ms at a saturated GPU. Two switc
   A2B10G10R10 / Hdr10St2084EXT. HDR is still detected by the HDR10 pair. The HDR pass still writes PQ, so the
   picture is wrong (dim, flat): only for the present path. The overlay does not draw on it.
 - Every swapchain creation prints "Swapchain: <format> <colour space>, WxH".
-- `GOW3_QUEUE_PRIORITY=low|medium|high` (2026-11-29, section 24): the graphics queue is created with
-  VkDeviceQueueGlobalPriorityCreateInfo (VK_KHR_global_priority, else the EXT), so Windows' GPU scheduler can run
-  NVIDIA's DXGI layer copy (its own contexts, normal priority) before our next frame. Start-up line "Vulkan:
-  graphics queue global priority <level>". The readback queue keeps the default.
+- `GOW3_QUEUE_PRIORITY` began here (2026-11-29); it is a setting now: card present/queue-priority.
 
 ## Invariants
 
@@ -61,6 +58,4 @@ copy on three GPU contexts stretched to 1.5-2.5 ms at a saturated GPU. Two switc
 ## Evidence
 
 - R1 (HDR10 + exclusive `app`): acquire Success, still DXGI. R2 (scRGB, main menu): still DXGI. Section 23.
-- GOW3_QUEUE_PRIORITY=low (2026-11-29, study section 25): HDR10 at 237 on-screen 1% low 160 -> 209, 0.1% low 151 ->
-  189, sd 0.372 -> 0.098 ms; the DXGI layer's work per flip 1.97 -> 0.26 ms (WPR). Confirmed; same-day baseline
-  pending.
+- GOW3_QUEUE_PRIORITY: see card present/queue-priority.

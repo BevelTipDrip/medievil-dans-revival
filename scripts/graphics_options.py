@@ -650,11 +650,15 @@ PRESENT_MODES = ('auto', 'fifo', 'fifo_relaxed', 'mailbox', 'immediate')
 # precise tick, presents on the vblank thread).
 PRESENT_DEFAULTS = {'present_limiter': 'reflex', 'present_tick_hz': '960', 'present_precise_tick': '1',
                     'present_inline': '1', 'present_no_frame_caps': '0', 'present_mode': 'auto',
-                    'present_frame_trace': '0'}
+                    'present_frame_trace': '0', 'present_low_priority': '1'}
 PRESENT_FLAGS = {
     'present_no_frame_caps': {'GOW3_NO_FRAME_CAP': '1'},
     'present_inline': {'GOW3_PRESENT_THREAD': '0'},
     'present_precise_tick': {'GOW3_PRECISE_TICK': '1'},
+    # P20 (study-p20-60fps-pacing.md sections 24-25): the game's graphics queue below the default GPU priority, so
+    # Windows' scheduler runs NVIDIA's DXGI present layer copy (every HDR swapchain) before our next frame. The
+    # runtime applies it on Windows with an NVIDIA GPU only. HDR10 at 237: 1% low 165 -> 209, 0.1% low 153 -> 189.
+    'present_low_priority': {'GOW3_QUEUE_PRIORITY': 'low'},
 }
 # Frame limiter (medievil.ini present_limiter). Reflex falls back to the precise limiter where the
 # driver has no VK_NV_low_latency2 (AMD, Intel): its variables are set too.

@@ -504,10 +504,10 @@ PRESENT_LIMITERS = [('reflex', ('NVIDIA Reflex (recommended)',)), ('precise', ('
 ENGINE_CAP_CHOICES = [('60', ('60 (original)',)), ('120', ('120',)), ('240', ('240',)),
                       ('unlimited', ('Unlimited (no built-in caps)',))]
 INI_FLAGS.update(entry[0] for entry in PRESENT_SWITCHES)
-INI_FLAGS.update({FRAME_TRACE[0], 'present_no_frame_caps', 'display_vrr'})
+INI_FLAGS.update({FRAME_TRACE[0], 'present_no_frame_caps', 'display_vrr', 'present_low_priority'})
 INI_DEFAULTS.update({'present_inline': '1', 'present_precise_tick': '1', 'present_frame_trace': '0',
                      'present_no_frame_caps': '0', 'present_tick_hz': '960', 'present_mode': 'auto',
-                     'present_limiter': 'reflex', 'fps_limit': '-3', 'display_vrr': '1'})
+                     'present_limiter': 'reflex', 'fps_limit': '-3', 'display_vrr': '1', 'present_low_priority': '1'})
 # Mouse look and the free camera's automatic moves (medievil.ini; the in-game menu's Controls tab changes the
 # same keys live: gpu/shim/gow3_settings.cpp). Each move: key, title, hint; 1 = the game's move.
 CAMERA_MOVES = [
@@ -1866,6 +1866,12 @@ class Launcher:
         self.check(f, 'display_vrr', 'ini', _('G-Sync / FreeSync display (VRR)'),
                    _('On: the automatic frame rate limits stay just below the refresh. Off: a fixed-refresh '
                      'display, where they match the refresh exactly.'))
+        self.check(f, 'present_low_priority', 'ini', _('Steadier frames through DXGI (NVIDIA)'),
+                   _("Runs the game's rendering at a lower GPU priority, so NVIDIA's driver can copy each finished "
+                     'frame to the screen without waiting behind the next one. NVIDIA presents through DXGI in HDR '
+                     '(and in SDR unless "Vulkan/OpenGL present method" is Prefer native); there it made the frame '
+                     'rate much steadier and a little higher. Windows with an NVIDIA graphics card only; elsewhere it '
+                     'does nothing. Applied at start.'), restart=True)
         self.row(f, _('Frame limiter'), self.choice(f, 'present_limiter', 'ini', PRESENT_LIMITERS),
                  _('NVIDIA Reflex: the graphics driver paces the frames (as RTSS\'s Reflex limiter does): the '
                    'most even frame times. Falls back to Precise on AMD and Intel. Precise: the port\'s own '

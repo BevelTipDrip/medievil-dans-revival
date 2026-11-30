@@ -522,13 +522,26 @@ bool Instance::CreateDevice() {
     }
 
     static constexpr std::array queue_priorities = {1.0f};
-    // gow3 P20 GOW3_QUEUE_PRIORITY=low|medium|high (diagnostic, study-p20-60fps-pacing.md section 24): the graphics
+    // gow3 P20 GOW3_QUEUE_PRIORITY=low|medium|high (card present/queue-priority, study-p20-60fps-pacing.md 24-25): the graphics
     // queue's global priority for Windows' GPU scheduler. Under NVIDIA's DXGI present layer (every HDR swapchain), the
     // layer's copy runs on its own contexts beside our next frame and stretched unevenly (1.5 / 2.5 ms) at a saturated
     // GPU; with our queue at LOW the scheduler should run the layer's (normal priority) work first. Unset: no struct.
     static vk::DeviceQueueGlobalPriorityCreateInfo global_priority{};
     bool use_global_priority = false;
-    if (const char* env = std::getenv("GOW3_QUEUE_PRIORITY"); env && env[0]) {
+    // The launcher's "Steadier frames through DXGI (NVIDIA)" (present_low_priority, on by default) sets it to low.
+    // Applied on Windows with an NVIDIA GPU only: the problem is NVIDIA's DXGI present layer (other vendors and the
+    // Deck do not have it, and may map priorities differently).
+#ifdef _WIN32
+    constexpr bool windows = true;
+#else
+    constexpr bool windows = false;
+#endif
+    const bool nvidia = physical_device.getProperties().vendorID == 0x10DE;
+    if (const char* env = std::getenv("GOW3_QUEUE_PRIORITY"); env && env[0] && !(windows && nvidia)) {
+        std::printf("Vulkan: graphics queue global priority left at the default (GOW3_QUEUE_PRIORITY=%s applies on "
+                    "Windows with an NVIDIA GPU only)\n",
+                    env);
+    } else if (env && env[0]) {
         const std::string_view value{env};
         global_priority.globalPriority = value == "low"    ? vk::QueueGlobalPriority::eLow
                                          : value == "high" ? vk::QueueGlobalPriority::eHigh
