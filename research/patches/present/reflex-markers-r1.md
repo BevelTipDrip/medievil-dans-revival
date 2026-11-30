@@ -97,3 +97,8 @@ The sleeps at the present (before: `vk_presenter.cpp`; after: `driver.cpp` Flip)
 - Markers from stage A / B run beside the presenter's `vkQueuePresentKHR` / `vkAcquireNextImageKHR` on the same
   swapchain: `vkSetLatencyMarkerNV` is not externally synchronised in vk.xml, but the validation layer's threading
   check may flag it. Not serialised with the present on purpose (stage A would wait on it).
+- P20 (2026-11-29, study-p20-60fps-pacing.md sections 26-29), on top of LOW priority:
+  - M1 (`=1`): worse, 0.1% low 173 vs 189;
+  - R2a (`=3`): worse while panning, 0.1% low 180 vs 203;
+  - R2b (`=4`): the cap was no longer enforced, with judder.
+  Plain Reflex stays the best; the switch stays off.
