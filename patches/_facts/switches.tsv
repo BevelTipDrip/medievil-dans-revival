@@ -204,7 +204,7 @@ GOW3_PRESENT_THREAD	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:100
 GOW3_PRESET_FILE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:271
 GOW3_PROMPTS_PREFER_MOUSE	ours	run.py:105
 GOW3_PS4_MEMORY	upstream	gpu/shim/gow3_settings.cpp:822
-GOW3_QUEUE_PRIORITY	ours	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:531
+GOW3_QUEUE_PRIORITY	ours	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:540
 GOW3_RCAS	upstream	gpu/shim/gow3_settings.cpp:757
 GOW3_REACTIVE	upstream	gpu/shim/gow3_settings.cpp:752
 GOW3_REACTIVE_MAX	upstream	gpu/shim/gow3_settings.cpp:753
@@ -214,7 +214,7 @@ GOW3_READBACKS	upstream	gpu/shim/core/emulator_settings.h:31
 GOW3_READBACK_FIRST_WAIT	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:599
 GOW3_READBACK_LINEAR	upstream	gpu/shim/core/emulator_settings.h:73
 GOW3_READBACK_LOG	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:592
-GOW3_READBACK_QUEUE	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:216 gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:554 gpu/shim/gow3_settings.cpp:822
+GOW3_READBACK_QUEUE	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:216 gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:567 gpu/shim/gow3_settings.cpp:822
 GOW3_READBACK_SUBMIT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4378
 GOW3_RECORDER_HANDOFF_KB	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp:552
 GOW3_RECORDER_LEAN	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp:532
@@ -247,7 +247,7 @@ GOW3_SIGNAL_SLEEP	upstream	gpu/shim/gow3_signal_wait.h:32
 GOW3_SIGNAL_SPIN_US	upstream	gpu/shim/gow3_signal_wait.h:46
 GOW3_SKIPPED_TARGET_LOG	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:1987
 GOW3_SKIP_READ_BARRIERS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4023 gpu/shadps4/video_core/texture_cache/image.cpp:554 gpu/shim/gow3_settings.cpp:823
-GOW3_SKIP_TOOL_INFO	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:1030
+GOW3_SKIP_TOOL_INFO	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:1043
 GOW3_SLOW_FRAMES	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:573
 GOW3_SPARE_IMAGE_BLOCK	upstream	gpu/shadps4/video_core/texture_cache/image.cpp:245
 GOW3_SQUARE_PASS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4586
@@ -418,3 +418,4 @@ present_inline	ini-upstream	scripts/graphics_options.py:652
 present_no_frame_caps	ini-upstream	scripts/graphics_options.py:652
 present_mode	ini-upstream	scripts/graphics_options.py:652
 present_frame_trace	ini-upstream	scripts/graphics_options.py:653
+present_low_priority	ini	scripts/graphics_options.py:653

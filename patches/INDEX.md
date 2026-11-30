@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-246 cards.
+247 cards.
 
 ## memory
 
@@ -175,7 +175,7 @@ _presentation, frame pacing, limiters, vblank, Reflex, VSync, overlay_
 | [frame-limit-parse](present/frame-limit-parse.md) | active | on / on | lab |  | Any frame limit 20-1000 accepted (an unlisted value such as 119 had become unlimited); 119 / 200 / 237 in the menus |
 | [frames-queued-2](present/frames-queued-2.md) | rejected | off / off | - | GOW3_FRAMES_AHEAD | Frames queued 2: stage B's flip stops waiting for the GPU to finish the previous frame |
 | [hdr-output](present/hdr-output.md) | active | off / off | - | GOW3_HDR, GOW3_HDR_GAME, GOW3_UE4_GRADE … | HDR10 output through the game's own UE4 path (route A): log lines, GOW3_HDR_GAME reports an HDR display and sets the pak cvars, a 10-bit frame image, the UI composite LUT compiled on the spot, the overlay in HDR, UI brightness and colour grading in the menu |
-| [hdr-present-path-tests](present/hdr-present-path-tests.md) | diagnostic | off / off | - | GOW3_FULLSCREEN_EXCLUSIVE, GOW3_HDR_SWAPCHAIN, GOW3_QUEUE_PRIORITY | Diagnostics: exclusive fullscreen (GOW3_FULLSCREEN_EXCLUSIVE) and an scRGB HDR swapchain (GOW3_HDR_SWAPCHAIN=scrgb), to keep HDR off NVIDIA's DXGI layer (P20) |
+| [hdr-present-path-tests](present/hdr-present-path-tests.md) | diagnostic | off / off | - | GOW3_FULLSCREEN_EXCLUSIVE, GOW3_HDR_SWAPCHAIN | Diagnostics: exclusive fullscreen (GOW3_FULLSCREEN_EXCLUSIVE) and an scRGB HDR swapchain (GOW3_HDR_SWAPCHAIN=scrgb), to keep HDR off NVIDIA's DXGI layer (P20) |
 | [inline-present](present/inline-present.md) | active | on / on | lab | present_inline, GOW3_PRESENT_THREAD | Present on the vblank thread instead of a swap thread (default) |
 | [menu-idle-redraw](present/menu-idle-redraw.md) | active | on / on | deck-lab |  | VideoOut: the in-game menu's idle redraws count from the game's last flip |
 | [newest-frame](present/newest-frame.md) | rejected | off / off | lab | GOW3_NEWEST_FRAME, GOW3_PACER_SPIN_US | Newest-frame mode: show the newest finished frame at each cap slot from a dedicated pacer thread |
@@ -184,6 +184,7 @@ _presentation, frame pacing, limiters, vblank, Reflex, VSync, overlay_
 | [precise-tick](present/precise-tick.md) | active | on / off | lab | GOW3_PRECISE_TICK, GOW3_TICK_SPIN_US, present_precise_tick … | Precise vblank tick on a fixed grid (timer + spin), tick rate as a launcher setting (tick = cap rule) |
 | [present-mode-select](present/present-mode-select.md) | active | off / off | lab | GOW3_PRESENT_MODE, present_mode | GOW3_PRESENT_MODE read by Swapchain::FindPresentMode; a forced Immediate the surface lacks falls back to Mailbox |
 | [present-side-limiter](present/present-side-limiter.md) | rejected | off / off | lab | GOW3_LIMIT_IN_PRESENT, GOW3_LIMIT_AFTER_PRESENT | Limiter wait right before / inside / after vkQueuePresentKHR (RTSS-style), spin holding submit_mutex |
+| [queue-priority](present/queue-priority.md) | active | on / off | - | GOW3_QUEUE_PRIORITY, present_low_priority | The graphics queue below the default GPU priority on Windows + NVIDIA, so NVIDIA's DXGI present layer runs first (present_low_priority, GOW3_QUEUE_PRIORITY) |
 | [reflex](present/reflex.md) | active | mixed / off | lab | GOW3_REFLEX, GOW3_REFLEX_SLEEP_BEFORE_PRESENT, present_limiter | NVIDIA Reflex frame limiter through VK_NV_low_latency2, sleep right before vkQueuePresentKHR, falls back to Precise |
 | [upstream-vsync-limit-rule](present/upstream-vsync-limit-rule.md) | active | on / on | lab |  | Upstream VSync frame-limit rule: VSync on and limit >= refresh - 1 leaves the cap to VSync |
 | [vblank-sync](present/vblank-sync.md) | rejected | off / n/a | lab | GOW3_VBLANK_SYNC | Vblank tick locked to the display's vblank (GOW3_VBLANK_SYNC) |
