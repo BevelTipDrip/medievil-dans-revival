@@ -460,6 +460,9 @@ PERF_PATCHES = [
      'step from a standstill is the 30 FPS size. Nothing changes at 30 FPS or on stairs. Applies at the next start.',
      {}),
 ]
+# The ones that fix game behaviour at high frame rates: their own "Game fixes" section in the launcher, in this order
+# (still perf_* keys, PERF_SWITCHES and the in-game menu's Performance switches; saved settings unchanged).
+GAME_FIX_KEYS = ('perf_dan_min_step', 'perf_dan_unstick', 'perf_pushable_fix', 'perf_hit_fx_once', 'perf_grinder_fix')
 INI_FLAGS.update(entry[0] for entry in PERF_PATCHES)
 INI_DEFAULTS.update({entry[0]: '0' if entry[0] in graphics_options.PERF_DEFAULT_OFF else '1'
                      for entry in PERF_PATCHES})
@@ -1965,11 +1968,21 @@ class Launcher:
                    'of the PS4 at 1080p. The cost grows with the render resolution. Applied at start; the in-game menu '
                    'also switches it while playing.'), restart=True)
         self.builtin_patch_rows(f, 'graphics')
+        self.section(f, _('Game fixes'))
+        self.note(f, _('Fixes for game behaviour that changes at high frame rates (the PS4 game ran at 30 FPS). On '
+                       'by default; switch one off to compare. Applied at the next start.'), top=2)
+        perf = {key: (title, hint) for key, title, hint, _off in PERF_PATCHES}
+        for key in GAME_FIX_KEYS:
+            title, hint = perf[key]
+            self.check(f, key, 'ini', _(title), _(hint), restart=True)
+            self.builtin_patch_rows(f, key)
         self.section(f, _('Performance patches'))
         self.note(f, _('Switch one off to compare, or if something looks wrong; applied at the next start (the '
                        'in-game menu switches several of them at once). The game patches among them come from the '
                        "game's patch file and follow the game you picked."), top=2)
         for key, title, hint, _off in PERF_PATCHES:
+            if key in GAME_FIX_KEYS:
+                continue
             self.check(f, key, 'ini', _(title), _(hint), restart=True)
             self.builtin_patch_rows(f, key)
         self.deck_switch_rows(f)

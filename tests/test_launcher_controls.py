@@ -349,6 +349,13 @@ class ControlMapTest(unittest.TestCase):
                     'hdr_output'):
             self.assertIn(key, launcher.INI_DEFAULTS)
 
+    def test_game_fixes_are_performance_switches(self):
+        # The "Game fixes" section shows these perf_* switches (2026-11-29); each must exist and appear once.
+        keys = [key for key, *_rest in launcher.PERF_PATCHES]
+        self.assertEqual(len(set(launcher.GAME_FIX_KEYS)), len(launcher.GAME_FIX_KEYS))
+        for key in launcher.GAME_FIX_KEYS:
+            self.assertIn(key, keys)
+
     def test_graphics_defaults_match_the_game(self):
         d = launcher.INI_DEFAULTS
         self.assertEqual((d['display_mode'], d['vsync'], d['fps_limit'], d['engine_fps']), ('windowed', '1', '-3', '60'))
