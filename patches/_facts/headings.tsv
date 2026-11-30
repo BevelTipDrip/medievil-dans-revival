@@ -1362,6 +1362,9 @@ study-p20-60fps-pacing.md	911	2	22-sdr-presents-natively-hdr-always-goes-through
 study-p20-60fps-pacing.md	954	2	23-r1--r2--r2b-no-way-to-keep-hdr-native-on-this-driver-2026-11-29	23. R1 / R2 / R2b: no way to keep HDR native on this driver (2026-11-29)
 study-p20-60fps-pacing.md	980	2	24-sdr-through-the-dxgi-layer-nvidia-prefer-layered-on-dxgi-swapchain-the-users-idea-2026-11-29	24. SDR through the DXGI layer (NVIDIA "Prefer layered on DXGI swapchain", the user's idea; 2026-11-29)
 study-p20-60fps-pacing.md	1025	2	25-our-graphics-queue-at-low-global-priority-the-dxgi-layers-work-runs-first-2026-11-29-confirmed	25. Our graphics queue at LOW global priority: the DXGI layer's work runs first (2026-11-29, confirmed)
+study-p20-60fps-pacing.md	1068	3	25a-q0-the-same-day-baseline-1831-p20-q0-default-20261129-183112	25a. Q0, the same-day baseline (18:31, `p20-q0-default-20261129-183112`)
+study-p20-60fps-pacing.md	1080	2	26-reflex-r1-markers-on-top-of-low-priority-m1-2026-11-29-slightly-worse-off-again	26. Reflex R1 markers on top of LOW priority (M1, 2026-11-29): slightly worse, off again
+study-p20-60fps-pacing.md	1102	2	27-r2-step-1-where-the-game-threads-frame-starts-wait-trace-2026-11-29-1909	27. R2 step 1: where the game thread's frame starts (wait trace, 2026-11-29 19:09)
 study-p8-history.md	1	1	study-p8-history-guest-write-faults-that-need-no-gpu-work-drain-the-draw-pipe	Study: P8 history (guest write faults that need no GPU work drain the draw pipe)
 study-p8-history.md	8	2	verdict-in-short	Verdict in short
 study-p8-history.md	28	2	1-timeline-everything-related	1. Timeline: everything related
