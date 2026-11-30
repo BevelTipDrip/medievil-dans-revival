@@ -76,4 +76,10 @@ HDR10, 237 cap, same in-level spot:
 - Background GPU load (another program's GPU work getting ahead of the game): **skipped**. There is no second
   screen; a hidden or minimised video does not render. NVIDIA Instant Replay / recording would be the realistic
   case. Untested risk.
-- Still pending: HDR10 at 200 / 119 / 60; SDR native at 237 (on / off).
+- Regression runs 2026-11-29 21:07-21:18 (237 / 200 / 141 / 119 / 60, HDR10, standing still) had **RTSS on**: present
+  call 0.17-0.22 ms against ~0.12 without overlays, and 2-4x the on-screen sd of the overlay-free references. Not
+  usable for this comparison.
+- **Clean check, 119 cap, RTSS off** (`pm/reg1-hdr119-Regression-noRTSS-20261130-001807`): on-screen sd 51 us, 1% low
+  116.9, 0.1% low 116.3. The overlay-free default-priority reference (11-28): 51 us, 116.9, 113.2. Presents sd 13 us
+  in both. **No regression where the GPU has headroom.** On by default stays.
+- Not run: SDR native at 237 (on / off); background GPU load (skipped).
