@@ -23,6 +23,40 @@ occlusion, reflections and volumetric fog still on.
 > folder or a fake package (.pkg). This project is not affiliated with Sony Interactive
 > Entertainment or Other Ocean. MediEvil is a trademark of Sony Interactive Entertainment.
 
+## What's new in 2.5.2 (pre-release for testers)
+
+The project is now **MediEvil: Dan's Revival** (this repository was renamed; old links and the update check still
+work). This is a test build: please report anything that looks or plays wrong (launcher > Log > bug report, or a
+GitHub issue), so the final release needs no hotfix.
+
+**Game fixes** (a new section on the launcher's Performance page, all on by default; switch one off to compare).
+The PS4 game ran at 30 FPS, and at high frame rates some of its behaviour changed:
+- **Unstick Dan from geometry**: at high frame rates Dan could get wedged in some corners (the Sleeping Village's
+  drain pipes, for example) or hang in the air after a jump, unable to move. He is now moved to the nearest free
+  spot, or dropped to the ground.
+- **Movement steps like 30 FPS**: Dan no longer catches on raised tiles and lips he walks over at 30 FPS.
+- **Pushable objects at any frame rate**: hay bales and other pushables move at the 30 FPS speed.
+- **Grain Grinder at any frame rate** (Scarecrow Fields): its pull matches 60 FPS, so it is passable at 144-240 FPS.
+- **One hit effect per contact**: a sword already inside a wall repeated its sparks and sound every frame (about 12
+  copies at 237 FPS); swinging at walls no longer makes big frame-time spikes. Damage is unchanged.
+
+**Smoother frames**
+- **Steadier frames through DXGI (NVIDIA)** (launcher > Display > Frame rate, on, experimental): NVIDIA presents
+  HDR through its DXGI layer, whose copy of each frame competed with the next frame when the graphics card was
+  fully loaded. The game's rendering now runs at a lower GPU priority so that copy goes first: in HDR at a 237
+  cap, 1% lows went from ~165 to ~209 FPS and the frame times are much more even. Windows with NVIDIA only.
+- **Lighter sound reverb checks**: the sound engine checked every reverb zone each time a sound source moved;
+  the reverb sounds the same, with less game-thread work every frame.
+- **200 FPS** is a new frame rate limit choice: a cap a little below what the graphics card can hold in heavy
+  4K views gives steadier frames than a higher cap it cannot reach.
+- Tip: performance overlays (NVIDIA's overlay, RTSS) themselves make frame pacing uneven. At a 60 FPS cap, the
+  1% low on screen went from ~53 to ~59.5 FPS with them off.
+
+**Fixed**
+- A rare crash during start-up (in the game's thread locks): the port's mutexes now leave room for the PS4 library
+  code that writes into them, and destroying a mutex or condition variable is safe against a second thread.
+- Crash reports: the small crash dump is written first, so it exists even when the full one fails.
+
 ## What's new in 2.5.1
 
 - **Fixed: 2.5.0 closed one second after start on some PCs** (2.4.0 started fine on them). A program hooked into
