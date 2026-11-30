@@ -69,5 +69,11 @@ HDR10, 237 cap, same in-level spot:
 
 - WPR: the layer's work per flip went from 1.97 ms (sd 0.28) to 0.26 ms (sd 0.075); slow flips from 34 / 425 to
   0 / 439.
-- Launcher setting built 2026-11-29. Regression runs pending: SDR native at 237; HDR10 at 200 / 119 / 60; HDR10 at
-  237 with a video playing in the background.
+- Launcher setting built 2026-11-29 (`9ba5473`). Run through the setting (default on, no extra-env):
+  `pm/reg-hdr237-setting-20261129-210745`, HDR10 237. While panning: 223.3 average, 1% low 208.1, 0.1% low 203.1,
+  sd 0.108 ms, no frame over 5.3 ms in any 5 s window. The same pacing as Q1-pan; the average is 4 lower, as is
+  usual between runs (the setting acts once, at device creation). **Verified.**
+- Background GPU load (another program's GPU work getting ahead of the game): **skipped**. There is no second
+  screen; a hidden or minimised video does not render. NVIDIA Instant Replay / recording would be the realistic
+  case. Untested risk.
+- Still pending: HDR10 at 200 / 119 / 60; SDR native at 237 (on / off).
