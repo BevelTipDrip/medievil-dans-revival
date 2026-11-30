@@ -71,45 +71,7 @@ Swapchain::Swapchain(const Instance& instance_, const Frontend::WindowSDL& windo
                     chain.instance.GetDevice().setLatencyMarkerNV(chain.swapchain, &info);
                 }
             },
-            this,
-            // gow3 P20 R2b (GOW3_REFLEX_MARKERS=4): the Reflex sleep on the game thread.
-            Gow3Reflex::SleepOnGameThread()
-                ? [](void* self) { static_cast<Swapchain*>(self)->GameThreadSleep(); }
-                : static_cast<Gow3Reflex::SleepSink>(nullptr));
-    }
-}
-
-// gow3 P20 R2b: vkLatencySleepNV from the game thread, with its own timeline semaphore (only this thread
-// uses it; it lives as long as the device). The sink lock covers the call that names the swapchain handle
-// (Create / Destroy replace it under that lock), not the wait.
-void Swapchain::GameThreadSleep() {
-    if (!instance.IsLowLatency2Enabled()) {
-        return;
-    }
-    const vk::Device device = instance.GetDevice();
-    if (!game_sleep_semaphore) {
-        const vk::SemaphoreTypeCreateInfo type = {.semaphoreType = vk::SemaphoreType::eTimeline,
-                                                  .initialValue = 0};
-        const vk::SemaphoreCreateInfo info = {.pNext = &type};
-        auto [result, semaphore] = device.createSemaphore(info);
-        if (result != vk::Result::eSuccess) {
-            return;
-        }
-        game_sleep_semaphore = semaphore;
-    }
-    bool sleeping = false;
-    {
-        std::scoped_lock lock{Gow3Reflex::SinkMutex()};
-        if (swapchain) {
-            const vk::LatencySleepInfoNV sleep = {.signalSemaphore = game_sleep_semaphore,
-                                                  .value = ++game_sleep_value};
-            sleeping = device.latencySleepNV(swapchain, &sleep) == vk::Result::eSuccess;
-        }
-    }
-    if (sleeping) {
-        const vk::SemaphoreWaitInfo wait = {
-            .semaphoreCount = 1, .pSemaphores = &game_sleep_semaphore, .pValues = &game_sleep_value};
-        (void)device.waitSemaphores(&wait, 100'000'000); // at most 100 ms
+            this);
     }
 }
 

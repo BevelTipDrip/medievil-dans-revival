@@ -54,8 +54,6 @@ public:
     /// simulation start (R1: for `next_id` when given, else the last present ID + 1). False
     /// without Reflex.
     bool LatencySleep(u64 next_id = 0);
-    /// gow3 P20 R2b (GOW3_REFLEX_MARKERS=4): the Reflex sleep on the game thread (gow3_reflex.h).
-    void GameThreadSleep();
 
     vk::SurfaceKHR GetSurface() const {
         return surface;
@@ -181,8 +179,6 @@ private:
     u32 latency_interval_us = 0;
     vk::Semaphore latency_semaphore{};
     u64 latency_value = 0;
-    vk::Semaphore game_sleep_semaphore{}; ///< R2b: the game thread's own
-    u64 game_sleep_value = 0;
     std::mutex wait_mutex;
     std::mutex pending_mutex;
     std::condition_variable_any pending_cv;

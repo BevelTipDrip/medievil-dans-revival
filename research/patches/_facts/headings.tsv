@@ -1365,7 +1365,6 @@ study-p20-60fps-pacing.md	1025	2	25-our-graphics-queue-at-low-global-priority-th
 study-p20-60fps-pacing.md	1068	3	25a-q0-the-same-day-baseline-1831-p20-q0-default-20261129-183112	25a. Q0, the same-day baseline (18:31, `p20-q0-default-20261129-183112`)
 study-p20-60fps-pacing.md	1080	2	26-reflex-r1-markers-on-top-of-low-priority-m1-2026-11-29-slightly-worse-off-again	26. Reflex R1 markers on top of LOW priority (M1, 2026-11-29): slightly worse, off again
 study-p20-60fps-pacing.md	1102	2	27-r2-step-1-where-the-game-threads-frame-starts-wait-trace-2026-11-29-1909	27. R2 step 1: where the game thread's frame starts (wait trace, 2026-11-29 19:09)
-study-p20-60fps-pacing.md	1133	2	28-r2a-game-thread-simulation-start-eb6c1fb-against-a-like-for-like-baseline-worse-2026-11-29	28. R2a (game-thread simulation start, `eb6c1fb`) against a like-for-like baseline: worse (2026-11-29)
 study-p8-history.md	1	1	study-p8-history-guest-write-faults-that-need-no-gpu-work-drain-the-draw-pipe	Study: P8 history (guest write faults that need no GPU work drain the draw pipe)
 study-p8-history.md	8	2	verdict-in-short	Verdict in short
 study-p8-history.md	28	2	1-timeline-everything-related	1. Timeline: everything related

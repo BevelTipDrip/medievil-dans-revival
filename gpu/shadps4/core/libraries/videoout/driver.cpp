@@ -394,8 +394,7 @@ void VideoOutDriver::Flip(const Request& req) {
         presenter->SetPresentFrame(reflex_frame);
         presenter->Present(frame);
         // gow3 Reflex: the driver's sleep before the game's next frame (the flip completes after it).
-        if (!Vulkan::Presenter::ReflexSleepBeforePresent() && !Gow3Reflex::SleepOnGameThread() &&
-            presenter->LatencySleep()) {
+        if (!Vulkan::Presenter::ReflexSleepBeforePresent() && presenter->LatencySleep()) {
             Gow3FlipTrace::Note("reflex_wake", flip_arg);
         }
         Gow3FlipTrace::Note("presented", flip_arg);

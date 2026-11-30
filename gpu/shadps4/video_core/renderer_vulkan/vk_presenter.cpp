@@ -1065,8 +1065,7 @@ void Presenter::Present(Frame* frame, bool is_reusing_frame, bool is_game_frame)
     }
     // gow3 Reflex sleep before the present (T-F23: sleeping after it made the frame starts exact
     // but left the presents +-0.4 ms off, with flicker; RTSS sleeps in its present hook).
-    // gow3 P20 R2b (GOW3_REFLEX_MARKERS=4): the sleep runs on the game thread instead.
-    if (is_game_frame && ReflexSleepBeforePresent() && !Gow3Reflex::SleepOnGameThread()) {
+    if (is_game_frame && ReflexSleepBeforePresent()) {
         swapchain.LatencySleep(Gow3Reflex::On() ? Gow3Reflex::Ids().Peek(reflex_frame) : 0);
     }
     // Present to swapchain.
