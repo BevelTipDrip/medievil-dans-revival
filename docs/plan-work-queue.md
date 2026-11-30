@@ -202,4 +202,4 @@ Made by research/tools/issue2card.py queue N.
 
 | Issue | Item | What is known | State |
 |---|---|---|---|
-| #1 | Requesting FSR4.X support, potentially with the ability to use FSRs ML versionâ€¦ | feature request; Windows; 2.2.1 (source); CUSA11227 version 01.02; [issue](https://github.com/BevelTipDrip/medievil_2019_pc_port/issues/1) | open |
+| #1 | Requesting FSR4.X support, potentially with the ability to use FSRs ML versionâ€¦ | feature request; Windows; 2.2.1 (source); CUSA11227 version 01.02; [issue](https://github.com/BevelTipDrip/medievil-dans-revival/issues/1) | open |

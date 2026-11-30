@@ -18,7 +18,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 QUEUE = ROOT / 'research' / 'docs' / 'plan-work-queue.md'
-REPO = 'BevelTipDrip/medievil_2019_pc_port'
+REPO = 'BevelTipDrip/medievil-dans-revival'
 HEADING = '## From GitHub issues'
 TABLE = '| Issue | Item | What is known | State |\n|---|---|---|---|\n'
 NO_RESPONSE = '_No response_'

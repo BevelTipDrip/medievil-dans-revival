@@ -131,7 +131,7 @@ no other related fork. Upstream's latest is 1.3.8 = `424f3ea` (2026-10-30).
 | [nydal91/medievil_2019_pc_port](https://github.com/nydal91/medievil_2019_pc_port) | `main` `d0e1a2a` (0 unique) | 1.3.3 | 3 on `depth-bias-shadow-tests` | 2026-10-23 | Author of upstream #13 (Linux build, merged); pre-release "linux-0.1" (2026-10-18) |
 | [prima1403/medievil_2019_pc_port](https://github.com/prima1403/medievil_2019_pc_port) | `main` `d4c9cf4` | 1.3.5 | 0 | 2026-10-19 | Untouched copy |
 | [RottingSoul/medievil_2019_pc_port](https://github.com/RottingSoul/medievil_2019_pc_port) (fork of Porticus) | `main` `d4c9cf4` | 1.3.5 | 0 (4 branches, all merged upstream) | 2026-10-20 | Untouched copy |
-| BevelTipDrip/medievil_2019_pc_port | — | — | — | — | Ours, excluded |
+| BevelTipDrip/medievil-dans-revival | — | — | — | — | Ours, excluded |
 
 Upstream PRs from forks: #13 (nydal91, merged), #26, #28, #29 (Porticus, merged), #31, #52, #57 (#56 closed as
 its duplicate), #61, #64 (Porticus, open), #68, #69, #70 (dvilelaf, open). The open ones have no maintainer comments,

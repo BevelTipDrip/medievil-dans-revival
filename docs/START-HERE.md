@@ -30,7 +30,8 @@ Entry point for every session. **Keep it current:** when a stage lands, update
 
 - **Every game launch needs the user's explicit go for that launch.** Ask before closing the game.
   One change per launch.
-- **Never push or tag without asking.** `origin` is the user's fork (BevelTipDrip/medievil_2019_pc_port); `deck-lab`
+- **Never push or tag without asking.** `origin` is the user's repo (BevelTipDrip/medievil-dans-revival; detached from upstream's fork network and renamed
+  from medievil_2019_pc_port on 2026-11-30); `deck-lab`
   may be pushed there. `upstream` is bc160201983/medievil_2019_pc_port: never push to it.
 - Never roll back or delete work without asking.
 - Never touch the save folder. Back up `medievil.ini` before editing it.
@@ -61,7 +62,7 @@ Windows / Deck defaults per patch, checked against the code 2026-11-07). The Dec
 
 | Area | State |
 |---|---|
-| Repo | `783b25a` (MediEvil 1.3.2), 6 submodules. Remotes: `origin` = the user's fork BevelTipDrip/medievil_2019_pc_port (public), `upstream` = bc160201983 (fetch only). Working branch `lab` (local only); `main` = upstream. `research/` not committed yet. See [repo-boundaries.md](repo-boundaries.md). |
+| Repo | `783b25a` (MediEvil 1.3.2), 6 submodules. Remotes: `origin` = the user's fork BevelTipDrip/medievil-dans-revival (public), `upstream` = bc160201983 (fetch only). Working branch `lab` (local only); `main` = upstream. `research/` not committed yet. See [repo-boundaries.md](repo-boundaries.md). |
 | Toolchain | MSYS2 CLANG64 installed with the README package list (clang 23.1.3, cmake 4.4.4, ninja 1.13.2). Python 3.14 has pillow + cryptography. |
 | Build | `lab` on the fork (`origin`, BevelTipDrip); **since 2026-10-30 `lab` includes upstream 1.3.8** (merged on `merge-1.3.8`, tested: no regression, N-27; [plan-work-queue.md](plan-work-queue.md) item 1); game 01.00, and 01.02 merged at `E:\MediEvil\CUSA11227-0102` with every hook mapped (2026-10-31, [plan-0102.md](plan-0102.md); played by the user since, the best performance so far; effect issues V3 resolved 2026-11-01: single particle pass off by default, "GPU particle bounds" patch), built with `research/tools/build-clang64.sh` / the scratch `build-medievil.sh` (since 2026-11-16 the release build by default, `out/medievil-runtime.exe`; `GOW3_BUILD=dev` or `both` also builds `out/medievil-runtime-dev.exe` with the diagnostics: LANDMINES 8c, card `tooling/dev-tools-build`); run in game daily. GPU: RTX 4090 + 7800X3D. |
 | Game | **CUSA11227 01.00, unpacked at `C:\Users\Ty\MediEvil\Game Files\CUSA11227`** (from `Game Files\MediEvil-CUSA11227_V0100.pkg`, 2026-10-18). `eboot.bin` sha256 `a7e976d1…3b828` = **exactly the build the port's patches and addresses were checked against.** Not launched yet. (Earlier, wrong file: `MediEvil [BASE][UPDATE 1.02][CUSA42759].pkg`, unpacked then deleted at the user's request, is the **1998 PS1 MediEvil** in Sony's PS1 emulator (PS Plus Classics: `data\*.bin` disc images, `config-title.txt` emulator flags, 4.4 MB `eboot.bin`), not the 2019 UE4 remake.) Version notes for other builds: 4K pool patch is 01.00 + sha256 gated (`scripts/patches.py:72`); **native output modes use a fixed 01.00 address with no check** (`src/runtime_extra.c:560-583`); Blueprint edits are byte-pattern checked (`scripts/ue4_override.py:241-295`); profiles keyed by title ID (`scripts/game_profiles.py`); SSE4a sites irrelevant (Ryzen 7 7800X3D). |
