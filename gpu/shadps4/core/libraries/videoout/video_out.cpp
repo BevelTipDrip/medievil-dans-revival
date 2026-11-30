@@ -3,6 +3,7 @@
 
 #include "gow3_dev_tools.h"
 #include "gow3_flip_trace.h"
+#include "gow3_reflex.h"
 #include "common/assert.h"
 #include "common/elf_info.h"
 #include "common/logging/log.h"
@@ -369,6 +370,7 @@ s32 PS4_SYSV_ABI sceVideoOutGetBufferLabelAddress(s32 handle, uintptr_t* label_a
 
 s32 sceVideoOutSubmitEopFlip(s32 handle, u32 buf_id, u32 mode, s64 flip_arg, void** unk) {
     Gow3FlipTrace::Note("submit", flip_arg);
+    Gow3Reflex::NoteFlipSubmit(); // gow3 P20 R2a (GOW3_REFLEX_MARKERS=3): the game thread's next wake starts a frame
 #if GOW3_DEV_TOOLS
     runtime_physx_queries_flip(flip_arg);
 #endif

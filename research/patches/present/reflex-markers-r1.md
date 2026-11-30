@@ -9,7 +9,7 @@ default_deck: off
 origin: ours
 class: G
 commits:
-files: gpu/shim/gow3_reflex.h, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/video_core/amdgpu/liverpool.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/core/libraries/videoout/driver.h, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.h, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, tests/test_reflex_ids.cpp
+files: gpu/shim/gow3_reflex.h, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/video_core/amdgpu/liverpool.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/core/libraries/videoout/driver.h, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.h, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, tests/test_reflex_ids.cpp, src/runtime_mutex.c, gpu/shadps4/core/libraries/videoout/video_out.cpp
 symbols: FrameIds, OpenReflexFrame, TakeReflexFrame, SetPresentFrame, SetSubmitFrame, TakeFlipFrame, SetMarker, LatencySubmissionPresentIdNV, SignalFlip, SubmitFlipInternal
 switches: GOW3_REFLEX_MARKERS
 tests:
@@ -28,6 +28,15 @@ present uses it as its present ID (`Swapchain::Present(reflex_frame)` -> `FrameI
 `vkQueueSubmit` (scheduler) and the readback queue's `vkQueueSubmit2` carry `VkLatencySubmissionPresentIdNV`.
 `=2`: SIMULATION_START / END at stage A's frame start, before RENDERSUBMIT_START (else as before: after the Reflex
 sleep / at the present, with the frame's ID).
+
+`=3` (P20 R2a, 2026-11-29; study-p20-60fps-pacing.md sections 26-27):
+- SIMULATION_START comes from UE4's game thread: the main thread's first successful timed condition wait return
+  after a flip submission (`runtime_mutex.c` `cond_wait_until` -> `runtime_reflex_game_wake`, a pointer the GPU side
+  sets only in this mode; `video_out.cpp` counts the submissions).
+- `Gow3Reflex::GameFrames` reserves the ID there and queues it (at most 4). Stage A's frame start takes it and sets
+  SIMULATION_END + RENDERSUBMIT_START. With none queued, both are set at stage A as with `=2`.
+- One line after 5,000 frames: "Reflex R2a: of 5000 frames at stage A, N had the game thread's start ...".
+- The Reflex sleep is unchanged (before the present). R2b (the sleep at the game thread's frame start) is not built.
 
 ## Invariants
 

@@ -687,6 +687,19 @@ static ABI int32_t cond_wait(GuestCond **cond, GuestMutex **mutex) {
     RUNTIME_WAIT_END(5, 0);
     return e;
 }
+/* gow3 P20 R2a (GOW3_REFLEX_MARKERS=3, gpu/shim/gow3_reflex.h): set by the GPU side (vk_instance.cpp) when on, else
+ * null. UE4's game thread ("main") waits for the render thread in 1 ms timed condition waits; the first successful
+ * return after a flip submission starts its next frame (study-p20-60fps-pacing.md section 27). Off: one load. */
+void (*runtime_reflex_game_wake)(void);
+static int reflex_main_thread(void) {
+    static _Thread_local int role = -1; /* -1 unknown (no name yet), 0 other, 1 main */
+    if (role < 0) {
+        const char *name = runtime_thread_current_name();
+        if (!name) return 0;
+        role = !strcmp(name, "main");
+    }
+    return role;
+}
 static int32_t cond_wait_until(GuestCond **cond, GuestMutex **mutex, const struct timespec *end) {
     int32_t e = ensure_cond(cond);
     if (e) return e;
@@ -697,6 +710,7 @@ static int32_t cond_wait_until(GuestCond **cond, GuestMutex **mutex, const struc
     const int r = futex_cond_enabled() ? futex_cond_wait(*cond, *mutex, end)
                                        : pthread_cond_timedwait(&(*cond)->native, &(*mutex)->native, end);
     if (holders) cond_retake(*mutex, depth);
+    if (r == 0 && runtime_reflex_game_wake && reflex_main_thread()) runtime_reflex_game_wake();
     return timed_error(r);
 }
 static ABI int32_t cond_timedwait(GuestCond **cond, GuestMutex **mutex, uint32_t usec) {

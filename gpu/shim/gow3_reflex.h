@@ -8,22 +8,31 @@
 // present, PRESENT_START / END at the present.
 // 1: SIMULATION_START / END stay where they were (after the Reflex sleep, at the present), with the
 //    frame's ID. 2: both at stage A's frame start, right before RENDERSUBMIT_START.
+// 3 (P20 R2a, study-p20-60fps-pacing.md sections 26-27): SIMULATION_START when UE4's game thread starts
+//    its frame. That is the main thread's first successful timed condition wait return after a flip
+//    submission: its 1 ms wait loop for the render thread ends (runtime_mutex.c,
+//    runtime_reflex_game_wake). The ID is reserved there and queued; stage A's frame start takes it and
+//    sets SIMULATION_END + RENDERSUBMIT_START, so Reflex sees the whole CPU span of the frame, from the
+//    game thread's start to the frame queued for present. The Reflex sleep is unchanged (before the present).
 // Off (default): On() is false after one static load, nothing here runs, present IDs count up at the
 // present as before.
 #pragma once
 
 #include <atomic>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
+#include <deque>
 #include <mutex>
 
 namespace Gow3Reflex {
 
-/// GOW3_REFLEX_MARKERS at start: 0 off (default), 1 on, 2 on with the simulation markers at stage A.
+/// GOW3_REFLEX_MARKERS at start: 0 off (default), 1 on, 2 on with the simulation markers at stage A,
+/// 3 the simulation start from the game thread (R2a).
 inline int Mode() {
     static const int mode = [] {
         const char* env = std::getenv("GOW3_REFLEX_MARKERS");
-        return env && (env[0] == '1' || env[0] == '2') && env[1] == '\0' ? env[0] - '0' : 0;
+        return env && env[0] >= '1' && env[0] <= '3' && env[1] == '\0' ? env[0] - '0' : 0;
     }();
     return mode;
 }
@@ -32,6 +41,7 @@ namespace Detail {
 inline std::atomic<bool> active{false};
 inline std::atomic<std::uint64_t> submit_frame{0};
 inline std::atomic<std::uint64_t> flip_frame{0};
+inline std::atomic<std::uint64_t> flip_submits{0}; ///< R2a: the guest's flip registrations
 } // namespace Detail
 
 /// Vulkan::Instance, once: VK_NV_low_latency2 is enabled (GOW3_REFLEX=1 on a driver that has it).
@@ -44,9 +54,23 @@ inline bool On() {
     return Mode() != 0 && Detail::active.load(std::memory_order_relaxed);
 }
 
-/// GOW3_REFLEX_MARKERS=2: SIMULATION_START / END at stage A's frame start.
+/// GOW3_REFLEX_MARKERS=2 / 3: the simulation markers are not set at the Reflex sleep or the present
+/// for frames stage A opened (2: both at stage A; 3: the start from the game thread, the end at stage A).
 inline bool SimulationAtStageA() {
-    return Mode() == 2;
+    return Mode() >= 2;
+}
+
+/// GOW3_REFLEX_MARKERS=3 (R2a): the simulation start comes from the game thread.
+inline bool GameThreadMarkers() {
+    return Mode() == 3;
+}
+
+/// video_out.cpp, the guest's flip registration (sceVideoOutSubmitEopFlip): R2a takes the game
+/// thread's first wake after it as the next frame's start.
+inline void NoteFlipSubmit() {
+    if (Mode() == 3) {
+        Detail::flip_submits.fetch_add(1, std::memory_order_relaxed);
+    }
 }
 
 /// VkLatencyMarkerNV values (vk_swapchain.cpp checks them against the header).
@@ -157,6 +181,67 @@ inline void SetMarker(int marker, std::uint64_t id) {
     if (sink.fn) {
         sink.fn(sink.context, marker, id);
     }
+}
+
+/// R2a (GOW3_REFLEX_MARKERS=3): frames the game thread started, waiting for stage A (in order).
+/// GameWake runs on the game thread at each successful timed wait return; only the first after a new
+/// flip submission starts a frame. TakeStageA (stage A's frame start) takes the oldest; with none
+/// queued (start-up, loading, a missed wake) it reserves one itself and reports `from_game` false.
+/// At most Depth frames wait: an older one is dropped (its ID is never presented, which FrameIds allows).
+class GameFrames {
+public:
+    static constexpr std::size_t Depth = 4;
+
+    void GameWake() {
+        const std::uint64_t submits = Detail::flip_submits.load(std::memory_order_relaxed);
+        std::uint64_t id;
+        {
+            std::scoped_lock lock{mutex};
+            if (submits == seen_submits) {
+                return; // not the first wake since the last flip submission: a wait inside the frame
+            }
+            seen_submits = submits;
+            id = Ids().Reserve();
+            if (pending.size() >= Depth) {
+                pending.pop_front();
+                ++dropped;
+            }
+            pending.push_back(id);
+        }
+        SetMarker(SimulationStart, id);
+    }
+    std::uint64_t TakeStageA(bool& from_game) {
+        std::uint64_t id = 0;
+        {
+            std::scoped_lock lock{mutex};
+            from_game = !pending.empty();
+            if (from_game) {
+                id = pending.front();
+                pending.pop_front();
+            }
+            ++(from_game ? taken : fallback);
+            // One line, once (not periodic): whether the game thread's frame starts pair with stage A's.
+            if (taken + fallback == 5000) {
+                std::printf("Reflex R2a: of 5000 frames at stage A, %llu had the game thread's start, %llu not "
+                            "(reserved at stage A); %llu game-thread starts dropped (none taken)\n",
+                            static_cast<unsigned long long>(taken), static_cast<unsigned long long>(fallback),
+                            static_cast<unsigned long long>(dropped));
+                std::fflush(stdout);
+            }
+        }
+        return from_game ? id : Ids().Reserve();
+    }
+
+private:
+    std::mutex mutex;
+    std::deque<std::uint64_t> pending;
+    std::uint64_t seen_submits = 0;
+    std::uint64_t taken = 0, fallback = 0, dropped = 0;
+};
+
+inline GameFrames& Game() {
+    static GameFrames frames;
+    return frames;
 }
 
 } // namespace Gow3Reflex
