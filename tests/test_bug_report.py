@@ -175,7 +175,7 @@ class IssueToQueueTest(unittest.TestCase):
 
     def test_row_is_one_safe_line_without_log_text(self):
         issue = {'number': 7, 'title': 'Camera | `shakes`\nbadly', 'body': BODY, 'labels': [{'name': 'bug'}],
-                 'url': 'https://github.com/BevelTipDrip/medievil_2019_pc_port/issues/7'}
+                 'url': 'https://github.com/BevelTipDrip/medievil-dans-revival/issues/7'}
         row = issue2card.queue_row(issue)
         self.assertEqual(row.count('\n'), 0)
         self.assertEqual(row.count('|'), 5)

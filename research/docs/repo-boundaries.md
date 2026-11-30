@@ -7,7 +7,7 @@ Parent: [START-HERE.md](START-HERE.md). How changes reach upstream: [pr-checklis
 | Remote | URL | Rule |
 |---|---|---|
 | `upstream` | github.com/bc160201983/medievil_2019_pc_port | **Fetch only.** Push URL is set to `DISABLED-never-push-to-upstream` on purpose. Changes reach it only as pull requests from the fork. |
-| `origin` | github.com/BevelTipDrip/medievil_2019_pc_port (the user's fork, **public**) | Only `feat/*` PR branches (and `main` kept equal to upstream) are pushed here, and **only when the user says so.** Never `research/`. |
+| `origin` | github.com/BevelTipDrip/medievil-dans-revival (the user's fork, **public**) | Only `feat/*` PR branches (and `main` kept equal to upstream) are pushed here, and **only when the user says so.** Never `research/`. |
 
 ## Branches
 

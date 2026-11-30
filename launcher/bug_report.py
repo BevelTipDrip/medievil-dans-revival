@@ -10,7 +10,7 @@ import socket
 import urllib.parse
 import zipfile
 
-REPO = 'BevelTipDrip/medievil_2019_pc_port'
+REPO = 'BevelTipDrip/medievil-dans-revival'
 ISSUES_NEW = f'https://github.com/{REPO}/issues/new'
 # (key, label); 'feature' uses the feature request form and sends no logs.
 KINDS = [('crash', 'Crash or freeze'), ('graphics', 'Graphics'), ('performance', 'Performance'),

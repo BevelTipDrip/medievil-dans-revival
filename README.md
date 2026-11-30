@@ -1,4 +1,6 @@
-# MediEvil (PS4) for PC
+# MediEvil: Dan's Revival
+
+MediEvil (PS4) for PC.
 
 A PC port of **MediEvil** (PlayStation 4, 2019, CUSA11227; the European CUSA12982 works too) for
 Windows 10 and 11 and the Steam Deck (Linux), built on the
@@ -247,8 +249,8 @@ Pointing an LLM at this repo works well: the docs above are written to be read t
 2. Build (newer CLANG64 toolchains need the standard headers forced for some third-party code):
 
    ```bash
-   git clone --recursive https://github.com/BevelTipDrip/medievil_2019_pc_port
-   cd medievil_2019_pc_port
+   git clone --recursive https://github.com/BevelTipDrip/medievil-dans-revival
+   cd medievil-dans-revival
    CXXFLAGS="-include cstdlib -include cstdio -include cwchar -include cmath -include new" bash build.sh
    ```
 

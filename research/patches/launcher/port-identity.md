@@ -21,7 +21,7 @@ checked: 2026-11-07
 ## What it does
 
 `dda7485`: `VERSION = '2.0.0'`. The update check (`latest_release`, `RELEASES_API`), the release page, the GitHub
-link (`LINKS`) and the AppImage homepage point at BevelTipDrip/medievil_2019_pc_port, not upstream bc160201983, and
+link (`LINKS`) and the AppImage homepage point at BevelTipDrip/medievil-dans-revival, not upstream bc160201983, and
 the README has a "This fork" section. `c1db412`: Advanced has a "Start menu shortcut" button beside the desktop one
 (`shortcut('Programs')`, built by `shortcut_script`). `711b396`: a new port icon (`launcher/medievil.ico` /
 `.png`, 16-256 px) on the exes (.rc), the shortcuts and the Linux menu entry; `make_medievil_icon.py` was removed

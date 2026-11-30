@@ -81,15 +81,17 @@ MOD_PRESETS = DATA_DIR / 'mods_presets.json'
 APP_NAME = 'MediEvil'
 MAX_LOG_LINES = 6000
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
-# This build. The launcher checks the fork's GitHub releases at start and offers newer versions.
-# The fork's own series starts at 2.0.0 (the upstream port is at 1.3.x), so it never offers upstream's builds.
+# This build. The launcher checks the port's GitHub releases at start and offers newer versions (GitHub redirects the
+# old repo name, so older launchers still find them). The port's own series starts at 2.0.0 (the upstream port is at 1.3.x), so it never offers upstream's builds.
 VERSION = '2.5.1'
-RELEASES_API = 'https://api.github.com/repos/BevelTipDrip/medievil_2019_pc_port/releases/latest'
-RELEASES_PAGE = 'https://github.com/BevelTipDrip/medievil_2019_pc_port/releases'
+RELEASES_API = 'https://api.github.com/repos/BevelTipDrip/medievil-dans-revival/releases/latest'
+RELEASES_PAGE = 'https://github.com/BevelTipDrip/medievil-dans-revival/releases'
 # The port's pages (Home and Advanced), opened in the browser.
-LINKS = (('GitHub', 'https://github.com/BevelTipDrip/medievil_2019_pc_port'),
+LINKS = (('GitHub', 'https://github.com/BevelTipDrip/medievil-dans-revival'),
          ('Discord', 'https://discord.gg/wyF6jnRpnf'))
-WINDOW_TITLE = '{} (PC) · v{}'
+# The port's name since 2026-11-30 (the repo was renamed medievil-dans-revival): <game title>: Dan's Revival.
+PORT_SUBTITLE = "Dan's Revival"
+WINDOW_TITLE = '{}: ' + PORT_SUBTITLE + ' · v{}'
 UPDATE_DIR = Path(tempfile.gettempdir()) / 'medievil-update'
 # Never copied over an installation by an update (the package does not hold them either).
 USER_FILES = ('user', 'out', 'mods', 'medievil.ini', 'mods.json', 'mods_presets.json', 'patches.json', 'last_run.log',
@@ -1612,7 +1614,7 @@ class Launcher:
         self.side_title = tk.Label(side, text='' if logo else APP_NAME.upper(), image=logo or '', bg=BG,
                                    fg=GOLD, font=self.f('logo', 20), bd=0)
         self.side_title.pack(anchor='center', pady=(22, 4))
-        tk.Label(side, text=_('PC edition'), bg=BG, fg=ACCENT_HI, font=self.f('head', 12), bd=0).pack(
+        tk.Label(side, text=PORT_SUBTITLE, bg=BG, fg=ACCENT_HI, font=self.f('head', 12), bd=0).pack(
             anchor='center', pady=(0, 20))
         self.side = side
         self.nav, self.current_page = {}, None
@@ -1875,6 +1877,7 @@ class Launcher:
                      '(and in SDR unless "Vulkan/OpenGL present method" is Prefer native); there it made the frame '
                      'rate much steadier and a little higher. Windows with an NVIDIA graphics card only; elsewhere it '
                      'does nothing. Applied at start.'), restart=True)
+        self.note(f, _('For high GPU load scenarios - experimental.'), top=0)
         self.row(f, _('Frame limiter'), self.choice(f, 'present_limiter', 'ini', PRESENT_LIMITERS),
                  _('NVIDIA Reflex: the graphics driver paces the frames (as RTSS\'s Reflex limiter does): the '
                    'most even frame times. Falls back to Precise on AMD and Intel. Precise: the port\'s own '
