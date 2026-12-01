@@ -458,14 +458,18 @@ PipelineCache::PipelineCache(const Instance& instance_, Scheduler& scheduler_,
                    instance.GetDriverID() == vk::DriverId::eNvidiaProprietary;
         }(),
         // gow3 issue #10 (Intel Arc: bands on Dan and in his shadow): upstream #4941's barriers for compute shaders
-        // the PS4 compiler built for one 64-thread wave. GOW3_LDS_BARRIERS=0/1 overrides (the test: =0 on NVIDIA
-        // should bring the bands; run it with GOW3_PIPELINE_CACHE=0, or the profile change clears the shader cache).
+        // the PS4 compiler built for one 64-thread wave. Upstream ran them on NVIDIA / KosmicKrisp only; a GPU that
+        // cannot run 64 threads as one subgroup (Intel Arc: at most 32) races on shared memory without them, so they
+        // run there too. AMD (64-wide) is unchanged. Confirmed 2026-11-30: =0 on the RTX 4090 brought the same bands.
+        // GOW3_LDS_BARRIERS=0/1 overrides (a test: run it with GOW3_PIPELINE_CACHE=0, or the profile change clears
+        // the shader cache).
         .needs_lds_barriers = [&] {
             if (const char* env = std::getenv("GOW3_LDS_BARRIERS")) {
                 return env[0] == '1';
             }
             return instance.GetDriverID() == vk::DriverId::eNvidiaProprietary ||
-                   instance.GetDriverID() == vk::DriverId::eMesaKosmickrisp;
+                   instance.GetDriverID() == vk::DriverId::eMesaKosmickrisp ||
+                   !instance.IsSubgroupSize64Supported();
         }(),
         .needs_buffer_offsets = instance.StorageMinAlignment() > 4,
         .needs_unorm_fixup = instance.GetDriverID() == vk::DriverId::eMesaKosmickrisp,
