@@ -1435,6 +1435,7 @@ bool VideoOutDriver::SubmitFlip(VideoOutPort* port, s32 index, s64 flip_arg,
 void VideoOutDriver::SubmitFlipInternal(VideoOutPort* port, s32 index, s64 flip_arg, bool is_eop) {
     if (Gow3StaleDetect::Enabled()) {
         Gow3StaleDetect::OnFlip(flip_arg); // issue #5: the frame stage B just recorded, by flip_arg
+        presenter->SetThumbTag(flip_arg);  // and the thumbnail of the frame prepared below
     }
     Vulkan::Frame* frame;
     if (index == -1) {

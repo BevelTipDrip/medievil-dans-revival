@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <deque>
+#include <vector>
 
 #include <condition_variable>
 
@@ -136,6 +137,10 @@ public:
     void SetPresentTag(s64 tag) {
         swapchain.SetPresentTag(tag);
     }
+    /// gow3 GOW3_STALE_DETECT (issue #5): the flip argument of the next PrepareFrame's thumbnail.
+    void SetThumbTag(s64 tag) {
+        thumb_tag = tag;
+    }
 
     /// gow3 newest-frame mode (GOW3_NEWEST_FRAME): waits until the frame's image is finished on
     /// the GPU or `until` passes; true when finished. Frames finish in the order prepared.
@@ -168,6 +173,12 @@ private:
     AmdGpu::Liverpool* liverpool;
     Scheduler draw_scheduler;
     std::deque<u64> recent_frame_ticks; ///< gow3: GOW3_FRAMES_AHEAD bound (PrepareFrame)
+    /// gow3 GOW3_STALE_DETECT: the frame's thumbnail (halving blits down to 192x108, RGBA8, read back).
+    void RecordThumbnail(vk::CommandBuffer cmdbuf, Frame* frame);
+    s64 thumb_tag = 0;
+    std::vector<VideoCore::UniqueImage> thumb_chain;
+    std::vector<vk::Extent2D> thumb_sizes;
+    u32 thumb_src_w = 0, thumb_src_h = 0;
     Scheduler present_scheduler;
     Scheduler flip_scheduler;
     Swapchain swapchain;

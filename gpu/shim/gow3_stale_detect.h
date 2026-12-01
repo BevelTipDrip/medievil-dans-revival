@@ -21,11 +21,18 @@
 
 #include <array>
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <deque>
 #include <mutex>
+#include <string>
+#include <thread>
 #include <utility>
+#include <vector>
 
 #include "gow3_flip_trace.h"
 
@@ -187,6 +194,115 @@ inline void OnFlip(std::int64_t flip_arg) {
     Gow3FlipTrace::NoteValue("lag_end", flip_arg, end);
 }
 
+// Part B (design section B): a 192x108 greyscale thumbnail of every prepared frame (the image the present
+// blits, without the overlay), tagged with its flip_arg, written by a background thread next to the flip
+// trace: <trace>-thumbs.bin. Header "GOW3THUMB1", u32 width, u32 height; then per frame: i64 flip_arg,
+// i64 ns since the trace start (when the frame was prepared), width*height bytes. Needs the flip trace on.
+constexpr std::uint32_t kThumbW = 192, kThumbH = 108;
+
+struct ThumbWriter {
+    std::mutex mutex;
+    std::condition_variable cv;
+    std::deque<std::vector<std::uint8_t>> queue; // whole records
+    std::FILE* file = nullptr;
+    std::uint64_t written = 0, dropped = 0;
+    bool stop = false;
+    std::thread thread;
+};
+
+inline ThumbWriter* Thumbs() {
+    static ThumbWriter* writer = []() -> ThumbWriter* {
+        if (!Enabled() || !Gow3FlipTrace::Enabled()) {
+            return nullptr;
+        }
+        std::string path = Gow3FlipTrace::Get()->path;
+        if (path.size() > 4 && path.compare(path.size() - 4, 4, ".csv") == 0) {
+            path.resize(path.size() - 4);
+        }
+        path += "-thumbs.bin";
+        std::FILE* f = std::fopen(path.c_str(), "wb");
+        if (!f) {
+            std::printf("Stale detect: cannot write %s: no thumbnails\n", path.c_str());
+            return nullptr;
+        }
+        std::setvbuf(f, nullptr, _IOFBF, 1 << 22);
+        std::fwrite("GOW3THUMB1", 1, 10, f);
+        const std::uint32_t size[2] = {kThumbW, kThumbH};
+        std::fwrite(size, sizeof(size), 1, f);
+        auto* w = new ThumbWriter; // never freed: the thread runs until exit
+        w->file = f;
+        w->thread = std::thread([w] {
+            for (;;) {
+                std::vector<std::uint8_t> record;
+                {
+                    std::unique_lock lock{w->mutex};
+                    w->cv.wait(lock, [w] { return w->stop || !w->queue.empty(); });
+                    if (w->queue.empty()) {
+                        break;
+                    }
+                    record = std::move(w->queue.front());
+                    w->queue.pop_front();
+                }
+                std::fwrite(record.data(), 1, record.size(), w->file);
+                std::scoped_lock lock{w->mutex};
+                ++w->written;
+            }
+            std::fflush(w->file);
+        });
+        w->thread.detach();
+        std::printf("Stale detect: thumbnails (%ux%u) to %s\n", kThumbW, kThumbH, path.c_str());
+        return w;
+    }();
+    return writer;
+}
+
+inline bool ThumbsEnabled() {
+    return Thumbs() != nullptr;
+}
+
+/// A readback of the frame's thumbnail, RGBA8 (kThumbW x kThumbH): converted to grey and queued.
+inline void AddThumb(std::int64_t flip_arg, std::int64_t ns, const std::uint8_t* rgba) {
+    ThumbWriter* w = Thumbs();
+    if (!w) {
+        return;
+    }
+    std::vector<std::uint8_t> record(16 + kThumbW * kThumbH);
+    std::memcpy(record.data(), &flip_arg, 8);
+    std::memcpy(record.data() + 8, &ns, 8);
+    for (std::uint32_t i = 0; i < kThumbW * kThumbH; ++i) {
+        const std::uint8_t* p = rgba + i * 4;
+        record[16 + i] = static_cast<std::uint8_t>((p[0] + 2 * p[1] + p[2] + 2) >> 2);
+    }
+    std::scoped_lock lock{w->mutex};
+    if (w->queue.size() > 4096) { // the disk cannot keep up: count it, never block the GPU thread
+        ++w->dropped;
+        return;
+    }
+    w->queue.push_back(std::move(record));
+    w->cv.notify_one();
+}
+
+/// At exit: flush what is queued (bounded wait), then close.
+inline void FlushThumbs() {
+    ThumbWriter* w = Thumbs();
+    if (!w) {
+        return;
+    }
+    for (int i = 0; i < 2000; ++i) {
+        {
+            std::scoped_lock lock{w->mutex};
+            if (w->queue.empty()) {
+                break;
+            }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    std::scoped_lock lock{w->mutex};
+    std::fflush(w->file);
+    std::printf("Stale detect: %llu thumbnails written, %llu dropped\n",
+                static_cast<unsigned long long>(w->written), static_cast<unsigned long long>(w->dropped));
+}
+
 /// At exit (atexit, and the window-close exit that skips it): the lag histogram. Once.
 inline void Report() {
     if (!Enabled()) {
@@ -196,6 +312,7 @@ inline void Report() {
     if (done.exchange(true)) {
         return;
     }
+    FlushThumbs();
     State& s = Get();
     std::scoped_lock lock{s.mutex};
     std::printf("Stale detect: %llu frames recorded; game frames ahead of stage B (source: %s); "

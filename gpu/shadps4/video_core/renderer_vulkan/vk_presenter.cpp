@@ -9,6 +9,7 @@
 #include "common/debug.h"
 #include "common/thread.h"
 #include "gow3_flip_trace.h"
+#include "gow3_stale_detect.h"
 #include "gow3_stage_b_wait.h"
 #include "common/elf_info.h"
 #include "common/io_file.h"
@@ -492,6 +493,112 @@ static void DumpRaw(const Instance& instance, Scheduler& scheduler, vk::CommandB
     });
 }
 
+// gow3 GOW3_STALE_DETECT (issue #5, design-stale-read-detector.md part B): the prepared frame (the image the
+// present blits, no overlay) reduced to 192x108 by halving blits (linear: 2x2 averages) into RGBA8 images,
+// read back when the frame's GPU work is done and handed to the thumbnail writer with its flip argument.
+void Presenter::RecordThumbnail(vk::CommandBuffer cmdbuf, Frame* frame) {
+#if GOW3_DEV_TOOLS
+    constexpr u32 tw = Gow3StaleDetect::kThumbW, th = Gow3StaleDetect::kThumbH;
+    if (thumb_chain.empty() || thumb_src_w != frame->width || thumb_src_h != frame->height) {
+        draw_scheduler.Finish(); // the old chain may still be read by queued work
+        thumb_chain.clear();
+        thumb_sizes.clear();
+        u32 w = frame->width, h = frame->height;
+        while (w / 2 >= 2 * tw && h / 2 >= 2 * th) {
+            w /= 2;
+            h /= 2;
+            thumb_sizes.push_back({w, h});
+        }
+        thumb_sizes.push_back({tw, th});
+        thumb_chain.reserve(thumb_sizes.size()); // UniqueImage's move drops its device: no reallocation
+        for (const auto& size : thumb_sizes) {
+            auto& image = thumb_chain.emplace_back(instance.GetDevice(), instance.GetAllocator());
+            image.Create(vk::ImageCreateInfo{
+                .imageType = vk::ImageType::e2D,
+                .format = vk::Format::eR8G8B8A8Unorm,
+                .extent = {size.width, size.height, 1},
+                .mipLevels = 1,
+                .arrayLayers = 1,
+                .samples = vk::SampleCountFlagBits::e1,
+                .tiling = vk::ImageTiling::eOptimal,
+                .usage = vk::ImageUsageFlagBits::eTransferSrc | vk::ImageUsageFlagBits::eTransferDst,
+                .initialLayout = vk::ImageLayout::eUndefined,
+            });
+        }
+        thumb_src_w = frame->width;
+        thumb_src_h = frame->height;
+    }
+    const auto color = vk::ImageSubresourceRange{vk::ImageAspectFlagBits::eColor, 0, 1, 0, 1};
+    std::vector<vk::ImageMemoryBarrier2> init;
+    for (const auto& image : thumb_chain) {
+        init.push_back({.srcStageMask = vk::PipelineStageFlagBits2::eAllCommands,
+                        .srcAccessMask = vk::AccessFlagBits2::eNone,
+                        .dstStageMask = vk::PipelineStageFlagBits2::eTransfer,
+                        .dstAccessMask = vk::AccessFlagBits2::eTransferWrite,
+                        .oldLayout = vk::ImageLayout::eUndefined, // fully overwritten every frame
+                        .newLayout = vk::ImageLayout::eGeneral,
+                        .image = vk::Image(image),
+                        .subresourceRange = color});
+    }
+    const vk::MemoryBarrier2 frame_done{.srcStageMask = vk::PipelineStageFlagBits2::eAllCommands,
+                                        .srcAccessMask = vk::AccessFlagBits2::eMemoryWrite,
+                                        .dstStageMask = vk::PipelineStageFlagBits2::eTransfer,
+                                        .dstAccessMask = vk::AccessFlagBits2::eTransferRead};
+    cmdbuf.pipelineBarrier2({.memoryBarrierCount = 1,
+                             .pMemoryBarriers = &frame_done,
+                             .imageMemoryBarrierCount = u32(init.size()),
+                             .pImageMemoryBarriers = init.data()});
+    const vk::MemoryBarrier2 step{.srcStageMask = vk::PipelineStageFlagBits2::eTransfer,
+                                  .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
+                                  .dstStageMask = vk::PipelineStageFlagBits2::eTransfer,
+                                  .dstAccessMask = vk::AccessFlagBits2::eTransferRead};
+    const auto layers = vk::ImageSubresourceLayers{vk::ImageAspectFlagBits::eColor, 0, 0, 1};
+    vk::Image src = frame->image;
+    vk::Extent2D src_size{frame->width, frame->height};
+    for (size_t i = 0; i < thumb_chain.size(); ++i) {
+        vk::ImageBlit blit{};
+        blit.srcSubresource = layers;
+        blit.srcOffsets[1] = vk::Offset3D{s32(src_size.width), s32(src_size.height), 1};
+        blit.dstSubresource = layers;
+        blit.dstOffsets[1] = vk::Offset3D{s32(thumb_sizes[i].width), s32(thumb_sizes[i].height), 1};
+        cmdbuf.blitImage(src, vk::ImageLayout::eGeneral, vk::Image(thumb_chain[i]), vk::ImageLayout::eGeneral,
+                         blit, vk::Filter::eLinear);
+        cmdbuf.pipelineBarrier2({.memoryBarrierCount = 1, .pMemoryBarriers = &step});
+        src = vk::Image(thumb_chain[i]);
+        src_size = thumb_sizes[i];
+    }
+    const VkBufferCreateInfo buffer_ci{.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+                                       .size = VkDeviceSize(tw) * th * 4,
+                                       .usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT};
+    const VmaAllocationCreateInfo alloc_ci{
+        .flags = VMA_ALLOCATION_CREATE_MAPPED_BIT | VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT,
+        .usage = VMA_MEMORY_USAGE_AUTO_PREFER_HOST};
+    VkBuffer buffer{};
+    VmaAllocation allocation{};
+    VmaAllocationInfo info{};
+    if (vmaCreateBuffer(instance.GetAllocator(), &buffer_ci, &alloc_ci, &buffer, &allocation, &info) !=
+        VK_SUCCESS) {
+        return;
+    }
+    cmdbuf.copyImageToBuffer(src, vk::ImageLayout::eGeneral, buffer,
+                             vk::BufferImageCopy{.imageSubresource = layers, .imageExtent = {tw, th, 1}});
+    const vk::MemoryBarrier2 to_host{.srcStageMask = vk::PipelineStageFlagBits2::eTransfer,
+                                     .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
+                                     .dstStageMask = vk::PipelineStageFlagBits2::eHost,
+                                     .dstAccessMask = vk::AccessFlagBits2::eHostRead};
+    cmdbuf.pipelineBarrier2({.memoryBarrierCount = 1, .pMemoryBarriers = &to_host});
+    const s64 tag = thumb_tag;
+    const s64 ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() -
+                                                                        Gow3FlipTrace::Start())
+                       .count();
+    draw_scheduler.DeferPriorityOperation([allocator = instance.GetAllocator(), buffer, allocation, info, tag, ns] {
+        vmaInvalidateAllocation(allocator, allocation, 0, VK_WHOLE_SIZE);
+        Gow3StaleDetect::AddThumb(tag, ns, static_cast<const u8*>(info.pMappedData));
+        vmaDestroyBuffer(allocator, buffer, allocation);
+    });
+#endif
+}
+
 Frame* Presenter::PrepareFrame(const Libraries::VideoOut::BufferAttributeGroup& attribute,
                                VAddr cpu_address) {
     // gow3: GOW3_FRAME_DUMP_TRIGGER=<file>: when the file exists it is removed and this frame's
@@ -677,6 +784,9 @@ Frame* Presenter::PrepareFrame(const Libraries::VideoOut::BufferAttributeGroup& 
     pp_settings.srgb_input =
         attribute.attrib.pixel_format == Libraries::VideoOut::PixelFormat::A2R10G10B10Srgb;
     pp_pass.Render(cmdbuf, image_view, image_size, *frame, pp_settings);
+    if (Gow3StaleDetect::ThumbsEnabled()) {
+        RecordThumbnail(cmdbuf, frame); // GOW3_STALE_DETECT part B (issue #5)
+    }
     if (frame_dump) {
         // The presented image as the swapchain blit reads it (General after the pass).
         const vk::MemoryBarrier2 done{.srcStageMask = vk::PipelineStageFlagBits2::eAllCommands,

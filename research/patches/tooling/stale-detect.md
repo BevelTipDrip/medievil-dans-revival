@@ -9,8 +9,8 @@ default_deck: off
 origin: ours
 class: G
 commits:
-files: gpu/shim/gow3_stale_detect.h, gpu/shim/gow3_flip_trace.h, gpu/shim/gow3gpu.cpp, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp
-symbols: Gow3StaleDetect, OnDecodeFrameEop, OnRecordFrameEop, OnFlip, Report, GameFrame, NoteValue
+files: gpu/shim/gow3_stale_detect.h, gpu/shim/gow3_flip_trace.h, gpu/shim/gow3gpu.cpp, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h, research/tools/flip_order.py
+symbols: Gow3StaleDetect, OnDecodeFrameEop, OnRecordFrameEop, OnFlip, Report, GameFrame, NoteValue, Thumbs, AddThumb, FlushThumbs, RecordThumbnail, SetThumbTag
 switches: GOW3_STALE_DETECT
 tests:
 docs: design-stale-read-detector.md, study-eop-wait-site.md#31-the-transient-chunk-pool-guest-0x5805e70
@@ -28,6 +28,11 @@ drawn with a later frame's data.
 
 - Flip trace (with `present_frame_trace=1`): rows `rhi_frame`, `lag_start`, `lag_end` tagged with the flip_arg of the
   flip that follows on stage B; **the ns column holds the value**, not a time.
+- Thumbnails (part B, needs the flip trace): `PrepareFrame` reduces the prepared frame (the image the present blits,
+  no overlay) to 192x108 by halving blits into RGBA8 images, reads it back when the frame's GPU work is done
+  (`DeferPriorityOperation`) and a writer thread appends it as grey to `<trace>-thumbs.bin` with its flip_arg.
+  `research/tools/flip_order.py <trace.csv>` marks each presented frame in order / out of order (the frames before
+  and after are closer to each other than to it) and tables the out-of-order ones by `lag_end`.
 - Log: the first 8 stage A frame EOPs against the RHI frame ("Stale detect: check n"); "frame X recorded with the
   game at +n" for n >= 3 (first 20, then powers of two); a histogram at exit.
 
@@ -36,6 +41,8 @@ drawn with a later frame's data.
 - Dev build only (`GOW3_DEV_TOOLS`); off: one static constant per frame EOP and flip.
 - If the RHI frame does not trail the decoded frame EOPs by 0..3 in more than 2 of the 8 checks, the game frame falls
   back to stage A's newest decoded frame EOP (a lower bound), and the log says so.
+- Thumbnails cost a few small blits and a 83 KB readback a frame, and ~1.2 MB/s of disk at 60 FPS (a writer
+  thread; past 4,096 queued records it drops and counts them, never blocks the GPU thread).
 - Frame tools that read the flip trace's ns column as time must skip `rhi_frame`, `lag_start`, `lag_end`.
 
 ## Interactions
@@ -53,4 +60,5 @@ drawn with a later frame's data.
 
 ## Evidence
 
-- Built 2026-12-01; not run yet.
+- Built 2026-12-01 (dev exe); not run yet. flip_order.py checked on the user's recording converted to thumbnails
+  (20.5-21.6 s of the pan): every third frame out of order, as the frame-by-frame analysis found.
