@@ -57,3 +57,10 @@ display. No switch: the parse runs on every start.
   paces), whenever an ini limit is changed by hand.
 - 2026-11-28 (P20): 200 added to `FpsLimits`, the in-game labels and the launcher (`FPS_LIMITS`), for a cap below
   what the GPU sustains in heavy 4K views; study-p20-60fps-pacing.md section 20.
+- 2026-11-30 (issue #9): the display's exact refresh (`Gow3DisplayRefreshExact`, SDL's numerator / denominator, logged
+  "GPU: vblank follows ... (exactly 59.940 Hz)") and `Gow3Graphics::ResolveFpsPeriodNs`. On a fixed-refresh display
+  (VRR unticked) Auto refresh (-2) / Auto half (-3), Half display refresh (-1) and the new **-4 "Display refresh (fixed
+  refresh)"** use an exact period rounded up to whole microseconds, just below the refresh (60.000 Hz -> 16,667 us;
+  59.94 Hz -> 16,684 us). The limiter carries it as `limit_period_ns` (Reflex interval in us, the Precise limiter in ns;
+  0 in Reflex mode, one clock). The VSync rule (a cap at the refresh with VSync on is dropped) is unchanged. Test:
+  tests/test_graphics_settings.cpp. Fix built, not run.
