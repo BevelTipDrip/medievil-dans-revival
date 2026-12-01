@@ -457,13 +457,27 @@ PipelineCache::PipelineCache(const Instance& instance_, Scheduler& scheduler_,
             return !instance.IsFragmentShaderBarycentricSupported() &&
                    instance.GetDriverID() == vk::DriverId::eNvidiaProprietary;
         }(),
-        .needs_lds_barriers = instance.GetDriverID() == vk::DriverId::eNvidiaProprietary ||
-                              instance.GetDriverID() == vk::DriverId::eMesaKosmickrisp,
+        // gow3 issue #10 (Intel Arc: bands on Dan and in his shadow): upstream #4941's barriers for compute shaders
+        // the PS4 compiler built for one 64-thread wave. GOW3_LDS_BARRIERS=0/1 overrides (the test: =0 on NVIDIA
+        // should bring the bands; run it with GOW3_PIPELINE_CACHE=0, or the profile change clears the shader cache).
+        .needs_lds_barriers = [&] {
+            if (const char* env = std::getenv("GOW3_LDS_BARRIERS")) {
+                return env[0] == '1';
+            }
+            return instance.GetDriverID() == vk::DriverId::eNvidiaProprietary ||
+                   instance.GetDriverID() == vk::DriverId::eMesaKosmickrisp;
+        }(),
         .needs_buffer_offsets = instance.StorageMinAlignment() > 4,
         .needs_unorm_fixup = instance.GetDriverID() == vk::DriverId::eMesaKosmickrisp,
         .needs_clip_distance_emulation = instance.GetDriverID() == vk::DriverId::eNvidiaProprietary,
         .supports_shader_stencil_export = instance_.IsShaderStencilExportSupported(),
     };
+
+    // gow3 issue #10: one start-up line, so a reporter's log shows whether the barriers applied.
+    std::printf("GPU: shared-memory barriers for 64-thread compute shaders %s (subgroup size %u, 64-wide %s%s)\n",
+                profile.needs_lds_barriers ? "on" : "off", instance.SubgroupSize(),
+                instance.IsSubgroupSize64Supported() ? "supported" : "not supported",
+                std::getenv("GOW3_LDS_BARRIERS") ? ", GOW3_LDS_BARRIERS" : "");
 
     auto [cache_result, cache] = instance.GetDevice().createPipelineCacheUnique({});
     ASSERT_MSG(cache_result == vk::Result::eSuccess, "Failed to create pipeline cache: {}",
