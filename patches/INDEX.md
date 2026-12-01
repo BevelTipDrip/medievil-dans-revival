@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-247 cards.
+248 cards.
 
 ## memory
 
@@ -88,6 +88,7 @@ _draw recording, rasterizer, pipelines, descriptors, recorder, fences, drains_
 | [frame-cost-dropped-ideas](stage-b/frame-cost-dropped-ideas.md) | rejected | n/a / n/a | - |  | Dropped on analysis (study-frame-cost section 4): mid-frame split submits, idle flush, recorder spin cut, shadow-map rename, shadow flush barrier |
 | [gate2-ordered-fences](stage-b/gate2-ordered-fences.md) | reverted | n/a / n/a | deck-lab | GOW3_GPU_ORDERED_FENCES | GOW3_GPU_ORDERED_FENCES: EOP / EOS reach the guest only once the GPU finished (reverted) |
 | [L4](stage-b/l4.md) | reverted | n/a / n/a | lab |  | Scheduler: keep handing over chunks while waiting for host copies (re-kick; reverted) |
+| [lds-barriers-non64](stage-b/lds-barriers-non64.md) | active | on / off | - | GOW3_LDS_BARRIERS | Shared-memory barriers for 64-thread compute shaders on every GPU without 64-wide subgroups (Intel Arc bands on Dan, issue #10) |
 | [lean-barriers](stage-b/lean-barriers.md) | active | on / on | lab | GOW3_SKIP_READ_BARRIERS, GOW3_DEPTH_SAMPLE_IN_PLACE, perf_lean_barriers | Fewer render pass breaks: skip read-after-read barriers, sample depth in place, re-bind stencil without a barrier |
 | [lineage-constant-ring](stage-b/lineage-constant-ring.md) | active | on / on | - | toggle:ConstantRing | Constant ring for small constant buffers (inherited) |
 | [lineage-draw-pipe](stage-b/lineage-draw-pipe.md) | active | on / on | - | GOW3_DRAW_PIPE, GOW3_PIPE_SPIN_US, GOW3_VK_RECORD_THREAD … | Two-stage draw pipeline: stage A (PM4 decode) and stage B (draw recording), recorder thread |
