@@ -30,6 +30,7 @@
 #include "video_core/texture_cache/aliasing.h"
 #include "video_core/texture_cache/host_compatibility.h"
 #include "video_core/texture_cache/texture_cache.h"
+#include "gow3_stale_detect.h"
 #include <unordered_map>
 #include "video_core/texture_cache/tile_manager.h"
 
@@ -2218,6 +2219,21 @@ void TextureCache::RefreshImage(Image& image, std::source_location caller) {
         auto& site = refresh_sites[key];
         ++site.first;
         site.second += info.guest_size;
+    }
+    // gow3 GOW3_STALE_DETECT (issue #5): an image the GPU draws into, replaced by guest memory (an older copy).
+    if (GOW3_DEV_TOOLS && Gow3StaleDetect::Enabled() &&
+        (image.usage.render_target || image.usage.depth_target ||
+         True(image.flags & ImageFlagBits::GpuModified))) [[unlikely]] {
+        std::string_view file{caller.file_name()};
+        file = file.substr(file.find_last_of("/\\") + 1);
+        const char* why = True(image.flags & ImageFlagBits::CpuDirty)        ? "CPU dirty"
+                          : True(image.flags & ImageFlagBits::GpuDirty)      ? "GPU dirty (buffer)"
+                          : True(image.flags & ImageFlagBits::MaybeCpuDirty) ? "maybe CPU dirty"
+                                                                             : "dirty";
+        const std::string format = vk::to_string(image.info.pixel_format);
+        Gow3StaleDetect::OnGpuImageRefresh(image.info.guest_address, image.info.guest_size, image.info.size.width,
+                                           image.info.size.height, format.c_str(), why,
+                                           std::string(file).c_str(), caller.line());
     }
     ResolveReadbacks(image.info.guest_address, image.info.guest_size, true,
                      ReadbackSource::ImageRefresh);

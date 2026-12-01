@@ -83,6 +83,10 @@ struct State {
     bool view_seen = false, view_ring = false;
     std::uint32_t view_bound = 0, view_guest = 0, view_min = 0, view_max = 0, view_draws = 0;
     std::vector<std::uint8_t> view_bound_bytes, view_guest_bytes, pending_bound_bytes, pending_guest_bytes;
+    // Images the GPU renders into, uploaded again from guest memory (TextureCache::RefreshImage) during the frame:
+    // the GPU's picture replaced by an older copy (vk_ue4_upscaler.cpp's run u3-dlaa-2 note).
+    std::uint32_t gpu_refreshes = 0, pending_gpu_refreshes = 0;
+    std::uint64_t gpu_refresh_total = 0;
     bool pending_view = false, pending_view_ring = false;
     std::uint32_t pending_view_bound = 0, pending_view_guest = 0, pending_view_min = 0, pending_view_max = 0;
     std::uint64_t frames = 0, logged = 0, high = 0;
@@ -177,6 +181,8 @@ inline void OnRecordFrameEop(std::uint64_t frame) {
     s.view_guest_bytes.clear();
     s.view_seen = false;
     s.view_draws = 0;
+    s.pending_gpu_refreshes = s.gpu_refreshes;
+    s.gpu_refreshes = 0;
     ++s.frames;
     ++s.hist_end[Bin(end)];
     ++s.hist_start[Bin(start)];
@@ -219,6 +225,30 @@ inline void OnViewBuffer(std::uint32_t bound, std::uint32_t guest, bool ring, co
     ++s.view_draws;
 }
 
+/// TextureCache::RefreshImage of an image the GPU renders into (render / depth target or GPU-modified): its
+/// contents are replaced by guest memory. Counted for the frame being recorded; logged (first 20, then powers
+/// of two) with what was uploaded and why.
+inline void OnGpuImageRefresh(std::uint64_t address, std::uint64_t bytes, std::uint32_t width, std::uint32_t height,
+                              const char* format, const char* why, const char* file, std::uint32_t line) {
+    State& s = Get();
+    std::uint64_t k;
+    std::int64_t frame;
+    {
+        std::scoped_lock lock{s.mutex};
+        ++s.gpu_refreshes;
+        k = ++s.gpu_refresh_total;
+        frame = static_cast<std::int64_t>(s.last_frame) + 1;
+    }
+    if (k <= 20 || (k & (k - 1)) == 0) {
+        std::printf("Stale detect: GPU-drawn image %#llx (%ux%u %s, %llu bytes) uploaded again from guest memory "
+                    "(%s, from %s:%u) in frame %lld [%llu such uploads]\n",
+                    static_cast<unsigned long long>(address), width, height, format,
+                    static_cast<unsigned long long>(bytes), why, file, line, static_cast<long long>(frame),
+                    static_cast<unsigned long long>(k));
+        std::fflush(stdout);
+    }
+}
+
 /// Stage B, at a flip (SubmitFlipInternal): the frame just recorded, tagged with this flip's flip_arg.
 inline void OnFlip(std::int64_t flip_arg) {
     State& s = Get();
@@ -226,6 +256,7 @@ inline void OnFlip(std::int64_t flip_arg) {
     bool view, view_ring;
     std::uint32_t vb, vg, vmin, vmax;
     std::vector<std::uint8_t> bound_bytes, guest_bytes;
+    std::uint32_t gpu_refreshes;
     {
         std::scoped_lock lock{s.mutex};
         if (!s.pending) {
@@ -241,12 +272,16 @@ inline void OnFlip(std::int64_t flip_arg) {
         vg = s.pending_view_guest;
         vmin = s.pending_view_min;
         vmax = s.pending_view_max;
+        gpu_refreshes = s.pending_gpu_refreshes;
         bound_bytes.swap(s.pending_bound_bytes);
         guest_bytes.swap(s.pending_guest_bytes);
     }
     Gow3FlipTrace::NoteValue("rhi_frame", flip_arg, frame);
     Gow3FlipTrace::NoteValue("lag_start", flip_arg, start);
     Gow3FlipTrace::NoteValue("lag_end", flip_arg, end);
+    if (gpu_refreshes) {
+        Gow3FlipTrace::NoteValue("gpu_image_refresh", flip_arg, gpu_refreshes);
+    }
     if (view) {
         // view_bound: the View frame the GPU read (ring snapshot from decode, or guest at stage B off the
         // ring: view_ring 0); view_guest: guest memory at stage B; min / max over the frame's draws.
