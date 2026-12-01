@@ -168,11 +168,23 @@ def main():
         if 'lag_end' in s:
             lag[fa] = (s.get('rhi_frame'), s.get('lag_start'), s['lag_end'])
     print(f'repeats {repeats}; out of order {len(flags)} ({100 * len(flags) / max(1, n - 2):.1f} %)')
+    # UE4's View frame (GOW3_STALE_DETECT, stage B): the copy the GPU read and guest memory at stage B, as an
+    # offset from the run's usual View - RHI frame difference (0 = the frame's own camera data).
+    base = Counter(s['view_bound'] - s['rhi_frame'] for s in stages.values() if 'view_bound' in s and 'rhi_frame' in s)
+    base = base.most_common(1)[0][0] if base else None
+
+    def view_text(s):
+        if base is None or 'view_bound' not in s:
+            return ''
+        r = s['rhi_frame'] + base
+        return (f"; View {s['view_bound'] - r:+d} (guest at B {s['view_guest'] - r:+d}, draws {s['view_min'] - r:+d}.."
+                f"{s['view_max'] - r:+d}, {'ring' if s.get('view_ring') else 'off ring'})")
+
     for i, off in flags[:a.list]:
         fa = int(tags[order[i]])
         l = lag.get(fa)
         lt = f'rhi frame {l[0]}, lag {l[1]:+d} -> {l[2]:+d}' if l else 'no lag row'
-        print(f'  {times[i]:9.3f} s  flip {fa}: belongs {off:+d} presents away; {lt}')
+        print(f'  {times[i]:9.3f} s  flip {fa}: belongs {off:+d} presents away; {lt}{view_text(stages.get(fa, {}))}')
     if lag:
         flagged = {int(tags[order[i]]) for i, _ in flags}
         tab = defaultdict(Counter)
@@ -183,6 +195,19 @@ def main():
         print('lag_end  in-order  out-of-order')
         for k in sorted(tab):
             print(f'{k:+7d} {tab[k]["in"]:9d} {tab[k]["out"]:13d}')
+        if base is not None:
+            ahead = {int(tags[order[i]]) for i, off in flags if off > 0}
+            vt = defaultdict(Counter)
+            for i in range(n):
+                fa = int(tags[order[i]])
+                s = stages.get(fa, {})
+                if 'view_bound' in s:
+                    k = s['view_bound'] - s['rhi_frame'] - base
+                    vt[k]['ahead' if fa in ahead else 'out' if fa in flagged else 'in'] += 1
+            print(f'View frame read by the GPU, offset from its own (View - RHI frame usually {base:+d}):')
+            print('offset  in-order  ahead  behind')
+            for k in sorted(vt):
+                print(f'{k:+6d} {vt[k]["in"]:9d} {vt[k]["ahead"]:6d} {vt[k]["out"]:7d}')
 
 
 if __name__ == '__main__':
