@@ -44,7 +44,10 @@ size of 64). Intel gets the pass; NVIDIA and KosmicKrisp keep it; AMD (64-wide, 
 ## Interactions
 
 - Upstream #5429 (LocalInvocationId.y/z constant in 64x1x1 workgroups: needed barriers in uniform regions) and #5285
-  (subgroup barriers where the pass does not run) are not ported. Candidates if Intel still shows artefacts.
+  (subgroup barriers where the pass does not run) are not ported. Decision 2026-12-01 (the user): not needed for
+  MediEvil, no bands or shadow dots on the 4090, the Deck or from AMD users; port only if a report shows them
+  (#5429 for bands on Intel / NVIDIA, #5285 for dots or grain on AMD / Deck), or if the GPU core is reused for
+  another game.
 
 ## History and pitfalls
 
