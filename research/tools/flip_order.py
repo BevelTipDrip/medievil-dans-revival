@@ -45,6 +45,45 @@ def read_trace(path):
     return stages
 
 
+def spectral_offsets(X, win, min_order):
+    """Each picture's place in the order recovered from image similarity (spectral seriation of overlapping
+    windows: the Fiedler vector of a Gaussian affinity on the mean grey difference), minus its present
+    position; the median over the windows that hold it away from their edges. None where no window had a
+    clear order (a still view: no motion to order by). + = content from later than its place."""
+    n = len(X)
+    win = min(win, n)
+    step = max(1, win // 3)
+    starts = list(range(0, n - win + 1, step))
+    if starts[-1] != n - win:
+        starts.append(n - win)
+    votes = [[] for _ in range(n)]
+    edge = win // 6
+    for s in starts:
+        W_ = X[s:s + win]
+        D = np.stack([np.mean(np.abs(W_ - W_[i]), axis=1) for i in range(win)])
+        pos = D[D > 0]
+        if pos.size == 0:
+            continue
+        sig = float(np.median(pos))
+        A = np.exp(-(D / sig) ** 2)
+        L = np.diag(A.sum(1)) - A
+        _, vecs = np.linalg.eigh(L)
+        f = vecs[:, 1]
+        rank = np.argsort(np.argsort(f)).astype(float)
+        idx = np.arange(win, dtype=float)
+        r = np.corrcoef(rank, idx)[0, 1]
+        if r < 0:
+            rank = win - 1 - rank
+            r = -r
+        if r < min_order:
+            continue
+        for k in range(win):
+            g = s + k
+            if (k >= edge or s == 0) and (k < win - edge or s + win == n):
+                votes[g].append(rank[k] - k)
+    return [int(round(float(np.median(v)))) if v else None for v in votes]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('trace', help='flip-trace CSV (or a -thumbs.bin alone)')
@@ -55,6 +94,15 @@ def main():
     ap.add_argument('--ratio', type=float, default=0.6,
                     help='out of order when d(before, after) < ratio * min(d(before, it), d(it, after))')
     ap.add_argument('--list', type=int, default=40, help='list the first N out-of-order frames')
+    ap.add_argument('--simple', action='store_true',
+                    help='the neighbour test only (default: order each window of pictures by similarity)')
+    ap.add_argument('--window', type=int, default=36, help='pictures per ordering window')
+    ap.add_argument('--offset', type=int, default=2,
+                    help='flag pictures this many places or more from their place in the recovered order')
+    ap.add_argument('--min-order', type=float, default=0.9,
+                    help='skip windows whose recovered order agrees less than this with present order (no motion)')
+    ap.add_argument('--keep-repeats', action='store_true',
+                    help='test every present (default: fold runs of the same picture into one first)')
     a = ap.parse_args()
 
     if a.trace.endswith('.bin'):
@@ -76,6 +124,19 @@ def main():
     times = [times[k] for k in sel]
     n = len(order)
     print(f'{len(tags)} thumbnails, {n} presented frames in the window')
+    folded = 0
+    if not a.keep_repeats and n:
+        # A run of presents showing the same picture counts once (its first present): repeats (a game at
+        # half the present rate, a movie) otherwise hide the frame before / after.
+        keep = [0]
+        for k in range(1, n):
+            if float(np.mean(np.abs(imgs[order[k]] - imgs[order[keep[-1]]]))) >= a.repeat:
+                keep.append(k)
+        folded = n - len(keep)
+        order = [order[k] for k in keep]
+        times = [times[k] for k in keep]
+        n = len(order)
+        print(f'{folded} repeated presents folded: {n} distinct pictures')
     if n < 3:
         return
 
@@ -84,17 +145,23 @@ def main():
 
     flags = []
     repeats = 0
-    for i in range(1, n - 1):
-        a_, b_ = d(i - 1, i), d(i, i + 1)
-        if a_ < a.repeat:
-            repeats += 1
-            continue
-        if b_ < a.repeat:
-            continue
-        if d(i - 1, i + 1) < a.ratio * min(a_, b_):
-            near = min((j for j in range(max(0, i - 8), min(n, i + 9)) if j != i and abs(j - i) > 1),
-                       key=lambda j: d(i, j), default=None)
-            flags.append((i, near - i if near is not None else 0))
+    if a.simple:
+        for i in range(1, n - 1):
+            a_, b_ = d(i - 1, i), d(i, i + 1)
+            if a_ < a.repeat:
+                repeats += 1
+                continue
+            if b_ < a.repeat:
+                continue
+            if d(i - 1, i + 1) < a.ratio * min(a_, b_):
+                near = min((j for j in range(max(0, i - 8), min(n, i + 9)) if j != i and abs(j - i) > 1),
+                           key=lambda j: d(i, j), default=None)
+                flags.append((i, near - i if near is not None else 0))
+    else:
+        offs = spectral_offsets(np.stack([imgs[k].ravel() for k in order]), a.window, a.min_order)
+        for i in range(n):
+            if offs[i] is not None and abs(offs[i]) >= a.offset:
+                flags.append((i, offs[i]))
 
     lag = {}
     for fa, s in stages.items():
