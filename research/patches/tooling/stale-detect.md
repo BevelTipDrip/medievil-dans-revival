@@ -33,6 +33,11 @@ drawn with a later frame's data.
   (`DeferPriorityOperation`) and a writer thread appends it as grey to `<trace>-thumbs.bin` with its flip_arg.
   `research/tools/flip_order.py <trace.csv>` marks each presented frame in order / out of order (the frames before
   and after are closer to each other than to it) and tables the out-of-order ones by `lag_end`.
+- UE4's View buffer (3,296 bytes, frame number at 2140), from `Rasterizer::ObserveFrameMap` (so only with a temporal
+  upscaler on, DLSS / FSR, or `GOW3_UE4_FRAME_MAP=1`): per recorded frame `view_bound` (the copy the GPU reads: the
+  constant ring's snapshot taken at decode, or guest memory at stage B off the ring, `view_ring`), `view_guest` (guest
+  memory at stage B), `view_min` / `view_max` over the frame's draws. flip_order.py shows them as offsets from the
+  run's usual View - RHI difference.
 - Log: the first 8 stage A frame EOPs against the RHI frame ("Stale detect: check n"); "frame X recorded with the
   game at +n" for n >= 3 (first 20, then powers of two); a histogram at exit.
 
@@ -60,5 +65,9 @@ drawn with a later frame's data.
 
 ## Evidence
 
-- Built 2026-12-01 (dev exe); not run yet. flip_order.py checked on the user's recording converted to thumbnails
+- Run 1 (2026-12-01 02:59, trace 025937, 60 Hz, VSync on from ~45 s): lag never above +2 (3,954 frames at +1). The
+  user saw frames out of order in the thumbnails (flips 2954/2955, 2960/2961, ...): the frame before each missed
+  refresh (34.6 ms) holds content 2-3 frames ahead, all at lag +1. UE4's 4-frame pool reuse is not the cause.
+  flip_order.py (spectral): 204 of 2,202 distinct pictures out of order. View-frame rows added after this run.
+- Built 2026-12-01 (dev exe). flip_order.py checked on the user's recording converted to thumbnails
   (20.5-21.6 s of the pan): every third frame out of order, as the frame-by-frame analysis found.
