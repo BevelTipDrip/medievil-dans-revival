@@ -36,6 +36,7 @@
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
 #include "video_core/renderer_vulkan/vk_gpu_profiler.h"
 #include "gow3_threads.h"
+#include "gow3_stale_detect.h"
 #include "video_core/renderer_vulkan/vk_runtime.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
 #include "video_core/renderer_vulkan/vk_shader_hle.h"
@@ -5468,7 +5469,8 @@ bool Rasterizer::ObserveFrameMap(const Pipeline* pipeline) {
             }
             VAddr address;
             u32 size;
-            if (const RingBinding* ring = FindRingBinding(*stage, i)) {
+            const RingBinding* ring = FindRingBinding(*stage, i);
+            if (ring) {
                 address = ring->address;
                 size = ring->size;
             } else {
@@ -5478,6 +5480,19 @@ bool Rasterizer::ObserveFrameMap(const Pipeline* pipeline) {
             }
             if (pass.num_buffers < pass.buffer_sizes.size()) {
                 pass.buffer_sizes[pass.num_buffers++] = size;
+            }
+            // gow3 GOW3_STALE_DETECT (issue #5): the View frame number the GPU reads (the ring's snapshot,
+            // taken at decode) against guest memory now; once per draw.
+            if (GOW3_DEV_TOOLS && Gow3StaleDetect::Enabled() && size == Ue4FrameMap::ViewBytes && !pass.view &&
+                address && memory->IsValidGpuMapping(address, size)) [[unlikely]] {
+                constexpr u32 frame_offset = 2140; // Ue4FrameMap's OffsetFrameNumber
+                u32 guest_frame = 0, bound_frame = 0;
+                std::memcpy(&guest_frame, reinterpret_cast<const u8*>(address) + frame_offset, 4);
+                bound_frame = guest_frame;
+                if (ring) {
+                    std::memcpy(&bound_frame, constant_ring->Data(ring->offset) + frame_offset, 4);
+                }
+                Gow3StaleDetect::OnViewBuffer(bound_frame, guest_frame, ring != nullptr);
             }
             if (size == Ue4FrameMap::ViewBytes && !pass.view && address &&
                 memory->IsValidGpuMapping(address, size)) {

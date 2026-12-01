@@ -77,6 +77,13 @@ struct State {
     bool pending = false;
     std::int64_t pending_frame = 0, pending_start = 0, pending_end = 0;
     std::array<std::uint64_t, kBins> hist_end{}, hist_start{};
+    // UE4's View uniform buffer (3,296 bytes, its frame number at 2140) seen by the frame's draws on stage B:
+    // `bound` = the copy the GPU reads (the constant ring's snapshot, taken at decode) or, off the ring,
+    // guest memory at stage B; `guest` = guest memory at stage B. First per frame, and the bound range.
+    bool view_seen = false, view_ring = false;
+    std::uint32_t view_bound = 0, view_guest = 0, view_min = 0, view_max = 0, view_draws = 0;
+    bool pending_view = false, pending_view_ring = false;
+    std::uint32_t pending_view_bound = 0, pending_view_guest = 0, pending_view_min = 0, pending_view_max = 0;
     std::uint64_t frames = 0, logged = 0, high = 0;
     std::int64_t max_end = 0;
 };
@@ -157,6 +164,14 @@ inline void OnRecordFrameEop(std::uint64_t frame) {
     s.pending_frame = static_cast<std::int64_t>(frame);
     s.pending_start = start;
     s.pending_end = end;
+    s.pending_view = s.view_seen;
+    s.pending_view_ring = s.view_ring;
+    s.pending_view_bound = s.view_bound;
+    s.pending_view_guest = s.view_guest;
+    s.pending_view_min = s.view_min;
+    s.pending_view_max = s.view_max;
+    s.view_seen = false;
+    s.view_draws = 0;
     ++s.frames;
     ++s.hist_end[Bin(end)];
     ++s.hist_start[Bin(start)];
@@ -175,10 +190,29 @@ inline void OnRecordFrameEop(std::uint64_t frame) {
     }
 }
 
+/// Stage B, a draw binding UE4's View buffer: the frame number in the copy it reads and in guest memory now.
+inline void OnViewBuffer(std::uint32_t bound, std::uint32_t guest, bool ring) {
+    State& s = Get();
+    std::scoped_lock lock{s.mutex};
+    if (!s.view_seen) {
+        s.view_seen = true;
+        s.view_ring = ring;
+        s.view_bound = bound;
+        s.view_guest = guest;
+        s.view_min = s.view_max = bound;
+    } else {
+        s.view_min = bound < s.view_min ? bound : s.view_min;
+        s.view_max = bound > s.view_max ? bound : s.view_max;
+    }
+    ++s.view_draws;
+}
+
 /// Stage B, at a flip (SubmitFlipInternal): the frame just recorded, tagged with this flip's flip_arg.
 inline void OnFlip(std::int64_t flip_arg) {
     State& s = Get();
     std::int64_t frame, start, end;
+    bool view, view_ring;
+    std::uint32_t vb, vg, vmin, vmax;
     {
         std::scoped_lock lock{s.mutex};
         if (!s.pending) {
@@ -188,10 +222,25 @@ inline void OnFlip(std::int64_t flip_arg) {
         frame = s.pending_frame;
         start = s.pending_start;
         end = s.pending_end;
+        view = s.pending_view;
+        view_ring = s.pending_view_ring;
+        vb = s.pending_view_bound;
+        vg = s.pending_view_guest;
+        vmin = s.pending_view_min;
+        vmax = s.pending_view_max;
     }
     Gow3FlipTrace::NoteValue("rhi_frame", flip_arg, frame);
     Gow3FlipTrace::NoteValue("lag_start", flip_arg, start);
     Gow3FlipTrace::NoteValue("lag_end", flip_arg, end);
+    if (view) {
+        // view_bound: the View frame the GPU read (ring snapshot from decode, or guest at stage B off the
+        // ring: view_ring 0); view_guest: guest memory at stage B; min / max over the frame's draws.
+        Gow3FlipTrace::NoteValue("view_bound", flip_arg, vb);
+        Gow3FlipTrace::NoteValue("view_guest", flip_arg, vg);
+        Gow3FlipTrace::NoteValue("view_min", flip_arg, vmin);
+        Gow3FlipTrace::NoteValue("view_max", flip_arg, vmax);
+        Gow3FlipTrace::NoteValue("view_ring", flip_arg, view_ring ? 1 : 0);
+    }
 }
 
 // Part B (design section B): a 192x108 greyscale thumbnail of every prepared frame (the image the present
