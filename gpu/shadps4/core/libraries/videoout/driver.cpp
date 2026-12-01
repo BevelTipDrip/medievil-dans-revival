@@ -1520,11 +1520,15 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
         return env && env[0] == '1' && presenter->ReflexEnabled();
     }();
     u32 reflex_interval = ~0u;
+    // gow3 issue #9: the exact frame period (ns) of a fixed-refresh choice (Gow3Graphics::ResolveFpsPeriodNs; the
+    // display's real refresh, just below it), 0 for whole-FPS limits. Set by current_limit with its result.
+    u64 limit_period_ns = 0;
     const auto current_limit = [&] {
         // -1: half the display refresh, so each frame shows for exactly two refreshes.
         const int raw = Gow3Settings::Get().fps_limit.load();
-        const u32 user = u32(std::max(0, Gow3Graphics::ResolveFpsLimit(raw, Gow3DisplayRefreshHz(),
-                                                                             Gow3Settings::Get().display_vrr)));
+        const bool vrr = Gow3Settings::Get().display_vrr;
+        const u32 user = u32(std::max(0, Gow3Graphics::ResolveFpsLimit(raw, Gow3DisplayRefreshHz(), vrr)));
+        u64 exact_ns = Gow3Graphics::ResolveFpsPeriodNs(raw, Gow3DisplayRefreshExact(), vrr);
         u32 limit = user;
         if (fixed_limit) {
             const u32 base = EmulatorSettings.GetFrameLimit();
@@ -1541,14 +1545,21 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
         if (Gow3Settings::Get().vsync.load() && limit + 1 >= Gow3DisplayRefreshHz()) {
             limit = 0u;
         }
+        // The exact period only when the user's choice is what applies (not a fixed / toggle-file limit).
+        limit_period_ns = limit != 0 && limit == user ? exact_ns : 0;
         // gow3 GOW3_REFLEX=1: the driver paces (its minimum interval); our limiter steps aside so
         // there is one clock (T-F13: two limiters at one rate fight).
         if (reflex) {
-            const u32 interval = limit ? 1000000u / limit : 0u;
+            const u32 interval = limit_period_ns ? u32(limit_period_ns / 1000) : limit ? 1000000u / limit : 0u;
             if (interval != reflex_interval) {
                 reflex_interval = interval;
                 RunPresenter([this, interval] { presenter->SetLatencyInterval(interval); });
+                if (limit_period_ns) {
+                    std::printf("VideoOut: Reflex interval %u us (the display's refresh, %.3f Hz)\n", interval,
+                                Gow3DisplayRefreshExact());
+                }
             }
+            limit_period_ns = 0; // Reflex paces; our limiter has no period (one clock)
             return 0u;
         }
         return limit;
@@ -1625,8 +1636,10 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
     u64 grid_tick = 0, last_release_tick = 0;
     auto tick_period = std::chrono::nanoseconds(vblank_period);
     u32 frame_limit = current_limit();
-    auto frame_period = frame_limit ? std::chrono::nanoseconds(1000000000 / frame_limit)
-                                    : std::chrono::nanoseconds(0);
+    u64 frame_period_ns = limit_period_ns; // issue #9: the exact period in force (0: whole FPS)
+    auto frame_period = frame_period_ns ? std::chrono::nanoseconds(frame_period_ns)
+                        : frame_limit   ? std::chrono::nanoseconds(1000000000 / frame_limit)
+                                        : std::chrono::nanoseconds(0);
     auto next_flip = std::chrono::steady_clock::now();
     const auto set_one_clock = [&](u32 limit) {
         one_clock_ticks = 0;
@@ -1665,12 +1678,20 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
 
     while (!token.stop_requested()) {
         Gow3LinuxSched::PollLive(); // GOW3_THREAD_NICE live (toggle second word 32768)
-        if (const u32 limit = current_limit(); limit != frame_limit) {
+        if (const u32 limit = current_limit(); limit != frame_limit || limit_period_ns != frame_period_ns) {
             frame_limit = limit;
-            frame_period = limit ? std::chrono::nanoseconds(1000000000 / limit) : std::chrono::nanoseconds(0);
+            frame_period_ns = limit_period_ns;
+            frame_period = frame_period_ns ? std::chrono::nanoseconds(frame_period_ns)
+                           : limit         ? std::chrono::nanoseconds(1000000000 / limit)
+                                           : std::chrono::nanoseconds(0);
             immediate_flips = limit != 0 || reflex;
             next_flip = std::chrono::steady_clock::now();
-            std::printf("VideoOut: frame limit %u FPS\n", limit);
+            if (frame_period_ns) {
+                std::printf("VideoOut: frame limit %.3f FPS (the display's refresh, %.3f Hz)\n",
+                            1e9 / double(frame_period_ns), Gow3DisplayRefreshExact());
+            } else {
+                std::printf("VideoOut: frame limit %u FPS\n", limit);
+            }
             set_one_clock(limit);
         }
         newest_active.store(newest_frame && frame_limit != 0, std::memory_order_relaxed);

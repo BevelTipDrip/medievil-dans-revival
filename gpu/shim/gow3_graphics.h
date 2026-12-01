@@ -24,16 +24,40 @@ inline constexpr std::array<const char*, DisplayModeCount> DisplayModeNames = {
 ///     flickered, T-F19 / T-F27); on a fixed-refresh display exactly half (each frame two
 ///     refreshes). 119 / 141 / 237: fixed values for VRR on 240 and 144 Hz displays. 200: below what
 ///     the GPU sustains in heavy 4K views (P20: a saturated GPU stretched NVIDIA's DXGI present work unevenly).
-inline constexpr std::array<int, 12> FpsLimits = {-2, -3, 30, 60, 119, 120, 141, 200, 237, 240, 0, -1};
+/// -4: the display's exact refresh, just below it (issue #9, fixed-refresh displays: a "60 Hz" TV often runs at
+///     59.94 or 60.02 Hz, and a cap at a whole 60 beside it made movie frames bounce between 16.7 and 33.3 ms).
+inline constexpr std::array<int, 13> FpsLimits = {-2, -3, 30, 60, 119, 120, 141, 200, 237, 240, 0, -1, -4};
 /// The limit in FPS of a FpsLimits value (or any 20-1000) on a `refresh` Hz display, with or
-/// without VRR (Gow3Settings::display_vrr); 0: none.
+/// without VRR (Gow3Settings::display_vrr); 0: none. Whole FPS (rounded); the exact period of the
+/// fixed-refresh choices comes from ResolveFpsPeriodNs.
 inline int ResolveFpsLimit(int value, unsigned refresh, bool vrr = true) {
     switch (value) {
     case -1: return int(refresh / 2);
     case -2: return int(refresh) - (vrr ? int(refresh * refresh / 3600) : 0);
     case -3: return int(refresh / 2) - (vrr ? 1 : 0);
+    case -4: return int(refresh);
     default: return value < 0 ? 0 : value;
     }
+}
+/// Issue #9: the exact frame period (ns) of the choices that follow a fixed-refresh display: -4 always, -1 (half),
+/// and -2 / -3 without VRR. The display's exact refresh `exact_hz` (e.g. 59.940), the period rounded up to whole
+/// microseconds (Reflex's unit), so the cap sits just below the refresh (60.000 Hz -> 16,667 us = 59.9988 FPS).
+/// 0: no exact period (a whole-FPS limit, or the refresh unknown).
+inline unsigned long long ResolveFpsPeriodNs(int value, double exact_hz, bool vrr = true) {
+    if (!(exact_hz >= 20.0 && exact_hz <= 1000.0)) {
+        return 0;
+    }
+    double refreshes = 0.0; // display refreshes per frame
+    if (value == -4 || (value == -2 && !vrr)) {
+        refreshes = 1.0;
+    } else if (value == -1 || (value == -3 && !vrr)) {
+        refreshes = 2.0;
+    } else {
+        return 0;
+    }
+    const double us = refreshes * 1000000.0 / exact_hz;
+    const unsigned long long whole_us = static_cast<unsigned long long>(us);
+    return (whole_us + (double(whole_us) < us ? 1 : 0)) * 1000ull;
 }
 
 /// Game patch suffixes ("Resolution Patch - <name>"); "native" is no resolution patch.

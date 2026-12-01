@@ -267,11 +267,27 @@ std::condition_variable g_window_cv;
 bool g_window_ready;
 } // namespace
 
+// gow3 issue #9: the display's exact refresh (SDL's numerator / denominator, e.g. 60000/1001 = 59.940 Hz), 0 when
+// unknown. Read once, like the whole-Hz rate below.
+double Gow3DisplayRefreshExact() {
+    static const double hz = [] {
+        const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
+        if (!mode) {
+            return 0.0;
+        }
+        if (mode->refresh_rate_numerator > 0 && mode->refresh_rate_denominator > 0) {
+            return double(mode->refresh_rate_numerator) / double(mode->refresh_rate_denominator);
+        }
+        return mode->refresh_rate > 0 ? double(mode->refresh_rate) : 0.0;
+    }();
+    return hz;
+}
+
 u32 Gow3DisplayRefreshHz() {
     static const u32 hz = [] {
-        const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
-        const u32 rate = mode && mode->refresh_rate > 0 ? u32(mode->refresh_rate + 0.5f) : 60;
-        std::printf("GPU: vblank follows the display refresh rate, %u Hz\n", rate);
+        const double exact = Gow3DisplayRefreshExact();
+        const u32 rate = exact > 0 ? u32(exact + 0.5) : 60;
+        std::printf("GPU: vblank follows the display refresh rate, %u Hz (exactly %.3f Hz)\n", rate, exact);
         return std::max<u32>(rate, 60);
     }();
     return hz;

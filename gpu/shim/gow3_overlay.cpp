@@ -38,6 +38,7 @@ extern "C" void runtime_restart(void); // src/probe.c: starts run.py again, ends
 extern "C" void runtime_ue4_request_cvar(const char* name, const char* value); // live console variables
 extern "C" void runtime_ue4_particle_single_pass(int on); // src/runtime_extra.c: r.GPUParticle.FixDeltaSeconds
 u32 Gow3DisplayRefreshHz(); // gow3gpu.cpp: the display refresh rate
+double Gow3DisplayRefreshExact(); // gow3gpu.cpp: the exact refresh (issue #9)
 extern "C" void gow3gpu_choice_style(const char* dir); // gow3gpu.cpp: the game UI cache's look, loaded once
 extern "C" const char* runtime_file_user_dir(void); // src/runtime_file.c: the saves folder
 #if GOW3_DEV_TOOLS
@@ -1488,15 +1489,23 @@ void DisplayTab() {
         static const char* const fps_labels[] = {"Auto: refresh (VRR: below it, Reflex rule)",
                                                  "Auto: half refresh (VRR: one below)", "30", "60", "119 (VRR, 240 Hz)",
                                                  "120", "141 (VRR, 144 Hz)", "200", "237 (VRR, 240 Hz)", "240", "Unlimited",
-                                                 "Half display refresh (fixed refresh)"};
+                                                 "Half display refresh (fixed refresh)",
+                                                 "Display refresh (fixed refresh)"};
+        static_assert(std::size(fps_labels) == G::FpsLimits.size());
         ChoiceRow("Frame rate limit", s.fps_limit, fps_labels, G::FpsLimits.data(), int(G::FpsLimits.size()),
                   "Caps the frame rate. The engine frame rate (above) is the highest it can go.");
         CheckRow("G-Sync / FreeSync display", s.display_vrr,
-                 "On: the automatic limits stay just below the refresh (VRR). Off (fixed refresh): exactly the "
-                 "refresh or half of it, with VSync on.");
+                 "On: the automatic limits stay just below the refresh (VRR). Off (fixed refresh): the display's "
+                 "exact refresh or half of it, just below (a 60 Hz TV often runs at 59.94 Hz), with VSync on.");
         const int limit = G::ResolveFpsLimit(s.fps_limit, Gow3DisplayRefreshHz(), s.display_vrr);
         const int effective = G::EffectiveFps(limit, s.startup_engine_fps);
-        if (s.fps_limit < 0) {
+        const unsigned long long exact_ns = G::ResolveFpsPeriodNs(s.fps_limit, Gow3DisplayRefreshExact(), s.display_vrr);
+        if (s.fps_limit < 0 && exact_ns && effective >= limit) {
+            char text[80];
+            std::snprintf(text, sizeof(text), "%.3f FPS (%.3f Hz display)", 1e9 / double(exact_ns),
+                          Gow3DisplayRefreshExact());
+            InfoRow("Effective limit", text);
+        } else if (s.fps_limit < 0) {
             char text[64];
             std::snprintf(text, sizeof(text), "%d FPS (%u Hz display)", effective, Gow3DisplayRefreshHz());
             InfoRow("Effective limit", text);

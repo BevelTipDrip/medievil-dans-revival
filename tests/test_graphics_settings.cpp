@@ -35,6 +35,16 @@ int main() {
     assert(G::FsrPassRuns(false, true, 1920, 1080, 1920, 1080) && !G::FsrPassRuns(true, false, 1920, 1080, 1920, 1080));
     assert(!G::FsrPassRuns(true, true, 2560, 1440, 1920, 1080));  // larger image: regular scaling
     assert(G::EffectiveFps(0, 120) == 120 && G::EffectiveFps(240, 120) == 120 && G::EffectiveFps(60, 240) == 60);
+    // Issue #9: exact periods for fixed-refresh choices, rounded up to whole microseconds (just below the refresh).
+    const double ntsc = 60000.0 / 1001.0; // 59.940 Hz
+    assert(G::ParseFpsLimit(-4) == -4 && G::ResolveFpsLimit(-4, 60, true) == 60);
+    assert(G::ResolveFpsPeriodNs(-4, 60.0, true) == 16667000ull);   // 59.9988 FPS
+    assert(G::ResolveFpsPeriodNs(-4, ntsc, false) == 16684000ull);  // 1e6 / 59.94 = 16683.33 us
+    assert(G::ResolveFpsPeriodNs(-1, ntsc, true) == 33367000ull);   // half: 33366.67 us
+    assert(G::ResolveFpsPeriodNs(-2, ntsc, false) == 16684000ull);  // Auto refresh without VRR
+    assert(G::ResolveFpsPeriodNs(-3, ntsc, false) == 33367000ull);  // Auto half without VRR
+    assert(G::ResolveFpsPeriodNs(-2, ntsc, true) == 0 && G::ResolveFpsPeriodNs(-3, 240.0, true) == 0); // VRR: whole FPS
+    assert(G::ResolveFpsPeriodNs(60, 60.0, false) == 0 && G::ResolveFpsPeriodNs(-4, 0.0, false) == 0);
 
     const char* path = "graphics-settings-test.ini";
     {

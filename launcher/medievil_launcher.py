@@ -207,7 +207,8 @@ DISPLAY_MODES = [('windowed', ('Windowed',)), ('borderless', ('Borderless',)), (
 FPS_LIMITS = [('-2', ('Auto: refresh (VRR: below it, Reflex rule)',)), ('-3', ('Auto: half refresh (VRR: one below)',)),
               ('30', ('30',)), ('60', ('60',)), ('119', ('119 (VRR, 240 Hz)',)), ('120', ('120',)),
               ('141', ('141 (VRR, 144 Hz)',)), ('200', ('200',)), ('237', ('237 (VRR, 240 Hz)',)), ('240', ('240',)),
-              ('0', ('Unlimited',)), ('-1', ('Half display refresh (fixed refresh)',))]
+              ('0', ('Unlimited',)), ('-1', ('Half display refresh (fixed refresh)',)),
+              ('-4', ('Display refresh (fixed refresh)',))]
 APP_DEFAULTS = {'ui_language': 'en', 'game_dir': os.environ.get('GOW3_GAME_DIR', str(PORT_DIR.parent / 'medieval' / 'CUSA11227') if WINDOWS else ''), 'user_dir': '',
                 'mods_dir': '', 'mods_enabled': True, 'patches_dir': '', 'language': '1',
                 'player_name': '', 'draw_pipe': '', 'readbacks': '', 'vulkan_compat': False,
@@ -1867,10 +1868,12 @@ class Launcher:
                  _('The Auto choices follow your display: with G-Sync / FreeSync they stay just below the refresh '
                    '("Auto: half refresh" = 119 FPS on 240 Hz; "Auto: refresh" = NVIDIA Reflex\'s caps, 138 on '
                    '144 Hz, 225 on 240 Hz; a cap exactly at half the refresh flickered on a 240 Hz OLED); on a '
-                   'fixed-refresh display they are exactly the refresh or half of it (use VSync on).'))
+                   'fixed-refresh display they follow its exact refresh, or half of it, just below (a "60 Hz" TV often '
+                   'runs at 59.94 Hz; use VSync on). "Display refresh (fixed refresh)" is that exact refresh as a '
+                   'choice of its own.'))
         self.check(f, 'display_vrr', 'ini', _('G-Sync / FreeSync display (VRR)'),
                    _('On: the automatic frame rate limits stay just below the refresh. Off: a fixed-refresh '
-                     'display, where they match the refresh exactly.'))
+                     'display, where they follow its exact refresh (for example 59.94 Hz), just below it.'))
         self.check(f, 'present_low_priority', 'ini', _('Steadier frames through DXGI (NVIDIA)'),
                    _("Runs the game's rendering at a lower GPU priority, so NVIDIA's driver can copy each finished "
                      'frame to the screen without waiting behind the next one. NVIDIA presents through DXGI in HDR '

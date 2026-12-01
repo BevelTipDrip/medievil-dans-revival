@@ -8,6 +8,7 @@
 #include "gow3_dev_tools.h"
 
 u32 Gow3DisplayRefreshHz(); // gow3gpu.cpp: primary display refresh rate, 60 when unknown
+double Gow3DisplayRefreshExact(); // gow3gpu.cpp: the exact refresh (e.g. 59.940), 0 when unknown (issue #9)
 
 enum GpuReadbacksMode : int { Disabled, Relaxed, Precise };
 
