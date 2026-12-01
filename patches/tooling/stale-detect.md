@@ -38,6 +38,19 @@ drawn with a later frame's data.
   back to stage A's newest decoded frame EOP (a lower bound), and the log says so.
 - Frame tools that read the flip trace's ns column as time must skip `rhi_frame`, `lag_start`, `lag_end`.
 
+## Interactions
+
+- flip-trace: the rows go into its per-run file, so `present_frame_trace=1` is needed for them (the log lines and
+  the histogram do not need it).
+- early-frame-eop, decode-pacing, drain-hybrid: each lets the game run further ahead of stage B; the user's
+  2026-12-01 tests (all three off: out-of-order frames almost gone) are what this measures.
+
+## History and pitfalls
+
+- 2026-12-01: written for issue #5 after the frame-by-frame analysis of the user's recording (the intro movie and
+  the pan): frames left the port in order, so the content was already wrong when drawn.
+- Built into the dev exe only (`GOW3_BUILD=dev`, out/medievil-runtime-dev.exe; launcher: Development build).
+
 ## Evidence
 
 - Built 2026-12-01; not run yet.
