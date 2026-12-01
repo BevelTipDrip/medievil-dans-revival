@@ -82,6 +82,7 @@ struct State {
     // guest memory at stage B; `guest` = guest memory at stage B. First per frame, and the bound range.
     bool view_seen = false, view_ring = false;
     std::uint32_t view_bound = 0, view_guest = 0, view_min = 0, view_max = 0, view_draws = 0;
+    std::vector<std::uint8_t> view_bound_bytes, view_guest_bytes, pending_bound_bytes, pending_guest_bytes;
     bool pending_view = false, pending_view_ring = false;
     std::uint32_t pending_view_bound = 0, pending_view_guest = 0, pending_view_min = 0, pending_view_max = 0;
     std::uint64_t frames = 0, logged = 0, high = 0;
@@ -170,6 +171,10 @@ inline void OnRecordFrameEop(std::uint64_t frame) {
     s.pending_view_guest = s.view_guest;
     s.pending_view_min = s.view_min;
     s.pending_view_max = s.view_max;
+    s.pending_bound_bytes.swap(s.view_bound_bytes);
+    s.pending_guest_bytes.swap(s.view_guest_bytes);
+    s.view_bound_bytes.clear();
+    s.view_guest_bytes.clear();
     s.view_seen = false;
     s.view_draws = 0;
     ++s.frames;
@@ -191,11 +196,18 @@ inline void OnRecordFrameEop(std::uint64_t frame) {
 }
 
 /// Stage B, a draw binding UE4's View buffer: the frame number in the copy it reads and in guest memory now.
-inline void OnViewBuffer(std::uint32_t bound, std::uint32_t guest, bool ring) {
+inline void AddView(std::int64_t flip_arg, std::int64_t frame, bool ring, const std::vector<std::uint8_t>& bound,
+                    const std::vector<std::uint8_t>& guest);
+
+inline void OnViewBuffer(std::uint32_t bound, std::uint32_t guest, bool ring, const std::uint8_t* bound_bytes,
+                         const std::uint8_t* guest_bytes, std::uint32_t size) {
     State& s = Get();
     std::scoped_lock lock{s.mutex};
     if (!s.view_seen) {
         s.view_seen = true;
+        // The whole buffer, both copies (side file <trace>-views.bin): the camera, not only the frame number.
+        s.view_bound_bytes.assign(bound_bytes, bound_bytes + size);
+        s.view_guest_bytes.assign(guest_bytes, guest_bytes + size);
         s.view_ring = ring;
         s.view_bound = bound;
         s.view_guest = guest;
@@ -213,6 +225,7 @@ inline void OnFlip(std::int64_t flip_arg) {
     std::int64_t frame, start, end;
     bool view, view_ring;
     std::uint32_t vb, vg, vmin, vmax;
+    std::vector<std::uint8_t> bound_bytes, guest_bytes;
     {
         std::scoped_lock lock{s.mutex};
         if (!s.pending) {
@@ -228,6 +241,8 @@ inline void OnFlip(std::int64_t flip_arg) {
         vg = s.pending_view_guest;
         vmin = s.pending_view_min;
         vmax = s.pending_view_max;
+        bound_bytes.swap(s.pending_bound_bytes);
+        guest_bytes.swap(s.pending_guest_bytes);
     }
     Gow3FlipTrace::NoteValue("rhi_frame", flip_arg, frame);
     Gow3FlipTrace::NoteValue("lag_start", flip_arg, start);
@@ -240,6 +255,7 @@ inline void OnFlip(std::int64_t flip_arg) {
         Gow3FlipTrace::NoteValue("view_min", flip_arg, vmin);
         Gow3FlipTrace::NoteValue("view_max", flip_arg, vmax);
         Gow3FlipTrace::NoteValue("view_ring", flip_arg, view_ring ? 1 : 0);
+        AddView(flip_arg, frame, view_ring, bound_bytes, guest_bytes);
     }
 }
 
@@ -259,8 +275,9 @@ struct ThumbWriter {
     std::thread thread;
 };
 
-inline ThumbWriter* Thumbs() {
-    static ThumbWriter* writer = []() -> ThumbWriter* {
+/// A side file next to the flip trace (<trace><suffix>), written by its own thread. Null when off.
+inline ThumbWriter* OpenWriter(const char* suffix, const char* magic, const std::uint32_t* header,
+                               std::size_t header_words) {
         if (!Enabled() || !Gow3FlipTrace::Enabled()) {
             return nullptr;
         }
@@ -268,16 +285,15 @@ inline ThumbWriter* Thumbs() {
         if (path.size() > 4 && path.compare(path.size() - 4, 4, ".csv") == 0) {
             path.resize(path.size() - 4);
         }
-        path += "-thumbs.bin";
+        path += suffix;
         std::FILE* f = std::fopen(path.c_str(), "wb");
         if (!f) {
-            std::printf("Stale detect: cannot write %s: no thumbnails\n", path.c_str());
+            std::printf("Stale detect: cannot write %s\n", path.c_str());
             return nullptr;
         }
         std::setvbuf(f, nullptr, _IOFBF, 1 << 22);
-        std::fwrite("GOW3THUMB1", 1, 10, f);
-        const std::uint32_t size[2] = {kThumbW, kThumbH};
-        std::fwrite(size, sizeof(size), 1, f);
+        std::fwrite(magic, 1, std::strlen(magic), f);
+        std::fwrite(header, sizeof(std::uint32_t), header_words, f);
         auto* w = new ThumbWriter; // never freed: the thread runs until exit
         w->file = f;
         w->thread = std::thread([w] {
@@ -299,10 +315,38 @@ inline ThumbWriter* Thumbs() {
             std::fflush(w->file);
         });
         w->thread.detach();
-        std::printf("Stale detect: thumbnails (%ux%u) to %s\n", kThumbW, kThumbH, path.c_str());
+        std::printf("Stale detect: %s to %s\n", magic, path.c_str());
         return w;
+}
+
+inline ThumbWriter* Thumbs() {
+    static ThumbWriter* writer = [] {
+        const std::uint32_t size[2] = {kThumbW, kThumbH};
+        return OpenWriter("-thumbs.bin", "GOW3THUMB1", size, 2);
     }();
     return writer;
+}
+
+// UE4's View buffer per recorded frame: <trace>-views.bin. Header "GOW3VIEW1", u32 size (3296); per frame:
+// i64 flip_arg, i64 rhi frame, u32 ring (1: the bound copy is the constant ring's snapshot), u32 0, size bytes
+// bound (what the GPU reads), size bytes guest memory at stage B.
+constexpr std::uint32_t kViewBytes = 3296;
+inline ThumbWriter* Views() {
+    static ThumbWriter* writer = [] {
+        const std::uint32_t size[1] = {kViewBytes};
+        return OpenWriter("-views.bin", "GOW3VIEW1", size, 1);
+    }();
+    return writer;
+}
+
+inline void Queue(ThumbWriter* w, std::vector<std::uint8_t>&& record) {
+    std::scoped_lock lock{w->mutex};
+    if (w->queue.size() > 4096) { // the disk cannot keep up: count it, never block the GPU thread
+        ++w->dropped;
+        return;
+    }
+    w->queue.push_back(std::move(record));
+    w->cv.notify_one();
 }
 
 inline bool ThumbsEnabled() {
@@ -322,18 +366,27 @@ inline void AddThumb(std::int64_t flip_arg, std::int64_t ns, const std::uint8_t*
         const std::uint8_t* p = rgba + i * 4;
         record[16 + i] = static_cast<std::uint8_t>((p[0] + 2 * p[1] + p[2] + 2) >> 2);
     }
-    std::scoped_lock lock{w->mutex};
-    if (w->queue.size() > 4096) { // the disk cannot keep up: count it, never block the GPU thread
-        ++w->dropped;
+    Queue(w, std::move(record));
+}
+
+inline void AddView(std::int64_t flip_arg, std::int64_t frame, bool ring, const std::vector<std::uint8_t>& bound,
+                    const std::vector<std::uint8_t>& guest) {
+    ThumbWriter* w = Views();
+    if (!w || bound.size() != kViewBytes || guest.size() != kViewBytes) {
         return;
     }
-    w->queue.push_back(std::move(record));
-    w->cv.notify_one();
+    std::vector<std::uint8_t> record(24 + 2 * kViewBytes);
+    const std::uint32_t flags[2] = {ring ? 1u : 0u, 0u};
+    std::memcpy(record.data(), &flip_arg, 8);
+    std::memcpy(record.data() + 8, &frame, 8);
+    std::memcpy(record.data() + 16, flags, 8);
+    std::memcpy(record.data() + 24, bound.data(), kViewBytes);
+    std::memcpy(record.data() + 24 + kViewBytes, guest.data(), kViewBytes);
+    Queue(w, std::move(record));
 }
 
 /// At exit: flush what is queued (bounded wait), then close.
-inline void FlushThumbs() {
-    ThumbWriter* w = Thumbs();
+inline void FlushWriter(ThumbWriter* w, const char* what) {
     if (!w) {
         return;
     }
@@ -348,8 +401,13 @@ inline void FlushThumbs() {
     }
     std::scoped_lock lock{w->mutex};
     std::fflush(w->file);
-    std::printf("Stale detect: %llu thumbnails written, %llu dropped\n",
-                static_cast<unsigned long long>(w->written), static_cast<unsigned long long>(w->dropped));
+    std::printf("Stale detect: %llu %s written, %llu dropped\n", static_cast<unsigned long long>(w->written), what,
+                static_cast<unsigned long long>(w->dropped));
+}
+
+inline void FlushThumbs() {
+    FlushWriter(Thumbs(), "thumbnails");
+    FlushWriter(Views(), "View buffers");
 }
 
 /// At exit (atexit, and the window-close exit that skips it): the lag histogram. Once.

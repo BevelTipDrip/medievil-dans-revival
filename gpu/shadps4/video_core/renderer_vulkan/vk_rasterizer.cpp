@@ -5486,13 +5486,13 @@ bool Rasterizer::ObserveFrameMap(const Pipeline* pipeline) {
             if (GOW3_DEV_TOOLS && Gow3StaleDetect::Enabled() && size == Ue4FrameMap::ViewBytes && !pass.view &&
                 address && memory->IsValidGpuMapping(address, size)) [[unlikely]] {
                 constexpr u32 frame_offset = 2140; // Ue4FrameMap's OffsetFrameNumber
+                const u8* guest_bytes = reinterpret_cast<const u8*>(address);
+                const u8* bound_bytes = ring ? constant_ring->Data(ring->offset) : guest_bytes;
                 u32 guest_frame = 0, bound_frame = 0;
-                std::memcpy(&guest_frame, reinterpret_cast<const u8*>(address) + frame_offset, 4);
-                bound_frame = guest_frame;
-                if (ring) {
-                    std::memcpy(&bound_frame, constant_ring->Data(ring->offset) + frame_offset, 4);
-                }
-                Gow3StaleDetect::OnViewBuffer(bound_frame, guest_frame, ring != nullptr);
+                std::memcpy(&guest_frame, guest_bytes + frame_offset, 4);
+                std::memcpy(&bound_frame, bound_bytes + frame_offset, 4);
+                Gow3StaleDetect::OnViewBuffer(bound_frame, guest_frame, ring != nullptr, bound_bytes, guest_bytes,
+                                              Ue4FrameMap::ViewBytes);
             }
             if (size == Ue4FrameMap::ViewBytes && !pass.view && address &&
                 memory->IsValidGpuMapping(address, size)) {
