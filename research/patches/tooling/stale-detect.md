@@ -38,6 +38,13 @@ drawn with a later frame's data.
   constant ring's snapshot taken at decode, or guest memory at stage B off the ring, `view_ring`), `view_guest` (guest
   memory at stage B), `view_min` / `view_max` over the frame's draws. flip_order.py shows them as offsets from the
   run's usual View - RHI difference.
+- The whole View buffer per frame (both copies) to `<trace>-views.bin`; `research/tools/view_track.py` derives the
+  camera's world position from its world-to-clip matrix (the smoothest 64-byte slot) and flags steps against the
+  camera's course.
+- `TextureCache::RefreshImage` of an image the GPU draws into (render / depth target or GPU-modified): counted per
+  frame (`gpu_image_refresh` row) and logged with address, size, format, why (CPU dirty, maybe CPU dirty, ...) and the
+  caller. Such an upload replaces the GPU's picture with guest memory's older copy (the u3-dlaa-2 note in
+  vk_ue4_upscaler.cpp: "the picture snapped back again and again in pans").
 - Log: the first 8 stage A frame EOPs against the RHI frame ("Stale detect: check n"); "frame X recorded with the
   game at +n" for n >= 3 (first 20, then powers of two); a histogram at exit.
 
@@ -69,5 +76,9 @@ drawn with a later frame's data.
   user saw frames out of order in the thumbnails (flips 2954/2955, 2960/2961, ...): the frame before each missed
   refresh (34.6 ms) holds content 2-3 frames ahead, all at lag +1. UE4's 4-frame pool reuse is not the cause.
   flip_order.py (spectral): 204 of 2,202 distinct pictures out of order. View-frame rows added after this run.
+- Run 2 (2026-12-01 03:40, trace 034053, VSync on, DLSS): lag max +2; 259 of 2,204 distinct pictures flagged (the
+  user: many more missed); every frame's draws used its own View frame number (ring snapshot = guest at stage B).
+  The user: the skeleton's cycle snaps with a still camera, and the bug also exists with UE4's own TAA: whole
+  pictures from another time, not stale camera data. The View capture and the refresh hook came after this run.
 - Built 2026-12-01 (dev exe). flip_order.py checked on the user's recording converted to thumbnails
   (20.5-21.6 s of the pan): every third frame out of order, as the frame-by-frame analysis found.
