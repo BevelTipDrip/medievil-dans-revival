@@ -98,6 +98,18 @@ inline void Note(const char* stage, std::int64_t flip_arg) {
     }
     trace->chunks.back()[trace->used++] = {stage, flip_arg, static_cast<std::int64_t>(ns)};
 }
+// A row whose ns column holds a value instead of a time (GOW3_STALE_DETECT's rhi_frame / lag_start /
+// lag_end). Frame tools that read the ns column as time must skip these stages.
+inline void NoteValue(const char* stage, std::int64_t flip_arg, std::int64_t value) {
+    Trace* trace = Get();
+    if (!trace) return;
+    std::scoped_lock lock{trace->mutex};
+    if (trace->used == Trace::kChunk) {
+        trace->chunks.emplace_back(new Row[Trace::kChunk]);
+        trace->used = 0;
+    }
+    trace->chunks.back()[trace->used++] = {stage, flip_arg, value};
+}
 // Writes the file once (later calls do nothing). Rows noted afterwards are not written.
 inline void Write() {
     Trace* trace = Get();

@@ -31,6 +31,7 @@
 #include "core/platform.h"
 #include "video_core/amdgpu/liverpool.h"
 #include "gow3_write_log.h"
+#include "gow3_stale_detect.h"
 #include "video_core/amdgpu/pm4_cmds.h"
 #include "video_core/renderdoc.h"
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
@@ -514,16 +515,22 @@ bool IsFrameEop(const PM4CmdEventWriteEop& eop) {
 std::atomic<u64> frame_eops_decoded{0}, frame_eops_recorded{0};
 
 /// Stage B: the rest of a frame EOP signalled at decode (its place in the stream).
-void RunEarlyEopTail(Vulkan::Rasterizer& rasterizer, const u8*) {
+void RunEarlyEopTail(Vulkan::Rasterizer& rasterizer, const u8* data) {
     GOW3_SECTION(TaskEop);
     rasterizer.ProcessDownloadImages();
     frame_eops_recorded.fetch_add(1, std::memory_order_release);
+    if (Gow3StaleDetect::Enabled()) { // issue #5: how far the game is ahead of this frame
+        Gow3StaleDetect::OnRecordFrameEop(reinterpret_cast<const PM4CmdEventWriteEop*>(data)->DataQWord());
+    }
 }
 
 void RunEventWriteEop(Vulkan::Rasterizer& rasterizer, const u8* data) {
     GOW3_SECTION(TaskEop);
     const auto eop = *reinterpret_cast<const PM4CmdEventWriteEop*>(data);
     rasterizer.ProcessDownloadImages();
+    if (Gow3StaleDetect::Enabled() && IsFrameEop(eop)) { // issue #5: how far the game is ahead of this frame
+        Gow3StaleDetect::OnRecordFrameEop(eop.DataQWord());
+    }
     if (EarlyFrameEop() && IsFrameEop(eop)) {
         frame_eops_recorded.fetch_add(1, std::memory_order_release); // signalled below, as before
     }
@@ -1736,6 +1743,9 @@ Liverpool::Task Liverpool::ProcessGraphics(std::span<const u32> dcb, std::span<c
                     if (event_eop->data_sel == DataSelect::None) {
                         ++Gow3FenceStats::eop_data_none;
                     }
+                }
+                if (Gow3StaleDetect::Enabled() && IsFrameEop(*event_eop)) {
+                    Gow3StaleDetect::OnDecodeFrameEop(event_eop->DataQWord()); // issue #5
                 }
                 if (rasterizer) {
                     if (EarlyFrameEop() && !Gow3GpuFences::Enabled() && IsFrameEop(*event_eop)) {

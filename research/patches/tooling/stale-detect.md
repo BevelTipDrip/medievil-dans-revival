@@ -1,0 +1,43 @@
+---
+id: stale-detect
+title: GOW3_STALE_DETECT: how many frames the game is ahead of stage B for every recorded frame (frames shown out of order, issue #5)
+area: tooling
+status: diagnostic
+platforms: all
+default_windows: off
+default_deck: off
+origin: ours
+class: G
+commits:
+files: gpu/shim/gow3_stale_detect.h, gpu/shim/gow3_flip_trace.h, gpu/shim/gow3gpu.cpp, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp
+symbols: Gow3StaleDetect, OnDecodeFrameEop, OnRecordFrameEop, OnFlip, Report, GameFrame, NoteValue
+switches: GOW3_STALE_DETECT
+tests:
+docs: design-stale-read-detector.md, study-eop-wait-site.md#31-the-transient-chunk-pool-guest-0x5805e70
+depends_on: flip-trace
+related: early-frame-eop, decode-pacing, drain-hybrid
+checked: 2026-12-01
+---
+## What it does
+
+Part A of design-stale-read-detector.md. For every frame EOP stage B records (frame X, the EOP's 64-bit data), it
+reads the game's RHI frame (u32 at image + 0x58053c0 + 0x2d8, GGnmManager). `lag_end` = game frame - X at that EOP;
+`lag_start` = the game frame at the EOP before - X. UE4 reuses its transient pool (per-draw constants, resource
+tables, texture staging) 4 frames after a slot was written, so lag >= 4 (3 for render-thread data) means frame X was
+drawn with a later frame's data.
+
+- Flip trace (with `present_frame_trace=1`): rows `rhi_frame`, `lag_start`, `lag_end` tagged with the flip_arg of the
+  flip that follows on stage B; **the ns column holds the value**, not a time.
+- Log: the first 8 stage A frame EOPs against the RHI frame ("Stale detect: check n"); "frame X recorded with the
+  game at +n" for n >= 3 (first 20, then powers of two); a histogram at exit.
+
+## Invariants
+
+- Dev build only (`GOW3_DEV_TOOLS`); off: one static constant per frame EOP and flip.
+- If the RHI frame does not trail the decoded frame EOPs by 0..3 in more than 2 of the 8 checks, the game frame falls
+  back to stage A's newest decoded frame EOP (a lower bound), and the log says so.
+- Frame tools that read the flip trace's ns column as time must skip `rhi_frame`, `lag_start`, `lag_end`.
+
+## Evidence
+
+- Built 2026-12-01; not run yet.

@@ -6,6 +6,7 @@
 #include "gow3_copy.h"
 #include "gow3_dev_tools.h"
 #include "gow3_flip_trace.h"
+#include "gow3_stale_detect.h"
 #ifndef _WIN32
 #include <sys/resource.h>
 #endif
@@ -374,6 +375,7 @@ extern "C" int gow3gpu_init(const Gow3GpuConfig* config) {
         }
         LOG_INFO(Frontend, "Window closed by user");
         Gow3FlipTrace::Write(); // _Exit skips atexit
+        Gow3StaleDetect::Report(); // GOW3_STALE_DETECT (likewise)
 #if GOW3_DEV_TOOLS
         runtime_physx_queries_write(); // GOW3_PHYSX_QUERY_STATS
 #endif

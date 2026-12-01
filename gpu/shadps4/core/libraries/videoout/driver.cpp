@@ -27,6 +27,7 @@
 #include "gow3_stage_b_wait.h"
 #include "gow3_texset_table.h"
 #include "gow3_stage_a.h"
+#include "gow3_stale_detect.h"
 #include "gow3_gpu_fences.h"
 extern "C" void runtime_memory_fault_report(char* out, size_t size, unsigned frames, double window_s);
 extern "C" void runtime_memory_lock_report(char* out, size_t size, unsigned frames);
@@ -1432,6 +1433,9 @@ bool VideoOutDriver::SubmitFlip(VideoOutPort* port, s32 index, s64 flip_arg,
 }
 
 void VideoOutDriver::SubmitFlipInternal(VideoOutPort* port, s32 index, s64 flip_arg, bool is_eop) {
+    if (Gow3StaleDetect::Enabled()) {
+        Gow3StaleDetect::OnFlip(flip_arg); // issue #5: the frame stage B just recorded, by flip_arg
+    }
     Vulkan::Frame* frame;
     if (index == -1) {
         frame = presenter->PrepareBlankFrame(false);
