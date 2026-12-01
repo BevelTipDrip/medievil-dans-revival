@@ -184,7 +184,9 @@ def main():
         fa = int(tags[order[i]])
         l = lag.get(fa)
         lt = f'rhi frame {l[0]}, lag {l[1]:+d} -> {l[2]:+d}' if l else 'no lag row'
-        print(f'  {times[i]:9.3f} s  flip {fa}: belongs {off:+d} presents away; {lt}{view_text(stages.get(fa, {}))}')
+        rf = stages.get(fa, {}).get('gpu_image_refresh')
+        rt = f'; {rf} GPU-drawn images re-uploaded' if rf else ''
+        print(f'  {times[i]:9.3f} s  flip {fa}: belongs {off:+d} presents away; {lt}{view_text(stages.get(fa, {}))}{rt}')
     if lag:
         flagged = {int(tags[order[i]]) for i, _ in flags}
         tab = defaultdict(Counter)
@@ -195,6 +197,14 @@ def main():
         print('lag_end  in-order  out-of-order')
         for k in sorted(tab):
             print(f'{k:+7d} {tab[k]["in"]:9d} {tab[k]["out"]:13d}')
+        rc = Counter()
+        for i in range(n):
+            fa = int(tags[order[i]])
+            refreshed = stages.get(fa, {}).get('gpu_image_refresh', 0) > 0
+            rc[('out' if fa in flagged else 'in', refreshed)] += 1
+        print('GPU-drawn image re-uploaded from guest memory in the frame (gpu_image_refresh):')
+        print(f'  in-order: {rc[("in", True)]} with, {rc[("in", False)]} without;'
+              f' out-of-order: {rc[("out", True)]} with, {rc[("out", False)]} without')
         if base is not None:
             ahead = {int(tags[order[i]]) for i, off in flags if off > 0}
             vt = defaultdict(Counter)
