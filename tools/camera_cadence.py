@@ -1,0 +1,119 @@
+"""The camera's step per frame against the game's own frame time, from GOW3_STALE_DETECT's View buffers (issue #5).
+
+    py -3.14 research/tools/camera_cadence.py <flip-trace-....csv> [--from S] [--to S] [--rows N]
+
+Needs <trace>-views.bin (GOW3_STALE_DETECT=1 or 2, dev build, a temporal upscaler or the frame map on).
+Per presented frame (present order):
+- game dt: the change of UE4's View.GameTime (byte 2120; RealTime 2124; the previous frame's at 2072 / 2076): the
+  DeltaTime the game advanced this frame by (located 2026-12-02: correlation 0.955 with the frame intervals);
+- the camera from WorldToClip (byte 64): yaw / pitch step (degrees: the screen centre's direction) and the position
+  step;
+- our present gap and the game's submit gap (ms).
+Then, over the frames where the camera turns (|yaw step| above --min-yaw):
+- odd / even frame averages of the yaw step, game dt and present gap (a 2:1 alternation shows as a ratio far from 1);
+- the variation (std / mean) of each;
+- the yaw step's correlation with the game dt of the same frame and of the frames before (which dt it follows).
+"""
+import argparse
+import csv
+import os
+from collections import defaultdict
+
+import numpy as np
+
+OFF_GAME_TIME, OFF_REAL_TIME, OFF_WORLD_TO_CLIP = 2120, 2124, 64
+
+
+def read_views(path):
+    with open(path, 'rb') as f:
+        if f.read(9) != b'GOW3VIEW1':
+            raise SystemExit(f'{path}: not a View file')
+        size = int(np.frombuffer(f.read(4), np.uint32)[0])
+        data = f.read()
+    rec = 24 + 2 * size
+    n = len(data) // rec
+    arr = np.frombuffer(data[:n * rec], np.uint8).reshape(n, rec)
+    flip = arr[:, :8].copy().view(np.int64).ravel()
+    bound = arr[:, 24:24 + size]
+    return flip, bound
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('trace')
+    ap.add_argument('--from', dest='t0', type=float, default=0.0)
+    ap.add_argument('--to', dest='t1', type=float, default=1e9)
+    ap.add_argument('--rows', type=int, default=24, help='sample rows printed from the turning stretch')
+    ap.add_argument('--min-yaw', type=float, default=0.02, help='degrees per frame counted as turning')
+    a = ap.parse_args()
+
+    flip, bound = read_views(os.path.splitext(a.trace)[0] + '-views.bin')
+    st = defaultdict(dict)
+    for r in csv.reader(open(a.trace, newline='')):
+        if len(r) >= 3 and r[0] not in ('stage', 'start', 'wall'):
+            st[int(r[1])].setdefault(r[0], int(r[2]))
+    kmap = {int(f): k for k, f in enumerate(flip)}
+    F = sorted((f for f in kmap if 'presented' in st[f] and 'submit' in st[f]
+                and a.t0 <= st[f]['presented'] / 1e9 <= a.t1), key=lambda f: st[f]['presented'])
+    if len(F) < 10:
+        raise SystemExit('too few frames with View buffers in the window')
+    t = np.array([st[f]['presented'] for f in F]) / 1e9
+    fl = np.stack([np.frombuffer(bytes(bound[kmap[f]]), np.float32) for f in F]).astype(np.float64)
+    game = fl[:, OFF_GAME_TIME // 4]
+    real = fl[:, OFF_REAL_TIME // 4]
+    m = fl[:, OFF_WORLD_TO_CLIP // 4: OFF_WORLD_TO_CLIP // 4 + 16].reshape(-1, 4, 4)
+    fwd = np.cross(m[:, :3, 0], m[:, :3, 1])
+    fwd /= np.linalg.norm(fwd, axis=1, keepdims=True)
+    flipsign = np.einsum('ij,ij->i', fwd, m[:, :3, 3]) < 0
+    fwd[flipsign] *= -1
+    yaw = np.degrees(np.unwrap(np.arctan2(fwd[:, 1], fwd[:, 0])))
+    pitch = np.degrees(np.arcsin(np.clip(fwd[:, 2], -1, 1)))
+    pos = []
+    for M in m:
+        A = M[:3, [0, 1, 3]].T
+        try:
+            pos.append(np.linalg.solve(A, -M[3, [0, 1, 3]]))
+        except np.linalg.LinAlgError:
+            pos.append([np.nan] * 3)
+    pos = np.array(pos)
+    dt = np.diff(game) * 1000
+    drt = np.diff(real) * 1000
+    dyaw = np.diff(yaw)
+    dpitch = np.diff(pitch)
+    dpos = np.linalg.norm(np.diff(pos, axis=0), axis=1)
+    pgap = np.diff(np.array([st[f]['presented'] for f in F])) / 1e6
+    sgap = np.diff(np.array([st[f]['submit'] for f in F])) / 1e6
+    tt = t[1:]
+    turning = (np.abs(dyaw) > a.min_yaw) & (np.abs(dyaw) < 30) & (dt > 0) & (dt < 200)
+    idx = np.where(turning)[0]
+    print(f'{len(F)} frames in the window, {len(idx)} turning (|yaw step| > {a.min_yaw} deg)')
+    if len(idx) < 8:
+        return
+    i0 = idx[len(idx) // 3]
+    print(f'{"t s":>8} {"game dt":>8} {"real dt":>8} {"yaw":>7} {"pitch":>7} {"move":>7} {"present":>8} {"submit":>7}')
+    for i in range(i0, min(i0 + a.rows, len(dt))):
+        print(f'{tt[i]:8.3f} {dt[i]:8.2f} {drt[i]:8.2f} {dyaw[i]:+7.3f} {dpitch[i]:+7.3f} {dpos[i]:7.2f} '
+              f'{pgap[i]:8.2f} {sgap[i]:7.2f}')
+
+    def oddeven(x):
+        x = np.abs(x[idx])
+        e, o = x[0::2].mean(), x[1::2].mean()
+        return e, o, max(e, o) / max(min(e, o), 1e-9), x.std() / max(x.mean(), 1e-9)
+
+    print('over the turning frames:      even    odd   ratio  variation')
+    for name, x in (('yaw step (deg)', dyaw), ('game dt (ms)', dt), ('real dt (ms)', drt),
+                    ('present gap (ms)', pgap), ('submit gap (ms)', sgap)):
+        e, o, r, cv = oddeven(x)
+        print(f'  {name:18s} {e:8.3f} {o:7.3f} {r:6.2f} {cv:9.2f}')
+    yv = np.abs(dyaw)
+    print('yaw step against the game dt of the same frame (0) and of earlier frames (1, 2, ...):')
+    out = []
+    for lag in range(0, 5):
+        sel = idx[idx >= lag]
+        if len(sel) > 8 and np.std(dt[sel - lag]) > 0:
+            out.append(f'{lag}: {np.corrcoef(yv[sel], dt[sel - lag])[0, 1]:+.2f}')
+    print('  ' + '   '.join(out))
+
+
+if __name__ == '__main__':
+    main()
