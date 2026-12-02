@@ -46,6 +46,12 @@ since T-F27.
 
 ## Evidence
 
+- Issue #5 run 5 (2026-12-01 22:47, trace flip-trace-20261201-224736, fixed 60 Hz, G-Sync off, VSync on / FIFO, cap
+  off by issue #3's rule; log "tick on every 1 of the display's vblanks (60 Hz)"): the 6-frame cycle of run 4 (game
+  frames 13.4 x4 / 18 / 34.6 / 5.7 ms) became a 2-frame one: game frames 12.6 / 20.8 ms, presents 26.0 / 7.3 ms,
+  camera steps 23.6 / 14.4 (about +-25 % instead of 6 -> 40). Still uneven: FIFO's image queue blocks the present
+  thread in its own phase, a second clock beside the vblank wait. The user: pacing changed, not the desired result.
+  Not taken (the fixed-refresh run the History section asked for).
 - T-V120s (`c32a18e`, G-Sync on, confirmed by the indicator): log "tick on every 2 of the display's vblanks (240 Hz)".
   Presented median 19 ms (~52 FPS), cycling ~14.5 / 27.7 / 19 ms. The user: the videos stutter badly, main menu 1% low
   1.7 FPS. Rejected.
