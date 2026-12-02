@@ -9,7 +9,7 @@ default_deck: off
 origin: ours
 class: G
 commits:
-files: gpu/shim/gow3_stale_detect.h, gpu/shim/gow3_flip_trace.h, gpu/shim/gow3gpu.cpp, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h, research/tools/flip_order.py
+files: gpu/shim/gow3_stale_detect.h, research/tools/camera_cadence.py, gpu/shim/gow3_flip_trace.h, gpu/shim/gow3gpu.cpp, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h, research/tools/flip_order.py
 symbols: Gow3StaleDetect, OnDecodeFrameEop, OnRecordFrameEop, OnFlip, Report, GameFrame, NoteValue, Thumbs, AddThumb, FlushThumbs, RecordThumbnail, SetThumbTag
 switches: GOW3_STALE_DETECT
 tests:
@@ -45,6 +45,13 @@ drawn with a later frame's data.
   frame (`gpu_image_refresh` row) and logged with address, size, format, why (CPU dirty, maybe CPU dirty, ...) and the
   caller. Such an upload replaces the GPU's picture with guest memory's older copy (the u3-dlaa-2 note in
   vk_ue4_upscaler.cpp: "the picture snapped back again and again in pans").
+- `GOW3_STALE_DETECT=2`: the View buffers and lag rows without the thumbnails (no per-frame GPU readback: timing
+  captures).
+- View buffer fields located 2026-12-02 (run 3's buffers against its uneven frame intervals, correlation 0.955):
+  GameTime at byte 2120, RealTime 2124, the previous frame's at 2072 / 2076; their change per frame is the game's
+  DeltaTime. `research/tools/camera_cadence.py <trace.csv>`: per frame the game's dt, the camera's yaw / pitch /
+  movement steps and our present / submit gaps; odd / even averages (a 2:1 alternation) and which frame's dt the yaw
+  step follows (run 3: movement its own frame's, yaw the previous frame's, +0.40).
 - Log: the first 8 stage A frame EOPs against the RHI frame ("Stale detect: check n"); "frame X recorded with the
   game at +n" for n >= 3 (first 20, then powers of two); a histogram at exit.
 

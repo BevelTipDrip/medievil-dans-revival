@@ -45,20 +45,27 @@ extern "C" std::uint64_t runtime_image_size(void);
 
 namespace Gow3StaleDetect {
 
-inline bool Enabled() {
+/// 0 off; 1 everything; 2 without the thumbnails (no per-frame GPU readback: timing runs, the View buffers and
+/// lag rows only).
+inline int Level() {
 #if GOW3_DEV_TOOLS
-    static const bool on = [] {
+    static const int level = [] {
         const char* env = std::getenv("GOW3_STALE_DETECT");
-        const bool value = env && env[0] == '1';
+        const int value = env && (env[0] == '1' || env[0] == '2') ? env[0] - '0' : 0;
         if (value) {
-            std::printf("Stale detect: on (frame lag of stage B behind the game, issue #5)\n");
+            std::printf("Stale detect: on (frame lag of stage B behind the game, issue #5)%s\n",
+                        value == 2 ? "; no thumbnails" : "");
         }
         return value;
     }();
-    return on;
+    return level;
 #else
-    return false;
+    return 0;
 #endif
+}
+
+inline bool Enabled() {
+    return Level() != 0;
 }
 
 constexpr std::uint64_t kManager = 0x58053c0; // GGnmManager (eboot image offset)
@@ -355,7 +362,10 @@ inline ThumbWriter* OpenWriter(const char* suffix, const char* magic, const std:
 }
 
 inline ThumbWriter* Thumbs() {
-    static ThumbWriter* writer = [] {
+    static ThumbWriter* writer = []() -> ThumbWriter* {
+        if (Level() != 1) {
+            return nullptr; // GOW3_STALE_DETECT=2: no thumbnails
+        }
         const std::uint32_t size[2] = {kThumbW, kThumbH};
         return OpenWriter("-thumbs.bin", "GOW3THUMB1", size, 2);
     }();

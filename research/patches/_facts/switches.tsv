@@ -260,7 +260,7 @@ GOW3_STAGE_B_CORE_SCHED	upstream	gpu/shim/gow3_linux_sched.cpp:52
 GOW3_STAGE_B_SPIN	upstream	gpu/shim/gow3_stage_b_wait.h:50
 GOW3_STAGE_B_SPIN_US	upstream	gpu/shim/gow3_stage_b_wait.h:63
 GOW3_STAGING_KEEP_MB	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_staging_buffer_pool.cpp:43
-GOW3_STALE_DETECT	ours	gpu/shim/gow3_stale_detect.h:51
+GOW3_STALE_DETECT	ours	gpu/shim/gow3_stale_detect.h:53
 GOW3_STALE_READBACK	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:569 gpu/shim/gow3_settings.cpp:756
 GOW3_STDOUT_FILE	upstream	src/probe.c:1755
 GOW3_STICK_RANGE	upstream	src/runtime_pad.c:289
