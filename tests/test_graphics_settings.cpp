@@ -45,6 +45,14 @@ int main() {
     assert(G::ResolveFpsPeriodNs(-3, ntsc, false) == 33367000ull);  // Auto half without VRR
     assert(G::ResolveFpsPeriodNs(-2, ntsc, true) == 0 && G::ResolveFpsPeriodNs(-3, 240.0, true) == 0); // VRR: whole FPS
     assert(G::ResolveFpsPeriodNs(60, 60.0, false) == 0 && G::ResolveFpsPeriodNs(-4, 0.0, false) == 0);
+    // Issue #5: VSync on and the refresh capping the game -> the display's exact period; else none.
+    assert(G::VsyncPacePeriodNs(true, 0, 60, 59.997) == 16668000ull);    // uncapped: 1e6 / 59.997 = 16667.5 us
+    assert(G::VsyncPacePeriodNs(true, 60, 60, ntsc) == 16684000ull);     // a cap at the refresh
+    assert(G::VsyncPacePeriodNs(true, 237, 60, 60.0) == 16667000ull);    // a cap above it
+    assert(G::VsyncPacePeriodNs(true, 59, 60, 60.0) == 16667000ull);     // refresh - 1 (issue #3's rule's range)
+    assert(G::VsyncPacePeriodNs(true, 30, 60, 60.0) == 0);               // a cap below: its own pace
+    assert(G::VsyncPacePeriodNs(false, 0, 60, 60.0) == 0);               // VSync off: the limiter as chosen
+    assert(G::VsyncPacePeriodNs(true, 0, 60, 0.0) == 0);                 // refresh unknown: issue #3's rule
 
     const char* path = "graphics-settings-test.ini";
     {

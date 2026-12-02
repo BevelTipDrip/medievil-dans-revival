@@ -1,0 +1,50 @@
+---
+id: vsync-pace
+title: With VSync on, the limiter keeps the display's exact refresh period when the refresh caps the game (GOW3_VSYNC_PACE, issue #5)
+area: present
+status: active
+platforms: all
+default_windows: on
+default_deck: on
+origin: ours
+class: G
+commits:
+files: gpu/shim/gow3_graphics.h, gpu/shadps4/core/libraries/videoout/driver.cpp, tests/test_graphics_settings.cpp
+symbols: VsyncPacePeriodNs, current_limit
+switches: GOW3_VSYNC_PACE
+tests: graphics-settings-test
+docs: design-stale-read-detector.md, plan-work-queue.md
+depends_on: frame-limit-parse
+related: precise-limiter, vblank-sync, stale-detect
+checked: 2026-12-01
+---
+## What it does
+
+Issue #3's rule turned the limiter off when VSync was on and the cap was at or above the display's refresh: a
+whole-FPS cap (60 against a 59.94 Hz TV) was a second clock that repeated or dropped a frame every ~16 s. Then FIFO's
+image queue was the only brake, and it braked in bursts (issue #5, runs 3-4 on a fixed 60 Hz display): the pipeline
+made frames in ~13.4 ms until the swapchain's queue was full, then one present waited two refreshes (34.6 ms) and
+the next went through (5.7 ms). The game starts a frame when frame N-1's EOP label is signalled (the chain in card
+tooling/stale-detect), so its time step ran 5-35 ms in a 6-frame cycle, and its camera (which turns a frame behind
+its movement) jumped and wobbled.
+
+Now, with VSync on and no cap or a cap at or above the refresh (`Gow3Graphics::VsyncPacePeriodNs`), the limiter
+keeps the display's exact refresh period from issue #9 (`Gow3DisplayRefreshExact`, rounded up to whole microseconds:
+just below the refresh), the same pacing the "VSync off" setting (mailbox + the cap at the refresh) already had,
+which the user finds steady. The drift against the display is at most 1 us a frame. Log: "VideoOut: frame limit
+59.995 FPS (the display's refresh, 59.997 Hz)".
+
+- Caps below the refresh keep their own pace; VSync off is unchanged.
+- Not with Reflex (the driver paces), and not when the exact refresh is unknown (issue #3's rule then).
+- `GOW3_VSYNC_PACE=0`: as before (A/B).
+
+## Invariants
+
+- The exact period comes from `ResolveFpsPeriodNs(-4, ...)`; never a whole-FPS limit under VSync (issue #3).
+- The limit value shown and used for the slot logic is the whole refresh; `limit_period_ns` carries the exact one.
+
+## Evidence
+
+- Built 2026-12-01 22:57 (release and dev); graphics-settings-test passes (VsyncPacePeriodNs cases). Not run yet:
+  run 6 (VSync on, fixed 60 Hz, the intro pan) is the test: game frames ~16.7 ms, camera steps even, no yaw snaps.
+- Runs 3-5 (card tooling/stale-detect, vblank-sync): the cause and the rejected display-vblank tick.

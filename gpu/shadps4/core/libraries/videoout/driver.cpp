@@ -1544,14 +1544,30 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
             limit = u32(std::min<u64>(cap, 1000));
         }
         limit = limit >= vblank_hz ? 0u : limit;
-        // With VSync the display paces the presents too: a limit at its refresh rate is another
+        // gow3 issue #5: with VSync on and the refresh capping the game (no limit, or one at or above the
+        // refresh), the limiter keeps the display's exact refresh period (Gow3Graphics::VsyncPacePeriodNs):
+        // FIFO alone braked in bursts (game frames 5-35 ms, the camera jumping). GOW3_VSYNC_PACE=0: as before.
+        static const bool vsync_pace = [] {
+            const char* env = std::getenv("GOW3_VSYNC_PACE");
+            return !(env && env[0] == '0');
+        }();
+        const bool vsync = Gow3Settings::Get().vsync.load();
+        const u64 vsync_period_ns =
+            vsync_pace && !reflex
+                ? Gow3Graphics::VsyncPacePeriodNs(vsync, limit, Gow3DisplayRefreshHz(), Gow3DisplayRefreshExact())
+                : 0;
+        // With VSync the display paces the presents too: a whole-FPS limit at its refresh rate is another
         // clock beside the display's own (often 59.94 Hz) and repeats or drops a frame now and
-        // then (issue #3, 4K TV at 60 Hz); the display alone keeps it even.
-        if (Gow3Settings::Get().vsync.load() && limit + 1 >= Gow3DisplayRefreshHz()) {
+        // then (issue #3, 4K TV at 60 Hz); the display alone keeps it even. (Not with the exact period above.)
+        if (vsync && limit + 1 >= Gow3DisplayRefreshHz()) {
             limit = 0u;
         }
         // The exact period only when the user's choice is what applies (not a fixed / toggle-file limit).
         limit_period_ns = limit != 0 && limit == user ? exact_ns : 0;
+        if (vsync_period_ns) {
+            limit = Gow3DisplayRefreshHz();
+            limit_period_ns = vsync_period_ns;
+        }
         // gow3 GOW3_REFLEX=1: the driver paces (its minimum interval); our limiter steps aside so
         // there is one clock (T-F13: two limiters at one rate fight).
         if (reflex) {

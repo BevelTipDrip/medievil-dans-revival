@@ -60,6 +60,19 @@ inline unsigned long long ResolveFpsPeriodNs(int value, double exact_hz, bool vr
     return (whole_us + (double(whole_us) < us ? 1 : 0)) * 1000ull;
 }
 
+/// Issue #5 (2026-12-01): with VSync on, the frame period our limiter keeps when the display's refresh is what caps
+/// the game (no limit, or one at or above the refresh): the display's exact refresh period (as "Display refresh",
+/// just below the refresh). Without it FIFO's image queue was the only brake and braked in bursts (frames of 13.4 ms
+/// until the queue was full, then a 34.6 ms wait: game frame intervals 5-35 ms, the camera jumping and wobbling).
+/// 0: not this case (VSync off, a cap below the refresh), or the exact refresh unknown (issue #3's rule then: the
+/// display alone paces).
+inline unsigned long long VsyncPacePeriodNs(bool vsync, unsigned limit, unsigned refresh_hz, double exact_hz) {
+    if (!vsync || (limit != 0 && limit + 1 < refresh_hz)) {
+        return 0;
+    }
+    return ResolveFpsPeriodNs(-4, exact_hz);
+}
+
 /// Game patch suffixes ("Resolution Patch - <name>"); "native" is no resolution patch.
 /// Unreal Engine 4 (MediEvil): the scene scale; the *_native ones change the game's output size.
 inline constexpr std::array<std::string_view, 10> Resolutions = {
