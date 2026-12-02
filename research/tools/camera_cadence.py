@@ -6,9 +6,11 @@ Needs <trace>-views.bin (GOW3_STALE_DETECT=1 or 2, dev build, a temporal upscale
 Per presented frame (present order):
 - game dt: the change of UE4's View.GameTime (byte 2120; RealTime 2124; the previous frame's at 2072 / 2076): the
   DeltaTime the game advanced this frame by (located 2026-12-02: correlation 0.955 with the frame intervals);
-- the camera from WorldToClip (byte 64): yaw / pitch step (degrees: the screen centre's direction) and the position
-  step;
-- our present gap and the game's submit gap (ms).
+- the camera: yaw / pitch step (degrees) from TranslatedWorldToView (byte 128, no TAA jitter) and the position step
+  from WorldToClip (byte 64);
+- our present gap, the game's submit gap and our stages' gaps (ms): stage A reaching the flip (irq), stage B's
+  present recorded (queued), the release to the present; the first that alternates names the gate (the research,
+  2026-12-02: two-frame bursts in stage B reached the game's frame starts through the 2-frame leads).
 Then, over the frames where the camera turns (|yaw step| above --min-yaw):
 - odd / even frame averages of the yaw step, game dt and present gap (a 2:1 alternation shows as a ratio far from 1);
 - the variation (std / mean) of each;
@@ -21,7 +23,7 @@ from collections import defaultdict
 
 import numpy as np
 
-OFF_GAME_TIME, OFF_REAL_TIME, OFF_WORLD_TO_CLIP = 2120, 2124, 64
+OFF_GAME_TIME, OFF_REAL_TIME, OFF_WORLD_TO_CLIP, OFF_TRANSLATED_WORLD_TO_VIEW = 2120, 2124, 64, 128
 
 
 def read_views(path):
@@ -76,7 +78,7 @@ def run(a, t_from, t_to):
         if len(r) >= 3 and r[0] not in ('stage', 'start', 'wall'):
             st[int(r[1])].setdefault(r[0], int(r[2]))
     kmap = {int(f): k for k, f in enumerate(flip)}
-    F = sorted((f for f in kmap if 'presented' in st[f] and 'submit' in st[f]
+    F = sorted((f for f in kmap if all(s in st[f] for s in ('presented', 'submit', 'irq', 'queued', 'release'))
                 and a.t0 <= st[f]['presented'] / 1e9 <= a.t1), key=lambda f: st[f]['presented'])
     if len(F) < 10:
         raise SystemExit('too few frames with View buffers in the window')
@@ -85,10 +87,12 @@ def run(a, t_from, t_to):
     game = fl[:, OFF_GAME_TIME // 4]
     real = fl[:, OFF_REAL_TIME // 4]
     m = fl[:, OFF_WORLD_TO_CLIP // 4: OFF_WORLD_TO_CLIP // 4 + 16].reshape(-1, 4, 4)
-    fwd = np.cross(m[:, :3, 0], m[:, :3, 1])
+    # The camera's direction from TranslatedWorldToView (byte 128, a rotation: no TAA jitter; WorldToClip's
+    # projection carries the jitter, a 14-frame cycle of +-0.02 deg zigzag in the yaw: the 2026-12-02 research).
+    # UE's view space looks down +Z: the world direction that maps to (0, 0, 1) is the matrix's third column.
+    v = fl[:, OFF_TRANSLATED_WORLD_TO_VIEW // 4: OFF_TRANSLATED_WORLD_TO_VIEW // 4 + 16].reshape(-1, 4, 4)
+    fwd = v[:, :3, 2].copy()
     fwd /= np.linalg.norm(fwd, axis=1, keepdims=True)
-    flipsign = np.einsum('ij,ij->i', fwd, m[:, :3, 3]) < 0
-    fwd[flipsign] *= -1
     yaw = np.degrees(np.unwrap(np.arctan2(fwd[:, 1], fwd[:, 0])))
     pitch = np.degrees(np.arcsin(np.clip(fwd[:, 2], -1, 1)))
     pos = []
@@ -106,6 +110,7 @@ def run(a, t_from, t_to):
     dpos = np.linalg.norm(np.diff(pos, axis=0), axis=1)
     pgap = np.diff(np.array([st[f]['presented'] for f in F])) / 1e6
     sgap = np.diff(np.array([st[f]['submit'] for f in F])) / 1e6
+    gaps = {s: np.diff(np.array([st[f][s] for f in F])) / 1e6 for s in ('irq', 'queued', 'release')}
     tt = t[1:]
     turning = (np.abs(dyaw) > a.min_yaw) & (np.abs(dyaw) < 30) & (dt > 0) & (dt < 200)
     idx = np.where(turning)[0]
@@ -125,7 +130,9 @@ def run(a, t_from, t_to):
 
     print('over the turning frames:      even    odd   ratio  variation')
     for name, x in (('yaw step (deg)', dyaw), ('game dt (ms)', dt), ('real dt (ms)', drt),
-                    ('present gap (ms)', pgap), ('submit gap (ms)', sgap)):
+                    ('submit gap (ms)', sgap), ('stage A irq gap', gaps['irq']),
+                    ('stage B queued gap', gaps['queued']), ('release gap (ms)', gaps['release']),
+                    ('present gap (ms)', pgap)):
         e, o, r, cv = oddeven(x)
         print(f'  {name:18s} {e:8.3f} {o:7.3f} {r:6.2f} {cv:9.2f}')
     yv = np.abs(dyaw)
