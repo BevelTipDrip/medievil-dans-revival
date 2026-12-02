@@ -3,6 +3,9 @@
 
 #include "gow3_async_log.h"
 #include <algorithm>
+#include <array>
+#include <mutex>
+#include <thread>
 #include <cmath>
 #include <utility>
 #include <vector>
@@ -36,6 +39,7 @@ extern "C" void runtime_memory_lock_report(char* out, size_t size, unsigned fram
 #include <x86intrin.h>
 #include "gow3_settings.h"
 #include "gow3_graphics.h"
+#include "gow3_display_grid.h"
 #include "gow3_linux_sched.h"
 #include "gow3_overlay.h"
 #include "video_core/renderer_vulkan/vk_frame_capture.h"
@@ -1184,8 +1188,9 @@ static void PreciseWait(std::chrono::steady_clock::time_point slot,
 // pairs that grew denser and faded. Returns null (PC clock) when there is no output.
 class DisplayVblank {
 public:
-    static DisplayVblank* Create(u32 tick_hz) {
 #ifdef _WIN32
+    /// The primary monitor's DXGI output (the one whose refresh SDL reports), or null. Also the display lock's.
+    static IDXGIOutput* PrimaryOutput() {
         const HMODULE dxgi = LoadLibraryA("dxgi.dll");
         using CreateFactory = HRESULT(WINAPI*)(REFIID, void**);
         const auto create = dxgi ? reinterpret_cast<CreateFactory>(
@@ -1211,6 +1216,12 @@ public:
             adapter->Release();
         }
         factory->Release();
+        return found;
+    }
+#endif
+    static DisplayVblank* Create(u32 tick_hz) {
+#ifdef _WIN32
+        IDXGIOutput* found = PrimaryOutput();
         if (!found) {
             std::printf("VideoOut: vblank sync: no display output, the PC clock paces\n");
             return nullptr;
@@ -1238,6 +1249,86 @@ private:
     IDXGIOutput* output;
 #endif
     u32 every = 1;
+};
+
+// gow3 display lock (design-display-lock.md; MGS2-Lab's Display Lock): a time-critical thread timestamps every
+// vblank of the primary monitor's DXGI output (IDXGIOutput::WaitForVBlank, steady_clock: the limiter's clock), keeps
+// the last 512 and refits the refresh grid every 32 (Gow3DisplayGrid::Fit). The present thread reads the grid.
+// Null (no grid, the exact period paces): Linux, no matching output.
+class VblankClock {
+public:
+    static VblankClock* Create() {
+#ifdef _WIN32
+        IDXGIOutput* output = DisplayVblank::PrimaryOutput();
+        if (!output) {
+            std::printf("VideoOut: display lock: no display output, the exact refresh period paces\n");
+            return nullptr;
+        }
+        auto* clock = new VblankClock(output); // never freed: the thread runs until exit
+        std::thread([clock] { clock->Run(); }).detach();
+        std::printf("VideoOut: display lock: vblank thread started (IDXGIOutput::WaitForVBlank)\n");
+        return clock;
+#else
+        return nullptr;
+#endif
+    }
+    Gow3DisplayGrid::Grid Grid() {
+        std::scoped_lock lock{mutex};
+        return grid;
+    }
+
+private:
+#ifdef _WIN32
+    explicit VblankClock(IDXGIOutput* output_) : output(output_) {}
+    void Run() {
+        Common::SetCurrentThreadName("gow3:Vblank");
+        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
+        std::vector<std::int64_t> ordered;
+        ordered.reserve(kKept);
+        u64 wakes = 0;
+        bool had_grid = false;
+        while (true) {
+            if (FAILED(output->WaitForVBlank())) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                continue;
+            }
+            const std::int64_t now = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                         std::chrono::steady_clock::now().time_since_epoch())
+                                         .count();
+            Gow3FlipTrace::Note("vblank", static_cast<std::int64_t>(wakes)); // flip trace only
+            ring[index] = now;
+            index = (index + 1) % kKept;
+            count = std::min(count + 1, kKept);
+            if (++wakes % 32 != 0 || count < 64) {
+                continue;
+            }
+            ordered.clear();
+            for (std::size_t i = 0; i < count; ++i) {
+                ordered.push_back(ring[(index + kKept - count + i) % kKept]);
+            }
+            const auto fitted = Gow3DisplayGrid::Fit(ordered.data(), ordered.size());
+            if (fitted.ok != had_grid) {
+                had_grid = fitted.ok;
+                if (fitted.ok) {
+                    std::printf("VideoOut: display lock: refresh grid %.4f Hz (wake-up spread %.0f us)\n",
+                                1e9 / fitted.period_ns, fitted.spread_ns / 1000.0);
+                } else {
+                    std::printf("VideoOut: display lock: no steady refresh grid (variable refresh?): the exact "
+                                "refresh period paces\n");
+                }
+                std::fflush(stdout);
+            }
+            std::scoped_lock lock{mutex};
+            grid = fitted;
+        }
+    }
+    static constexpr std::size_t kKept = 512;
+    IDXGIOutput* output;
+    std::array<std::int64_t, kKept> ring{};
+    std::size_t index = 0, count = 0;
+#endif
+    std::mutex mutex;
+    Gow3DisplayGrid::Grid grid{};
 };
 
 void VideoOutDriver::DropOlderFinished() {
@@ -1528,6 +1619,23 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
     // gow3 issue #9: the exact frame period (ns) of a fixed-refresh choice (Gow3Graphics::ResolveFpsPeriodNs; the
     // display's real refresh, just below it), 0 for whole-FPS limits. Set by current_limit with its result.
     u64 limit_period_ns = 0;
+    // gow3 GOW3_DISPLAY_LOCK=1 (design-display-lock.md): with an exact-refresh pace (vsync-pace's case, "Display
+    // refresh", half refresh) and a fitted refresh grid, each frame is released GOW3_DISPLAY_LOCK_LEAD_US (default
+    // 2000) before a chosen vblank of the display instead of one exact period after the last: the display's phase,
+    // no drift (the exact period, rounded up to whole microseconds, slid 0.5 us a frame against the vblanks and put
+    // the presents on a vblank edge for 10-15 s every ~9 minutes). Reflex then only sleeps (interval 0).
+    // GOW3_DISPLAY_LOCK=2: the vblank thread and its flip-trace rows only, slots as before (a baseline to measure).
+    static const int display_lock = [] {
+        const char* env = std::getenv("GOW3_DISPLAY_LOCK");
+        return env && (env[0] == '1' || env[0] == '2') ? env[0] - '0' : 0;
+    }();
+    static const s64 lock_lead_ns = [] {
+        const char* env = std::getenv("GOW3_DISPLAY_LOCK_LEAD_US");
+        const long us = env ? std::atol(env) : 2000L;
+        return s64(std::clamp(us, 100L, 8000L)) * 1000;
+    }();
+    static VblankClock* const vblank_clock = display_lock ? VblankClock::Create() : nullptr;
+    const bool lock_slots = vblank_clock && display_lock == 1;
     const auto current_limit = [&] {
         // -1: half the display refresh, so each frame shows for exactly two refreshes.
         const int raw = Gow3Settings::Get().fps_limit.load();
@@ -1573,17 +1681,26 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
         // gow3 GOW3_REFLEX=1: the driver paces (its minimum interval); our limiter steps aside so
         // there is one clock (T-F13: two limiters at one rate fight).
         if (reflex) {
-            const u32 interval = limit_period_ns ? u32(limit_period_ns / 1000) : limit ? 1000000u / limit : 0u;
+            // Display lock: our slots pace (the display's grid); Reflex only sleeps, interval 0 (one clock).
+            const bool locked = lock_slots && limit_period_ns;
+            const u32 interval = locked            ? 0u
+                                 : limit_period_ns ? u32(limit_period_ns / 1000)
+                                 : limit           ? 1000000u / limit
+                                                   : 0u;
             if (interval != reflex_interval) {
                 reflex_interval = interval;
                 RunPresenter([this, interval] { presenter->SetLatencyInterval(interval); });
-                if (limit_period_ns) {
+                if (locked) {
+                    std::printf("VideoOut: Reflex interval 0 (the display lock paces)\n");
+                } else if (limit_period_ns) {
                     std::printf("VideoOut: Reflex interval %u us (the display's refresh, %.3f Hz)\n", interval,
                                 Gow3DisplayRefreshExact());
                 }
             }
-            limit_period_ns = 0; // Reflex paces; our limiter has no period (one clock)
-            return 0u;
+            if (!locked) {
+                limit_period_ns = 0; // Reflex paces; our limiter has no period (one clock)
+                return 0u;
+            }
         }
         return limit;
     };
@@ -1664,6 +1781,48 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
                         : frame_limit   ? std::chrono::nanoseconds(1000000000 / frame_limit)
                                         : std::chrono::nanoseconds(0);
     auto next_flip = std::chrono::steady_clock::now();
+    // Display lock: the vblank the current slot aims at (steady_clock ns; 0: none yet), misses, releases.
+    double lock_target_ns = 0;
+    u64 lock_misses = 0, lock_releases = 0;
+    const auto steady_ns = [](std::chrono::steady_clock::time_point t) {
+        return double(std::chrono::duration_cast<std::chrono::nanoseconds>(t.time_since_epoch()).count());
+    };
+    // The next slot after releasing `request` at `now`: display-locked (a lead before the chosen vblank on the
+    // fitted grid) when there is a grid and an exact-refresh pace, else one period after the last slot.
+    const auto advance_slot = [&](std::chrono::steady_clock::time_point now, s64 flip_arg) {
+        if (lock_slots && frame_period_ns) {
+            const auto grid = vblank_clock->Grid();
+            if (grid.ok) {
+                // The vblank this frame reaches: released within half the lead past its slot it still makes the
+                // target (the precise wait overshoots a few microseconds).
+                const double hit = Gow3DisplayGrid::VblankAtOrAfter(grid, steady_ns(now) + 0.5 * lock_lead_ns);
+                ++lock_releases;
+                if (lock_target_ns != 0 && hit > lock_target_ns + 0.5 * grid.period_ns) {
+                    const u64 k = ++lock_misses;
+                    if (k <= 20 || (k & (k - 1)) == 0) {
+                        std::printf("VideoOut: display lock: frame %lld released %.2f ms past its slot, shown "
+                                    "%.0f refresh(es) late [%llu misses in %llu frames]\n",
+                                    static_cast<long long>(flip_arg),
+                                    (steady_ns(now) - (lock_target_ns - double(lock_lead_ns))) / 1e6,
+                                    (hit - lock_target_ns) / grid.period_ns, static_cast<unsigned long long>(k),
+                                    static_cast<unsigned long long>(lock_releases));
+                        std::fflush(stdout);
+                    }
+                }
+                Gow3FlipTrace::NoteValue("lock_vblank", flip_arg,
+                                         s64(hit - steady_ns(Gow3FlipTrace::Start()))); // flip trace only
+                const double refreshes = std::max(1.0, std::round(double(frame_period_ns) / grid.period_ns));
+                lock_target_ns = Gow3DisplayGrid::VblankAtOrAfter(
+                    grid, hit + refreshes * grid.period_ns - 0.5 * grid.period_ns);
+                next_flip = std::chrono::steady_clock::time_point(
+                    std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                        std::chrono::nanoseconds(s64(lock_target_ns) - lock_lead_ns)));
+                return;
+            }
+        }
+        lock_target_ns = 0;
+        next_flip = std::max(next_flip + frame_period, now - frame_period);
+    };
     const auto set_one_clock = [&](u32 limit) {
         one_clock_ticks = 0;
         tick_period = std::chrono::nanoseconds(vblank_period);
@@ -1709,6 +1868,7 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
                                            : std::chrono::nanoseconds(0);
             immediate_flips = limit != 0 || reflex;
             next_flip = std::chrono::steady_clock::now();
+            lock_target_ns = 0;
             if (frame_period_ns) {
                 std::printf("VideoOut: frame limit %.3f FPS (the display's refresh, %.3f Hz)\n",
                             1e9 / double(frame_period_ns), Gow3DisplayRefreshExact());
@@ -1790,7 +1950,7 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
                 pending = !requests.empty();
             }
             if (request && frame_limit) {
-                next_flip = std::max(next_flip + frame_period, now - frame_period);
+                advance_slot(now, request.flip_arg);
             }
             if (pending) {
                 // released by the slot loop below
@@ -1878,7 +2038,7 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
             const auto now = std::chrono::steady_clock::now();
             const auto request = receive_request();
             if (request) {
-                next_flip = std::max(next_flip + frame_period, now - frame_period);
+                advance_slot(now, request.flip_arg);
                 Flip(request);
                 FRAME_END;
             }

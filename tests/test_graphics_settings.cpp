@@ -5,6 +5,11 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <cmath>
+#include <cstdint>
+#include <random>
+#include <vector>
+#include "gow3_display_grid.h"
 #include "gow3_graphics.h"
 #include "gow3_settings.h"
 
@@ -16,6 +21,41 @@ extern "C" void runtime_ue4_request_cvar(const char* name, const char* value) {
     requested += std::string(name) + "=" + value + ";";
 }
 
+// Display lock: the refresh grid fitted from vblank wake-ups (gow3_display_grid.h).
+static void TestDisplayGrid() {
+    namespace DG = Gow3DisplayGrid;
+    std::mt19937 rng(7);
+    std::uniform_real_distribution<double> late(20000.0, 400000.0); // a wake-up 20-400 us after the vblank
+    const double period = 16667502.0;                             // 59.997 Hz
+    const double t0 = 1.0e12 + 123456.0;
+    std::vector<std::int64_t> t;
+    for (int i = 0; i < 512; ++i) {
+        if (i % 97 == 50) {
+            continue; // a missed wake-up: a gap of two periods
+        }
+        t.push_back(static_cast<std::int64_t>(t0 + i * period + late(rng)));
+    }
+    const DG::Grid g = DG::Fit(t.data(), t.size());
+    assert(g.ok);
+    assert(std::fabs(g.period_ns - period) < 100.0);              // within 0.1 us of the true period
+    const double true_last = t0 + 511 * period;                   // the newest vblank itself
+    assert(g.last_ns >= true_last && g.last_ns - true_last < 60000.0); // near the earliest wake-ups
+    assert(g.spread_ns > 200000.0 && g.spread_ns < 400000.0);
+    // The next vblank at or after a time: on the grid, never before it.
+    const double x = g.last_ns + 3.4 * g.period_ns;
+    const double v = DG::VblankAtOrAfter(g, x);
+    assert(v >= x && v - x < g.period_ns && std::fabs(v - (g.last_ns + 4 * g.period_ns)) < 1.0);
+    // Too few samples, or irregular intervals (variable refresh): no grid.
+    assert(!DG::Fit(t.data(), 40).ok);
+    std::vector<std::int64_t> vrr;
+    double now = t0;
+    for (int i = 0; i < 200; ++i) {
+        now += (i % 3 == 0) ? 7.0e6 : (i % 3 == 1 ? 16.7e6 : 30.0e6);
+        vrr.push_back(static_cast<std::int64_t>(now));
+    }
+    assert(!DG::Fit(vrr.data(), vrr.size()).ok);
+}
+
 static std::string Read(const char* path) {
     std::ifstream in(path);
     std::stringstream s;
@@ -24,6 +64,7 @@ static std::string Read(const char* path) {
 }
 
 int main() {
+    TestDisplayGrid();
     assert(G::ParseDisplayMode("borderless") == G::Borderless && G::ParseDisplayMode("bogus") == G::Windowed);
     assert(G::ParseFpsLimit(240) == 240 && G::ParseFpsLimit(75) == 75 && G::ParseFpsLimit(5) == 0);
     assert(G::ParseResolution("1440p") == 3 && G::ParseResolution("8K") == 0);
