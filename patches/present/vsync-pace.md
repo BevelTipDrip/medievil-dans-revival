@@ -35,7 +35,9 @@ which the user finds steady. The drift against the display is at most 1 us a fra
 59.995 FPS (the display's refresh, 59.997 Hz)".
 
 - Caps below the refresh keep their own pace; VSync off is unchanged.
-- Not with Reflex (the driver paces), and not when the exact refresh is unknown (issue #3's rule then).
+- With Reflex the period becomes Reflex's minimum interval ("VideoOut: Reflex interval 16668 us (the display's
+  refresh, 59.997 Hz)"): Reflex then paces the game's frame starts. Not when the exact refresh is unknown (issue
+  #3's rule then).
 - `GOW3_VSYNC_PACE=0`: as before (A/B).
 
 ## Invariants
@@ -48,7 +50,8 @@ which the user finds steady. The drift against the display is at most 1 us a fra
 - frame-limit-parse (issue #9): the exact refresh and `ResolveFpsPeriodNs`.
 - precise-limiter: the slot pacing that releases the frames.
 - vblank-sync: the display-vblank tick tried first (run 5) and not taken: FIFO's queue still braked in its own phase.
-- reflex: untouched (the driver paces; our limiter steps aside).
+- reflex: with VSync on it used to get interval 0 (the limit zeroed by issue #3's rule): low-latency sleeps, no
+  pacing. Now the exact refresh period is its interval.
 
 ## History and pitfalls
 
@@ -60,4 +63,8 @@ which the user finds steady. The drift against the display is at most 1 us a fra
 
 - Built 2026-12-01 22:57 (release and dev); graphics-settings-test passes (VsyncPacePeriodNs cases). Not run yet:
   run 6 (VSync on, fixed 60 Hz, the intro pan) is the test: game frames ~16.7 ms, camera steps even, no yaw snaps.
-- Runs 3-5 (card tooling/stale-detect, vblank-sync): the cause and the rejected display-vblank tick.
+- Run 6 (2026-12-01 23:00, trace flip-trace-20261201-230057): not a test of this. The user's setup has Reflex on, and the
+  first build skipped the pacing under Reflex ("frame limit 0 FPS", "Reflex sleep mode, minimum interval 0 us"):
+  the user saw no change. Since 2026-12-01 23:03 (build) the period applies under Reflex too.
+- Runs 3-5 (card tooling/stale-detect, vblank-sync): the cause and the rejected display-vblank tick. They had
+  Reflex on with interval 0 as well.
