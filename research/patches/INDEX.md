@@ -171,7 +171,7 @@ _presentation, frame pacing, limiters, vblank, Reflex, VSync, overlay_
 
 | ID | Status | W / D | Branch | Switches | Title |
 |---|---|---|---|---|---|
-| [display-lock](present/display-lock.md) | experimental | off / n/a | - | GOW3_DISPLAY_LOCK, GOW3_DISPLAY_LOCK_LEAD_US | Display lock: frames released a lead before a chosen vblank of the display's fitted refresh grid (GOW3_DISPLAY_LOCK) |
+| [display-lock](present/display-lock.md) | active | off / n/a | - | GOW3_DISPLAY_LOCK, GOW3_DISPLAY_LOCK_LEAD_US | Display lock: frames released a lead before a chosen vblank of the display's fitted refresh grid (GOW3_DISPLAY_LOCK) |
 | [display-trace](present/display-trace.md) | rejected | off / off | lab | GOW3_DISPLAY_TRACE | Display times through VK_KHR_present_wait (GOW3_DISPLAY_TRACE) |
 | [early-label](present/early-label.md) | rejected | off / off | - | GOW3_EARLY_LABEL | Display buffer freed when the next flip is released, not after its present (GOW3_EARLY_LABEL, P20) |
 | [frame-limit-parse](present/frame-limit-parse.md) | active | on / on | lab |  | Any frame limit 20-1000 accepted (an unlisted value such as 119 had become unlimited); 119 / 200 / 237 in the menus |

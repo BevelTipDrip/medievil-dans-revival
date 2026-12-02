@@ -2,7 +2,7 @@
 id: display-lock
 title: Display lock: frames released a lead before a chosen vblank of the display's fitted refresh grid (GOW3_DISPLAY_LOCK)
 area: present
-status: experimental
+status: active
 platforms: windows
 default_windows: off
 default_deck: n/a
