@@ -14,6 +14,12 @@ building-and-tools.md	53	2	run	Run
 building-and-tools.md	61	2	profiling-and-crashes	Profiling and crashes
 building-and-tools.md	73	2	research-tools	Research tools
 building-and-tools.md	100	2	traps	Traps
+design-display-lock.md	1	1	design-display-locked-pacing-fixed-refresh	Design: display-locked pacing (fixed refresh)
+design-display-lock.md	5	2	why	Why
+design-display-lock.md	19	2	prior-art-mgs2-labs-display-lock-read-only-mgshdfixsrcfeaturesmgs2_lablab_present_pacercpp	Prior art: MGS2-Lab's Display Lock (read only: MGSHDFix/src/features/mgs2_lab/lab_present_pacer.cpp)
+design-display-lock.md	34	2	our-version	Our version
+design-display-lock.md	64	2	measuring-it	Measuring it
+design-display-lock.md	72	2	not-in-the-first-step	Not in the first step
 design-stale-read-detector.md	1	1	design-stale-read-detector-frames-shown-out-of-order-issue-5	Design: stale-read detector (frames shown out of order, issue #5)
 design-stale-read-detector.md	5	2	what-we-know-2026-12-01	What we know (2026-12-01)
 design-stale-read-detector.md	21	2	hypothesis	Hypothesis
