@@ -70,6 +70,8 @@ within 0.5 ms of a vblank ("danger"), and the drift per minute.
   user: no band in 10 minutes, organically or with the NVIDIA recorder / settings overlay (which set the band off at
   once in the baseline and only cleared by opening / closing it again); and the NVIDIA performance overlay no longer
   drops the 1% lows to 40-55 FPS: 60 in RTSS and NVIDIA's overlay, both open.
+  The single late frames were deliberate disturbances (the user plugged in and unplugged a controller and opened the
+  port's overlay): each cost one frame shown a refresh late, the next frame was back on its slot, no drift followed.
 - Run 1 (2026-12-02 02:08, GOW3_DISPLAY_LOCK=2 baseline, release 01:21, trace flip-trace-20261202-020821, VSync on,
   Precise, "Display refresh", 4 min 05 s): the display's grid 59.9985 Hz (16.66707 ms; SDL said 59.997), wake-up
   intervals 16.667 ms p1-p99 16.629-16.706. The exact pace (16,668 us) is 0.93 us a frame long: the presents drifted
