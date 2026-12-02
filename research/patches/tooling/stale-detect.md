@@ -91,5 +91,14 @@ drawn with a later frame's data.
   and re-exposes a gravestone; never with steady pacing). Every frame is shown 16.7 ms, so it reads as jumps back.
   The fix: even frame starts for the game (what Reflex gives on NVIDIA). The intro movie's m -> m+6 frames are a
   separate, real out-of-order (AvPlayer buffer reuse, not yet fixed).
+- Run 4 (2026-12-01 22:28, trace 222838 + research-data/wait-trace-run4.csv, VSync on, 60 Hz): the uneven intervals
+  run through the whole run (movie and menu too; the pan only shows them). Slow (> 25 ms) vs normal frames, wait ms per
+  frame: game thread (main) event wait guest+0x70df3a 33.9 / 9.3; RenderThread 1 guest+0x70e02c 35.8 / 9.7;
+  RHIThread mutex guest+0x6795a1 31.4 / 9.0; SubmitGPUCommandsAsyncTask equeue guest+0x68af47 (frame N-1's EOP label,
+  ident 64) 31.7 / 9.2; RHIFrameOffsetThread VideoOut equeue guest+0x69eb0c 36.4 / 10.4. So the game starts a frame when
+  we signal the previous one's EOP, which follows stage B, which follows the presents. Flip trace: present_start
+  gaps 13.3, 13.4, 18.0, 34.6, 5.7 ms per cycle; the ~13 ms between release and present_start is acquireNextImage
+  (FIFO, minImageCount + 1 images). The pipeline makes frames in ~13.4 ms, our limiter is off (VSync on at the refresh
+  rate: issue #3's rule), and FIFO brakes in bursts: the 74-vs-60 beat is the 6-frame cycle.
 - Built 2026-12-01 (dev exe). flip_order.py checked on the user's recording converted to thumbnails
   (20.5-21.6 s of the pan): every third frame out of order, as the frame-by-frame analysis found.
