@@ -45,9 +45,32 @@ def main():
     ap.add_argument('--to', dest='t1', type=float, default=1e9)
     ap.add_argument('--rows', type=int, default=24, help='sample rows printed from the turning stretch')
     ap.add_argument('--min-yaw', type=float, default=0.02, help='degrees per frame counted as turning')
+    ap.add_argument('--pan-log', help='research/tools/mouse_pan.py log: analyse each constant-rate burst on its own')
     a = ap.parse_args()
+    if a.pan_log:
+        start_ns = None
+        for r in csv.reader(open(a.trace, newline='')):
+            if len(r) >= 3 and r[0] == 'start':
+                start_ns = int(r[2])
+                break
+        bursts, on = [], None
+        for r in csv.DictReader(open(a.pan_log, newline='')):
+            if r['event'] == 'start':
+                on = int(r['qpc_ns'])
+            elif r['event'] == 'stop' and on is not None:
+                bursts.append(((on - start_ns) / 1e9, (int(r['qpc_ns']) - start_ns) / 1e9, r['rate_x']))
+                on = None
+        for t0, t1, rate in bursts:
+            print(f'=== mouse_pan burst {t0:.2f}-{t1:.2f} s (trace time), {rate} counts/s: the middle (first 0.5 s skipped)')
+            run(a, t0 + 0.5, t1 - 0.1)
+        return
+    run(a, a.t0, a.t1)
+
+
+def run(a, t_from, t_to):
 
     flip, bound = read_views(os.path.splitext(a.trace)[0] + '-views.bin')
+    a = argparse.Namespace(**{**vars(a), 't0': t_from, 't1': t_to})
     st = defaultdict(dict)
     for r in csv.reader(open(a.trace, newline='')):
         if len(r) >= 3 and r[0] not in ('stage', 'start', 'wall'):
