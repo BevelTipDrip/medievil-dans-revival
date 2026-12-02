@@ -1552,8 +1552,10 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
             return !(env && env[0] == '0');
         }();
         const bool vsync = Gow3Settings::Get().vsync.load();
+        // With Reflex too: it becomes Reflex's minimum interval below (run 6: Reflex with VSync on had interval 0,
+        // low-latency sleeps but no pacing, and the bursts stayed).
         const u64 vsync_period_ns =
-            vsync_pace && !reflex
+            vsync_pace
                 ? Gow3Graphics::VsyncPacePeriodNs(vsync, limit, Gow3DisplayRefreshHz(), Gow3DisplayRefreshExact())
                 : 0;
         // With VSync the display paces the presents too: a whole-FPS limit at its refresh rate is another
