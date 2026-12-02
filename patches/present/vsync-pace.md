@@ -63,6 +63,11 @@ which the user finds steady. The drift against the display is at most 1 us a fra
 
 - Built 2026-12-01 22:57 (release and dev); graphics-settings-test passes (VsyncPacePeriodNs cases). Not run yet:
   run 6 (VSync on, fixed 60 Hz, the intro pan) is the test: game frames ~16.7 ms, camera steps even, no yaw snaps.
+- Run 7 (2026-12-01 23:06, build 23:03 `f6a178a`, trace flip-trace-20261201-230638, VSync on, fixed 60 Hz, Reflex on;
+  log "Reflex interval 16668 us (the display's refresh, 59.997 Hz)"): game frames 16.4-16.9 ms (p10-p90, was 5-35),
+  presents 16.7 ms flat, camera steps 18.4-20.3 (was 6-40); in the pan yaw snaps (> 0.3 deg off the local median)
+  0 of 1,860 frames (run 4: 347 of 1,380), movement steps > 50 % off 4 (run 4: 481). Fix run; the user's view pending.
+  Not yet run: Reflex off (our limiter's path: AMD, Intel, the Deck).
 - Run 6 (2026-12-01 23:00, trace flip-trace-20261201-230057): not a test of this. The user's setup has Reflex on, and the
   first build skipped the pacing under Reflex ("frame limit 0 FPS", "Reflex sleep mode, minimum interval 0 us"):
   the user saw no change. Since 2026-12-01 23:03 (build) the period applies under Reflex too.
