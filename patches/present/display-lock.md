@@ -62,6 +62,14 @@ within 0.5 ms of a vblank ("danger"), and the drift per minute.
 
 ## Evidence
 
+- **Run 2, verified (2026-12-02 02:17, GOW3_DISPLAY_LOCK=1, release 02:14 `70a67c8`, trace flip-trace-20261202-021708,
+  VSync on, Precise, "Display refresh", fixed 60 Hz, 10 min):** log "refresh grid 60.0005 Hz (wake-up spread 69 us)";
+  presents 1.89 / 1.93 / 1.94 ms (p5 / median / p95) before the next vblank in every 30 s window, drift +-0.00x ms a
+  minute, 0-1 presents within 0.5 ms of a vblank per window (run 1: 565 + 501 at the crossing). 15 misses in 12,264
+  frames: loading stalls (200-675 ms) and their catch-up frames, ~5 single frames a refresh late in 10 minutes. The
+  user: no band in 10 minutes, organically or with the NVIDIA recorder / settings overlay (which set the band off at
+  once in the baseline and only cleared by opening / closing it again); and the NVIDIA performance overlay no longer
+  drops the 1% lows to 40-55 FPS: 60 in RTSS and NVIDIA's overlay, both open.
 - Run 1 (2026-12-02 02:08, GOW3_DISPLAY_LOCK=2 baseline, release 01:21, trace flip-trace-20261202-020821, VSync on,
   Precise, "Display refresh", 4 min 05 s): the display's grid 59.9985 Hz (16.66707 ms; SDL said 59.997), wake-up
   intervals 16.667 ms p1-p99 16.629-16.706. The exact pace (16,668 us) is 0.93 us a frame long: the presents drifted
