@@ -43,6 +43,19 @@ which the user finds steady. The drift against the display is at most 1 us a fra
 - The exact period comes from `ResolveFpsPeriodNs(-4, ...)`; never a whole-FPS limit under VSync (issue #3).
 - The limit value shown and used for the slot logic is the whole refresh; `limit_period_ns` carries the exact one.
 
+## Interactions
+
+- frame-limit-parse (issue #9): the exact refresh and `ResolveFpsPeriodNs`.
+- precise-limiter: the slot pacing that releases the frames.
+- vblank-sync: the display-vblank tick tried first (run 5) and not taken: FIFO's queue still braked in its own phase.
+- reflex: untouched (the driver paces; our limiter steps aside).
+
+## History and pitfalls
+
+- 2026-12-01: issue #5 (the pan's camera jumping) traced to FIFO bursts with the limiter off; the user: "VSync off"
+  (our limiter at the refresh) is steady, buffering makes it erratic. Deck (Linux, VSync on by default there) needs its
+  own run: the same rule applies to it.
+
 ## Evidence
 
 - Built 2026-12-01 22:57 (release and dev); graphics-settings-test passes (VsyncPacePeriodNs cases). Not run yet:
