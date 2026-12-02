@@ -72,7 +72,9 @@ inline Grid Fit(const std::int64_t* t, std::size_t count) {
     g.spread_ns = res[res.size() * 19 / 20] - low;
     g.period_ns = b;
     g.last_ns = static_cast<double>(t[0]) + a + b * n.back() + low;
-    g.ok = b > rough * 0.9 && b < rough * 1.1;
+    // A wide spread means the samples do not sit on one grid (a stall's gap that is not a whole number of
+    // refreshes, display lock run 1's start-up: 59.85 Hz with a 3 ms spread): no grid rather than a bent one.
+    g.ok = b > rough * 0.9 && b < rough * 1.1 && g.spread_ns < 0.15 * b;
     return g;
 }
 

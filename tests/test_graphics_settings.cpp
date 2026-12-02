@@ -54,6 +54,12 @@ static void TestDisplayGrid() {
         vrr.push_back(static_cast<std::int64_t>(now));
     }
     assert(!DG::Fit(vrr.data(), vrr.size()).ok);
+    // A gap that is not a whole number of refreshes (a start-up stall) bends the line: rejected by the spread.
+    std::vector<std::int64_t> bent;
+    for (int i = 0; i < 200; ++i) {
+        bent.push_back(static_cast<std::int64_t>(t0 + i * period + (i >= 100 ? 0.2 * period : 0.0) + late(rng)));
+    }
+    assert(!DG::Fit(bent.data(), bent.size()).ok);
 }
 
 static std::string Read(const char* path) {

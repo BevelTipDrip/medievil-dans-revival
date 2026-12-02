@@ -62,5 +62,12 @@ within 0.5 ms of a vblank ("danger"), and the drift per minute.
 
 ## Evidence
 
+- Run 1 (2026-12-02 02:08, GOW3_DISPLAY_LOCK=2 baseline, release 01:21, trace flip-trace-20261202-020821, VSync on,
+  Precise, "Display refresh", 4 min 05 s): the display's grid 59.9985 Hz (16.66707 ms; SDL said 59.997), wake-up
+  intervals 16.667 ms p1-p99 16.629-16.706. The exact pace (16,668 us) is 0.93 us a frame long: the presents drifted
+  -3.38 ms a minute (a refresh every ~4.9 min) and crossed the vblank edge at 120-150 s: 565 and 501 presents within
+  0.5 ms of a vblank, 0 in every steady window (lock_phase.py). The first logged grid (59.8517 Hz, 3 ms spread) was
+  bent by start-up's 183 / 220 ms gaps: since 02:14 a gap over 100 ms clears the history, a fit with a spread over
+  15 % of the period is rejected, and the log notes rate changes over 0.01 Hz.
 - Built 2026-12-02 01:22 (release and dev); graphics-settings-test passes (the grid fit: period within 0.1 us with
   20-400 us wake-up jitter and missed wake-ups; irregular intervals give no grid). Not run yet.

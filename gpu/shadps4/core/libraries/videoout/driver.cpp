@@ -1287,6 +1287,8 @@ private:
         ordered.reserve(kKept);
         u64 wakes = 0;
         bool had_grid = false;
+        double logged_hz = 0;
+        std::int64_t previous = 0;
         while (true) {
             if (FAILED(output->WaitForVBlank())) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -1296,6 +1298,12 @@ private:
                                          std::chrono::steady_clock::now().time_since_epoch())
                                          .count();
             Gow3FlipTrace::Note("vblank", static_cast<std::int64_t>(wakes)); // flip trace only
+            // A stall (over 100 ms without a wake-up: start-up, a mode change) starts the history again: its gap is
+            // not a whole number of refreshes and bent the first fits (run 1: 59.85 Hz).
+            if (previous && now - previous > 100'000'000) {
+                count = 0;
+            }
+            previous = now;
             ring[index] = now;
             index = (index + 1) % kKept;
             count = std::min(count + 1, kKept);
@@ -1307,8 +1315,10 @@ private:
                 ordered.push_back(ring[(index + kKept - count + i) % kKept]);
             }
             const auto fitted = Gow3DisplayGrid::Fit(ordered.data(), ordered.size());
-            if (fitted.ok != had_grid) {
+            const double hz = fitted.ok ? 1e9 / fitted.period_ns : 0;
+            if (fitted.ok != had_grid || (fitted.ok && std::fabs(hz - logged_hz) > 0.01)) {
                 had_grid = fitted.ok;
+                logged_hz = hz;
                 if (fitted.ok) {
                     std::printf("VideoOut: display lock: refresh grid %.4f Hz (wake-up spread %.0f us)\n",
                                 1e9 / fitted.period_ns, fitted.spread_ns / 1000.0);
