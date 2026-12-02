@@ -80,5 +80,16 @@ drawn with a later frame's data.
   user: many more missed); every frame's draws used its own View frame number (ring snapshot = guest at stage B).
   The user: the skeleton's cycle snaps with a still camera, and the bug also exists with UE4's own TAA: whole
   pictures from another time, not stale camera data. The View capture and the refresh hook came after this run.
+- Run 3 (2026-12-01 21:08, trace 210807, VSync on, DLSS, intro movie into the pan): lag max +2; 32 GPU-drawn images
+  re-uploaded, 31 of them at start-up (frames 1-58): not the cause. The camera from the GPU's View copy (WorldToClip at
+  byte 64; byte 2240 is the jitter cycle, not a camera) never steps back along its course, and guest memory at stage B
+  held the same camera every frame. **Cause found (issue #5's 'out of order' frames in the pan):** the game's frame
+  intervals run in a 6-frame cycle (5, 14, 10, 18, 18, 35 ms; mean 16.7) with VSync on at 60 Hz. The camera's
+  movement per frame follows the interval of the frame 3 back (correlation 0.95, ~1.1 units per ms); its yaw does not
+  (0.01): the game turns the camera a frame behind its movement, so the long frame moves without turning and the
+  short one after it turns ~1 degree left, then slightly right (the user's side-by-side image: the view snaps left
+  and re-exposes a gravestone; never with steady pacing). Every frame is shown 16.7 ms, so it reads as jumps back.
+  The fix: even frame starts for the game (what Reflex gives on NVIDIA). The intro movie's m -> m+6 frames are a
+  separate, real out-of-order (AvPlayer buffer reuse, not yet fixed).
 - Built 2026-12-01 (dev exe). flip_order.py checked on the user's recording converted to thumbnails
   (20.5-21.6 s of the pan): every third frame out of order, as the frame-by-frame analysis found.
