@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-249 cards.
+250 cards.
 
 ## memory
 
@@ -190,6 +190,7 @@ _presentation, frame pacing, limiters, vblank, Reflex, VSync, overlay_
 | [upstream-vsync-limit-rule](present/upstream-vsync-limit-rule.md) | active | on / on | lab |  | Upstream VSync frame-limit rule: VSync on and limit >= refresh - 1 leaves the cap to VSync |
 | [vblank-sync](present/vblank-sync.md) | rejected | off / n/a | lab | GOW3_VBLANK_SYNC | Vblank tick locked to the display's vblank (GOW3_VBLANK_SYNC) |
 | [vrr-auto-limits](present/vrr-auto-limits.md) | active | on / off | lab |  | Auto frame limits for VRR: below refresh (Reflex rule) and below half refresh; refresh / refresh/2 without VRR |
+| [vsync-pace](present/vsync-pace.md) | active | on / on | - | GOW3_VSYNC_PACE | With VSync on, the limiter keeps the display's exact refresh period when the refresh caps the game (GOW3_VSYNC_PACE, issue #5) |
 
 ## ue4
 
