@@ -2,8 +2,8 @@
 
     py -3.14 research/tools/mouse_pan.py [--rate 1200] [--dy 0] [--max-seconds 30] [--log FILE]
 
-Press the keyboard's Pause/Break key (not the game's pause; --key picks another, e.g. f7, scrolllock) with the
-game focused or not to start a pan, again to stop it (or it stops after --max-seconds).
+Press numpad * (--key picks another: num+, num-, num/, pause, scrolllock, f7, ...) with the game focused or not to
+start a pan, again to stop it (or it stops after --max-seconds). The key is read directly: the game sees nothing.
 While on, relative mouse movement is injected with SendInput at --rate counts per second, by time: every wake-up
 (about each millisecond) sends exactly the counts owed for the time elapsed since the start, so the input is even in
 time and independent of the game's frames. Each frame the game then receives the counts of its own input window:
@@ -30,7 +30,9 @@ MOUSEEVENTF_MOVE = 0x0001
 VK_PAUSE = 0x13
 # --key names: the keyboard key that starts / stops a pan (read with GetAsyncKeyState, so the game sees nothing).
 KEYS = {'pause': 0x13, 'scrolllock': 0x91, 'insert': 0x2D, 'home': 0x24, 'end': 0x23, 'pageup': 0x21,
-        'pagedown': 0x22, 'numlock': 0x90, **{f'f{i}': 0x6F + i for i in range(1, 25)}}
+        'pagedown': 0x22, 'numlock': 0x90, **{f'f{i}': 0x6F + i for i in range(1, 25)},
+        # The numpad's operator keys send the same code with Num Lock on or off (the digits do not).
+        'num*': 0x6A, 'num+': 0x6B, 'num-': 0x6D, 'num/': 0x6F, **{f'num{i}': 0x60 + i for i in range(10)}}
 
 
 class MOUSEINPUT(ctypes.Structure):
@@ -71,8 +73,8 @@ def main():
     ap.add_argument('--rate', type=float, default=1200.0, help='horizontal counts per second (negative: left)')
     ap.add_argument('--dy', type=float, default=0.0, help='vertical counts per second')
     ap.add_argument('--max-seconds', type=float, default=30.0)
-    ap.add_argument('--key', default='pause', choices=sorted(KEYS),
-                    help='the keyboard key that starts / stops a pan (default: Pause/Break, not the pause of the game)')
+    ap.add_argument('--key', default='num*', choices=sorted(KEYS),
+                    help='the keyboard key that starts / stops a pan (default: numpad *)')
     here = os.path.dirname(os.path.abspath(__file__))
     default_log = os.path.join(here, '..', '..', 'research-data',
                                'mouse-pan-' + datetime.datetime.now().strftime('%Y%m%d-%H%M%S') + '.csv')
