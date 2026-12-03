@@ -52,6 +52,10 @@ hardware scheduler runs the layer's copy as soon as our frame is done.
 
 ## History and pitfalls
 
+- 2026-12-03 (the user, 237 cap, Reflex, G-Sync, `present_low_priority=1`): small regular frame-time blips (about one a
+  second, visible as camera judder) came from a VLC window playing in the background; they stopped when VLC was
+  closed. The trade-off of this setting: any other application drawing on the GPU at the default priority (video
+  players, browser video) goes ahead of our frames. Close such applications before judging pacing.
 - Found by the P20 GPU timeline (WPR JitterGpu, DxgKrnl queue packets): the layer's work is submitted by an NVIDIA
   driver thread (no port code in its stacks) on three lockstep contexts; ~1.9 ms beside our frame against 0.26 ms at
   low priority.
