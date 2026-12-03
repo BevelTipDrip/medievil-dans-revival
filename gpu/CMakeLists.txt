@@ -366,6 +366,11 @@ if (WIN32)
     target_link_libraries(physx-queries-test PRIVATE -pthread)
     # gow3: GOW3_AK_REVERB_GATE (card ue4/ak-reverb-gate; a game patch, both builds): site table, the stub on
     # hand-written guest code, the R1b table, the cost per call: ninja -C out/gpu ak-reverb-gate-test.
+    # GOW3_DT_BANK: the bank step, the stub, the 01.02 site table: ninja -C out/gpu dt-bank-test [--eboot out/eboot.elf].
+    add_executable(dt-bank-test EXCLUDE_FROM_ALL ../tests/test_dt_bank.c)
+    set_target_properties(dt-bank-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
+    target_compile_options(dt-bank-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+    target_include_directories(dt-bank-test PRIVATE .. ../src)
     add_executable(ak-reverb-gate-test EXCLUDE_FROM_ALL ../tests/test_ak_reverb_gate.c ../src/runtime_ak_reverb_gate.c)
     set_target_properties(ak-reverb-gate-test PROPERTIES C_STANDARD 11 C_EXTENSIONS OFF)
     target_compile_options(ak-reverb-gate-test PRIVATE -UNDEBUG -Wall -Wextra -Werror)

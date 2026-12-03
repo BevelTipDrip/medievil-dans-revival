@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-251 cards.
+252 cards.
 
 ## memory
 
@@ -207,6 +207,7 @@ _UE4 config overrides, eboot patches, game hooks, particles, render scale, boot 
 | [dan-unstick](ue4/dan-unstick.md) | active | on / on | deck-lab | GOW3_DAN_UNSTICK | Dan unstick safety net (GOW3_DAN_UNSTICK, fix D, P19): after 0.5 s stuck (every move blocked at t = 0, or walking with no floor) Dan is moved to a free spot found with the game's OverlapTest |
 | [debug-menu-0102](ue4/debug-menu-0102.md) | active | off / off | deck-lab | GOW3_DEBUG_MENU_TRACE | "Debug menu on 01.02: L1 + R1 + R3 (the game's own combo); no input edit; GetAllowDebugMenu trace probe" |
 | [depen-min-move](ue4/depen-min-move.md) | active | off / off | deck-lab | GOW3_DEPEN_MIN_MOVE | Depenetration minimum move (GOW3_DEPEN_MIN_MOVE, fix B, P19): ResolvePenetrationImpl's last fallback (iv) moves at least one 30 FPS frame of the velocity (Velocity / 30, at most 50 cm) |
+| [dt-bank](ue4/dt-bank.md) | active | off / off | - | GOW3_DT_BANK | DeltaTime bank (GOW3_DT_BANK, issue #5 fix B): the game's time step in whole paced periods (display lock's fitted period, the limiter's period, Reflex's interval), the remainder carried |
 | [early-z-pass-off](ue4/early-z-pass-off.md) | superseded | off / off | lab |  | r.EarlyZPass=0 alone (PS4 depth prepass off) |
 | [effects-resolution](ue4/effects-resolution.md) | active | on / on | lab |  | Effects resolution: r.SeparateTranslucencyScreenPercentage 100 / 75 / 50, live, 75% default |
 | [engine-cap-cvars](ue4/engine-cap-cvars.md) | rejected | off / off | - |  | rhi.SyncInterval=0; t.MaxFPS / the engine frame-rate range as a cap (no effect in this build) |

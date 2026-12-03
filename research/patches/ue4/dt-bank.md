@@ -1,0 +1,81 @@
+---
+id: dt-bank
+title: DeltaTime bank (GOW3_DT_BANK, issue #5 fix B): the game's time step in whole paced periods (display lock's fitted period, the limiter's period, Reflex's interval), the remainder carried
+area: ue4
+status: active
+platforms: all
+default_windows: off
+default_deck: off
+origin: ours
+class: M
+commits:
+files: src/dt_bank_hook.h, src/runtime_dt_bank.c, src/runtime_dt_bank.h, src/probe.c, gpu/gow3gpu.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/CMakeLists.txt, tests/test_dt_bank.c
+symbols: medievil_dt_bank_builds, medievil_dt_bank_find, medievil_dt_bank_check, medievil_dt_bank_build_stub, medievil_dt_bank_step, install_dt_bank, runtime_dt_bank_tick, runtime_dt_bank_start, gow3gpu_paced_period_s, g_paced_period_ns
+switches: GOW3_DT_BANK
+tests: dt-bank-test
+docs: study-delta-time-alternation.md, study-camera-dt-path.md, design-display-lock.md
+depends_on: display-lock, vsync-pace, precise-limiter
+related: camera-moves, stale-detect, reflex
+checked:
+---
+## What it does
+
+UE4's `FApp::DeltaTime` is the time between two game-thread frame starts (`UEngine::UpdateTimeAndHandleMaxTickRate`,
+called by `FEngineLoop::Tick`). Frame starts wobble by up to ~1 ms around their paced slot even when every frame is
+shown exactly one refresh apart (fixed 60 Hz, display lock, run 2026-12-02: game dt 15.8-17.8 ms), and the camera
+moves by that measured dt: a pan steps up to ~6 % unevenly on a perfectly even display. The movement should follow
+the frames as they are shown.
+
+With `GOW3_DT_BANK=1`, `FEngineLoop::Tick`'s call (01.02 image 0xd8b4, `call rel32`) goes to a 12-byte stub
+(`movabs rax, wrapper; jmp rax`); the host wrapper `runtime_dt_bank_tick` runs the game's function unchanged, then
+replaces `FApp::DeltaTime` (0x5601640) with the bank's value (Godot's DeltaSmoother scheme, UE's
+GenlockedFixedRate idea, with the port's known pace):
+
+- Each measured dt goes into the bank; the frame gets `round(bank / P)` whole periods (at least one); the remainder
+  stays. A frame on its pace gets exactly P; a frame shown a refresh late gets 2P; game time keeps up with real time
+  (no slow motion, no added latency).
+- P (`gow3gpu_paced_period_s`, published by the present thread): display lock's fitted frame period (refreshes per
+  frame x the fitted vblank period) while it locks; otherwise the limiter's period (a cap, including VRR with a cap,
+  and vsync-pace's refresh period); otherwise Reflex's interval; else 0.
+- Raw dt passes (and the bank is emptied) when P = 0 (uncapped), around a load / pause / hitch (dt outside
+  P/4 .. 4P), and while the game does not hold the pace (an exponential average of dt, ~20 frames, starting at P,
+  more than 5 % off P: GPU-bound under a cap). A pace change of more than 1 % starts again.
+- `FApp::CurrentTime` is left alone (as Epic's DeltaTimeSmoother plugin does).
+
+Log: "DeltaTime bank: on (GOW3_DT_BANK=1; game build 01.02; ...)" or "off" / "unavailable" with the reason at start; "DeltaTime bank: held to the pace (pace 16.667 ms, this frame ...)"
+and the other states on each change (first 20, then powers of two); a summary at exit ("N frames, M held ...").
+
+## Invariants
+
+- The site table is checked byte for byte before patching (call bytes, rel32 target, the function's prologue, the
+  `lea r12, [rip + DeltaTime]` and the normal branch's store); any difference leaves the game unpatched with the
+  reason logged. 01.02 only (01.00 not analysed).
+- The wrapper calls the original first: every branch of the game's function (its own limiter, fixed-step and
+  benchmark branches, clamps) still runs; only the stored DeltaTime changes.
+- Off (default): no stub, no code on any path; `g_paced_period_ns` is one relaxed store per present-thread frame.
+- Held frames total the measured time to within one period (test: 6,000 jittered frames; a period 0.01 % short gives
+  one doubled frame per ~5,000).
+
+## Interactions
+
+- display-lock: supplies P on a fixed display (its fitted grid, refreshes per frame).
+- vsync-pace / precise-limiter: supply P without display lock (the limiter's slot period).
+- reflex: its interval is P when Reflex paces and nothing else does.
+- camera-moves: the camera hooks read the same DeltaTime; the camera's own one-frame-behind yaw (study-camera-dt-path)
+  is not changed by this.
+
+## History and pitfalls
+
+- 2026-12-02: built after the user rejected a fixed time step ("slowdowns below the target frame rate are
+  undesirable, and incompatible with any VRR") and asked that camera movement follow delivered frames. The test's
+  first jitter model (independent noise per interval) wandered like a random walk and broke the bank; real paced
+  frame starts carry the noise on the start time, so the errors cancel. The average first started at the first
+  measured dt, which kept the bank off for several frames after every hitch; it starts at P now.
+- Next if needed: an averaging fallback for unpaced modes (Epic's plugin); mouse counts per frame (Raw Input thread)
+  are a separate unevenness.
+
+## Evidence
+
+- Fix built 2026-12-02 23:05 (release and dev); dt-bank-test passes (bank cases, stub bytes, the site table on
+  out/eboot.elf 01.02). Not run yet: fixed 60 Hz with display lock (mouse_pan, keyboard and stick pans; camera_cadence
+  pixel steps per frame against the run without), then G-Sync with the 237 cap.

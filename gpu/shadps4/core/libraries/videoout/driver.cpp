@@ -1341,6 +1341,10 @@ private:
     Gow3DisplayGrid::Grid grid{};
 };
 
+// gow3 GOW3_DT_BANK (src/runtime_dt_bank.c): the period frames are released at, published by the present thread
+// (ns; 0: nothing paces). Read by the runtime once a game frame through gow3gpu_paced_period_s.
+static std::atomic<u64> g_paced_period_ns{0};
+
 void VideoOutDriver::DropOlderFinished() {
     std::vector<Request> stale;
     {
@@ -1822,6 +1826,8 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
                 Gow3FlipTrace::NoteValue("lock_vblank", flip_arg,
                                          s64(hit - steady_ns(Gow3FlipTrace::Start()))); // flip trace only
                 const double refreshes = std::max(1.0, std::round(double(frame_period_ns) / grid.period_ns));
+                // GOW3_DT_BANK: locked, the pace is the display's own (N fitted refreshes).
+                g_paced_period_ns.store(u64(refreshes * grid.period_ns), std::memory_order_relaxed);
                 lock_target_ns = Gow3DisplayGrid::VblankAtOrAfter(
                     grid, hit + refreshes * grid.period_ns - 0.5 * grid.period_ns);
                 next_flip = std::chrono::steady_clock::time_point(
@@ -1888,6 +1894,14 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
             set_one_clock(limit);
         }
         newest_active.store(newest_frame && frame_limit != 0, std::memory_order_relaxed);
+        // GOW3_DT_BANK: the pace frames are released at when not display-locked (advance_slot publishes the locked
+        // one): the limiter's period (a cap; VRR included), else Reflex's interval, else none.
+        if (!(lock_slots && frame_period_ns && lock_target_ns != 0)) {
+            const u64 paced = frame_limit                                    ? u64(frame_period.count())
+                              : reflex && reflex_interval && reflex_interval != ~0u ? u64(reflex_interval) * 1000
+                                                                                      : 0;
+            g_paced_period_ns.store(paced, std::memory_order_relaxed);
+        }
         pacer_limit.store(newest_frame ? frame_limit : 0, std::memory_order_relaxed);
         if (display_vblank) {
             display_vblank->Wait();
@@ -2062,3 +2076,7 @@ void VideoOutDriver::PresentThread(std::stop_token token) {
 }
 
 } // namespace Libraries::VideoOut
+
+extern "C" double gow3gpu_paced_period_s(void) {
+    return double(Libraries::VideoOut::g_paced_period_ns.load(std::memory_order_relaxed)) * 1e-9;
+}

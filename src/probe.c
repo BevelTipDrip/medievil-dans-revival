@@ -19,6 +19,7 @@
 #include "pc_settings_hook.h"
 #include "ak_reverb_hook.h"
 #include "runtime_ak_reverb_gate.h"
+#include "runtime_dt_bank.h"
 #include "depen_min_move_hook.h"
 #include "runtime_depen_min_move.h"
 #if GOW3_DEV_TOOLS
@@ -1411,6 +1412,44 @@ static void install_ak_reverb_gate(Segment *segments, uint64_t count, uint64_t s
            interval, mode, s->build, s->call, s->lookup, length, helper ? "" : ", no host call",
            counting ? "; outcomes counted by the PhysX query stats" : "");
 }
+/* MediEvil DeltaTime bank (src/dt_bank_hook.h, src/runtime_dt_bank.c, card ue4/dt-bank): GOW3_DT_BANK, read once
+ * here. Unset / 0: nothing is patched. 1: FEngineLoop::Tick's call to UpdateTimeAndHandleMaxTickRate goes through a
+ * 12-byte stub to the wrapper, which runs the game's function and then gives FApp::DeltaTime in whole paced periods.
+ * Release and dev builds. */
+static void install_dt_bank(Segment *segments, uint64_t count, uint64_t size) {
+    const char *env = getenv("GOW3_DT_BANK");
+    if (!env || env[0] != '1') {
+        printf("DeltaTime bank: off (GOW3_DT_BANK %s; nothing patched)\n", env && env[0] ? env : "unset");
+        return;
+    }
+    int reasons[MEDIEVIL_DT_BANK_BUILDS];
+    const MedievilDtBankSites *s = medievil_dt_bank_find(image, size, reasons);
+    if (!s) {
+        char why[256] = "";
+        for (unsigned b = 0; b < MEDIEVIL_DT_BANK_BUILDS; ++b)
+            snprintf(why + strlen(why), sizeof(why) - strlen(why), "%s%s: %s", b ? "; " : "",
+                     medievil_dt_bank_builds[b].build, medievil_dt_bank_reasons[reasons[b]]);
+        printf("DeltaTime bank: unavailable, nothing patched (not an analysed MediEvil eboot: %s)\n", why);
+        return;
+    }
+    if (!mapped(segments, count, s->call, 5)) {
+        printf("DeltaTime bank: unavailable, nothing patched (call site 0x%x not in a loaded segment)\n", s->call);
+        return;
+    }
+    unsigned char *stub = allocate(page_size);
+    int32_t rel;
+    if (!rel32_to(s->call, stub, &rel)) {
+        printf("DeltaTime bank: unavailable, nothing patched (stub outside relative-call range)\n");
+        return;
+    }
+    runtime_dt_bank_start(image, s);
+    const size_t length = medievil_dt_bank_build_stub(stub, (uintptr_t)runtime_dt_bank_tick);
+    protect(stub, page_size, 5);
+    memcpy(image + s->call + 1, &rel, 4);
+    printf("DeltaTime bank: on (GOW3_DT_BANK=1; game build %s; FEngineLoop::Tick's call at 0x%x to "
+           "UpdateTimeAndHandleMaxTickRate 0x%x through a %zu-byte stub; FApp::DeltaTime 0x%x in whole paced periods "
+           "when a fixed pace applies)\n", s->build, s->call, s->function, length, s->delta_time);
+}
 /* MediEvil depenetration minimum move (fix B; src/depen_min_move_hook.h, src/runtime_depen_min_move.c, card
  * ue4/depen-min-move): GOW3_DEPEN_MIN_MOVE, read once here. Unset / 0: nothing is patched, unless the dev build's
  * Dan trace (GOW3_DAN_TRACE=1) observes the site: then the helper hands every move back unchanged. 1: the last
@@ -2047,6 +2086,7 @@ int main(int argc, char **argv) {
     if (gpu_enabled) install_physx_query_stats(segments, ns, size, user_dir ? user_dir : "user");
 #endif
     if (gpu_enabled) install_ak_reverb_gate(segments, ns, size);
+    if (gpu_enabled) install_dt_bank(segments, ns, size);
     if (gpu_enabled) save_dan_min_step_vtable(size);             /* the vtable as shipped, for fix (b)'s check */
     if (gpu_enabled) install_depen_min_move(segments, ns, size); /* before the Dan trace: it checks the vtable */
 #if GOW3_DEV_TOOLS

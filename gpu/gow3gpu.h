@@ -28,6 +28,10 @@ void gow3gpu_dump_guest_writes(void *ucontext);
 void gow3gpu_dump_recording_barriers(void);
 /* GOW3_FLIP_TRACE: writes the in-memory flip trace now (once; later calls do nothing). */
 void gow3gpu_flip_trace_write(void);
+/* The period (seconds) at which the present thread releases frames when a fixed pace applies: display lock's fitted
+ * frame period, else the limiter's period (a cap, VRR included), else Reflex's interval; 0 when nothing paces (an
+ * uncapped run). The runtime's DeltaTime bank (GOW3_DT_BANK, src/runtime_dt_bank.c) reads it once a game frame. */
+double gow3gpu_paced_period_s(void);
 /* Keyboard text entry through the game window (IME dialog). begin returns 0 when
  * no window exists; poll returns 0 typing, 1 confirmed, 2 cancelled (UTF-8 text). */
 int gow3gpu_text_input_begin(const char *initial_utf8, const char *prompt_utf8);
