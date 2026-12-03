@@ -72,7 +72,7 @@ def main():
     ap.add_argument('--dy', type=float, default=0.0, help='vertical counts per second')
     ap.add_argument('--max-seconds', type=float, default=30.0)
     ap.add_argument('--key', default='pause', choices=sorted(KEYS),
-                    help='the keyboard key that starts / stops a pan (default: Pause/Break, not the game's pause)')
+                    help='the keyboard key that starts / stops a pan (default: Pause/Break, not the pause of the game)')
     here = os.path.dirname(os.path.abspath(__file__))
     default_log = os.path.join(here, '..', '..', 'research-data',
                                'mouse-pan-' + datetime.datetime.now().strftime('%Y%m%d-%H%M%S') + '.csv')
