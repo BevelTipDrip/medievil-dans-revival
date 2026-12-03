@@ -52,5 +52,5 @@ multiplies by dt), frame generation (not in the build).
 A capture of a player-controlled pan at a steady 60 (dev build, GOW3_STALE_DETECT=2, GOW3_DISPLAY_LOCK=1, the frame
 timing trace), with research/tools/mouse_pan.py's constant-rate mouse bursts as well as the stick and keyboard;
 `camera_cadence.py <trace> [--pan-log <log>]` gives the odd / even of the game's dt, the yaw (byte 128) and each of our
-stages. Candidate fix for the orbit jitter: a fixed game time step when display-locked (UE4 `-UseFixedTimeStep
--FPS=60`), to be weighed after the capture.
+stages. Not a candidate (the user, 2026-12-02): a fixed game time step (UE4 `-UseFixedTimeStep -FPS=60`): slows the
+game down below the target frame rate and cannot work with VRR. The fix has to make the game's frame starts even.
