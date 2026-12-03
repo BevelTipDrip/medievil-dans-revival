@@ -195,6 +195,9 @@ def pans(a, tt, dyaw, px_yaw, px_10m, dt, sgap, pgap):
     moving = np.abs(dyaw) > a.min_yaw
     segs, start, end, still = [], None, None, 0
     for i, mv in enumerate(moving):
+        if mv and start is not None and np.sign(dyaw[i]) != np.sign(dyaw[end]):
+            segs.append((start, end))  # a reversal (left to right) ends a pan: its still frames are not a skip
+            start = None
         if mv:
             if start is None:
                 start = i
