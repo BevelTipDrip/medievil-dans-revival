@@ -1,0 +1,108 @@
+# DeltaTime bank under VRR: a smoothed time step (branch dt-bank-vrr, 2026-12-03)
+
+Goal: even camera motion at the user's settings (237 FPS cap, G-Sync, Reflex, VSync off = Mailbox), as the DeltaTime
+bank (card ue4/dt-bank, `GOW3_DT_BANK=1`) gives on a fixed display. Status: design; the measuring tools are ready, no
+runtime code. Tags: [run] measured, [model] research/tools/models/dt_bank_vrr_sim.py, [inferred].
+
+## 1. The problem
+
+- The game moves the camera by `FApp::DeltaTime`, the time between two game-thread frame starts. Frame starts wobble
+  around their paced slot: at 60 Hz the game's submit gap was 16.3-17.0 ms (p1-p99) while every present was one refresh
+  apart [run 2026-12-02 23:50]; without the bank a slow pan's step changed up to 3.5-4.2 px from frame to frame (6 %).
+- At 237 FPS the frame is 4.22 ms, so the same absolute wobble is a larger share: +-0.5 ms of start jitter gives a raw
+  DeltaTime change of 44 % p99 from frame to frame [model]. Not measured yet at 237 [the "before" run, section 5].
+- The bank as built (whole paced periods) is right on a fixed display, where frames are shown for whole refreshes. Under
+  VRR each frame is shown when it is presented, so the time between images is the present gap, not a whole number of
+  periods. A game running just under the cap (0.3 % over P on average) gets a doubled step 18 times in 6,000 frames
+  [model]; G-Sync shows each as a hitch (a 2P step on a normal-length frame). So the bank stays off under VRR.
+
+## 2. What the time step should be under VRR
+
+- Frame N is on screen from its present until the next; the motion the eye sees between images N-1 and N happens over
+  `shown(N) - shown(N-1)`. The ideal DeltaTime for frame N is that gap, but the game thread starts frame N one to three
+  frames before it is shown, so it is not known yet.
+- When the limiter or Reflex holds the cap, presents are released on the cap's slots and the gaps are even; the frame
+  starts follow them with their own wobble [run: at 60, presents within 16.47-16.87 ms p1-p99, frame starts
+  16.28-17.06]. Then the right step is a steady one at the presents' rate.
+- When the game falls below the cap (heavy views), the presents follow the game; the step should follow the new rate
+  quickly, but without carrying each frame's wobble.
+
+## 3. Options
+
+| Option | Under VRR | Verdict |
+|---|---|---|
+| Raw DeltaTime (now, bank off) | every frame-start wobble on screen | the baseline |
+| Whole-period bank (`=1`) | doubled steps just under the cap | fixed refresh only |
+| Epic's DeltaTimeSmoother (an average of ~10 frames, the difference absorbed) | steady, lags rate changes | close to the chosen design, no rate tracking |
+| Present-gap time step (Unity 2020.2: DeltaTime from the display's own timing) | right in principle; the known gaps are 2-3 frames old, and our present returns are noisy (section 5) | a later refinement: feed the loop's rate from present gaps |
+| **Smoothed bank (chosen)**: a second-order loop on the bank | steady at the cap, tracks rate changes, game time stays with real time | build behind `GOW3_DT_BANK=2` |
+
+## 4. The smoothed bank
+
+State: S, the rate (seconds a frame); E, a fast average of DeltaTime (~8 frames); bank, measured minus given time.
+Each game frame, after the game's own `UpdateTimeAndHandleMaxTickRate` (the same hook as `=1`):
+
+1. `dt` outside S/4 .. 4S (load, pause, hitch): raw, the bank emptied (as `=1`).
+2. `E += (dt - E) / 8`; if `|E - S| > 10 % of S`: `S = E` (a real rate change: follow it at once).
+3. `bank += dt`; out = `S + bank / 16`, kept within S/2 .. 2S; `bank -= out`; `S += bank / 256`.
+4. `FApp::DeltaTime = out`. S starts at the paced period P when there is one (the limiter's, Reflex's), else the first dt.
+
+The bank term keeps game time with real time (no drift, no slow motion); the slow S term removes any steady offset (a
+game running a fraction under the cap gets that exact rate, no doubled steps); the re-lock handles a sudden change.
+
+Model results (frame starts +-0.5 ms around their slots, 6,000 frames; [model], reproduce with the script):
+
+| Case | Raw change p99 | Smoothed change p99 / max | Game time vs real, max |
+|---|---|---|---|
+| on the cap | 44.6 % | 1.35 % / 1.46 % | 0.66 ms |
+| 0.3 % under the cap | 43.4 % | 1.32 % / 1.46 % (whole periods: 18 doubled steps) | 0.66 ms |
+| 237 to 180 FPS at once | 38.9 % | 1.25 % / 12.2 % (one step at the re-lock) | 3.7 ms, back within ~40 frames |
+| ramp 237 to 160 FPS | 34.6 % | 1.13 % / 1.43 % | 0.70 ms |
+| 2:1 alternation 0.8 / 1.2 P | 50.0 % | 1.26 % / 1.26 % | 0.42 ms |
+
+With +-0.25 ms jitter the smoothed change halves (0.67 %). Gains tried: 1/8 and 1/128 (2.8 %, the 180 FPS step
+6 ms behind), 1/32 and 1/1024 (0.7 %, 23 ms behind without the re-lock); a gain boost while the bank held more than a
+frame made the gains chatter under plain jitter (6-30 %) and was dropped.
+
+Limits [inferred]: when frames really vary one by one (GPU-bound with uneven frames), the smoothed step does not follow
+each frame's own gap, so the screen speed varies by those frames' unevenness (the raw step was not aligned to them
+either: it measures frame starts, not presents). After a sudden rate change the step is off the new rate by up to
+14 % for ~20 frames (0.1 s).
+
+Switches: `GOW3_DT_BANK=2` the smoothed bank always (for the A/B); `=1` unchanged. Later, if it holds: `=1` choosing by
+itself (whole periods while display lock locks; smoothed under VRR or without a lock). The log names the mode; a
+summary of re-locks and outliers at exit (through the runtime's exit hook: the `=1` atexit summary never printed).
+
+## 5. Measuring
+
+The pixel step alone is not the measure under VRR: the screen speed is the step over the time the frame was shown.
+`camera_cadence.py --pans` now prints the on-screen speed (px per ms of the frame's present gap, its change from frame
+to frame and from the local speed) and the game dt against the gap (and the next three gaps: which present the game's
+step follows).
+
+Our present returns are not the display: on a fixed 60 Hz display (Fifo, every frame one refresh apart, steps even to
+0.005 px) the present-return gaps vary 16.47-16.87 ms, so the speed column shows 2.6 % p99 that is not on screen
+[run 23:50]; at 237 the same +-0.2 ms would be ~5 %. So the 237 runs record PresentMon (`presentmon-capture.ps1 -Qpc`:
+CPU start as QPC ticks, `msUntilDisplayed`, the present mode, ~"Hardware: Independent Flip" at 237 in an earlier
+capture) and `camera_cadence.py --pans --presentmon <csv>` joins each frame to its PresentMon present by time (the
+trace's `start` row is QPC-based) and uses the displayed gaps. Checked on a synthetic CSV built from a past trace: every
+frame matched, the planted 0.2 ms lead recovered.
+
+Runs (each needs the user's go; one change per launch):
+1. **Before**: dev build, `present_frame_trace=1`, `GOW3_STALE_DETECT=2` (the View buffers), `GOW3_DT_BANK=0`; 237 cap,
+   G-Sync, Reflex, VSync off in game, `present_low_priority=1`, nothing in the background (VLC: queue-priority's
+   pitfall); PresentMon `-Qpc` for the length of the pans (it relaunches itself elevated: a UAC prompt, then click back
+   into the game in the delay). The user's keyboard pans at three speeds, as at 60 Hz. ~450 MB of View data for 5 min
+   (293 MB for 13 min at 60). The trace's own cost at 237 is in both runs alike: the A/B is relative.
+   Gives: the real frame-start wobble at 237, the displayed gaps' evenness, and the raw step's on-screen speed.
+2. **After**: the same with `GOW3_DT_BANK=2` (once built).
+If the before-run's displayed gaps are as uneven as the frame starts, smoothing cannot make the screen even and the
+present-gap option (section 3) moves up.
+
+## 6. Plan
+
+1. Tools (done 2026-12-03): camera_cadence on-screen speed and `--presentmon`; presentmon-capture `-Qpc`; the model.
+2. The before run (the user's go).
+3. Build `GOW3_DT_BANK=2` (the loop in src/dt_bank_hook.h beside the whole-period step, unit cases from the model,
+   the exit summary), after the user approves this design and has seen the before numbers.
+4. The after run; then the Deck (VRR off, uncapped or 60/30): whether `=2` or `=1` fits there.
