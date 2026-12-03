@@ -2,7 +2,8 @@
 
     py -3.14 research/tools/mouse_pan.py [--rate 1200] [--dy 0] [--max-seconds 30] [--log FILE]
 
-Press Pause (with the game focused or not) to start a pan, Pause again to stop it (or it stops after --max-seconds).
+Press the keyboard's Pause/Break key (not the game's pause; --key picks another, e.g. f7, scrolllock) with the
+game focused or not to start a pan, again to stop it (or it stops after --max-seconds).
 While on, relative mouse movement is injected with SendInput at --rate counts per second, by time: every wake-up
 (about each millisecond) sends exactly the counts owed for the time elapsed since the start, so the input is even in
 time and independent of the game's frames. Each frame the game then receives the counts of its own input window:
@@ -27,6 +28,9 @@ kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
 INPUT_MOUSE = 0
 MOUSEEVENTF_MOVE = 0x0001
 VK_PAUSE = 0x13
+# --key names: the keyboard key that starts / stops a pan (read with GetAsyncKeyState, so the game sees nothing).
+KEYS = {'pause': 0x13, 'scrolllock': 0x91, 'insert': 0x2D, 'home': 0x24, 'end': 0x23, 'pageup': 0x21,
+        'pagedown': 0x22, 'numlock': 0x90, **{f'f{i}': 0x6F + i for i in range(1, 25)}}
 
 
 class MOUSEINPUT(ctypes.Structure):
@@ -56,7 +60,7 @@ def qpc_ns():
 
 
 def pressed_edge(state):
-    down = bool(user32.GetAsyncKeyState(VK_PAUSE) & 0x8000)
+    down = bool(user32.GetAsyncKeyState(state[1]) & 0x8000)
     edge = down and not state[0]
     state[0] = down
     return edge
@@ -67,6 +71,8 @@ def main():
     ap.add_argument('--rate', type=float, default=1200.0, help='horizontal counts per second (negative: left)')
     ap.add_argument('--dy', type=float, default=0.0, help='vertical counts per second')
     ap.add_argument('--max-seconds', type=float, default=30.0)
+    ap.add_argument('--key', default='pause', choices=sorted(KEYS),
+                    help='the keyboard key that starts / stops a pan (default: Pause/Break, not the game's pause)')
     here = os.path.dirname(os.path.abspath(__file__))
     default_log = os.path.join(here, '..', '..', 'research-data',
                                'mouse-pan-' + datetime.datetime.now().strftime('%Y%m%d-%H%M%S') + '.csv')
@@ -76,9 +82,9 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(a.log)), exist_ok=True)
     log = open(a.log, 'w', buffering=1)
     log.write('event,qpc_ns,wall_ns,counts_x,counts_y,rate_x,rate_y\n')
-    print(f'Pause: start / stop a pan at {a.rate:g} counts/s (dy {a.dy:g}/s, at most {a.max_seconds:g} s). '
+    print(f'{a.key}: start / stop a pan at {a.rate:g} counts/s (dy {a.dy:g}/s, at most {a.max_seconds:g} s). '
           f'Log: {os.path.abspath(a.log)}. Ctrl+C quits.', flush=True)
-    key = [False]
+    key = [False, KEYS[a.key]]
     try:
         while True:
             if not pressed_edge(key):
