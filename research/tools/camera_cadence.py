@@ -48,6 +48,10 @@ def main():
     ap.add_argument('--rows', type=int, default=24, help='sample rows printed from the turning stretch')
     ap.add_argument('--min-yaw', type=float, default=0.02, help='degrees per frame counted as turning')
     ap.add_argument('--width', type=float, default=3840.0, help='output width in pixels for the screen-motion columns')
+    ap.add_argument('--pans', action='store_true', help='find each steady pan and report its pixel steadiness')
+    ap.add_argument('--min-pan', type=float, default=3.0, help='--pans: shortest pan in seconds')
+    ap.add_argument('--trim', type=float, default=1.0, help='--pans: seconds dropped at each end of a pan')
+    ap.add_argument('--worst', type=int, default=6, help='--pans: worst frames listed per pan')
     ap.add_argument('--pan-log', help='research/tools/mouse_pan.py log: analyse each constant-rate burst on its own')
     a = ap.parse_args()
     if a.pan_log:
@@ -134,6 +138,13 @@ def run(a, t_from, t_to):
     sgap = np.diff(np.array([st[f]['submit'] for f in F])) / 1e6
     gaps = {s: np.diff(np.array([st[f][s] for f in F])) / 1e6 for s in ('irq', 'queued', 'release')}
     tt = t[1:]
+    if a.pans:
+        # The turn in pixels at the screen centre from the yaw (TranslatedWorldToView: no TAA jitter) and the
+        # projection (ViewToClip[0][0]): half * P00 * tan(step).
+        p00 = fl[1:, 384 // 4]
+        px_yaw = half * p00 * np.tan(np.radians(dyaw))
+        pans(a, tt, dyaw, px_yaw, px_10m, dt, sgap, pgap)
+        return
     turning = (np.abs(dyaw) > a.min_yaw) & (np.abs(dyaw) < 30) & (dt > 0) & (dt < 200)
     idx = np.where(turning)[0]
     print(f'{len(F)} frames in the window, {len(idx)} turning (|yaw step| > {a.min_yaw} deg)')
@@ -168,6 +179,72 @@ def run(a, t_from, t_to):
         if len(sel) > 8 and np.std(dt[sel - lag]) > 0:
             out.append(f'{lag}: {np.corrcoef(yv[sel], dt[sel - lag])[0, 1]:+.2f}')
     print('  ' + '   '.join(out))
+
+
+def rolling_median(x, n):
+    pad = n // 2
+    xp = np.pad(x, pad, mode='edge')
+    return np.median(np.lib.stride_tricks.sliding_window_view(xp, n), axis=1)
+
+
+def pans(a, tt, dyaw, px_yaw, px_10m, dt, sgap, pgap):
+    """Each steady pan on its own (--pans): stretches where the camera turns (|yaw step| > --min-yaw, up to 3 still
+    frames bridged) lasting --min-pan seconds or more, the first and last --trim seconds dropped (speeding up and
+    slowing down). Per pan, in output pixels (--width) at the screen centre: the step per frame, its change from the
+    frame before (what the eye sees as judder), and its distance from the local speed (a 15-frame median)."""
+    moving = np.abs(dyaw) > a.min_yaw
+    segs, start, end, still = [], None, None, 0
+    for i, mv in enumerate(moving):
+        if mv:
+            if start is None:
+                start = i
+            end, still = i, 0
+        elif start is not None:
+            still += 1
+            if still > 3:
+                segs.append((start, end))
+                start = None
+    if start is not None:
+        segs.append((start, end))
+    segs = [(s, e) for s, e in segs if tt[e] - tt[s] >= a.min_pan]
+    print(f'{len(segs)} pans of {a.min_pan:g} s or more (|yaw step| > {a.min_yaw} deg; {a.trim:g} s trimmed at each '
+          f'end); screen {a.width:g} px wide, pixels at the centre')
+    refresh = float(np.median(pgap[(pgap > 2) & (pgap < 100)])) if np.any((pgap > 2) & (pgap < 100)) else 0.0
+    for n, (s, e) in enumerate(segs, 1):
+        sel = np.where((tt >= tt[s] + a.trim) & (tt <= tt[e] - a.trim))[0]
+        sel = sel[(sel >= s) & (sel <= e)]
+        if len(sel) < 20:
+            continue
+        x = np.abs(px_yaw[sel])
+        med = rolling_median(x, 15)
+        off = x - med
+        rel = np.abs(off) / np.maximum(med, 1e-9)
+        jump = np.abs(np.diff(x))
+        g, r, p = dt[sel], sgap[sel], pgap[sel]
+        print(f'\n=== pan {n}: {tt[sel[0]]:.2f}-{tt[sel[-1]]:.2f} s, {len(sel)} frames, '
+              f'{np.median(x):.2f} px a frame ({np.median(x) / max(np.median(g), 1e-9) * 1000:.0f} px/s), '
+              f'{np.median(np.abs(dyaw[sel])):.4f} deg a frame')
+        print(f'  step change frame to frame (px): median {np.median(jump):.3f}  p99 {np.percentile(jump, 99):.3f}  '
+              f'max {jump.max():.3f}')
+        print(f'  off the local speed: median {np.median(rel) * 100:.2f} %  p99 {np.percentile(rel, 99) * 100:.2f} %  '
+              f'max {rel.max() * 100:.2f} %;  frames > 5 %: {int((rel > 0.05).sum())},  > 1 px: '
+              f'{int((np.abs(off) > 1).sum())}')
+        x10 = np.abs(px_10m[sel])
+        print(f'  motion vectors, point 10 m away (turn + slide): median {np.median(x10):.2f} px, change frame to '
+              f'frame p99 {np.percentile(np.abs(np.diff(x10)), 99):.3f}, max {np.abs(np.diff(x10)).max():.3f}')
+        print(f'  game dt (ms, what the camera moved by): {np.percentile(g, 1):.3f} .. {np.percentile(g, 99):.3f} '
+              f'(p1..p99), max {g.max():.3f};  game submit gap (measured; View.RealTime follows DeltaTime): '
+              f'{np.percentile(r, 1):.3f} .. '
+              f'{np.percentile(r, 99):.3f}, max {r.max():.3f}')
+        if refresh:
+            odd = int((np.abs(p - refresh) > 0.5 * refresh).sum())
+            print(f'  presents: median {refresh:.3f} ms, {odd} not one refresh apart (> 50 % off)')
+        worst = sel[np.argsort(-rel)[:a.worst]]
+        if a.worst:
+            print('  worst frames:  t s       px    local   game dt   submit  present')
+            for i in sorted(worst):
+                j = int(np.where(sel == i)[0][0])
+                print(f'          {tt[i]:9.3f} {x[j]:7.2f} {med[j]:7.2f} {dt[i]:8.3f} {sgap[i]:8.3f} {pgap[i]:8.3f}')
 
 
 if __name__ == '__main__':
