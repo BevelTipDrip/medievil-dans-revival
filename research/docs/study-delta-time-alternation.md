@@ -54,3 +54,29 @@ timing trace), with research/tools/mouse_pan.py's constant-rate mouse bursts as 
 `camera_cadence.py <trace> [--pan-log <log>]` gives the odd / even of the game's dt, the yaw (byte 128) and each of our
 stages. Not a candidate (the user, 2026-12-02): a fixed game time step (UE4 `-UseFixedTimeStep -FPS=60`): slows the
 game down below the target frame rate and cannot work with VRR. The fix has to make the game's frame starts even.
+
+## Published schemes (web research, 2026-12-02)
+
+- **Time bank, whole refresh intervals** (the fit for a display-locked fixed refresh): Godot's `DeltaSmoother`
+  (`main/main_timer_sync.cpp`, PR godotengine/godot#48390, 3.4; and #48555: take the time sample after the swap):
+  leftover += measured delta; units = max(1, leftover / vsync_delta); leftover -= units * vsync_delta; return
+  units * vsync_delta. On-time frames get exactly one interval, late ones whole multiples, the long-run sum equals wall
+  time (no slow motion, no latency). Auto-off: VSync off, delta > 1 s or < 1 ms, measured FPS outside +-5 % of the
+  estimate (VRR, unstable). Unreal's own: `UGenlockedFixedRateCustomTimeStep` ("quantized increments but keeping up
+  with platform time"; `bForceSingleFrameDeltaTime` would be a fixed step). Croteam, "The Elusive Frame Timing" (Alen
+  Ladavac, GDC 2018, slides media.gdcvault.com/gdc2018/presentations/Ladavac_Alen_ElusiveFrameTiming.pdf): the game
+  must simulate the interval it will be displayed for; quantized steps with hysteresis via VK_GOOGLE_display_timing.
+- **Presentation timestamps as DeltaTime**: Unity 2020.2 ("Fixing Time.deltaTime in Unity 2020.2 for smoother
+  gameplay", 2020-10-01): the time sample sat at a varying distance from the render wait; DeltaTime now from
+  presentation times (IDXGISwapChain::GetFrameStatistics).
+- **UE4's own options**: bSmoothFrameRate is a tick-rate limiter, not a DeltaTime filter; -UseFixedTimeStep a fixed step
+  (slow / fast motion: ruled out); r.GTSyncType 2 + rhi.SyncSlackMS start the game thread at a predicted vsync (on some
+  consoles): if this PS4 build uses flip statistics, our emulated vblank / flip timestamps should report the fitted
+  vblank times.
+- **Where to apply it in UE4** [inferred]: the DeltaTime write in `UEngine::UpdateTimeAndHandleMaxTickRate`
+  (`FApp::SetDeltaTime(CurrentTime - LastTime)`), with display lock's fitted period; not the guest clock exports (audio,
+  timeouts read them). To find in the 01.02 eboot.
+- **Mouse**: a 1 kHz mouse at 60 FPS gives 16 / 17 reports a frame (+-6 %, Blur Busters' polling / frame aliasing);
+  remedy: cut the movement at evenly spaced times using the 1 ms batch timestamps, splitting the straddling batch
+  (<= ~1 ms latency), and carry the remainder in output units (SDL: accumulate sub-pixel motion); smoothing windows
+  cost 30-50 % of the window as latency (Photon Quantum KCC docs). Godot: buffered raw input, dispatched once a frame.
