@@ -88,6 +88,11 @@ and the other states on each change (first 20, then powers of two); a summary at
   are the user's direction reversals; --pans now splits pans there.) The user saw a couple of skips: not in the rendered
   steps nor the presents (all one refresh apart; display lock's 14 misses all in the first ~70 s): Mailbox with a whole
   60 FPS cap against 59.997 Hz drops a frame on the display side, which the trace cannot see. VSync-on run next.
+- Run 2026-12-02 23:50 (same build, trace flip-trace-20261202-235038; VSync on (Fifo), limiter at the display's refresh
+  59.995 FPS, display lock 1, the bank on; pace 16.665-16.667 ms): four keyboard pans (89.8, 44.9, 44.9 and 98.8 px a
+  frame; 37-80 s each, 13,448 frames): step change frame to frame max 0.011 px, 0 frames off the local speed, game dt one
+  value while the submit gap varied 16.28-17.06 ms (p1-p99), every present one refresh apart. Display lock's misses
+  (20 logged) all before frame 5,077 (~85 s, before the first pan).
   Without the bank (run 21:17, trace flip-trace-20261202-211733, VSync off, presents equally even at 16.668 ms) the same
   slow speed (44.4 px a frame): game dt 16.1-17.3 ms, step change p99 2.8-3.1 px, max 3.5-4.2 px, 57-273 frames per pan
   more than 1 px off the local speed. The exit summary line did not print (atexit not run on the game's exit path).
