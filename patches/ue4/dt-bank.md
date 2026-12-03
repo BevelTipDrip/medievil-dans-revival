@@ -79,13 +79,15 @@ and the other states on each change (first 20, then powers of two); a summary at
 - Fix built 2026-12-02 23:05 (release and dev); dt-bank-test passes (bank cases, stub bytes, the site table on
   out/eboot.elf 01.02). Not run yet: fixed 60 Hz with display lock (mouse_pan, keyboard and stick pans; camera_cadence
   pixel steps per frame against the run without), then G-Sync with the 237 cap.
-- Run 2026-12-02 23:24 (build 23:05 `44c3e7e` dev, trace flip-trace-20261202-232436, fixed 60 Hz, VSync on,
-  Precise, display lock 1, GOW3_DT_BANK=1; the user's keyboard pans at three speeds; `camera_cadence.py --pans`, 3840 px
+- Run 2026-12-02 23:24 (build 23:05 `44c3e7e` dev, trace flip-trace-20261202-232436, fixed 60 Hz, started on
+  VSync on (Fifo), switched in game to VSync off (Mailbox) with a 60 FPS cap; Precise, display lock 1, GOW3_DT_BANK=1; the user's keyboard pans at three speeds; `camera_cadence.py --pans`, 3840 px
   at the screen centre). Game dt one value through every pan (16.663 ms as read from View.GameTime, a float32: its
   step at ~600 s is 61 us) while the game's submit gap still varies 16.30-17.04 ms (p1-p99).
-  Slow pan (471-647 s, 10,578 frames, 44.87 px a frame): step change frame to frame p99 0.007 px, max 0.009 px except
-  3 frames with no turn at all (474.85, 478.06, 478.08 s: 44.9 px, game dt normal: the input, not the time step).
-  Middle (662-709 s, 112 px a frame) and fast (721-744 s, 180 px a frame): max change 0.009 px, 0 frames off.
+  Slow pan (479-647 s, 10,080 frames, 44.87 px a frame), middle (662-709 s, 112 px) and fast (721-744 s, 180 px):
+  step change frame to frame max 0.009 px, 0 frames off the local speed. (Three still frames at 474.85 and 478.06-478.08 s
+  are the user's direction reversals; --pans now splits pans there.) The user saw a couple of skips: not in the rendered
+  steps nor the presents (all one refresh apart; display lock's 14 misses all in the first ~70 s): Mailbox with a whole
+  60 FPS cap against 59.997 Hz drops a frame on the display side, which the trace cannot see. VSync-on run next.
   Without the bank (run 21:17, trace flip-trace-20261202-211733, VSync off, presents equally even at 16.668 ms) the same
   slow speed (44.4 px a frame): game dt 16.1-17.3 ms, step change p99 2.8-3.1 px, max 3.5-4.2 px, 57-273 frames per pan
   more than 1 px off the local speed. The exit summary line did not print (atexit not run on the game's exit path).
