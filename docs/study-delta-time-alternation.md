@@ -80,3 +80,14 @@ game down below the target frame rate and cannot work with VRR. The fix has to m
   remedy: cut the movement at evenly spaced times using the 1 ms batch timestamps, splitting the straddling batch
   (<= ~1 ms latency), and carry the remainder in output units (SDL: accumulate sub-pixel motion); smoothing windows
   cost 30-50 % of the window as latency (Photon Quantum KCC docs). Godot: buffered raw input, dispatched once a frame.
+- **DeltaTimeSmoother** (github.com/Flassari/DeltaTimeSmootherPlugin, MIT, Ari Arnbjoernsson 2026; "a workaround for
+  r.GTSyncType=0 jitters"): hooks `FCoreDelegates::OnSamplingInput`, i.e. right after UpdateTimeAndHandleMaxTickRate
+  sets FApp::DeltaTime, before GEngine->Tick(), and rewrites FApp::DeltaTime only (CurrentTime left alone: CurrentTime -
+  LastTime then differs from DeltaTime; clamping hitches would drift audio, which runs on its own clock). Algorithm: a
+  10-entry FIFO that outputs the oldest delta; "absorb" mode averages an older long entry with the newer shorter ones
+  ("newer shorter deltas pay the debt of older hitches"), conserving the buffer's total (game time trails real time by
+  about the buffer's ~10 frames, a constant offset); >= 0.07 s: 10 frames of mean averaging; >= 0.1 s passed through.
+  Target seeded once from the display's max refresh / sync interval (not measured); active only with VSync on; no VRR
+  handling. Talk: "A Frame's Life" (Unreal Fest Chicago 2026). For the port: confirms the hook point (our detour at the
+  DeltaTime store, 0x2752b0d); its averaging suits modes without a fixed pace (VRR uncapped, GPU-bound below a cap),
+  where the time bank in whole P steps aside.
