@@ -757,6 +757,12 @@ study-boot-resolution.md	186	3	ui-scale-dpi-and-aspect-ratio	UI scale (DPI) and 
 study-boot-resolution.md	207	2	4-fixing-the-live-rsetres-instead	4. Fixing the live r.SetRes instead
 study-boot-resolution.md	219	2	5-other-versions	5. Other versions
 study-boot-resolution.md	232	2	recommendation-ranked	Recommendation (ranked)
+study-camera-dt-path.md	1	1	study-how-deltatime-reaches-the-camera-in-player-controlled-play-issue-5-2026-12-02	Study: how DeltaTime reaches the camera in player-controlled play (issue #5, 2026-12-02)
+study-camera-dt-path.md	7	2	answer	Answer
+study-camera-dt-path.md	14	2	the-per-frame-path	The per-frame path
+study-camera-dt-path.md	33	2	dt-in-nonlinear-or-delayed-places	dt in nonlinear or delayed places
+study-camera-dt-path.md	54	2	the-spring-arm-boom-medievilspringarmcomputecamerasimple-0102-impl-0x6366e0-0100-0x6368d0	The spring-arm boom (`MedievilSpringArm.ComputeCameraSimple`, 01.02 impl 0x6366e0; 01.00 0x6368d0)
+study-camera-dt-path.md	72	2	where-to-damp-the-dt-variation-ranked	Where to damp the dt variation, ranked
 study-camera-moves.md	1	1	medievil-camera-every-automatic-move-per-area-class-research-2026-11-11-no-launch	MediEvil camera: every automatic move, per area class (research, 2026-11-11, no launch)
 study-camera-moves.md	16	2	1-how-the-camera-works-and-which-area-is-active	1. How the camera works, and which area is active
 study-camera-moves.md	43	2	2-area-classes	2. Area classes
@@ -969,6 +975,11 @@ study-deck-rescore-rejected.md	64	2	b-built-measured-and-reverted-or-dropped-no-
 study-deck-rescore-rejected.md	74	2	c-analysed-gated-or-ranked-never-built	C. Analysed, gated or ranked, never built
 study-deck-rescore-rejected.md	95	2	d-linux-only-items-from-the-spacepepperoni-review-verdict-adopt-not-ported	D. Linux-only items from the spacepepperoni review (verdict "Adopt", not ported)
 study-deck-rescore-rejected.md	107	2	ranked-shortlist-for-the-deck-cheapest-first	Ranked shortlist for the Deck (cheapest first)
+study-delta-time-alternation.md	1	1	study-why-the-cameras-step-can-alternate-21-per-frame-at-an-even-60-issue-5-2026-12-02	Study: why the camera's step can alternate ~2:1 per frame at an even 60 (issue #5, 2026-12-02)
+study-delta-time-alternation.md	8	2	facts	Facts
+study-delta-time-alternation.md	23	2	mechanisms-ranked	Mechanisms, ranked
+study-delta-time-alternation.md	50	2	next	Next
+study-delta-time-alternation.md	58	2	published-schemes-web-research-2026-12-02	Published schemes (web research, 2026-12-02)
 study-early-display-release.md	1	1	study-releasing-a-display-buffers-vo-label-earlier-effective-triple-buffering	Study: releasing a display buffer's VO label earlier (effective triple buffering)
 study-early-display-release.md	7	2	summary	Summary
 study-early-display-release.md	38	2	1-the-frame-path-today-default-windows-settings	1. The frame path today (default Windows settings)
