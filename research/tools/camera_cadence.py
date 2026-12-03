@@ -47,6 +47,7 @@ def main():
     ap.add_argument('--to', dest='t1', type=float, default=1e9)
     ap.add_argument('--rows', type=int, default=24, help='sample rows printed from the turning stretch')
     ap.add_argument('--min-yaw', type=float, default=0.02, help='degrees per frame counted as turning')
+    ap.add_argument('--width', type=float, default=3840.0, help='output width in pixels for the screen-motion columns')
     ap.add_argument('--pan-log', help='research/tools/mouse_pan.py log: analyse each constant-rate burst on its own')
     a = ap.parse_args()
     if a.pan_log:
@@ -63,6 +64,8 @@ def main():
                 bursts.append(((on - start_ns) / 1e9, (int(r['qpc_ns']) - start_ns) / 1e9, r['rate_x']))
                 on = None
         for t0, t1, rate in bursts:
+            if t1 < 0:
+                continue  # a burst before this trace (the script ran across launches)
             print(f'=== mouse_pan burst {t0:.2f}-{t1:.2f} s (trace time), {rate} counts/s: the middle (first 0.5 s skipped)')
             run(a, t0 + 0.5, t1 - 0.1)
         return
@@ -81,7 +84,8 @@ def run(a, t_from, t_to):
     F = sorted((f for f in kmap if all(s in st[f] for s in ('presented', 'submit', 'irq', 'queued', 'release'))
                 and a.t0 <= st[f]['presented'] / 1e9 <= a.t1), key=lambda f: st[f]['presented'])
     if len(F) < 10:
-        raise SystemExit('too few frames with View buffers in the window')
+        print('too few frames with View buffers in the window')
+        return
     t = np.array([st[f]['presented'] for f in F]) / 1e9
     fl = np.stack([np.frombuffer(bytes(bound[kmap[f]]), np.float32) for f in F]).astype(np.float64)
     game = fl[:, OFF_GAME_TIME // 4]
@@ -108,6 +112,24 @@ def run(a, t_from, t_to):
     dyaw = np.diff(yaw)
     dpitch = np.diff(pitch)
     dpos = np.linalg.norm(np.diff(pos, axis=0), axis=1)
+    # On-screen motion in output pixels (--width): where the screen centre's point was on the previous frame, from
+    # UE4's ClipToPrevClip (byte 1824, row vectors; the game's own motion-vector matrix: rotation and movement),
+    # for distant scenery (device z 0: reversed infinite Z) and a point 10 m away (z = near plane / 1000 cm).
+    # Positive: the picture moves right. px / degree at the centre from the projection (ViewToClip[0][0] at 384).
+    c2p = fl[:, 1824 // 4: 1824 // 4 + 16].reshape(-1, 4, 4)
+    near = fl[:, 2112 // 4]
+    half = a.width / 2.0
+
+    def screen_px(z):
+        p = np.zeros((len(c2p), 4))
+        p[:, 2] = z
+        p[:, 3] = 1.0
+        prev = np.einsum('ni,nij->nj', p, c2p)
+        return -(prev[:, 0] / prev[:, 3]) * half
+
+    px_inf = screen_px(np.zeros(len(c2p)))[1:]
+    px_10m = screen_px(near / 1000.0)[1:]
+    px_per_deg = float(np.median(fl[:, 384 // 4])) * half * np.pi / 180.0
     pgap = np.diff(np.array([st[f]['presented'] for f in F])) / 1e6
     sgap = np.diff(np.array([st[f]['submit'] for f in F])) / 1e6
     gaps = {s: np.diff(np.array([st[f][s] for f in F])) / 1e6 for s in ('irq', 'queued', 'release')}
@@ -118,10 +140,12 @@ def run(a, t_from, t_to):
     if len(idx) < 8:
         return
     i0 = idx[len(idx) // 3]
-    print(f'{"t s":>8} {"game dt":>8} {"real dt":>8} {"yaw":>7} {"pitch":>7} {"move":>7} {"present":>8} {"submit":>7}')
+    print(f'screen: {a.width} px wide, {px_per_deg:.1f} px per degree of yaw at the centre')
+    print(f'{"t s":>8} {"game dt":>8} {"real dt":>8} {"yaw":>7} {"pitch":>7} {"move":>7} {"inf px":>7} '
+          f'{"10m px":>7} {"present":>8} {"submit":>7}')
     for i in range(i0, min(i0 + a.rows, len(dt))):
         print(f'{tt[i]:8.3f} {dt[i]:8.2f} {drt[i]:8.2f} {dyaw[i]:+7.3f} {dpitch[i]:+7.3f} {dpos[i]:7.2f} '
-              f'{pgap[i]:8.2f} {sgap[i]:7.2f}')
+              f'{px_inf[i]:+7.1f} {px_10m[i]:+7.1f} {pgap[i]:8.2f} {sgap[i]:7.2f}')
 
     def oddeven(x):
         x = np.abs(x[idx])
@@ -129,7 +153,8 @@ def run(a, t_from, t_to):
         return e, o, max(e, o) / max(min(e, o), 1e-9), x.std() / max(x.mean(), 1e-9)
 
     print('over the turning frames:      even    odd   ratio  variation')
-    for name, x in (('yaw step (deg)', dyaw), ('game dt (ms)', dt), ('real dt (ms)', drt),
+    for name, x in (('yaw step (deg)', dyaw), ('screen px, far', px_inf), ('screen px, 10 m', px_10m),
+                    ('game dt (ms)', dt), ('real dt (ms)', drt),
                     ('submit gap (ms)', sgap), ('stage A irq gap', gaps['irq']),
                     ('stage B queued gap', gaps['queued']), ('release gap (ms)', gaps['release']),
                     ('present gap (ms)', pgap)):
