@@ -99,6 +99,7 @@ Environment variables and settings already in the port that this work uses (full
 |---|---|
 | [../patches/INDEX.md](../patches/INDEX.md) | **The patch map:** every patch, its code, switches, defaults, invariants, interactions, evidence ([LANDMINES.md](../patches/LANDMINES.md): problems found building it; [TESTS.md](../patches/TESTS.md): every test ID) |
 | [plan-work-queue.md](plan-work-queue.md) | **The to-do list (2026-10-30):** the user's order, pending fixes from the 2026-10-29 research, small items found on the way |
+| [plan-dev-toolkit.md](plan-dev-toolkit.md) | Dev toolkit for players' bug reports (2026-12-03, branch `dev-toolkit`): WPR / PresentMon / RenderDoc presets in the launcher, package sizes, upload (Cloudflare R2 + Worker), Discord notifications |
 | [plan-live-switches.md](plan-live-switches.md) | Graphics settings switched live in the in-game menu: mechanism, done, next |
 | [impl-live-render-scale.md](impl-live-render-scale.md) | Render scale live in 1% steps (menu slider, launcher box): mechanism, live range, what stays restart-only, Deck test |
 | [impl-cpu-waste.md](impl-cpu-waste.md) | Deck CPU waste: stage A's hybrid drain wait (`GOW3_DRAIN_HYBRID=1`, second word 4096 off), the game thread's nav-path purge without fences (`GOW3_NAV_PURGE_NOFENCE=1`), every spin site, other waste; Deck A/B |
