@@ -53,6 +53,9 @@ def main():
     ap.add_argument('--trim', type=float, default=1.0, help='--pans: seconds dropped at each end of a pan')
     ap.add_argument('--worst', type=int, default=6, help='--pans: worst frames listed per pan')
     ap.add_argument('--pan-log', help='research/tools/mouse_pan.py log: analyse each constant-rate burst on its own')
+    ap.add_argument('--presentmon', help='--pans: a PresentMon CSV recorded with --qpc_time (presentmon-capture.ps1 '
+                    '-Qpc) during the trace: on-screen speed from the displayed times instead of our present returns')
+    ap.add_argument('--qpc-hz', type=float, default=1e7, help='QueryPerformanceFrequency for --presentmon (10 MHz)')
     a = ap.parse_args()
     if a.pan_log:
         start_ns = None
@@ -143,7 +146,11 @@ def run(a, t_from, t_to):
         # projection (ViewToClip[0][0]): half * P00 * tan(step).
         p00 = fl[1:, 384 // 4]
         px_yaw = half * p00 * np.tan(np.radians(dyaw))
-        pans(a, tt, dyaw, px_yaw, px_10m, dt, sgap, pgap)
+        dgap = None
+        if a.presentmon:
+            shown = displayed_ns(a, st, F)
+            dgap = np.diff(shown) / 1e6  # nan where a frame has no displayed time (dropped or not matched)
+        pans(a, tt, dyaw, px_yaw, px_10m, dt, sgap, pgap, dgap)
         return
     turning = (np.abs(dyaw) > a.min_yaw) & (np.abs(dyaw) < 30) & (dt > 0) & (dt < 200)
     idx = np.where(turning)[0]
@@ -187,7 +194,38 @@ def rolling_median(x, n):
     return np.median(np.lib.stride_tricks.sliding_window_view(xp, n), axis=1)
 
 
-def pans(a, tt, dyaw, px_yaw, px_10m, dt, sgap, pgap):
+def displayed_ns(a, st, F):
+    """Each frame's displayed time (trace ns) from a PresentMon CSV recorded with --qpc_time: the PresentMon present
+    whose CPU start is the last one at or before our 'presented' stamp (within 3 ms), CPU start + msUntilDisplayed.
+    The trace's 'start' row is steady_clock ns (QueryPerformanceCounter on Windows), so QPC ticks / --qpc-hz line up.
+    NaN for frames PresentMon reports dropped or does not match."""
+    start_ns = None
+    for r in csv.reader(open(a.trace, newline='')):
+        if len(r) >= 3 and r[0] == 'start':
+            start_ns = int(r[2])
+            break
+    rows = list(csv.DictReader(open(a.presentmon, newline='', encoding='utf-8-sig')))
+    tcol = next((c for c in rows[0] if 'qpc' in c.lower()), 'TimeInSeconds')
+    starts, until = [], []
+    for r in rows:
+        if r.get('Dropped', '0') not in ('0', '') or r.get('msUntilDisplayed', 'NA') in ('', 'NA'):
+            continue
+        starts.append(float(r[tcol]) * 1e9 / a.qpc_hz - start_ns)
+        until.append(float(r['msUntilDisplayed']) * 1e6)
+    order = np.argsort(starts)
+    starts, until = np.array(starts)[order], np.array(until)[order]
+    ours = np.array([st[f]['presented'] for f in F], dtype=np.float64)
+    k = np.searchsorted(starts, ours, side='right') - 1
+    ok = (k >= 0) & (ours - starts[np.maximum(k, 0)] < 3e6)
+    shown = np.where(ok, starts[np.maximum(k, 0)] + until[np.maximum(k, 0)], np.nan)
+    lead = (ours - starts[np.maximum(k, 0)])[ok]
+    print(f'PresentMon ({tcol}): {len(starts)} displayed presents; {int(ok.sum())} of {len(F)} trace frames matched '
+          f'(our present stamp {np.median(lead) / 1e6:.3f} ms after its CPU start, median)' if ok.any() else
+          'PresentMon: no frame matched (recorded with --qpc_time? the same run?)')
+    return shown
+
+
+def pans(a, tt, dyaw, px_yaw, px_10m, dt, sgap, pgap, dgap=None):
     """Each steady pan on its own (--pans): stretches where the camera turns (|yaw step| > --min-yaw, up to 3 still
     frames bridged) lasting --min-pan seconds or more, the first and last --trim seconds dropped (speeding up and
     slowing down). Per pan, in output pixels (--width) at the screen centre: the step per frame, its change from the
@@ -241,7 +279,31 @@ def pans(a, tt, dyaw, px_yaw, px_10m, dt, sgap, pgap):
               f'{np.percentile(r, 99):.3f}, max {r.max():.3f}')
         if refresh:
             odd = int((np.abs(p - refresh) > 0.5 * refresh).sum())
-            print(f'  presents: median {refresh:.3f} ms, {odd} not one refresh apart (> 50 % off)')
+            print(f'  presents: median {refresh:.3f} ms, p1..p99 {np.percentile(p, 1):.3f} .. {np.percentile(p, 99):.3f}, '
+                  f'max {p.max():.3f}; {odd} more than 50 % off the median')
+        # On-screen speed (VRR: each frame is shown when presented, so the picture moved this step over this frame's
+        # display gap; on a fixed refresh the gaps are equal and this matches the step columns). design-dt-bank-vrr.md.
+        # Our present returns carry ~+-0.2 ms of their own noise (2.6 % p99 at 60 Hz Fifo on an even display): at
+        # 237 FPS use PresentMon's displayed times (--presentmon).
+        for label, gap in (('present gap', p),) + ((('displayed gap (PresentMon)', dgap[sel]),) if dgap is not None else ()):
+            ok = np.isfinite(gap) & (gap > 0.5)
+            if ok.sum() <= 20:
+                print(f'  {label}: too few frames')
+                continue
+            v = x[ok] / gap[ok]
+            vmed = rolling_median(v, 15)
+            vrel = np.abs(v - vmed) / np.maximum(vmed, 1e-9)
+            vjump = np.abs(np.diff(v)) / np.maximum(vmed[1:], 1e-9)
+            mis = np.abs(g[ok] - gap[ok]) / gap[ok]
+            print(f'  on-screen speed (px / {label}, {int(ok.sum())} frames): median {np.median(v):.3f} px/ms;  change '
+                  f'frame to frame p99 {np.percentile(vjump, 99) * 100:.2f} %, max {vjump.max() * 100:.2f} %;  off the '
+                  f'local speed p99 {np.percentile(vrel, 99) * 100:.2f} %, frames > 5 %: {int((vrel > 0.05).sum())}')
+            gg, pp = g[ok], gap[ok]
+            corr = [f'{np.corrcoef(gg[:len(gg) - k], pp[k:])[0, 1]:+.2f}' if np.std(gg) > 0 and np.std(pp) > 0 else 'n/a'
+                    for k in range(0, 4)]
+            print(f'    {label} p1..p99 {np.percentile(pp, 1):.3f} .. {np.percentile(pp, 99):.3f} ms; game dt against it: '
+                  f'median {np.median(mis) * 100:.2f} % apart, p99 {np.percentile(mis, 99) * 100:.2f} %; correlation '
+                  f'of game dt with the gap 0 / 1 / 2 / 3 frames later: {" / ".join(corr)}')
         worst = sel[np.argsort(-rel)[:a.worst]]
         if a.worst:
             print('  worst frames:  t s       px    local   game dt   submit  present')
