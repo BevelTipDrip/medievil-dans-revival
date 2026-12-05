@@ -9,10 +9,12 @@ param([string]$Tag = 'run', [int]$Seconds = 30, [int]$Delay = 10, [switch]$Qpc)
 $ErrorActionPreference = 'Stop'
 $exe = 'C:\mgspf_tools\pw\presentmon\PresentMon-2.5.1-x64.exe'
 $csv = "C:\Users\Ty\MediEvil\research-data\pm-$Tag.csv"
-if (-not (Get-Process medievil-runtime -ErrorAction SilentlyContinue)) { Write-Host 'The game is not running; nothing recorded.'; exit 1 }
-$arguments = @('--process_name', 'medievil-runtime.exe', '--output_file', "`"$csv`"", '--v1_metrics',
+# The release build runs as medievil-runtime.exe, the dev build as medievil-runtime-dev.exe.
+$game = Get-Process medievil-runtime, medievil-runtime-dev -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $game) { Write-Host 'The game is not running; nothing recorded.'; exit 1 }
+$arguments = @('--process_name', "$($game.ProcessName).exe", '--output_file', "`"$csv`"", '--v1_metrics',
                '--stop_existing_session', '--restart_as_admin', '--delay', $Delay, '--timed', $Seconds,
                '--terminate_after_timed')
 if ($Qpc) { $arguments += '--qpc_time' }
 Start-Process -FilePath $exe -ArgumentList $arguments | Out-Null
-Write-Host "PresentMon started: recording $Seconds s after a $Delay s delay; CSV: $csv"
+Write-Host "PresentMon started for $($game.ProcessName).exe: recording $Seconds s after a $Delay s delay; CSV: $csv"

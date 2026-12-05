@@ -99,10 +99,42 @@ Runs (each needs the user's go; one change per launch):
 If the before-run's displayed gaps are as uneven as the frame starts, smoothing cannot make the screen even and the
 present-gap option (section 3) moves up.
 
+## 5a. The before run (2026-12-04 23:29) [run]
+
+Dev exe 2026-12-02 23:05, trace flip-trace-20261204-232929 (+ views), PresentMon `pm-dtbank-vrr-before.csv` (302-411 s,
+25,231 presents, all "Hardware: Independent Flip", 0 dropped, all matched to trace frames: PresentMon's CPU start is
++0.056 ms after our present stamp, NVIDIA's DXGI layer presenting after `vkQueuePresentKHR` returns). 237 cap, Reflex
+(4,219 us), G-Sync, Mailbox, bank off. The user's keyboard pans: slow 302-328 s (2.7 px/ms at the screen centre),
+middle 340-374 (6.7), fast 384-408 (10.8). The user: dev overhead lowers the 0.1 % lows.
+
+- **GPU-bound at the cap**: PresentMon GPU active 4.303 ms median (sd 0.174) against the cap's 4.219; presents 4.270
+  ms (~234 FPS, just under the cap: the case the whole-period bank cannot handle). Each frame is shown when the GPU
+  finishes it (displayed minus render complete 0.052 ms median), so displayed gaps follow the GPU's completion gaps
+  (correlation 0.81): displayed gap sd 0.19-0.21 ms (4.5-4.9 %), p1-p99 3.89-4.85 ms; our present gaps 4.14-4.74.
+- **Game dt** p1-p99 3.71-4.96 ms (sd 0.25-0.26), uncorrelated with the displayed gaps (0.06-0.16 for the same and the
+  next 3 frames). 10 frames in 21,172 (5.7 a minute) took a ~7.2 ms step followed by ~2.4 ms while their displayed gap
+  stayed 4.2: a 1.7x jump then a 0.57x one on screen.
+- **On-screen speed** (px / displayed gap), per pan: frames more than 5 % off the local speed 41-43 %; change frame to
+  frame p99 30-33 %, max 109-128 %.
+- **Counterfactual on the same frames** (`research/tools/models/dt_bank_vrr_counterfactual.py`: the smoothed loop run
+  on the measured game dt, the step scaled by out / dt):
+
+  | Pan | Now: > 5 % off / change p99 / max | Smoothed bank | Constant step | Ideal (step = displayed gap) |
+  |---|---|---|---|---|
+  | slow | 43.2 % / 32.6 % / 109 % | 21.4 % / 19.6 % / 65 % | 21.5 % / 19.8 % / 66 % | 0 |
+  | middle | 43.0 % / 32.0 % / 128 % | 20.8 % / 19.8 % / 52 % | 20.5 % / 19.7 % / 36 % | 0 |
+  | fast | 41.3 % / 30.2 % / 110 % | 20.2 % / 19.3 % / 33 % | 19.9 % / 19.4 % / 33 % | 0 |
+
+  The smoothed bank halves the uneven frames and removes the 7 ms jumps; the other half is the display's own
+  unevenness (GPU completion times), which no time step chosen at the frame start can follow. Making the screen even
+  needs the displayed gaps even: GPU headroom under the cap and / or flips held to their slots after the GPU finishes
+  [inferred; not designed]. Whether the release build holds the cap at this spot (dev overhead) is unmeasured: a
+  release run with PresentMon only (`-Qpc` not needed) answers it.
+
 ## 6. Plan
 
 1. Tools (done 2026-12-03): camera_cadence on-screen speed and `--presentmon`; presentmon-capture `-Qpc`; the model.
-2. The before run (the user's go).
+2. The before run (done 2026-12-04 23:29, section 5a).
 3. Build `GOW3_DT_BANK=2` (the loop in src/dt_bank_hook.h beside the whole-period step, unit cases from the model,
    the exit summary), after the user approves this design and has seen the before numbers.
 4. The after run; then the Deck (VRR off, uncapped or 60/30): whether `=2` or `=1` fits there.

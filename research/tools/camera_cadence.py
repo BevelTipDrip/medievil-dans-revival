@@ -215,12 +215,19 @@ def displayed_ns(a, st, F):
     order = np.argsort(starts)
     starts, until = np.array(starts)[order], np.array(until)[order]
     ours = np.array([st[f]['presented'] for f in F], dtype=np.float64)
-    k = np.searchsorted(starts, ours, side='right') - 1
-    ok = (k >= 0) & (ours - starts[np.maximum(k, 0)] < 3e6)
-    shown = np.where(ok, starts[np.maximum(k, 0)] + until[np.maximum(k, 0)], np.nan)
-    lead = (ours - starts[np.maximum(k, 0)])[ok]
-    print(f'PresentMon ({tcol}): {len(starts)} displayed presents; {int(ok.sum())} of {len(F)} trace frames matched '
-          f'(our present stamp {np.median(lead) / 1e6:.3f} ms after its CPU start, median)' if ok.any() else
+    # The nearest PresentMon present on either side: with NVIDIA's DXGI present layer the DXGI present starts
+    # 0.005-0.1 ms after our vkQueuePresentKHR returned (run 2026-12-04 23:29), elsewhere it may start before.
+    hi = np.clip(np.searchsorted(starts, ours), 0, len(starts) - 1)
+    lo = np.clip(hi - 1, 0, len(starts) - 1)
+    k = np.where(np.abs(starts[lo] - ours) <= np.abs(starts[hi] - ours), lo, hi)
+    gap = starts[k] - ours
+    ok = np.abs(gap) < 1e6  # within 1 ms (frames at 237 FPS are 4.2 ms apart)
+    _, first = np.unique(k[ok], return_index=True)  # one trace frame per PresentMon present
+    keep = np.zeros(len(ours), bool)
+    keep[np.where(ok)[0][first]] = True
+    shown = np.where(keep, starts[k] + until[k], np.nan)
+    print(f'PresentMon ({tcol}): {len(starts)} displayed presents; {int(keep.sum())} of {len(F)} trace frames matched '
+          f'(its CPU start {np.median(gap[keep]) / 1e6:+.3f} ms from our present stamp, median)' if keep.any() else
           'PresentMon: no frame matched (recorded with --qpc_time? the same run?)')
     return shown
 
