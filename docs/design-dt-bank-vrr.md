@@ -135,6 +135,32 @@ middle 340-374 (6.7), fast 384-408 (10.8). The user: dev overhead lowers the 0.1
   [inferred; not designed]. Whether the release build holds the cap at this spot (dev overhead) is unmeasured: a
   release run with PresentMon only (`-Qpc` not needed) answers it.
 
+## 5b. Before / after back to back, background quiet (2026-12-05) [run]
+
+The same conditions as 5a (237 cap, Reflex, G-Sync, Mailbox, HDR10), VS Code settled (5a's successor runs found a hung
+VS Code extension giving 10 Hz blips, card present/queue-priority), the user's keyboard pans at three speeds:
+- release, bank off, PresentMon only (`pm-dtbank-vrr-release-off.csv`, 00:44, 116 s);
+- dev, bank off (`flip-trace-20261205-004634`, `pm-dtbank-vrr-before2.csv`);
+- dev, `GOW3_DT_BANK=2` (exe 2026-12-04 23:46, `flip-trace-20261205-005304`, `pm-dtbank-vrr-after.csv`). Exit summary:
+  68,854 frames, 99.9 % smoothed, 42 raw (loads / pauses), 79 re-locks (the state-change lines: around loads).
+
+| Per pan (slow / middle / fast; the 1-2 s pans at the start left out) | Bank off (dev) | `=2` (dev) |
+|---|---|---|
+| Game dt p1-p99 (ms), max | 3.70-5.00, max 7.0-7.4 (the 7 ms / 2 ms pairs) | 4.17-4.64, max 4.8 |
+| Rendered step more than 5 % off the local speed (frames) | 28-32 % | 0 |
+| Rendered step change frame to frame, p99 / max (px, fast pan) | 12.1 / 33.3 | 0.44 / 1.19 |
+| On-screen speed (px / PresentMon displayed gap): frames > 5 % off | 37-38 % | 13-14 % |
+| On-screen speed change frame to frame p99 / max | 30-31 % / 46-127 % | 19 % / 36-65 % |
+| Game dt against the displayed gap: correlation | 0.34-0.41 | 0.58-0.68 |
+
+- The rendered steps are even (as `=1` at fixed 60 Hz); the on-screen judder fell to about a third, better than the
+  model's half (5a), because the smoothed rate also follows the slow drift of the frame rate (the correlation).
+- What is left is the display's own gaps: GPU-bound at this spot in **release too** (release GPU active 4.295 ms
+  against the cap's 4.219, ~234 FPS; displayed gap sd 0.225 ms, p1-p99 3.87-4.86, the same as the dev runs). Frames
+  show when the GPU finishes them, so GPU frame-time variation reaches the screen. Candidates [inferred, not designed]:
+  GPU headroom under the cap (a lower cap or lighter settings at such spots), or holding flips to their slots.
+- The user's run-to-run impression of the after run: (to ask).
+
 ## 6. Plan
 
 1. Tools (done 2026-12-03): camera_cadence on-screen speed and `--presentmon`; presentmon-capture `-Qpc`; the model.
