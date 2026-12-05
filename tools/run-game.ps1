@@ -18,12 +18,17 @@
 #                 Needs an administrator PowerShell.
 #   -Env @{NAME='value'}  any other environment variable for this launch
 #   -Tag name     name for the saved log / samples (default: run-<time>)
+#   -Dev          the development build (out\medievil-runtime-dev.exe, as the launcher's Development build)
+#   -Labels       debug labels on the port's transfers and barrier batches (GOW3_VK_HOST_MARKERS, dev build;
+#                 branch gpu-profiling), named in Nsight; -Labels Guest adds the game's markers (they drain the draw pipe)
+#   -Game dir     the game folder (default: the launcher's E:\MediEvil\CUSA11227-0102)
+#   Profiling runs: add -NoStats (GOW3_FRAME_STATS logs every 5 s otherwise).
 param([switch]$Validation, [switch]$Samples, [switch]$TextureHelper, [switch]$Ps4Memory, [switch]$NoStats,
-      [switch]$Nsys, [switch]$Ngfx,
+      [switch]$Nsys, [switch]$Ngfx, [switch]$Dev, [string]$Labels = '',
+      [string]$Game = 'E:\MediEvil\CUSA11227-0102',
       [hashtable]$Env = @{},
       [string]$Tag = '')
 $Port = Resolve-Path (Join-Path $PSScriptRoot '..\..')
-$Game = 'C:\Users\Ty\MediEvil\Game Files\CUSA11227'
 if (-not $Tag) { $Tag = 'run-' + (Get-Date -Format 'yyyy-MM-dd-HHmm') }
 # Rolling logs: a run never overwrites an earlier one (an accidental re-run of the same command did,
 # 2026-10-28). An existing <tag>.log (and .times) moves aside as <tag>.<its end time>.log; this run is
@@ -36,7 +41,7 @@ if (Test-Path $previous) {
     if (Test-Path "$previous.times") { Move-Item "$previous.times" "$archived.times" }
     Write-Host "Earlier '$Tag' log kept as $(Split-Path $archived -Leaf)"
 }
-if (Get-Process medievil-runtime -ErrorAction SilentlyContinue) { throw 'medievil-runtime.exe is already running.' }
+if (Get-Process medievil-runtime, medievil-runtime-dev -ErrorAction SilentlyContinue) { throw 'The game is already running.' }
 
 $ini = Join-Path $Port 'medievil.ini'
 if (Test-Path $ini) { Copy-Item $ini "$ini.bak-$Tag" }
@@ -62,6 +67,11 @@ if ($Samples) {
     if (Test-Path (Join-Path $Port 'out\medievil-runtime.pdb')) { Copy-Item (Join-Path $Port 'out\medievil-runtime.pdb') $dir }
 }
 if ($TextureHelper) { $set.GOW3_TEXTURE_HELPER = '1' }
+if ($Dev) { $set.GOW3_PROBE = Join-Path $Port 'out\medievil-runtime-dev.exe' }
+if ($Labels) {
+    if (-not $Dev) { throw '-Labels needs -Dev (the labels are compiled into the development build only).' }
+    if ($Labels -eq 'Guest') { $set.GOW3_VK_MARKERS = '1' } else { $set.GOW3_VK_HOST_MARKERS = '1' }
+}
 # -Ps4Memory: the PS4's memory sizes instead of the 4K defaults (GOW3_PS4_MEMORY=1, A/B runs). -Env GOW3_UE4_CVARS
 # win over the defaults on the same name (e.g. 'r.AllowOcclusionQueries=1' for a culling test).
 if ($Ps4Memory) { $set.GOW3_PS4_MEMORY = '1' }
