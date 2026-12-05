@@ -112,3 +112,8 @@ the window-close path and runtime_report (it was atexit, which the game's exit p
   x = bank + dt - rate. Fix built 2026-12-04 23:46 (release and dev); dt-bank-test passes (whole periods, smoothed: on
   the cap, 0.3 % under, 237 -> 180, a hitch, a 4x drop, no pace; the 01.02 site table). Not run yet: the after run (dev,
   the same pans, PresentMon -Qpc), then release.
+- `=2` run 2026-12-05 00:53 (dev exe 2026-12-04 23:46, flip-trace-20261205-005304, PresentMon pm-dtbank-vrr-after.csv;
+  237 cap, Reflex, G-Sync, Mailbox, HDR10; against the bank-off dev run 00:46 back to back; design-dt-bank-vrr.md 5b):
+  game dt 4.17-4.64 ms p1-p99 (off: 3.70-5.00, 7 ms jumps); rendered steps 0 frames more than 5 % off the local speed
+  (off: 28-32 %); on-screen speed against PresentMon's displayed gaps 13-14 % of frames more than 5 % off (off: 37-38 %),
+  the rest the display's own gaps (GPU-bound at this spot, release too). Exit summary printed (window close).
