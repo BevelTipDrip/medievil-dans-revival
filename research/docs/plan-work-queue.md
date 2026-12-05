@@ -17,6 +17,13 @@ update an item's state here when it moves; details live in the linked plan or st
      `r.GTSyncType=1` (the user: no big difference, 0.1 % lows in heavy views maybe higher) and `r.OneFrameThreadLag=0`
      ([study-ue4-frame-sync-cvars.md](study-ue4-frame-sync-cvars.md)); the main-menu blips at 237 (222 -> 215-218, no
      pattern: a flip trace + light WPR capture, not toggles); mouse pans (`GOW3_MOUSE=1`, counts per frame).
+   - **Done 2026-12-05:** `GOW3_DT_BANK=2` (the smoothed bank) run: rendered steps even, on-screen judder 37-38 % ->
+     13-14 % of frames (design-dt-bank-vrr.md 5b); the user: "felt good, everything seemed smooth". **Its default
+     (opt-in, a launcher choice, or chosen by display: whole periods on fixed refresh, smoothed under VRR): later.**
+   - **The 1 % / 0.1 % lows** (the user, 2026-12-05): the biggest remaining variance; the average sits at the cap.
+     GPU-bound at the cap (GPU active 4.30 ms vs 4.22 at the Graveyard spot, release too) leaves the display's own gaps
+     uneven. GPU usage at 99 % does not mean nothing is left: the DXGI priority fix (queue-priority) raised the average
+     and the 0.1 % lows together. Look for GPU time lost to waits, bubbles and other work, not only shader cost.
 2. **Transfer audit (next after 1): uploads and copies back that need not happen.** The port keeps the game's
    unified-memory view and decides per transfer whether to copy; existing skips: new / parked targets, unmap discard
    (D1), write twins, no-GPU-byte pages, S2, tiled targets never read back, buffer readbacks Relaxed. Open here:
