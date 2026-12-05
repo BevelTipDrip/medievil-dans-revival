@@ -226,7 +226,7 @@ static bool ExecuteCopyShaderHLE(const Shader::Info& info, const AmdGpu::Compute
         LOG_TRACE(Render_Vulkan, "HLE buffer copy: src_size = {}, dst_size = {}",
                   src_offset_max - src_offset_min, dst_offset_max - dst_offset_min);
         if (!MultiCopy(rasterizer, src_buf, dst_buf, vk_copies)) {
-            runtime.CopyBuffer(src_buf, dst_buf, vk_copies);
+            runtime.CopyBuffer(src_buf, dst_buf, vk_copies, "HLE copy shader");
         }
         batch_start = batch_end;
     }

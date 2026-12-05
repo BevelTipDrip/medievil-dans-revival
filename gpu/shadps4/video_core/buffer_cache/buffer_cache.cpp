@@ -1144,7 +1144,7 @@ void BufferCache::DownloadMemory(const Buffer* arena, VAddr device_addr, u64 siz
     for (auto& copy : copies) {
         copy.dstOffset += download.offset;
     }
-    runtime.CopyBuffer(arena, download.buffer, copies);
+    runtime.CopyBuffer(arena, download.buffer, copies, "buffer download");
     scheduler.Finish();
     {
         const unsigned reason = Gow3Stats::download_reason;
@@ -1669,7 +1669,7 @@ void BufferCache::ProcessCpuWritesLocked() {
             std::memcpy(staging.mapped, data.data(), size);
             staging.Flush();
             const vk::BufferCopy copy{staging.offset, arena->Offset(addr), size};
-            runtime.CopyBuffer(staging.buffer, arena, std::span{&copy, 1});
+            runtime.CopyBuffer(staging.buffer, arena, std::span{&copy, 1}, "buffer upload (precise CPU write)");
             if (arena_mappings) {
                 NoteArenaUse(addr, size, true);
             }
@@ -1866,7 +1866,7 @@ void BufferCache::EnsureResident(const Buffer* arena, u64 first_block, u64 last_
     }
 
     staging.Flush();
-    runtime.CopyBuffer(staging.buffer, bda_pagetable_buffer.get(), copies);
+    runtime.CopyBuffer(staging.buffer, bda_pagetable_buffer.get(), copies, "page table upload");
 }
 
 bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 size,
@@ -1934,7 +1934,7 @@ bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 
                 Gow3Stats::arena_staged_pass_ends.fetch_add(1, std::memory_order_relaxed);
             }
         }
-        runtime.CopyBuffer(src_buffer, arena, copies);
+        runtime.CopyBuffer(src_buffer, arena, copies, "buffer upload");
         if (arena_mappings) {
             for (const auto& copy : copies) {
                 NoteArenaUse(arena->cpu_addr + copy.dstOffset, copy.size, true);

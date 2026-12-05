@@ -78,7 +78,12 @@ public:
     bool IsVkCrashDiagnosticEnabled() { return false; }
 #if GOW3_DEV_TOOLS
     bool IsVkGuestMarkersEnabled() { static const auto value = Flag("GOW3_VK_MARKERS", false); return value; }
-    bool IsVkHostMarkersEnabled() { static const auto value = Flag("GOW3_VK_MARKERS", false); return value; }
+    // gow3 (branch gpu-profiling): GOW3_VK_HOST_MARKERS=1 labels only the port's own work (transfers, barrier
+    // batches, host passes): the game's markers each drain the draw pipe, which distorts timing captures.
+    bool IsVkHostMarkersEnabled() {
+        static const auto value = Flag("GOW3_VK_MARKERS", false) || Flag("GOW3_VK_HOST_MARKERS", false);
+        return value;
+    }
 #else
     bool IsVkGuestMarkersEnabled() { return false; }
     bool IsVkHostMarkersEnabled() { return false; }

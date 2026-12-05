@@ -6,6 +6,7 @@
 #include <string>
 #include <set>
 #include <boost/container/small_vector.hpp>
+#include "core/emulator_settings.h"
 #include "gow3_sections.h"
 #include "gow3_toggles.h"
 #include "video_core/buffer_cache/buffer.h"
@@ -25,6 +26,12 @@ namespace Vulkan {
 // gow3: the barrier batch being recorded on this thread (crash reports, issues #18 and #22: AMD
 // drivers crashed inside vkCmdPipelineBarrier2).
 static thread_local const vk::DependencyInfo* recording_barriers;
+
+// gow3 GOW3_VK_MARKERS (dev build; branch gpu-profiling): debug labels around our transfers and barrier
+// batches for Nsight Systems / Graphics. Colours (A R G B): uploads green, downloads / readbacks red, GPU-side
+// copies blue, barriers yellow.
+constexpr u32 LabelUpload = 0xFF33CC33, LabelDownload = 0xFFE03030, LabelCopy = 0xFF3080E0,
+              LabelBarrier = 0xFFE0C020;
 
 static vk::ImageType ConvertImageType(AmdGpu::ImageType type) noexcept {
     switch (type) {
@@ -121,8 +128,21 @@ void Runtime::TickFrame() {
 }
 
 void Runtime::CopyBuffer(const VideoCore::Buffer* src, const VideoCore::Buffer* dst,
-                         std::span<const vk::BufferCopy> copies) {
+                         std::span<const vk::BufferCopy> copies, const char* what) {
     scheduler.EndRendering();
+    std::string label_text;
+    if (LabelsOn()) {
+        u64 bytes = 0;
+        for (const auto& copy : copies) {
+            bytes += copy.size;
+        }
+        label_text = fmt::format("{} {} B in {} region(s)", what, bytes, copies.size());
+    }
+    const std::string_view kind{what};
+    const Label label{*this, label_text,
+                      kind.find("upload") != kind.npos     ? LabelUpload
+                      : kind.find("download") != kind.npos ? LabelDownload
+                                                           : LabelCopy};
 
     // gow3: many regions (HLE copy shaders) are tracked as one bounding range per buffer:
     // conservative for barriers, and two tree lookups instead of two per region.
@@ -173,6 +193,7 @@ void Runtime::CopyBuffer(const VideoCore::Buffer* src, const VideoCore::Buffer* 
 
 void Runtime::FillBuffer(const VideoCore::Buffer* dst, u64 offset, u64 size, u32 value) {
     scheduler.EndRendering();
+    const Label label{*this, LabelsOn() ? fmt::format("buffer fill {} B", size) : std::string{}, LabelCopy};
 
     if (IsBufferAccessed(dst, offset, size, true)) {
         FlushBarriers();
@@ -276,11 +297,56 @@ Runtime::TransferMark::~TransferMark() {
     }
 }
 
+
+bool Runtime::LabelsOn() {
+#if GOW3_DEV_TOOLS
+    static const bool on = EmulatorSettings.IsVkHostMarkersEnabled();
+    return on;
+#else
+    return false;
+#endif
+}
+
+Runtime::Label::Label(Runtime& runtime_, std::string_view text, u32 color) {
+    if (!LabelsOn() || text.empty()) {
+        return;
+    }
+    runtime = &runtime_;
+    // Recorded commands live in fixed chunk storage and may run later on the recorder thread: the name
+    // travels inside the command (no heap string, no destructor needed).
+    std::array<char, 112> name{};
+    std::memcpy(name.data(), text.data(), std::min(text.size(), name.size() - 1));
+    runtime->scheduler.Record([name, color](vk::CommandBuffer cmdbuf) {
+        cmdbuf.beginDebugUtilsLabelEXT(vk::DebugUtilsLabelEXT{
+            .pLabelName = name.data(),
+            .color = std::array<f32, 4>({f32((color >> 16) & 0xff) / 255.0f, f32((color >> 8) & 0xff) / 255.0f,
+                                         f32(color & 0xff) / 255.0f, f32((color >> 24) & 0xff) / 255.0f}),
+        });
+    });
+}
+
+Runtime::Label::~Label() {
+    if (runtime) {
+        runtime->scheduler.Record([](vk::CommandBuffer cmdbuf) { cmdbuf.endDebugUtilsLabelEXT(); });
+    }
+}
+
+static std::string ImageLabel(const char* what, const VideoCore::Image& image) {
+    if (!Runtime::LabelsOn()) {
+        return {};
+    }
+    const auto& info = image.info;
+    return fmt::format("{} {} {}x{}x{} mips {} layers {}", what, vk::to_string(info.pixel_format),
+                       info.size.width, info.size.height, info.size.depth, info.resources.levels,
+                       info.resources.layers);
+}
+
 void Runtime::UploadImage(VideoCore::Image* dst, const VideoCore::Buffer* src,
                           std::span<const vk::BufferImageCopy> upload_copies) {
     SetBackingSamples(dst, dst->info.num_samples, false);
     scheduler.EndRendering();
     const TransferMark mark{*this, "image upload", *dst};
+    const Label label{*this, ImageLabel("image upload", *dst), LabelUpload};
 
     bool needs_flush =
         Transit(dst, vk::ImageLayout::eTransferDstOptimal, vk::PipelineStageFlagBits2::eCopy,
@@ -314,6 +380,7 @@ void Runtime::CopyAliasImage(VideoCore::Image* src, VideoCore::Image* dst,
     SetBackingSamples(dst, dst->info.num_samples);
     scheduler.EndRendering();
     const TransferMark mark{*this, "image alias copy", *dst};
+    const Label label{*this, ImageLabel("image alias copy", *dst), LabelCopy};
     const u32 layers = std::min(src->info.resources.layers, dst->info.resources.layers);
     const vk::ImageCopy region{
         .srcSubresource{.aspectMask = vk::ImageAspectFlagBits::eColor, .layerCount = layers},
@@ -340,6 +407,7 @@ void Runtime::DownloadImage(VideoCore::Image* src, const VideoCore::Buffer* dst,
     SetBackingSamples(src, src->info.num_samples);
     scheduler.EndRendering();
     const TransferMark mark{*this, "image download", *src};
+    const Label label{*this, ImageLabel("image readback", *src), LabelDownload};
 
     bool needs_flush =
         Transit(src, vk::ImageLayout::eTransferSrcOptimal, vk::PipelineStageFlagBits2::eCopy,
@@ -445,6 +513,7 @@ void Runtime::CopyImage(VideoCore::Image* src, VideoCore::Image* dst) {
     }
 
     scheduler.EndRendering();
+    const Label label{*this, ImageLabel("image copy", *dst), LabelCopy};
 
     bool needs_flush =
         Transit(src, vk::ImageLayout::eTransferSrcOptimal, vk::PipelineStageFlagBits2::eCopy,
@@ -490,6 +559,7 @@ void Runtime::CopyImageWithBuffer(VideoCore::Image* src, VideoCore::Image* dst,
     const auto copy_size = BufferImageCopySize(buffer_copy, src->info.pixel_format);
 
     scheduler.EndRendering();
+    const Label label{*this, ImageLabel("image copy through a buffer", *dst), LabelCopy};
 
     bool needs_flush =
         Transit(src, vk::ImageLayout::eTransferSrcOptimal, vk::PipelineStageFlagBits2::eCopy,
@@ -561,6 +631,7 @@ void Runtime::CopyMip(VideoCore::Image* src, VideoCore::Image* dst, u32 mip, u32
     SetBackingSamples(src, src->info.num_samples);
 
     scheduler.EndRendering();
+    const Label label{*this, ImageLabel("mip copy", *dst), LabelCopy};
 
     bool needs_flush =
         Transit(src, vk::ImageLayout::eTransferSrcOptimal, vk::PipelineStageFlagBits2::eCopy,
@@ -618,6 +689,7 @@ void Runtime::CopyColorAndDepth(VideoCore::Image* src, VideoCore::Image* dst) {
 void Runtime::CopyDepthStencil(VideoCore::Image* src, VideoCore::Image* dst,
                                const VideoCore::SubresourceRange& sub_range) {
     scheduler.EndRendering();
+    const Label label{*this, ImageLabel("depth / stencil copy", *dst), LabelCopy};
 
     bool needs_flush =
         Transit(src, vk::ImageLayout::eTransferSrcOptimal, vk::PipelineStageFlagBits2::eCopy,
@@ -663,6 +735,7 @@ void Runtime::ResolveImage(VideoCore::Image* src, VideoCore::Image* dst,
                            const VideoCore::SubresourceRange& dst_range) {
     SetBackingSamples(dst, 1, false);
     scheduler.EndRendering();
+    const Label label{*this, ImageLabel("resolve", *dst), LabelCopy};
 
     const bool needs_resolve = src->backing->num_samples != 1;
     const auto dst_stage =
@@ -773,6 +846,7 @@ void Runtime::ClearImage(VideoCore::Image* dst, const VideoCore::SubresourceRang
 void Runtime::CopyBufferToStencil(VideoCore::Image* dst, const VideoCore::Buffer* src, u64 offset,
                                   u32 width, u32 height) {
     scheduler.EndRendering();
+    const Label label{*this, ImageLabel("stencil plane upload", *dst), LabelUpload};
     const u64 size = u64(width) * height;
     bool needs_flush =
         Transit(dst, vk::ImageLayout::eTransferDstOptimal, vk::PipelineStageFlagBits2::eCopy,
@@ -1072,7 +1146,16 @@ void Runtime::FlushBarriers(std::source_location caller) {
         std::printf("Barriers: %zu image barriers in one batch (largest so far)\n", largest_batch);
         std::fflush(stdout);
     }
+    std::string label_text;
+    if (LabelsOn()) {
+        std::string file{caller.file_name()};
+        file = file.substr(file.find_last_of("/\\") + 1);
+        label_text = fmt::format("barriers: {} image(s){}{} {}:{}", image_barriers.size(),
+                                 dep_info.memoryBarrierCount ? " + memory" : "",
+                                 scheduler.IsRendering() ? " (ends a pass)" : "", file, caller.line());
+    }
     scheduler.EndRendering();
+    const Label label{*this, label_text, LabelBarrier};
     scheduler.Record([memory = memory_barrier, has_memory = dep_info.memoryBarrierCount != 0,
                       images = scheduler.RecordData(std::span<const vk::ImageMemoryBarrier2>(
                           image_barriers.data(), image_barriers.size()))](vk::CommandBuffer cmdbuf) {

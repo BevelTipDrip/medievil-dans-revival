@@ -4281,7 +4281,7 @@ void Rasterizer::CopyBuffer(VAddr dst, VAddr src, u32 num_bytes, bool dst_gds, b
         .dstOffset = dst_offset,
         .size = num_bytes,
     };
-    runtime.CopyBuffer(src_buffer, dst_buffer, std::span{&copy, 1});
+    runtime.CopyBuffer(src_buffer, dst_buffer, std::span{&copy, 1}, "guest DMA copy");
 }
 
 u32 Rasterizer::ReadDataFromGds(u32 gds_offset) {

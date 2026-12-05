@@ -43,8 +43,24 @@ public:
     void TickFrame();
     SceneTargets* scene_targets = nullptr;
 
+    /// `what` names the copy in GOW3_VK_MARKERS labels ("buffer upload", "buffer download", ...).
     void CopyBuffer(const VideoCore::Buffer* src, const VideoCore::Buffer* dst,
-                    std::span<const vk::BufferCopy> copies);
+                    std::span<const vk::BufferCopy> copies, const char* what = "buffer copy");
+
+    /// gow3 GOW3_VK_MARKERS (dev build; branch gpu-profiling): a debug label around one of our
+    /// transfers or barrier batches while it lives, so Nsight Systems / Graphics show them by name.
+    /// Off (release, or the switch unset): one constant test, nothing formatted or recorded.
+    static bool LabelsOn();
+    class Label {
+    public:
+        Label(Runtime& runtime, std::string_view text, u32 color = 0);
+        ~Label();
+        Label(const Label&) = delete;
+        Label& operator=(const Label&) = delete;
+
+    private:
+        Runtime* runtime = nullptr;
+    };
 
     void FillBuffer(const VideoCore::Buffer* dst, u64 offset, u64 size, u32 value);
 
