@@ -56,6 +56,10 @@ hardware scheduler runs the layer's copy as soon as our frame is done.
   second, visible as camera judder) came from a VLC window playing in the background; they stopped when VLC was
   closed. The trade-off of this setting: any other application drawing on the GPU at the default priority (video
   players, browser video) goes ahead of our frames. Close such applications before judging pacing.
+- 2026-12-05 (not this setting's doing; noted here with the VLC case): bursts of ~0.7 ms longer frames exactly 100 ms
+  apart, 2-9 at a time every 1-8 s, GPU time normal (late on the CPU side), with or without PresentMon. Cause (the
+  user): VS Code hung in extension start-up (the C# tooling waiting to install a .NET SDK), system interrupts at 2-4 %,
+  VS Code at 3-4 % CPU instead of < 0.5 %. Check Task Manager for busy background processes before a pacing run.
 - Found by the P20 GPU timeline (WPR JitterGpu, DxgKrnl queue packets): the layer's work is submitted by an NVIDIA
   driver thread (no port code in its stacks) on three lockstep contexts; ~1.9 ms beside our frame against 0.26 ms at
   low priority.
