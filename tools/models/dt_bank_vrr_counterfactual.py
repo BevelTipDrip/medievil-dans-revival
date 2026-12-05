@@ -20,7 +20,7 @@ P = 1 / 237
 for name, (t0, t1) in {'slow (2.7 px/ms)': (302, 328), 'middle (6.7)': (340.5, 373.8), 'fast (10.8)': (384.5, 408)}.items():
     s = np.where((tt >= t0) & (tt <= t1) & np.isfinite(dgap) & (dgap > 0.5) & (dt > 0))[0]
     rate = np.median(px[s] / dt[s])          # px per ms of game time: the pan's own speed
-    out = smoothed(dt[s] / 1e3, P, 1 / 16, 1 / 256, 0.1) * 1e3
+    out = smoothed(dt[s] / 1e3, P, 1 / 16, 1 / 128, 0.1) * 1e3
     def stats(step):
         v = step / dgap[s]
         ch = np.abs(np.diff(v)) / np.median(v)

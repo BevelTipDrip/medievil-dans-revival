@@ -44,7 +44,11 @@ Each game frame, after the game's own `UpdateTimeAndHandleMaxTickRate` (the same
 
 1. `dt` outside S/4 .. 4S (load, pause, hitch): raw, the bank emptied (as `=1`).
 2. `E += (dt - E) / 8`; if `|E - S| > 10 % of S`: `S = E` (a real rate change: follow it at once).
-3. `bank += dt`; out = `S + bank / 16`, kept within S/2 .. 2S; `bank -= out`; `S += bank / 256`.
+3. `x = bank + dt - S` (time owed beyond one frame at the rate); out = `S + x / 16`, kept within S/2 .. 2S;
+   `bank += dt - out`; `S += x / 128`. (As first written, `bank += dt; out = S + bank / 16; bank -= out; S += bank / 256`:
+   the output was right but S settled 1/16 below the true frame time, 6 % from the re-lock threshold, so plain jitter
+   could re-lock it; found by the unit test, built as corrected. The table below is the first form; the corrected
+   form gives the same jitter figures, 6.1 ms behind at the 237 -> 180 step, within 1 ms after 64 frames.)
 4. `FApp::DeltaTime = out`. S starts at the paced period P when there is one (the limiter's, Reflex's), else the first dt.
 
 The bank term keeps game time with real time (no drift, no slow motion); the slow S term removes any steady offset (a
@@ -135,6 +139,9 @@ middle 340-374 (6.7), fast 384-408 (10.8). The user: dev overhead lowers the 0.1
 
 1. Tools (done 2026-12-03): camera_cadence on-screen speed and `--presentmon`; presentmon-capture `-Qpc`; the model.
 2. The before run (done 2026-12-04 23:29, section 5a).
-3. Build `GOW3_DT_BANK=2` (the loop in src/dt_bank_hook.h beside the whole-period step, unit cases from the model,
-   the exit summary), after the user approves this design and has seen the before numbers.
-4. The after run; then the Deck (VRR off, uncapped or 60/30): whether `=2` or `=1` fits there.
+3. Build `GOW3_DT_BANK=2` (fix built 2026-12-04 23:46, release and dev: `medievil_dt_smooth_step` in
+   src/dt_bank_hook.h, dt-bank-test cases from the model, the exit summary through runtime_dt_bank_report). The
+   counterfactual on the before run with the corrected loop: 19.8-21.2 % of frames more than 5 % off (raw 41-43 %).
+4. A release run with PresentMon only (displayed-gap evenness and GPU headroom in normal play: the dev build was
+   GPU-bound in a view that holds the cap in release, the user). The after run (dev, `GOW3_DT_BANK=2`, the same pans,
+   PresentMon -Qpc), then release with the bank on. Then the Deck (VRR off, uncapped or 60/30): whether `=2` or `=1` fits there.
