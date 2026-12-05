@@ -143,5 +143,11 @@ middle 340-374 (6.7), fast 384-408 (10.8). The user: dev overhead lowers the 0.1
    src/dt_bank_hook.h, dt-bank-test cases from the model, the exit summary through runtime_dt_bank_report). The
    counterfactual on the before run with the corrected loop: 19.8-21.2 % of frames more than 5 % off (raw 41-43 %).
 4. A release run with PresentMon only (displayed-gap evenness and GPU headroom in normal play: the dev build was
-   GPU-bound in a view that holds the cap in release, the user). The after run (dev, `GOW3_DT_BANK=2`, the same pans,
+   GPU-bound in a view that holds the cap in release, the user). Run 2026-12-05 00:00 (`pm-dtbank-vrr-release-off.csv`,
+   200 s, recorded with the before run's tag, which overwrote that run's PresentMon file; the before run's figures in 5a
+   were taken first): **disturbed**, not used: VS Code hung in extension start-up (interrupts 2-4 %, the user) gave
+   bursts of ~0.7 ms longer frames 100 ms apart (card present/queue-priority). Its figures for the record: GPU active
+   4.336 ms median against the cap's 4.219, displayed gap sd 0.236 ms. To repeat with the background quiet. The before
+   run's flip trace shows no 10 Hz pattern beyond chance (dev spikes 8.6 a second), but whether VS Code was already
+   busy then is unknown: repeat the before and after runs back to back. The after run (dev, `GOW3_DT_BANK=2`, the same pans,
    PresentMon -Qpc), then release with the bank on. Then the Deck (VRR off, uncapped or 60/30): whether `=2` or `=1` fits there.
