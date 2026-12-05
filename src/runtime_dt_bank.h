@@ -8,5 +8,5 @@
 /* GOW3_DT_BANK (src/runtime_dt_bank.c): the wrapper the stub jumps to (System V: called by the game), and its setup
  * (the game's own function and FApp::DeltaTime in the loaded image). */
 ABI void runtime_dt_bank_tick(void *engine);
-void runtime_dt_bank_start(unsigned char *image, const MedievilDtBankSites *s);
+void runtime_dt_bank_start(unsigned char *image, const MedievilDtBankSites *s, int mode); /* 1 whole periods, 2 smoothed */
 #endif

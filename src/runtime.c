@@ -87,6 +87,7 @@ void runtime_report(void) {
     runtime_extra_report();
     runtime_savedata_report();
     runtime_file_report();
+    runtime_dt_bank_report();
     if (runtime_fault_stats_enabled()) printf("Runtime: memory operations=%zu\n", (size_t)memory_calls);
 }
 static ABI void init_env(void) {

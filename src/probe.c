@@ -1414,12 +1414,14 @@ static void install_ak_reverb_gate(Segment *segments, uint64_t count, uint64_t s
 }
 /* MediEvil DeltaTime bank (src/dt_bank_hook.h, src/runtime_dt_bank.c, card ue4/dt-bank): GOW3_DT_BANK, read once
  * here. Unset / 0: nothing is patched. 1: FEngineLoop::Tick's call to UpdateTimeAndHandleMaxTickRate goes through a
- * 12-byte stub to the wrapper, which runs the game's function and then gives FApp::DeltaTime in whole paced periods.
- * Release and dev builds. */
+ * 12-byte stub to the wrapper, which runs the game's function and then gives FApp::DeltaTime in whole paced periods
+ * (fixed refresh). 2: the same hook, the smoothed bank (VRR; design-dt-bank-vrr.md). Release and dev builds. */
 static void install_dt_bank(Segment *segments, uint64_t count, uint64_t size) {
     const char *env = getenv("GOW3_DT_BANK");
-    if (!env || env[0] != '1') {
-        printf("DeltaTime bank: off (GOW3_DT_BANK %s; nothing patched)\n", env && env[0] ? env : "unset");
+    const int mode = env && (env[0] == '1' || env[0] == '2') && !env[1] ? env[0] - '0' : 0;
+    if (!mode) {
+        printf("DeltaTime bank: off (GOW3_DT_BANK %s; nothing patched%s)\n", env && env[0] ? env : "unset",
+               env && env[0] && strcmp(env, "0") ? ": 1 whole periods, 2 smoothed" : "");
         return;
     }
     int reasons[MEDIEVIL_DT_BANK_BUILDS];
@@ -1442,13 +1444,15 @@ static void install_dt_bank(Segment *segments, uint64_t count, uint64_t size) {
         printf("DeltaTime bank: unavailable, nothing patched (stub outside relative-call range)\n");
         return;
     }
-    runtime_dt_bank_start(image, s);
+    runtime_dt_bank_start(image, s, mode);
     const size_t length = medievil_dt_bank_build_stub(stub, (uintptr_t)runtime_dt_bank_tick);
     protect(stub, page_size, 5);
     memcpy(image + s->call + 1, &rel, 4);
-    printf("DeltaTime bank: on (GOW3_DT_BANK=1; game build %s; FEngineLoop::Tick's call at 0x%x to "
-           "UpdateTimeAndHandleMaxTickRate 0x%x through a %zu-byte stub; FApp::DeltaTime 0x%x in whole paced periods "
-           "when a fixed pace applies)\n", s->build, s->call, s->function, length, s->delta_time);
+    printf("DeltaTime bank: on (GOW3_DT_BANK=%d; game build %s; FEngineLoop::Tick's call at 0x%x to "
+           "UpdateTimeAndHandleMaxTickRate 0x%x through a %zu-byte stub; FApp::DeltaTime 0x%x %s)\n", mode, s->build,
+           s->call, s->function, length, s->delta_time,
+           mode == 1 ? "in whole paced periods when a fixed pace applies (fixed refresh)"
+                     : "smoothed: the frame time the game runs at, the remainder carried (VRR)");
 }
 /* MediEvil depenetration minimum move (fix B; src/depen_min_move_hook.h, src/runtime_depen_min_move.c, card
  * ue4/depen-min-move): GOW3_DEPEN_MIN_MOVE, read once here. Unset / 0: nothing is patched, unless the dev build's

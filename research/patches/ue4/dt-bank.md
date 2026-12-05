@@ -1,6 +1,6 @@
 ---
 id: dt-bank
-title: DeltaTime bank (GOW3_DT_BANK, issue #5 fix B): the game's time step in whole paced periods (display lock's fitted period, the limiter's period, Reflex's interval), the remainder carried
+title: DeltaTime bank (GOW3_DT_BANK, issue #5 fix B): the game's time step in whole paced periods (=1, fixed refresh) or smoothed at the rate the game runs (=2, VRR), the remainder carried
 area: ue4
 status: active
 platforms: all
@@ -9,11 +9,11 @@ default_deck: off
 origin: ours
 class: M
 commits:
-files: src/dt_bank_hook.h, src/runtime_dt_bank.c, src/runtime_dt_bank.h, src/probe.c, gpu/gow3gpu.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/CMakeLists.txt, tests/test_dt_bank.c
-symbols: medievil_dt_bank_builds, medievil_dt_bank_find, medievil_dt_bank_check, medievil_dt_bank_build_stub, medievil_dt_bank_step, install_dt_bank, runtime_dt_bank_tick, runtime_dt_bank_start, gow3gpu_paced_period_s, g_paced_period_ns
+files: src/dt_bank_hook.h, src/runtime_dt_bank.c, src/runtime_dt_bank.h, src/probe.c, src/runtime.c, src/runtime.h, gpu/shim/gow3gpu.cpp, research/tools/models/dt_bank_vrr_sim.py, gpu/gow3gpu.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/CMakeLists.txt, tests/test_dt_bank.c
+symbols: medievil_dt_bank_builds, medievil_dt_bank_find, medievil_dt_bank_check, medievil_dt_bank_build_stub, medievil_dt_bank_step, medievil_dt_smooth_step, runtime_dt_bank_report, install_dt_bank, runtime_dt_bank_tick, runtime_dt_bank_start, gow3gpu_paced_period_s, g_paced_period_ns
 switches: GOW3_DT_BANK
 tests: dt-bank-test
-docs: study-delta-time-alternation.md, study-camera-dt-path.md, design-display-lock.md
+docs: study-delta-time-alternation.md, study-camera-dt-path.md, design-display-lock.md, design-dt-bank-vrr.md
 depends_on: display-lock, vsync-pace, precise-limiter
 related: camera-moves, stale-detect, reflex
 checked:
@@ -42,8 +42,17 @@ GenlockedFixedRate idea, with the port's known pace):
   more than 5 % off P: GPU-bound under a cap). A pace change of more than 1 % starts again.
 - `FApp::CurrentTime` is left alone (as Epic's DeltaTimeSmoother plugin does).
 
+With `GOW3_DT_BANK=2` (the smoothed bank, for VRR: design-dt-bank-vrr.md), the same hook gives each frame the rate the
+game runs at, the remainder carried: x = bank + dt - rate; out = rate + x / 16 (within rate / 2 .. 2 rate); bank +=
+dt - out; rate += x / 128; an 8-frame average of dt more than 10 % from the rate re-locks the rate to it; dt outside
+rate / 4 .. 4 rate passes raw (bank emptied), four in a row restart the loop at the new frame time. The rate starts at
+P when there is one, else at the first dt. No whole periods: under VRR a frame is shown when presented, and a game a
+fraction under its cap got doubled steps from `=1` (model: 18 in 6,000 frames at 0.3 % under).
+
 Log: "DeltaTime bank: on (GOW3_DT_BANK=1; game build 01.02; ...)" or "off" / "unavailable" with the reason at start; "DeltaTime bank: held to the pace (pace 16.667 ms, this frame ...)"
-and the other states on each change (first 20, then powers of two); a summary at exit ("N frames, M held ...").
+and the other states on each change (first 20, then powers of two); a summary at exit ("N frames, M held ...";
+`=2`: "DeltaTime bank (smoothed): N frames, M smoothed, K raw, R re-locks ..."), printed by runtime_dt_bank_report from
+the window-close path and runtime_report (it was atexit, which the game's exit path skips).
 
 ## Invariants
 
@@ -96,3 +105,10 @@ and the other states on each change (first 20, then powers of two); a summary at
   Without the bank (run 21:17, trace flip-trace-20261202-211733, VSync off, presents equally even at 16.668 ms) the same
   slow speed (44.4 px a frame): game dt 16.1-17.3 ms, step change p99 2.8-3.1 px, max 3.5-4.2 px, 57-273 frames per pan
   more than 1 px off the local speed. The exit summary line did not print (atexit not run on the game's exit path).
+- 2026-12-04 / 05: `=2`, the smoothed bank, after the VRR before run (design-dt-bank-vrr.md section 5a: dev, 237 cap,
+  G-Sync, GPU-bound just under the cap; on-screen speed 41-43 % of frames more than 5 % off; the smoothed loop on the
+  same game dt 20-21 %, the rest the display's own gaps). The unit test found the first form's rate settling 1/16 below
+  the true frame time (the bank held the current dt when corrected), 6 % from the re-lock threshold: now corrected on
+  x = bank + dt - rate. Fix built 2026-12-04 23:46 (release and dev); dt-bank-test passes (whole periods, smoothed: on
+  the cap, 0.3 % under, 237 -> 180, a hitch, a 4x drop, no pace; the 01.02 site table). Not run yet: the after run (dev,
+  the same pans, PresentMon -Qpc), then release.

@@ -126,4 +126,64 @@ static inline double medievil_dt_bank_step(MedievilDtBank *b, double dt, double 
     if (why) *why = DT_BANK_HELD;
     return out;
 }
+
+/* GOW3_DT_BANK=2, the smoothed bank (research/docs/design-dt-bank-vrr.md): for VRR, where a frame is shown when it is
+ * presented and the time between images is not a whole number of periods. A second-order loop on the bank: `rate` is
+ * the frame time the game is running at, `fast` an 8-frame average of DeltaTime, `bank` the measured time not yet
+ * given. Each frame: x = bank + dt - rate, out = rate + x / 16 (within rate / 2 .. 2 rate), bank += dt - out,
+ * rate += x / 128; when the fast
+ * average moves more than 10 % from the rate (a real change of frame rate), the rate jumps to it. Game time stays
+ * within about a frame of real time; a game running a fraction under its cap gets that exact rate (no doubled steps).
+ * Raw DeltaTime passes (and the bank is emptied) around a load / pause / hitch (dt outside rate / 4 .. 4 rate); four
+ * such frames in a row restart the loop at the new frame time (a frame rate that fell or rose more than 4x). The rate
+ * starts at the paced period when there is one, else at the first DeltaTime. Model:
+ * research/tools/models/dt_bank_vrr_sim.py (+-0.5 ms frame-start jitter at 237: change frame to frame 44 % -> 1.3 %). */
+enum { DT_SMOOTH_HELD = 0, DT_SMOOTH_OUTLIER, DT_SMOOTH_RELOCK, DT_SMOOTH_RESTART };
+typedef struct {
+    double rate;       /* seconds a frame (0: not started) */
+    double fast;       /* 8-frame exponential average of DeltaTime */
+    double bank;       /* measured minus given (seconds) */
+    int outliers;      /* outliers in a row */
+} MedievilDtSmooth;
+static inline double medievil_dt_smooth_step(MedievilDtSmooth *s, double dt, double pace, int *why) {
+    if (!(dt >= 0)) {
+        if (why) *why = DT_SMOOTH_OUTLIER;
+        return dt;
+    }
+    int restarted = 0;
+    if (!(s->rate > 0)) {
+        s->rate = pace > 0 ? pace : dt;
+        s->fast = s->rate;
+        s->bank = 0;
+        s->outliers = 0;
+        restarted = 1;
+    }
+    if (dt < 0.25 * s->rate || dt > 4.0 * s->rate) {
+        s->bank = 0;
+        if (++s->outliers >= 4 && dt > 0) { /* the frame rate itself changed by more than 4x: follow it */
+            s->rate = s->fast = dt;
+            s->outliers = 0;
+        }
+        if (why) *why = DT_SMOOTH_OUTLIER;
+        return dt;
+    }
+    s->outliers = 0;
+    s->fast += (dt - s->fast) * 0.125;
+    int relocked = 0;
+    if (s->fast > 1.1 * s->rate || s->fast < 0.9 * s->rate) {
+        s->rate = s->fast;
+        relocked = 1;
+    }
+    /* x: the time owed beyond one frame at the current rate. Correcting on x (not on the bank with this frame's dt in
+     * it) lets `rate` settle on the true frame time: with the bank alone it settled 1/16 low, 6 % from the re-lock's
+     * 10 % threshold (found by the unit test, 2026-12-05). */
+    const double x = s->bank + dt - s->rate;
+    double out = s->rate + x * (1.0 / 16.0);
+    if (out < 0.5 * s->rate) out = 0.5 * s->rate;
+    if (out > 2.0 * s->rate) out = 2.0 * s->rate;
+    s->bank += dt - out;
+    s->rate += x * (1.0 / 128.0);
+    if (why) *why = restarted ? DT_SMOOTH_RESTART : relocked ? DT_SMOOTH_RELOCK : DT_SMOOTH_HELD;
+    return out;
+}
 #endif

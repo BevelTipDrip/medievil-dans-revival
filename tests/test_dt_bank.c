@@ -77,6 +77,96 @@ static void test_bank(void) {
     printf("bank: ok\n");
 }
 
+/* GOW3_DT_BANK=2 (design-dt-bank-vrr.md; numbers as research/tools/models/dt_bank_vrr_sim.py): frame starts +-0.5 ms
+ * around a 237 cap. */
+static double jitter(void) { return ((double)rand() / RAND_MAX - 0.5) * 0.001; }
+static void test_smooth(void) {
+    const double P = 1.0 / 237;
+    int why = -1;
+    /* On the cap: the step changes < 2 % frame to frame (raw ~44 % p99), game time within 1 ms of real time. */
+    {
+        MedievilDtSmooth s = {0};
+        srand(11);
+        double last = 0, real = 0, game = 0, prev = 0, worst = 0, lag = 0;
+        for (int i = 1; i <= 6000; ++i) {
+            const double start = i * P + jitter(), dt = start - last;
+            last = start;
+            const double out = medievil_dt_smooth_step(&s, dt, P, &why);
+            real += dt; game += out;
+            if (i == 1) assert(why == DT_SMOOTH_RESTART);
+            if (i > 200) {
+                assert(why == DT_SMOOTH_HELD);
+                if (fabs(out - prev) / out > worst) worst = fabs(out - prev) / out;
+                if (fabs(real - game) > lag) lag = fabs(real - game);
+            }
+            prev = out;
+        }
+        assert(worst < 0.02 && lag < 0.001);
+    }
+    /* 0.3 % under the cap (VRR, the whole-period bank's doubled steps): no doubled step, the rate found. */
+    {
+        MedievilDtSmooth s = {0};
+        srand(12);
+        double last = 0, maxout = 0;
+        int relocks = 0;
+        for (int i = 1; i <= 6000; ++i) {
+            const double start = i * P * 1.003 + jitter(), dt = start - last;
+            last = start;
+            const double out = medievil_dt_smooth_step(&s, dt, P, &why);
+            if (why == DT_SMOOTH_RELOCK) ++relocks;
+            if (i > 200 && out > maxout) maxout = out;
+        }
+        /* The rate settles on the true frame time (an earlier form settled 1/16 low: false re-locks). */
+        assert(relocks == 0 && maxout < 1.05 * P * 1.003 && fabs(s.rate - P * 1.003) < 0.01 * P);
+    }
+    /* 237 -> 180 FPS at once (a heavy view): re-locks; game time at most ~6 ms behind (model), back within 1 ms by
+     * 100 frames. */
+    {
+        MedievilDtSmooth s = {0};
+        srand(13);
+        double t = 0, last = 0, real = 0, game = 0, lag = 0, lag_late = 0;
+        int relocks = 0;
+        for (int i = 1; i <= 4000; ++i) {
+            t += i <= 2000 ? P : 1.0 / 180;
+            const double start = t + jitter(), dt = start - last;
+            last = start;
+            const double out = medievil_dt_smooth_step(&s, dt, P, &why);
+            real += dt; game += out;
+            if (why == DT_SMOOTH_RELOCK) ++relocks;
+            if (i > 2000 && fabs(real - game) > lag) lag = fabs(real - game);
+            if (i > 2100 && fabs(real - game) > lag_late) lag_late = fabs(real - game);
+        }
+        assert(relocks >= 1 && lag < 0.008 && lag_late < 0.001 && fabs(s.rate - 1.0 / 180) < 0.02 / 180);
+    }
+    /* A hitch (+20 ms) passes raw and empties the bank; the rate is kept. */
+    {
+        MedievilDtSmooth s = {0};
+        for (int i = 0; i < 300; ++i) medievil_dt_smooth_step(&s, P, P, &why);
+        double out = medievil_dt_smooth_step(&s, P + 0.020, P, &why);
+        assert(why == DT_SMOOTH_OUTLIER && close_to(out, P + 0.020) && s.bank == 0 && fabs(s.rate - P) < 1e-9);
+        out = medievil_dt_smooth_step(&s, P, P, &why);
+        assert(why == DT_SMOOTH_HELD && fabs(out - P) < 1e-9);
+    }
+    /* The frame rate falls more than 4x (237 -> 30): four raw frames, then the loop restarts at the new rate. */
+    {
+        MedievilDtSmooth s = {0};
+        for (int i = 0; i < 300; ++i) medievil_dt_smooth_step(&s, P, P, &why);
+        for (int i = 0; i < 4; ++i) {
+            medievil_dt_smooth_step(&s, 1.0 / 30, P, &why);
+            assert(why == DT_SMOOTH_OUTLIER);
+        }
+        const double out = medievil_dt_smooth_step(&s, 1.0 / 30, P, &why);
+        assert(why == DT_SMOOTH_HELD && fabs(out - 1.0 / 30) < 1e-9);
+    }
+    /* No pace (uncapped): starts at the first DeltaTime. */
+    {
+        MedievilDtSmooth s = {0};
+        const double out = medievil_dt_smooth_step(&s, 0.003, 0.0, &why);
+        assert(why == DT_SMOOTH_RESTART && close_to(out, 0.003) && close_to(s.rate, 0.003));
+    }
+    printf("smoothed: ok\n");
+}
+
 static void test_stub(void) {
     unsigned char code[16] = {0};
     const uintptr_t target = (uintptr_t)0x123456789abcdef0ull;
@@ -122,6 +212,7 @@ static unsigned char *load_image(const char *path, uint64_t *size) {
 int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IONBF, 0);
     test_bank();
+    test_smooth();
     test_stub();
     unsigned char fake[16] = {0};
     int reasons[MEDIEVIL_DT_BANK_BUILDS];

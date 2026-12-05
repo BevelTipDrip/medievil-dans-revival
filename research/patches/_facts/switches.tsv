@@ -30,9 +30,9 @@ GOW3_COPY_MERGE_KB	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_shader_hle
 GOW3_COPY_THREADS	upstream	gpu/shim/gow3_copy.cpp:30
 GOW3_CRASH_DUMP	upstream	src/probe.c:204
 GOW3_CURVE_SYNC	ours	gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp:773
-GOW3_DAN_MIN_STEP	ours	src/probe.c:1647
-GOW3_DAN_TRACE	ours	src/probe.c:1463 src/probe.c:1517
-GOW3_DAN_UNSTICK	ours	src/probe.c:1564
+GOW3_DAN_MIN_STEP	ours	src/probe.c:1651
+GOW3_DAN_TRACE	ours	src/probe.c:1467 src/probe.c:1521
+GOW3_DAN_UNSTICK	ours	src/probe.c:1568
 GOW3_DATA_DIR	upstream	launcher/vulkan_check.py:80 tests/test_mods.py:147 tests/test_packaged_vulkan.py:28
 GOW3_DCB_STATS	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:1288
 GOW3_DEBUG_MENU_TRACE	upstream	src/probe.c:728
@@ -43,7 +43,7 @@ GOW3_DECODE_PACING_LEAD	upstream	gpu/shim/gow3_decode_pacing.cpp:26 gpu/shim/gow
 GOW3_DECOMMIT_KEEP_ACCESS	upstream	gpu/shim/gow3_settings.cpp:822 src/runtime_memory.c:177
 GOW3_DEFERRED_COPY_BACKING	ours	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:805
 GOW3_DEFERRED_READBACK	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:560 gpu/shim/gow3_settings.cpp:755
-GOW3_DEPEN_MIN_MOVE	ours	src/probe.c:1459
+GOW3_DEPEN_MIN_MOVE	ours	src/probe.c:1463
 GOW3_DEPTH_SAMPLE_IN_PLACE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4038 gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp:222
 GOW3_DEPTH_WRITE_EFFECTIVE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4005
 GOW3_DIRECT_MEMORY_ACCESS	upstream	gpu/shim/core/emulator_settings.h:60
@@ -104,7 +104,7 @@ GOW3_GPU_ID	upstream	gpu/shim/core/emulator_settings.h:26
 GOW3_GPU_LOG	upstream	gpu/shim/common/logging/log.cpp:11
 GOW3_GPU_PROFILE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.cpp:14
 GOW3_GPU_PROFILE_SLOW	ours	gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.cpp:35
-GOW3_GPU_USER_DIR	upstream	gpu/shadps4/common/path_util.cpp:89 gpu/shadps4/video_core/renderer_vulkan/vk_dlss.cpp:123 gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:102 gpu/shim/gow3gpu.cpp:353 gpu/shim/gow3gpu.cpp:353 gpu/shim/gow3gpu.cpp:355
+GOW3_GPU_USER_DIR	upstream	gpu/shadps4/common/path_util.cpp:89 gpu/shadps4/video_core/renderer_vulkan/vk_dlss.cpp:123 gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:102 gpu/shim/gow3gpu.cpp:354 gpu/shim/gow3gpu.cpp:354 gpu/shim/gow3gpu.cpp:356
 GOW3_GPU_WRITE_SUBRESOURCES	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:1176
 GOW3_GPU_WRITE_TWINS	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:324
 GOW3_GPU_WRITE_TWINS_MAX	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:332
@@ -233,7 +233,7 @@ GOW3_REGION_INDEX	upstream	gpu/shim/gow3_settings.h:413 src/runtime_memory.c:187
 GOW3_REG_HASH_PAIRED	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:1039 gpu/shim/gow3_settings.h:417
 GOW3_RENDER_RES	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:193 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:193 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:196 gpu/shim/gow3_settings.cpp:931 tests/test_upscaler_support.cpp:19 tests/test_upscaler_support.cpp:62 tests/test_upscaler_support.cpp:77 tests/test_upscaler_support.cpp:79
 GOW3_RESIDENCY_CHUNK_MB	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:464
-GOW3_RESTART_COMMAND	upstream	gpu/shim/gow3_overlay.cpp:341 src/probe.c:1758 src/probe.c:1775
+GOW3_RESTART_COMMAND	upstream	gpu/shim/gow3_overlay.cpp:341 src/probe.c:1762 src/probe.c:1779
 GOW3_RING_REUSE	upstream	gpu/shim/gow3_settings.cpp:824
 GOW3_SAMPLE_FILE	upstream	gpu/shim/gow3_sampler.cpp:117
 GOW3_SAMPLE_THREADS	ours	src/runtime_mutex.c:179
@@ -263,10 +263,10 @@ GOW3_STAGE_B_SPIN_US	upstream	gpu/shim/gow3_stage_b_wait.h:63
 GOW3_STAGING_KEEP_MB	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_staging_buffer_pool.cpp:43
 GOW3_STALE_DETECT	ours	gpu/shim/gow3_stale_detect.h:53
 GOW3_STALE_READBACK	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:569 gpu/shim/gow3_settings.cpp:756
-GOW3_STDOUT_FILE	upstream	src/probe.c:1794
+GOW3_STDOUT_FILE	upstream	src/probe.c:1798
 GOW3_STICK_RANGE	upstream	src/runtime_pad.c:289
 GOW3_STREAM_CLEAN	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1083 gpu/shim/gow3_settings.cpp:821 gpu/shim/gow3_settings.cpp:848
-GOW3_STRICT_HANDLES	upstream	src/probe.c:1879
+GOW3_STRICT_HANDLES	upstream	src/probe.c:1883
 GOW3_SUBMIT_AHEAD	upstream	gpu/shim/gow3_decode_pacing.cpp:37 gpu/shim/gow3_gpu_fences.cpp:24
 GOW3_SUBMIT_LOCK	upstream	gpu/shim/gow3_gpu_fences.h:37
 GOW3_TAA_DIAGNOSTICS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:681 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:682 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:1673

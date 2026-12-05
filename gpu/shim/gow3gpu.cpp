@@ -339,6 +339,7 @@ static void StartProfileWriter() {
 extern "C" void runtime_physx_queries_write(void); // src/runtime_physx_queries.c (dev build)
 extern "C" void runtime_physx_queries_tick(void);  // its CPU-per-thread sample, once a second
 #endif
+extern "C" void runtime_dt_bank_report(void); // src/runtime_dt_bank.c: GOW3_DT_BANK summary, once (both builds)
 extern "C" void gow3gpu_flip_trace_write(void) {
     Gow3FlipTrace::Write();
 }
@@ -376,6 +377,7 @@ extern "C" int gow3gpu_init(const Gow3GpuConfig* config) {
         LOG_INFO(Frontend, "Window closed by user");
         Gow3FlipTrace::Write(); // _Exit skips atexit
         Gow3StaleDetect::Report(); // GOW3_STALE_DETECT (likewise)
+        runtime_dt_bank_report();  // GOW3_DT_BANK (likewise; nothing when off)
 #if GOW3_DEV_TOOLS
         runtime_physx_queries_write(); // GOW3_PHYSX_QUERY_STATS
 #endif

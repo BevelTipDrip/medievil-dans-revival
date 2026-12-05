@@ -2,7 +2,7 @@
 (a) raw, (b) the whole-period bank (GOW3_DT_BANK=1) and (c) the smoothed bank (a second-order loop with a rate
 re-lock), over synthetic frame starts at a 237 FPS cap.
 
-    py -3.14 research/tools/models/dt_bank_vrr_sim.py [--jitter-ms 0.5] [--kp 16] [--ki 256] [--relock 0.1]
+    py -3.14 research/tools/models/dt_bank_vrr_sim.py [--jitter-ms 0.5] [--kp 16] [--ki 128] [--relock 0.1]
 
 Per case: the time step's frame-to-frame change (p99 / max, % of the step), how far game time trails or leads real
 time (max ms), and for the whole-period bank the frames given two periods (a hitch under VRR).
@@ -24,10 +24,10 @@ def smoothed(dts, pace, kp, ki, relock):
         E += (dt - E) / 8
         if relock and abs(E - S) > relock * S:  # a real rate change: follow it at once
             S = E
-        bank += dt
-        o = min(max(S + kp * bank, 0.5 * S), 2 * S)
-        bank -= o
-        S += ki * bank
+        x = bank + dt - S  # time owed beyond one frame at the current rate (S settles on the true rate)
+        o = min(max(S + kp * x, 0.5 * S), 2 * S)
+        bank += dt - o
+        S += ki * x
         out.append(o)
     return np.array(out)
 
@@ -46,7 +46,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--jitter-ms', type=float, default=0.5, help='frame-start jitter, uniform +- (default 0.5)')
     ap.add_argument('--kp', type=float, default=16, help='bank gain 1/kp (default 16)')
-    ap.add_argument('--ki', type=float, default=256, help='rate gain 1/ki (default 256)')
+    ap.add_argument('--ki', type=float, default=128, help='rate gain 1/ki (default 128)')
     ap.add_argument('--relock', type=float, default=0.1, help='re-lock when the fast average is this far off (0: none)')
     a = ap.parse_args()
     rng = np.random.default_rng(1)
