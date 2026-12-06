@@ -49,6 +49,47 @@ main line case by case. Related: the transfer audit in plan-work-queue.md ("Curr
    on the GPU, and the pass breaks around them. (Clocks locked to base, VSync forced off.)
 3. Then the transfer audit's counters (dead readbacks, redundant uploads) if the captures point at transfers.
 
+## First captures (2026-12-05 18:56-19:05, the Graveyard spot, dev build, SDR swapchain) [run]
+
+Nsight Systems `nsys-graveyard-1-1` (20 s still + panning; the second capture was lost: the game closed before F9),
+exported to `research-data\nsys\nsys-graveyard-1-1.sqlite` (2.9 GB); GPU Trace `ngfx-graveyard-1` (two traces, the
+first exported to `BASE\*.xls`). Both with the frame trace and the dev View capture on (extra-env), Nsight Systems
+without Reflex (the script's precaution), GPU Trace with Reflex and `-Labels Guest`.
+
+- **Tracing cost**: Nsight Systems' Vulkan API trace (4.0 M `vkCmdBindPipeline` calls in 20 s) halved the frame rate
+  (2,420 presents in 20 s, ~121 FPS; the GPU idle 48 % of the time waiting for the CPU side). Its frame-to-frame timing
+  says nothing about the lows at the cap; the GPU's own work per frame is usable.
+- **The GPU's work per frame is steady**: one large submission per frame (plus a 0.03 ms one), 4.44 ms median at
+  2.79 GHz; p1 4.21, p99 4.54, p99.9 4.72, max 4.82 ms (n = 2,418). The slowest 5 % look like the rest (graphics engine
+  96 %, SMs active 76 %, SM issue 31 %, the same warps, DRAM and PCIe): no heavier kind of frame in this view. So at the
+  cap the low frames are not heavier GPU frames; they come from gaps (the GPU waiting for a submission) or from the
+  frame time sitting just above the cap (4.30 ms GPU active against 4.22 in release, design-dt-bank-vrr.md 5b).
+- **Room inside the "96 % busy"**: SMs active 76 % (24 % of the time with no warps on an SM), 40 % of warp slots unused
+  in active SMs, SM issue 31 %. GPU Trace (clocks locked at 2.2 GHz, 5 frames): the front end stalled waiting for the
+  pipeline to drain 28-30 % of each frame, **363-378 "go idle" drains a frame** (October's N-2: 44-66 %). About 125
+  labelled barrier batches a frame (the labels show the call site). Fewer or narrower barriers / pass breaks is the
+  lever that lowers the 4.3-4.4 ms itself; below the cap's 4.22 the limiter holds the pace and the display gaps even
+  out [inferred].
+- **PCIe**: ~129,000 CPU write requests a frame into GPU memory through BAR1 (resizable BAR), host-to-GPU traffic
+  ~11 % of the link during the frame and ~7 % even while the GPU idles; GPU Trace counts ~25 MB a frame each way. The
+  CPU writes that much into VRAM every frame (the constant ring / stream buffers in device-local host-visible memory
+  [inferred: which buffers is not shown]): a CPU-side cost on our threads, the transfer audit's first target
+  (redundant uploads). GPU-to-host traffic is small (~1.5 %).
+- **Labels**: in GPU Trace (named ranges: `buffer upload 4096 B in 1 region(s)`, `barriers: 3 image(s) + memory
+  vk_rasterizer.cpp:1461`); Nsight Systems' Vulkan trace does not record command-buffer labels. The GPU Trace CSV
+  exports give per-frame metrics reliably but not per-range durations (the event table's frame columns are not
+  usable); per-range work needs the trace opened in Nsight Graphics, or a GPU Trace with `-Labels Host` (the per-draw
+  game markers multiply the ranges and drain our pipe at each draw).
+
+### Next (proposed)
+
+1. GPU Trace again with `-Labels Host` (no per-draw game markers): our barrier and transfer ranges by call site, opened
+   in Nsight Graphics (the user) or exported; rank the barrier call sites by count and drain time.
+2. A light Nsight Systems capture for gaps at the real frame rate: no Vulkan API trace (GPU metrics + context switches
+   + OS runtime), aligned with the flip trace; the GPU's idle stretches and what our threads were doing then.
+3. The BAR1 writes: count bytes written per buffer type per frame (constant ring, stream buffer, staging), then the
+   redundant-upload counter (transfer audit).
+
 ## Status
 
 - 2026-12-05: labels and script built (release and dev 16:59; the release exe carries none of the label strings).
