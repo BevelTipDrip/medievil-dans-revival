@@ -202,9 +202,29 @@ dispatches at our pre-dispatch barrier (often with a global memory barrier); DLS
 - Readbacks: the 256x256 HZB results (served by the HZB shadow), two 1x1 R32G32 values (~115 copies a second each);
   0 CPU accesses while pending.
 
+### Perf-diag run 2 (2026-12-06 17:50, `research/docs/data/perfdiag-graveyard-2.log`, dev, frame stats on) [run]
+
+A 5 s window standing at the spot: 1,185 frames (237 FPS; frame median 4.22 ms, p99 4.28: this dev run held the cap
+there). Per frame:
+- Render pass ends ~40: 32 by FlushBarriers (vk_runtime.cpp:1157), ~2 by the stencil copy (:811), ~1 each from six
+  other sites (one pass switch "same targets, other"; one pass reopened on the same targets after vk_rasterizer.cpp:1813).
+- Barriers by image:
+  - **~19 on one 2048x1024 R16F image with 11 mips**, alternating (vk_rasterizer.cpp:1461, feedback-loop layout, from
+    all-graphics to colour output, 10 a frame) and (:3900, colour output to all-graphics, 9 a frame) [inferred: UE4's
+    HZB build, each mip pass reading the previous mip of the same image]. Each mip is its own small pass (the target
+    changes) and the read-after-write between mips is real; per-mip tracking could drop the write-after-read half (~10
+    drains between tiny passes, small).
+  - ~20 on the bloom / downsample chain (B10G11R11, 1920x1080 down to 30x34): each level a pass reading the previous one
+    (real dependencies).
+  - ~7 full-size targets (2880x1620 RGBA8, RGBA8 sRGB, RGBA16F, RG16, A2B10G10R10) to TransferDst for a transfer clear
+    (vk_runtime.cpp:817) and then read as textures (:1461 TransferDst > ShaderReadOnly): each ends a pass and moves a
+    large target in and out of the transfer layout. To look at.
+  - D32S8 to TransferDst and back once or twice (the V4 stencil copy); 64x64 RGBA16F compute > fragment ~2-4.
+- No single dominant pass-break fix on the draw side; the stencil change is the most concrete.
+
 ### Next (proposed)
 
-0. A dev run with `GOW3_PERF_DIAG=1` (launcher Diagnostics) at the spot: pass ends by caller, pass switches by reason,
+0. (done: perf-diag run 2 above) A dev run with `GOW3_PERF_DIAG=1` (launcher Diagnostics) at the spot: pass ends by caller, pass switches by reason,
    reopened passes, barrier breaks by call site and image: what the 44 pass-breaking barriers are (which images, which
    passes) and what ends passes between draws.
 1. (done 2026-12-06: labels built; the pass ranges are dropped by GPU Trace's export) Label render pass begin / end (with the reason a pass ended: barrier, target change, copy, dispatch) and run GPU
