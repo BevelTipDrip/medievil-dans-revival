@@ -121,7 +121,7 @@ _draw recording, rasterizer, pipelines, descriptors, recorder, fences, drains_
 | [upstream-barrier-batch-limit](stage-b/upstream-barrier-batch-limit.md) | active | on / on | - |  | Upstream: at most 128 image barriers per call |
 | [upstream-record-data-fix](stage-b/upstream-record-data-fix.md) | active | on / on | - | GOW3_RECORD_DATA_FIX | Upstream SyncWithDrawRecorder: stage A waits for stage B before recording; RecordData waits before copying |
 | [upstream-safe-gpu-mode](stage-b/upstream-safe-gpu-mode.md) | active | off / off | - | GOW3_VULKAN_COMPAT, GOW3_NO_MAINTENANCE5, GOW3_NO_MAINTENANCE8 | Upstream safe GPU mode for older AMD drivers; GPU / driver log line; crash reports list the barrier batch |
-| [V4](stage-b/v4.md) | active | on / on | lab | toggle:StencilPlaneWrites | Stencil plane writes: a compute dispatch that rewrites a whole stencil plane is copied into the image's stencil aspect |
+| [V4](stage-b/v4.md) | active | on / on | lab | toggle:StencilPlaneWrites, GOW3_STENCIL_CLEAR | Stencil plane writes: a compute dispatch that rewrites a whole stencil plane is copied into the image's stencil aspect |
 | [W3](stage-b/w3.md) | rejected | off / off | lab | GOW3_WRITEDATA_DEFERRED | WRITE_DATA "done" flags written after the deferred fences, not waited for (opt-in) |
 | [W3b](stage-b/w3b.md) | rejected | off / off | lab | GOW3_FLIP_DEFERRED | Flip interrupt raised after the deferred fences, not waited for (do not use: boot deadlock) |
 

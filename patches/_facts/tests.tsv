@@ -83,6 +83,9 @@ N-31	plan-frame-pacing.md	1960	n-31-sampler-handle-memo-ab-inside-one-launch-202
 N-32	plan-frame-pacing.md	1970	n-32-ring-reuse-retest-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-ring-1-build-9fb2d6c--nostats-flip-trace-research-dataflipt-ring-1csv	N-32: ring reuse retest, A/B inside one launch (2026-10-30, launched by Claude with the user's go; `
 T-F1	plan-fsr.md	77	step-1-verified-on-the-pc-t-f1	Step 1 (verified on the PC, T-F1)
 T-F2	plan-fsr.md	93	lows-with-an-upscaler-t-f2-2026-11-12	Lows with an upscaler (T-F2, 2026-11-12)
+run 3	plan-gpu-profiling.md	150	bar-writes-run-3-2026-12-05-2346-nsysl-stats-graveyard-1-1-dev-frame-stats-on-run	BAR writes (run 3, 2026-12-05 23:46, `nsysl-stats-graveyard-1-1`, dev, frame stats on) [run]
+run 1	plan-gpu-profiling.md	193	perf-diag-run-1-2026-12-06-1745-researchdocsdataperfdiag-graveyard-1log-run	Perf-diag run 1 (2026-12-06 17:45, `research/docs/data/perfdiag-graveyard-1.log`) [run]
+run 2	plan-gpu-profiling.md	205	perf-diag-run-2-2026-12-06-1750-researchdocsdataperfdiag-graveyard-2log-dev-frame-stats-on-run	Perf-diag run 2 (2026-12-06 17:50, `research/docs/data/perfdiag-graveyard-2.log`, dev, frame stats o
 Proton run 1	plan-linux-deck.md	586	proton-run-1-2026-11-03-v200-package-steamos-3620-before-the-update-log-datadeck-proton-1log	Proton run 1 (2026-11-03, v2.0.0 package, SteamOS 3.6.20 before the update; log `data/deck-proton-1.
 Proton run 2	plan-linux-deck.md	614	proton-run-2-2026-11-03-after-the-update-v200-package-log-datadeck-proton-2log	Proton run 2 (2026-11-03, after the update; v2.0.0 package; log `data/deck-proton-2.log`)
 Proton runs 3-4	plan-linux-deck.md	627	proton-runs-3-4-2026-11-03-settings-changed-by-the-user-while-exploring	Proton runs 3-4 (2026-11-03, settings changed by the user while exploring)

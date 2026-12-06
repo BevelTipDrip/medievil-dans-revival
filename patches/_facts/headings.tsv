@@ -5,7 +5,7 @@ START-HERE.md	29	2	rules-the-users-also-in-claudes-memory	Rules (the user's; als
 START-HERE.md	57	2	current-state-table-last-fully-updated-2026-10-18	Current state (table last fully updated 2026-10-18)
 START-HERE.md	79	2	knobs-and-triggers	Knobs and triggers
 START-HERE.md	96	2	document-index	Document index
-START-HERE.md	141	2	elsewhere	Elsewhere
+START-HERE.md	142	2	elsewhere	Elsewhere
 building-and-tools.md	1	1	building-and-tools	Building and tools
 building-and-tools.md	5	2	paths	Paths
 building-and-tools.md	20	2	toolchain-installed-2026-10-18	Toolchain (installed 2026-10-18)
@@ -27,7 +27,8 @@ design-dt-bank-vrr.md	30	2	3-options	3. Options
 design-dt-bank-vrr.md	40	2	4-the-smoothed-bank	4. The smoothed bank
 design-dt-bank-vrr.md	80	2	5-measuring	5. Measuring
 design-dt-bank-vrr.md	106	2	5a-the-before-run-2026-12-04-2329-run	5a. The before run (2026-12-04 23:29) [run]
-design-dt-bank-vrr.md	138	2	6-plan	6. Plan
+design-dt-bank-vrr.md	138	2	5b-before--after-back-to-back-background-quiet-2026-12-05-run	5b. Before / after back to back, background quiet (2026-12-05) [run]
+design-dt-bank-vrr.md	164	2	6-plan	6. Plan
 design-stale-read-detector.md	1	1	design-stale-read-detector-frames-shown-out-of-order-issue-5	Design: stale-read detector (frames shown out of order, issue #5)
 design-stale-read-detector.md	5	2	what-we-know-2026-12-01	What we know (2026-12-01)
 design-stale-read-detector.md	21	2	hypothesis	Hypothesis
@@ -415,6 +416,23 @@ plan-fsr.md	61	2	to-do-the-user-2026-11-12	To do (the user, 2026-11-12)
 plan-fsr.md	77	2	step-1-verified-on-the-pc-t-f1	Step 1 (verified on the PC, T-F1)
 plan-fsr.md	93	2	lows-with-an-upscaler-t-f2-2026-11-12	Lows with an upscaler (T-F2, 2026-11-12)
 plan-fsr.md	198	2	fsr-4-steps-6-7-2026-11-14	FSR 4 (steps 6-7), 2026-11-14
+plan-gpu-profiling.md	1	1	gpu-profiling-where-the-1---01--lows-go-branch-gpu-profiling-2026-12-05	GPU profiling: where the 1 % / 0.1 % lows go (branch gpu-profiling, 2026-12-05)
+plan-gpu-profiling.md	7	2	why-now-the-user-2026-12-05	Why now (the user, 2026-12-05)
+plan-gpu-profiling.md	15	2	what-the-october-runs-found-old-builds-re-measure	What the October runs found (old builds; re-measure)
+plan-gpu-profiling.md	24	2	built-on-this-branch	Built on this branch
+plan-gpu-profiling.md	40	2	runs-each-needs-the-users-go-an-administrator-powershell	Runs (each needs the user's go; an administrator PowerShell)
+plan-gpu-profiling.md	52	2	first-captures-2026-12-05-1856-1905-the-graveyard-spot-dev-build-sdr-swapchain-run	First captures (2026-12-05 18:56-19:05, the Graveyard spot, dev build, SDR swapchain) [run]
+plan-gpu-profiling.md	84	3	gpu-trace-with-only-our-labels-2026-12-05-1923-ngfx-graveyard-2-reflex-sdr-run	GPU Trace with only our labels (2026-12-05 19:23, `ngfx-graveyard-2`, Reflex, SDR) [run]
+plan-gpu-profiling.md	112	3	light-nsight-systems-at-the-real-frame-rate-2026-12-05-2011-nsysl-graveyard-1-1-release-reflex-sdr-run	Light Nsight Systems at the real frame rate (2026-12-05 20:11, `nsysl-graveyard-1-1`, release, Reflex, SDR) [run]
+plan-gpu-profiling.md	128	3	where-the-drains-sit-ngfx-graveyard-2-the-per-range-table-run	Where the drains sit (`ngfx-graveyard-2`, the per-range table) [run]
+plan-gpu-profiling.md	150	3	bar-writes-run-3-2026-12-05-2346-nsysl-stats-graveyard-1-1-dev-frame-stats-on-run	BAR writes (run 3, 2026-12-05 23:46, `nsysl-stats-graveyard-1-1`, dev, frame stats on) [run]
+plan-gpu-profiling.md	160	3	conclusions-so-far-the-graveyard-spot-4090-237-cap	Conclusions so far (the Graveyard spot, 4090, 237 cap)
+plan-gpu-profiling.md	169	3	gpu-trace-with-pass-labels-2026-12-06-1729--1731-ngfx-graveyard-3-two-traces-the-second-exported-run	GPU Trace with pass labels (2026-12-06 17:29 / 17:31, `ngfx-graveyard-3`, two traces, the second exported) [run]
+plan-gpu-profiling.md	193	3	perf-diag-run-1-2026-12-06-1745-researchdocsdataperfdiag-graveyard-1log-run	Perf-diag run 1 (2026-12-06 17:45, `research/docs/data/perfdiag-graveyard-1.log`) [run]
+plan-gpu-profiling.md	205	3	perf-diag-run-2-2026-12-06-1750-researchdocsdataperfdiag-graveyard-2log-dev-frame-stats-on-run	Perf-diag run 2 (2026-12-06 17:50, `research/docs/data/perfdiag-graveyard-2.log`, dev, frame stats on) [run]
+plan-gpu-profiling.md	225	3	next-proposed	Next (proposed)
+plan-gpu-profiling.md	236	3	earlier-proposal-before-runs-1-3	Earlier proposal (before runs 1-3)
+plan-gpu-profiling.md	245	2	status	Status
 plan-gpu-threading.md	1	1	plan-port-the-bloodborne-ports-performance-work-threading-waits-memory	Plan: port the Bloodborne port's performance work (threading, waits, memory)
 plan-gpu-threading.md	7	2	answer	Answer
 plan-gpu-threading.md	16	2	threads-today-both-ports	Threads today (both ports)
@@ -659,12 +677,12 @@ plan-upstream-merge.md	50	2	3-test-after-the-merge-one-session-the-users-go	3. T
 plan-upstream-merge.md	63	2	4-next-work-items-in-order	4. Next work items, in order
 plan-work-queue.md	1	1	work-queue-what-is-next-in-order	Work queue: what is next, in order
 plan-work-queue.md	8	2	current-order-the-user-2026-12-04	Current order (the user, 2026-12-04)
-plan-work-queue.md	37	2	the-users-quality-of-life-list-2026-11-03-after-the-v200-release	The user's quality-of-life list (2026-11-03, after the v2.0.0 release)
-plan-work-queue.md	74	2	the-users-order-2026-10-30	The user's order (2026-10-30)
-plan-work-queue.md	103	2	pending-fixes-research-2026-10-29-ranked-there-state-now	Pending fixes (research 2026-10-29, ranked there; state now)
-plan-work-queue.md	131	2	found-on-the-way-2026-10-30	Found on the way (2026-10-30)
-plan-work-queue.md	198	2	performance-deep-dive-2026-11-23	Performance deep dive (2026-11-23)
-plan-work-queue.md	228	2	from-github-issues	From GitHub issues
+plan-work-queue.md	44	2	the-users-quality-of-life-list-2026-11-03-after-the-v200-release	The user's quality-of-life list (2026-11-03, after the v2.0.0 release)
+plan-work-queue.md	81	2	the-users-order-2026-10-30	The user's order (2026-10-30)
+plan-work-queue.md	110	2	pending-fixes-research-2026-10-29-ranked-there-state-now	Pending fixes (research 2026-10-29, ranked there; state now)
+plan-work-queue.md	138	2	found-on-the-way-2026-10-30	Found on the way (2026-10-30)
+plan-work-queue.md	205	2	performance-deep-dive-2026-11-23	Performance deep dive (2026-11-23)
+plan-work-queue.md	235	2	from-github-issues	From GitHub issues
 pr-checklist.md	1	1	pr-checklist-the-bar-for-anything-proposed-upstream	PR checklist: the bar for anything proposed upstream
 pr-checklist.md	7	2	scope	Scope
 pr-checklist.md	14	2	code	Code
@@ -792,6 +810,26 @@ study-compiler-optimizations.md	32	2	findings	Findings
 study-compiler-optimizations.md	63	2	rejected	Rejected
 study-compiler-optimizations.md	72	2	ranked-candidates	Ranked candidates
 study-compiler-optimizations.md	88	2	scratch-material	Scratch material
+study-compute-reordering.md	1	1	study-reordering--batching-the-games-compute-dispatches-against-its-draws-2026-12-06	Study: reordering / batching the game's compute dispatches against its draws (2026-12-06)
+study-compute-reordering.md	24	2	summary	Summary
+study-compute-reordering.md	54	2	1-how-a-dispatch-flows-through-the-port-today	1. How a dispatch flows through the port today
+study-compute-reordering.md	56	3	11-graphics-ring-dcb	1.1 Graphics ring (DCB)
+study-compute-reordering.md	91	3	12-barriers-how-needs_barrier-is-decided-and-what-a-flush-records	1.2 Barriers (how `needs_barrier` is decided and what a flush records)
+study-compute-reordering.md	114	3	13-async-compute-rings-asc	1.3 Async compute rings (ASC)
+study-compute-reordering.md	134	3	14-what-the-frames-dispatches-are-graveyard-per-frame-5-frames-averaged	1.4 What the frame's dispatches are (graveyard, per frame, 5 frames averaged)
+study-compute-reordering.md	166	2	2-the-ordering-contract	2. The ordering contract
+study-compute-reordering.md	168	3	21-what-pm4--gcn-guarantees	2.1 What PM4 / GCN guarantees
+study-compute-reordering.md	188	3	22-what-the-game-emits-measured-so-far	2.2 What the game emits (measured so far)
+study-compute-reordering.md	203	3	23-what-the-port-turns-into-dependencies	2.3 What the port turns into dependencies
+study-compute-reordering.md	218	3	24-what-ue4-421s-ps4-rhi-depends-on-not-public-inferred-from-this-build	2.4 What UE4 4.21's PS4 RHI depends on (not public; inferred from this build)
+study-compute-reordering.md	236	2	3-options	3. Options
+study-compute-reordering.md	238	3	a-move-independent-graphics-ring-dispatches-to-a-vulkan-compute-queue-semaphores	(a) Move independent graphics-ring dispatches to a Vulkan compute queue (semaphores)
+study-compute-reordering.md	282	3	b-defer-or-batch-dispatches-in-the-command-buffer-until-the-next-dependent-point	(b) Defer or batch dispatches in the command buffer until the next dependent point
+study-compute-reordering.md	299	3	c-reorder-draws-instead	(c) Reorder draws instead
+study-compute-reordering.md	304	3	d-cheaper-ways-to-avoid-the-switch-or-drain-cost	(d) Cheaper ways to avoid the switch or drain cost
+study-compute-reordering.md	344	3	which-first-and-how-to-measure-the-opportunity-first	Which first, and how to measure the opportunity first
+study-compute-reordering.md	373	2	4-things-that-must-not-break	4. Things that must not break
+study-compute-reordering.md	388	2	recommended-first-experiment	Recommended first experiment
 study-dan-stuck-p19.md	1	1	study-dan-stuck-in-level-geometry-at-237-fps-p19-2026-11-26	Study: Dan stuck in level geometry at 237 FPS (P19, 2026-11-26)
 study-dan-stuck-p19.md	25	2	summary	Summary
 study-dan-stuck-p19.md	61	2	1-what-moves-dan-eboot-map	1. What moves Dan (eboot map)
