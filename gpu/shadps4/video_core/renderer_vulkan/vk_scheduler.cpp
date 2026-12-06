@@ -17,6 +17,7 @@
 #endif
 #include <functional>
 
+#include "core/emulator_settings.h"
 #include "gow3_copy.h"
 #include "gow3_sampler.h"
 #include "gow3_stage_b_wait.h"
@@ -100,6 +101,32 @@ static const char* SwitchReason(const RenderState& a, const RenderState& b) {
     return layout ? "same targets, other layout" : clear ? "same targets, a clear" : "same targets, other";
 }
 
+// gow3 GOW3_VK_HOST_MARKERS (dev build; branch gpu-profiling): a short labelled range around each render pass start
+// and end (the end named by why the pass ended), so GPU Trace's per-range counters show what pass changes drain. A
+// range over the whole pass would cross the per-draw labels (labels are a stack). Off: one constant test.
+static bool PassLabelsOn() {
+#if GOW3_DEV_TOOLS
+    static const bool on = EmulatorSettings.IsVkHostMarkersEnabled();
+    return on;
+#else
+    return false;
+#endif
+}
+static void PassLabelBegin(Scheduler& scheduler, std::string_view text, u32 color) {
+    std::array<char, 112> name{};
+    std::memcpy(name.data(), text.data(), std::min(text.size(), name.size() - 1));
+    scheduler.Record([name, color](vk::CommandBuffer cmdbuf) {
+        cmdbuf.beginDebugUtilsLabelEXT(vk::DebugUtilsLabelEXT{
+            .pLabelName = name.data(),
+            .color = std::array<f32, 4>({f32((color >> 16) & 0xff) / 255.0f, f32((color >> 8) & 0xff) / 255.0f,
+                                         f32(color & 0xff) / 255.0f, f32((color >> 24) & 0xff) / 255.0f}),
+        });
+    });
+}
+static void PassLabelEnd(Scheduler& scheduler) {
+    scheduler.Record([](vk::CommandBuffer cmdbuf) { cmdbuf.endDebugUtilsLabelEXT(); });
+}
+
 void Scheduler::BeginRendering(const RenderState& new_state) {
     if (is_rendering && render_state == new_state) {
         return;
@@ -112,7 +139,11 @@ void Scheduler::BeginRendering(const RenderState& new_state) {
         }
         last_end_file = nullptr;
     }
+    if (PassLabelsOn() && is_rendering) {
+        pass_end_reason = SwitchReason(render_state, new_state);
+    }
     EndRendering();
+    pass_end_reason = nullptr;
     is_rendering = true;
     render_state = new_state;
 
@@ -160,8 +191,24 @@ void Scheduler::BeginRendering(const RenderState& new_state) {
         .pStencilAttachment = db.has_stencil ? &stencil_attachment : nullptr,
     };
 
+    const bool labelled = PassLabelsOn();
+    if (labelled) {
+        u32 clears = db.depth_clear || db.stencil_clear;
+        for (u32 i = 0; i < render_state.num_color_attachments; ++i) {
+            clears += render_state.color_attachments[i].is_clear != 0;
+        }
+        PassLabelBegin(*this,
+                       fmt::format("pass start: {} colour{}{} {}x{} layers {}, {} clear(s)",
+                                   render_state.num_color_attachments, db.has_depth ? " + depth" : "",
+                                   db.has_stencil ? " + stencil" : "", render_state.width, render_state.height,
+                                   render_state.num_layers, clears),
+                       0xFFA040E0);
+    }
     if (!recording_threaded) {
         current_cmdbuf.beginRendering(rendering_info);
+        if (labelled) {
+            PassLabelEnd(*this);
+        }
         if (render_pass_hook) {
             render_pass_hook->OnBeginRendering();
         }
@@ -179,6 +226,9 @@ void Scheduler::BeginRendering(const RenderState& new_state) {
         }
         cmdbuf.beginRendering(info);
     });
+    if (labelled) {
+        PassLabelEnd(*this);
+    }
     if (render_pass_hook) {
         render_pass_hook->OnBeginRendering();
     }
@@ -200,7 +250,19 @@ void Scheduler::EndRendering(std::source_location caller) {
         render_pass_hook->OnEndRendering();
     }
     is_rendering = false;
+    const bool labelled = PassLabelsOn();
+    if (labelled) {
+        std::string_view file{caller.file_name()};
+        file = file.substr(file.find_last_of("/\\") + 1);
+        PassLabelBegin(*this,
+                       pass_end_reason ? fmt::format("pass end: switch, {}", pass_end_reason)
+                                       : fmt::format("pass end: {}:{}", file, caller.line()),
+                       0xFFF08020);
+    }
     Record([](vk::CommandBuffer cmdbuf) { cmdbuf.endRendering(); });
+    if (labelled) {
+        PassLabelEnd(*this);
+    }
 }
 
 void Scheduler::TraceDirectRecording(void* caller) {
