@@ -2437,6 +2437,35 @@ void Rasterizer::ResetBindings(bool is_compute) {
 // projections, which test "stencil != 0" inside a shadow volume, darkened their whole box (V1).
 // A dispatch writing a whole known plane (starting at it, about its size; not a larger buffer that
 // merely spans it) marks it; the next bind copies it into the image.
+// gow3 GOW3_STENCIL_CLEAR=1 (branch gpu-profiling; plan-gpu-profiling.md, card stage-b/v4): the plane writer of UE4's
+// stencil clear is a buffer fill (ClearUAV): element i = cb0[0] while i < cb0[1] (shader 0x6846b3858ae55a9e,
+// user/shader/dumps/cs_0x6846b3858ae55a9e.irprogram.txt: buffer 0 the constants, buffer 1 the plane). Its value is read
+// from the copy stage A made into the constant ring (what the GPU reads; held until the GPU passes it). A value whose four
+// bytes are equal, covering the whole plane, clears the stencil to that byte: the next pass clears it with its stencil
+// load op instead of copying 5 MB into the image. -1 when off or anything differs (the copy stays).
+int Rasterizer::StencilFillValue(const Shader::Info& info, u64 plane_size) const {
+    static const bool on = [] {
+        const char* env = std::getenv("GOW3_STENCIL_CLEAR");
+        return env && env[0] == '1';
+    }();
+    constexpr u64 FillShader = 0x6846b3858ae55a9eull;
+    if (!on || info.pgm_hash != FillShader || info.buffers.size() < 2 || info.buffers[0].is_written ||
+        !info.buffers[1].is_written || !constant_ring) {
+        return -1;
+    }
+    const RingBinding* ring = num_ring_stages ? FindRingBinding(info, 0) : nullptr;
+    if (!ring || ring->size < 8) {
+        return -1;
+    }
+    u32 cb[2];
+    std::memcpy(cb, constant_ring->Data(ring->offset), sizeof(cb));
+    if (u64(cb[1]) * 4 < plane_size) {
+        return -1; // not the whole plane
+    }
+    const u32 byte = cb[0] & 0xffu;
+    return cb[0] == byte * 0x01010101u ? int(byte) : -1;
+}
+
 void Rasterizer::NoteStencilPlaneWrites(const Pipeline* pipeline) {
     if (!pipeline->IsCompute() || Gow3Toggle::Disabled(Gow3Toggle::StencilPlaneWrites)) {
         return;
@@ -2459,7 +2488,7 @@ void Rasterizer::NoteStencilPlaneWrites(const Pipeline* pipeline) {
                 continue;
             }
             if (begin == plane) {
-                stencil_plane_writes[plane] = {begin, written, info.pgm_hash};
+                stencil_plane_writes[plane] = {begin, written, info.pgm_hash, StencilFillValue(info, size)};
             } else {
                 // Diagnostics: a plane-sized write elsewhere (another plane, or a misread address).
                 // gow3 P5: dev build only (a printf on stage B during play).
@@ -3963,6 +3992,7 @@ RenderState Rasterizer::BeginRenderingFull(const GraphicsPipeline* pipeline) {
         ASSERT(desc.view_info.range.extent.levels == 1 && !image.binding.needs_rebind);
 
         const bool has_stencil = image.info.props.has_stencil;
+        int stencil_fill = -1; // GOW3_STENCIL_CLEAR: this pass clears the stencil to it instead of a V4 copy
         if (has_stencil && regs.depth_buffer.StencilValid() && !reduced &&
             !Gow3Toggle::Disabled(Gow3Toggle::StencilPlaneWrites)) {
             const VAddr plane = regs.depth_buffer.StencilAddress();
@@ -3977,7 +4007,17 @@ RenderState Rasterizer::BeginRenderingFull(const GraphicsPipeline* pipeline) {
                     stencil_plane_writes.erase(it);
                 }
             }
-            if (rewritten && !is_stencil_clear && image.info.num_samples == 1) {
+            if (rewritten && !is_stencil_clear && image.info.num_samples == 1 && rewritten->fill >= 0) {
+                // GOW3_STENCIL_CLEAR: a recognised uniform clear: the pass's stencil load op clears it.
+                stencil_fill = rewritten->fill;
+                static std::atomic<u32> logged{0};
+                if (GOW3_DEV_TOOLS && logged.fetch_add(1, std::memory_order_relaxed) < 8) {
+                    std::printf("Stencil plane clear: depth %#llx (image %ux%u), stencil plane %#llx cleared to %d by "
+                                "the pass's load op (no copy; GOW3_STENCIL_CLEAR)\n",
+                                (unsigned long long)regs.depth_buffer.DepthAddress(), image.info.size.width,
+                                image.info.size.height, (unsigned long long)plane, stencil_fill);
+                }
+            } else if (rewritten && !is_stencil_clear && image.info.num_samples == 1) {
                 // A uniform fill (a clear) needs no detiling; other contents would.
                 const auto [buffer, offset] = buffer_cache.ObtainBufferForImage(plane, u32(plane_size));
                 runtime.CopyBufferToStencil(&image, buffer, offset, image.info.size.width,
@@ -4008,9 +4048,10 @@ RenderState Rasterizer::BeginRenderingFull(const GraphicsPipeline* pipeline) {
         const bool depth_written =
             desc.view_info.is_storage &&
             (!effective_writes || regs.depth_control.depth_enable || is_depth_clear);
-        // Stencil writes can be enabled while depth writes are off.
+        // Stencil writes can be enabled while depth writes are off. A stencil load-op clear
+        // (GOW3_STENCIL_CLEAR) writes the stencil too: its layout must allow that.
         const bool stencil_write =
-            has_stencil && regs.depth_control.stencil_enable && !depth_written;
+            has_stencil && (regs.depth_control.stencil_enable || stencil_fill >= 0) && !depth_written;
         const auto new_layout = depth_written
                                     ? has_stencil ? vk::ImageLayout::eDepthStencilAttachmentOptimal
                                                   : vk::ImageLayout::eDepthAttachmentOptimal
@@ -4063,9 +4104,11 @@ RenderState Rasterizer::BeginRenderingFull(const GraphicsPipeline* pipeline) {
             attachment.depth_clear = is_depth_clear;
         }
         if (regs.depth_buffer.StencilValid()) {
-            attachment.clear_value[1] = is_stencil_clear ? regs.stencil_clear : 0u;
+            attachment.clear_value[1] = is_stencil_clear     ? regs.stencil_clear
+                                        : stencil_fill >= 0 ? u32(stencil_fill)
+                                                            : 0u;
             attachment.has_stencil = true;
-            attachment.stencil_clear = is_stencil_clear;
+            attachment.stencil_clear = is_stencil_clear || stencil_fill >= 0;
         }
 
         if (reduced) {

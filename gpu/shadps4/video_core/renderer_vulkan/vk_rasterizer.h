@@ -554,7 +554,9 @@ private:
         VAddr begin;
         u64 size;
         u64 shader;
+        int fill = -1; ///< GOW3_STENCIL_CLEAR: the stencil value of a recognised uniform clear fill, else -1
     };
+    int StencilFillValue(const Shader::Info& info, u64 plane_size) const;
     std::unordered_map<VAddr, u64> stencil_planes;
     std::unordered_map<VAddr, StencilPlaneWrite> stencil_plane_writes;
     std::mutex stencil_plane_mutex;
