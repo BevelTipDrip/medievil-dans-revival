@@ -2449,21 +2449,36 @@ int Rasterizer::StencilFillValue(const Shader::Info& info, u64 plane_size) const
         return env && env[0] == '1';
     }();
     constexpr u64 FillShader = 0x6846b3858ae55a9eull;
-    if (!on || info.pgm_hash != FillShader || info.buffers.size() < 2 || info.buffers[0].is_written ||
-        !info.buffers[1].is_written || !constant_ring) {
+    if (!on) {
         return -1;
+    }
+    // Dev build: why a plane write was not taken as a clear (first 8).
+    const auto rejected = [&](const char* why, u32 a = 0, u32 b = 0) {
+        static std::atomic<u32> logged{0};
+        if (GOW3_DEV_TOOLS && logged.fetch_add(1, std::memory_order_relaxed) < 8) {
+            std::printf("Stencil plane clear: not taken (%s; shader %#llx, %zu buffers, %u ring stages, %#x %#x)\n",
+                        why, (unsigned long long)info.pgm_hash, info.buffers.size(), num_ring_stages, a, b);
+        }
+        return -1;
+    };
+    if (info.pgm_hash != FillShader) {
+        return rejected("another shader");
+    }
+    if (info.buffers.size() < 2 || info.buffers[0].is_written || !info.buffers[1].is_written || !constant_ring) {
+        return rejected("buffer layout", info.buffers.size() > 0 ? info.buffers[0].is_written : 9,
+                        info.buffers.size() > 1 ? info.buffers[1].is_written : 9);
     }
     const RingBinding* ring = num_ring_stages ? FindRingBinding(info, 0) : nullptr;
     if (!ring || ring->size < 8) {
-        return -1;
+        return rejected("constants not in the ring", ring ? ring->size : 0, u32(info.buffers[0].IsSpecial()));
     }
     u32 cb[2];
     std::memcpy(cb, constant_ring->Data(ring->offset), sizeof(cb));
     if (u64(cb[1]) * 4 < plane_size) {
-        return -1; // not the whole plane
+        return rejected("count below the plane", cb[0], cb[1]); // not the whole plane
     }
     const u32 byte = cb[0] & 0xffu;
-    return cb[0] == byte * 0x01010101u ? int(byte) : -1;
+    return cb[0] == byte * 0x01010101u ? int(byte) : rejected("value bytes differ", cb[0], cb[1]);
 }
 
 void Rasterizer::NoteStencilPlaneWrites(const Pipeline* pipeline) {
