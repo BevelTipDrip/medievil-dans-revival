@@ -166,9 +166,36 @@ gaps); relevant where the CPU limits (the Deck): the transfer audit's redundant-
    + 0.17 ms of copying), buffer uploads.
 4. The rest: render pass starts / ends inside draws (to label) and graphics / compute switches (44 dispatches).
 
+### GPU Trace with pass labels (2026-12-06 17:29 / 17:31, `ngfx-graveyard-3`, two traces, the second exported) [run]
+
+Per frame: 330-343 drains, front end waiting 27-30 %, GPU frame 7.7-8.7 ms (base clock, labels on). The pass start /
+end labels are in the trace file but not in the exports: GPU Trace exports only ranges that contain work (a draw, a
+dispatch, a copy). So pass changes are attributed through the draws that contain them:
+- **Draws holding one of our barriers / uploads: 47 a frame, with 71 drains of their own** besides the 49 inside the
+  barrier labels (FlushBarriers ends the pass before its label begins): **the ~44 pass-breaking barriers before draws
+  cost ~120 drains and ~0.7 ms of front-end waiting a frame** (base clock), the largest item.
+- Only ~2 draws a frame drain with nothing labelled inside: the "~80 unlabelled inside draws" of run 1 were these pass
+  breaks.
+- Dispatch ranges: 43 a frame, 37 drains, 0.40 ms (as before).
+- ~130 drains a frame outside any range [inferred]: pass ends between draws (stage A work such as WRITE_DATA /
+  `InlineData`, event writes, waits ending the pass; their pass-end ranges are dropped from the export like the
+  others). To count by cause: GOW3_PERF_DIAG (render pass ends by caller, pass switches by reason, reopened passes,
+  barrier breaks by call site with image size / format), a CPU-side count with no GPU tool.
+- Note: with host markers on, the per-draw labels (liverpool.cpp ScopeMarker) call `Scheduler::CommandBuffer()`, which
+  syncs and switches to direct recording: labels stay in order, but recording is single-threaded while they are on
+  (CPU timing differs; the GPU work is the same).
+
+Frame 1 timeline (`ngfx-graveyard-2`, ranges in order): 926 draws, 748 under 2 us each, 405 of those in the first
+10 % of the frame's GPU time (the early "rapid switching": tiny draws, per-draw state changes); the 44 dispatches in
+10 runs (24, 6, 4, 3, 2, 1 x5) so only ~20 draw / compute switches, most dispatch drains are between consecutive
+dispatches at our pre-dispatch barrier (often with a global memory barrier); DLSS one 1.38 ms range at ~57 %.
+
 ### Next (proposed)
 
-1. Label render pass begin / end (with the reason a pass ended: barrier, target change, copy, dispatch) and run GPU
+0. A dev run with `GOW3_PERF_DIAG=1` (launcher Diagnostics) at the spot: pass ends by caller, pass switches by reason,
+   reopened passes, barrier breaks by call site and image: what the 44 pass-breaking barriers are (which images, which
+   passes) and what ends passes between draws.
+1. (done 2026-12-06: labels built; the pass ranges are dropped by GPU Trace's export) Label render pass begin / end (with the reason a pass ended: barrier, target change, copy, dispatch) and run GPU
    Trace again: attribute the ~80 + ~130 unlabelled drains.
 2. The stencil plane uploads: what writes the stencil plane each frame (card stage-b/v4) and whether it can stay on
    the GPU (a fragment pass with stencil export instead of buffer -> image copy).
