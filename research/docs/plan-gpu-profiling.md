@@ -190,6 +190,18 @@ Frame 1 timeline (`ngfx-graveyard-2`, ranges in order): 926 draws, 748 under 2 u
 10 runs (24, 6, 4, 3, 2, 1 x5) so only ~20 draw / compute switches, most dispatch drains are between consecutive
 dispatches at our pre-dispatch barrier (often with a global memory barrier); DLSS one 1.38 ms range at ~57 %.
 
+### Perf-diag run 1 (2026-12-06 17:45, `research/docs/data/perfdiag-graveyard-1.log`) [run]
+
+- The wait-profile report (pass ends by caller, switches, reopens, barrier breaks) is printed from the frame-stats block
+  (driver.cpp `WaitDiagnostics::Report`): `-NoStats` turned it off. Repeat without `-NoStats`.
+- Stencil plane copies: depth 0x201e000000 (2880x1620), plane 0x201d000000 (5,111,808 bytes, format 1), written by
+  compute shader `0x6846b3858ae55a9e`. Its IR (user/shader/dumps/cs_0x6846b3858ae55a9e.irprogram.txt) is a buffer fill
+  (UE4 ClearUAV): thread i = group * 64 + local stores `cb0[0]` to element i while i < `cb0[1]` and i < user SGPR2. The
+  value and count are in a constant buffer the game writes on the CPU: knowable at dispatch time. A second
+  plane-sized writer (`0x19d3f95ae106783d`, at 0x2021000000) is noted but not copied.
+- Readbacks: the 256x256 HZB results (served by the HZB shadow), two 1x1 R32G32 values (~115 copies a second each);
+  0 CPU accesses while pending.
+
 ### Next (proposed)
 
 0. A dev run with `GOW3_PERF_DIAG=1` (launcher Diagnostics) at the spot: pass ends by caller, pass switches by reason,
