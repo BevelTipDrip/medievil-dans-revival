@@ -81,6 +81,34 @@ without Reflex (the script's precaution), GPU Trace with Reflex and `-Labels Gue
   usable); per-range work needs the trace opened in Nsight Graphics, or a GPU Trace with `-Labels Host` (the per-draw
   game markers multiply the ranges and drain our pipe at each draw).
 
+### GPU Trace with only our labels (2026-12-05 19:23, `ngfx-graveyard-2`, Reflex, SDR) [run]
+
+Per frame (5 frames, clocks locked ~2.2 GHz): GPU frame 6.5-7.1 ms, graphics engine active 78-84 %, **front end
+waiting for a drain 33-36 %, 345-351 "go idle" drains**, PCIe ~15-24 MB read / ~22 MB written. (With the game's
+markers, run 1: 62-71 % active, 28-30 % drain waits, 363-378 drains.) Our rasterizer still labels each draw and
+dispatch with host markers on (`gfx:<addr>:DrawIndex2`, ~970 a frame).
+
+The event table's first column is the first frame's range times (they add up to 5.3 ms of its 6.5 ms; the later
+columns are cumulative, not per frame). Frame 1, by our labels:
+
+| Item | Count | GPU time |
+|---|---|---|
+| DLSS evaluate | 1 | 1.24 ms |
+| barriers, vk_rasterizer.cpp:1461 (DrawRecord: resources a draw reads made readable; 44 end a render pass) | 72 (120 images) | 0.31 ms |
+| buffer uploads | 22 | 0.20 ms |
+| **stencil plane uploads (D32S8, CopyBufferToStencil)** | 3 | **0.17 ms** |
+| barriers, vk_rasterizer.cpp:1810 (DispatchRecord, compute) | 35 (41 images) | 0.08 ms |
+| barriers, vk_rasterizer.cpp:3900 (BeginRenderingFull: a target still bound as a texture; all end a pass) | 10 | 0.04 ms |
+| other barrier sites (runtime copies, HDR, presenter, motion, upscaler) | 12 | 0.03 ms |
+| image readbacks (R8G8B8A8, R32G32) | 2 | 0.02 ms |
+
+- Our barrier batches hold 0.45 ms of GPU time and 129 of the ~345 drains: most drains come from elsewhere
+  [inferred: render pass ends and starts, layout transitions inside BeginRendering, the per-draw timing of the trace
+  itself; to check]. The 54 render pass breaks (44 + 10) cost more than their barrier time: each reloads and stores
+  the 4K targets.
+- Candidates: the stencil plane uploads (0.17 ms a frame for 3 uploads: what they are, whether they can stay on the
+  GPU); the DrawRecord barriers that end a pass (whether the pass can be ordered or the read moved).
+
 ### Next (proposed)
 
 1. GPU Trace again with `-Labels Host` (no per-draw game markers): our barrier and transfer ranges by call site, opened
