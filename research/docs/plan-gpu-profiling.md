@@ -125,7 +125,56 @@ the frame trace (flip-trace-20261205-200859; both clocks are QPC-based: the sess
   headroom is efficiency inside the "99 % busy": SMs empty a quarter of the time, a third of the frame spent waiting on
   drains (GPU Trace). Savings there lower every frame, the slow ones included [inferred].
 
+### Where the drains sit (`ngfx-graveyard-2`, the per-range table) [run]
+
+`GPUTRACE_REGIMES.xls` lists every range of the 5 frames (5,793) with the front-end counters; summed and divided by 5
+(per frame; front-end wait in cycles at ~2.2 GHz converted to ms):
+
+| Inside | Drains | Front-end wait |
+|---|---|---|
+| draw ranges (`DrawIndex2`), all | 155 | 1.35 ms |
+| - our barriers before draws (vk_rasterizer.cpp:1461) | 43 | 0.16 ms |
+| - render targets bound as textures (:3900) | 12 | 0.02 ms |
+| - buffer uploads / stencil plane uploads | 10 / 8 | 0.12 / 0.13 ms |
+| - not inside any of our labels | ~80 | ~0.9 ms |
+| compute dispatches (`DispatchDirect`, 44 a frame) | 37 | 0.36 ms |
+| `DrawIndexAuto` | 14 | 0.14 ms |
+| outside any labelled range | ~130 | - |
+
+- The largest share is inside draws but outside our labels: [inferred] render pass ends / starts in DrawRecord (target
+  loads, clears, layout transitions), not labelled yet.
+- Compute dispatches drain almost every time (37 of 44): on NVIDIA a queue switching between graphics and compute
+  usually waits for idle [inferred]; part of them are the game's async-compute work (`asc[0]` dispatches) run on our
+  graphics queue.
+
+### BAR writes (run 3, 2026-12-05 23:46, `nsysl-stats-graveyard-1-1`, dev, frame stats on) [run]
+
+Frame stats ("Mapped writes per frame", steady over 80 s): stream buffer 2.92-2.99 MB, constant ring 3.24 MB (10.8 MB
+more saved by ring reuse) written into VRAM through the BAR; staging uploads 2.78 MB and downloads 0.26 MB in system
+memory. Nsight: 24.6 M BAR1 write requests a second at 235 FPS = 104,500 a frame, which is our 6.2 MB a frame in 64-byte
+lines (6.2 MB / 64 B = ~97,000) plus a few thousand others: the BAR traffic is ours and write-combined. ~1.5 GB/s of
+CPU writes into VRAM: CPU time on our threads, no GPU time; not behind the lows at this GPU-bound spot (run 2: no
+gaps); relevant where the CPU limits (the Deck): the transfer audit's redundant-upload counter. (The run's export is
+17 GB, `research-data\nsys\nsysl-stats-graveyard-1-1.sqlite`; delete when done.)
+
+### Conclusions so far (the Graveyard spot, 4090, 237 cap)
+
+1. The lows are GPU cost per frame: 4.37 ms ordinary, +8 % in the slowest 1 %, no gaps (run 2).
+2. A third of the GPU frame is the front end waiting on ~345 drains; SMs sit empty a quarter of the time (runs 1, 2).
+3. Our labelled barriers and transfers account for ~75 of the drains and ~0.45 ms (base clock); the biggest named
+   items: barriers before draws that end a pass (44 a frame), the stencil plane uploads (3 a frame, 0.13 ms of waiting
+   + 0.17 ms of copying), buffer uploads.
+4. The rest: render pass starts / ends inside draws (to label) and graphics / compute switches (44 dispatches).
+
 ### Next (proposed)
+
+1. Label render pass begin / end (with the reason a pass ended: barrier, target change, copy, dispatch) and run GPU
+   Trace again: attribute the ~80 + ~130 unlabelled drains.
+2. The stencil plane uploads: what writes the stencil plane each frame (card stage-b/v4) and whether it can stay on
+   the GPU (a fragment pass with stencil export instead of buffer -> image copy).
+3. Dispatch drains: whether the async-compute dispatches can go to a compute queue, or be grouped to switch less.
+
+### Earlier proposal (before runs 1-3)
 
 1. GPU Trace again with `-Labels Host` (no per-draw game markers): our barrier and transfer ranges by call site, opened
    in Nsight Graphics (the user) or exported; rank the barrier call sites by count and drain time.
