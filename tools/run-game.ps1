@@ -13,6 +13,8 @@
 #                 GPU metrics (SM active / issue / occupancy, bandwidth), GPU and CPU context switches, Reflex
 #                 events. F9 (system-wide) starts a capture, F9 again stops and saves it; the game keeps running.
 #                 Needs an administrator PowerShell (GPU counters and context switches).
+#   -NsysLight    as -Nsys without the Vulkan API trace (GPU metrics and context switches only; Reflex stays on):
+#                 the game runs near its real frame rate (the full trace halved it, 2026-12-05)
 #   -Ngfx         NVIDIA Nsight Graphics GPU Trace (per-pass GPU timing, unit throughputs, SM idle / warp stall
 #                 reasons) into research-data\ngfx\<tag>: F11 in the game traces 5 frames; F11 again for another.
 #                 Needs an administrator PowerShell.
@@ -24,7 +26,7 @@
 #   -Game dir     the game folder (default: the launcher's E:\MediEvil\CUSA11227-0102)
 #   Profiling runs: add -NoStats (GOW3_FRAME_STATS logs every 5 s otherwise).
 param([switch]$Validation, [switch]$Samples, [switch]$TextureHelper, [switch]$Ps4Memory, [switch]$NoStats,
-      [switch]$Nsys, [switch]$Ngfx, [switch]$Dev, [string]$Labels = '',
+      [switch]$Nsys, [switch]$NsysLight, [switch]$Ngfx, [switch]$Dev, [string]$Labels = '',
       [string]$Game = 'E:\MediEvil\CUSA11227-0102',
       [hashtable]$Env = @{},
       [string]$Tag = '')
@@ -91,6 +93,11 @@ if ($Ngfx) {
 # -Nsys: Nsight's Vulkan layer (2026.5.1) crashes the boot at vkGetPhysicalDeviceToolProperties (skipped
 # by GOW3_SKIP_TOOL_INFO). Reflex off too (the precise limiter stays), so no other untested call goes through it.
 if ($Nsys) { $set.GOW3_SKIP_TOOL_INFO = '1'; $set.GOW3_REFLEX = '0' }
+# -NsysLight (branch gpu-profiling): the same F9 captures without the Vulkan API trace (it halved the frame rate:
+# 4 M vkCmdBindPipeline calls in 20 s, 2026-12-05): GPU metrics, GPU / CPU context switches, Reflex events only. No
+# Vulkan layer is loaded, so Reflex stays as set. Pair it with the frame trace (present_frame_trace=1) to line the
+# GPU's idle stretches up with our stages.
+$nsysOn = $Nsys -or $NsysLight
 $cvars = ''
 foreach ($k in $Env.Keys) { $set[$k] = [string]$Env[$k] }
 if ($Env.ContainsKey('GOW3_UE4_CVARS')) { $cvars = (@($cvars, [string]$Env.GOW3_UE4_CVARS) | Where-Object { $_ }) -join ';' }
@@ -104,7 +111,7 @@ foreach ($k in $set.Keys) { Write-Host "  env $k=$($set[$k])"; Set-Item "env:$k"
 $log = Join-Path $Port "research\docs\data\$Tag.log"
 Push-Location $Port
 $tee = @((Join-Path $PSScriptRoot 'tee_run.py'), $log, 'py', '-3.14', 'run.py')
-if (-not $Nsys) {
+if (-not $nsysOn) {
     try { py -3.14 @tee } finally { Pop-Location }
     Write-Host "Log saved: $log"
     return
@@ -125,8 +132,8 @@ $dir = 'C:\Users\Ty\MediEvil\research-data\nsys'
 New-Item -ItemType Directory -Force $dir | Out-Null
 $session = "medievil-$Tag"
 # No WDDM trace: with it, 'nsys stop' never finishes saving (2026.5.1, elevated; nsys-bisect.ps1, 2026-10-27).
-$launchArgs = @('launch', "--session-new=$session", '--trace=vulkan', '--vulkan-gpu-workload=individual',
-                'py', '-3.14') + $tee
+$traceArgs = if ($NsysLight) { @('--trace=none') } else { @('--trace=vulkan', '--vulkan-gpu-workload=individual') }
+$launchArgs = @('launch', "--session-new=$session") + $traceArgs + @('py', '-3.14') + $tee
 # CPU sampling off (WPR covers it): less overhead on the frames being measured.
 $startArgs = @('start', "--session=$session", '--gpu-metrics-devices=all', '--gpu-metrics-set=ad10x',
                '--gpu-metrics-frequency=20000', '--gpuctxsw=true', '--cpuctxsw=process-tree', '--sample=none',
