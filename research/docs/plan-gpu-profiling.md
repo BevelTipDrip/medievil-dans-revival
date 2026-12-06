@@ -109,6 +109,22 @@ columns are cumulative, not per frame). Frame 1, by our labels:
 - Candidates: the stencil plane uploads (0.17 ms a frame for 3 uploads: what they are, whether they can stay on the
   GPU); the DrawRecord barriers that end a pass (whether the pass can be ordered or the read moved).
 
+### Light Nsight Systems at the real frame rate (2026-12-05 20:11, `nsysl-graveyard-1-1`, release, Reflex, SDR) [run]
+
+`-NsysLight` (GPU metrics at 20 kHz, context switches, no Vulkan API trace), 10 s at the Graveyard spot, lined up with
+the frame trace (flip-trace-20261205-200859; both clocks are QPC-based: the session's `systemClockNs` and the trace's
+`start` row). 2,305 presents: interval p50 4.374 ms, p99 4.657, p99.9 4.773, max 4.909 (229 FPS, 1 % low 215).
+
+- The graphics engine is busy 98.4 % of the capture; it went idle only 268 times in 10 s, never longer than 0.5 ms.
+  Inside the slowest 1 % of present intervals the GPU idled 0.004 ms on average (ordinary 0.001): **no gaps; nothing on
+  the CPU side (our threads, sync, readbacks) delays a frame here.**
+- The slowest 1 % (4.72 ms) have the same profile as ordinary frames (4.37): graphics engine 98.6 / 98.8 %, SMs active
+  75.1 / 75.3 %, SM issue 30.6 / 30.4 %, unallocated warps 38.8 %, DRAM and PCIe equal, clocks equal (~2.77 GHz).
+  They are frames with ~8 % more GPU work of the same kind.
+- So at this spot the lows are the GPU cost per frame (4.37 ms against the cap's 4.22) and its +8 % tail. The
+  headroom is efficiency inside the "99 % busy": SMs empty a quarter of the time, a third of the frame spent waiting on
+  drains (GPU Trace). Savings there lower every frame, the slow ones included [inferred].
+
 ### Next (proposed)
 
 1. GPU Trace again with `-Labels Host` (no per-draw game markers): our barrier and transfer ranges by call site, opened
