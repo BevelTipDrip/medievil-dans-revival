@@ -127,13 +127,13 @@ static void PassLabelEnd(Scheduler& scheduler) {
     scheduler.Record([](vk::CommandBuffer cmdbuf) { cmdbuf.endDebugUtilsLabelEXT(); });
 }
 
-// gow3 GOW3_STENCIL_CLEAR=1 (branch gpu-profiling): a draw that asks for no clear on the same targets, layouts and size
+// gow3 GOW3_STENCIL_CLEAR (default on; 0 off; branch gpu-profiling): a draw that asks for no clear on the same targets, layouts and size
 // as the open pass continues it: that pass's load-op clears already ran when it began, and ending it would store and
 // reload the same targets (a pass break after every one-shot clear: "same targets, other" in the pass switches).
 static bool ContinuesAfterClears(const RenderState& open, const RenderState& next) {
     static const bool on = [] {
-        const char* env = std::getenv("GOW3_STENCIL_CLEAR");
-        return env && env[0] == '1';
+        const char* env = std::getenv("GOW3_STENCIL_CLEAR"); // default on since 2026-12-06 (0: the V4 copy)
+        return !(env && env[0] == '0');
     }();
     if (!on) {
         return false;

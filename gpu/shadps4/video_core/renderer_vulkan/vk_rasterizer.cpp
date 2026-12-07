@@ -2437,7 +2437,7 @@ void Rasterizer::ResetBindings(bool is_compute) {
 // projections, which test "stencil != 0" inside a shadow volume, darkened their whole box (V1).
 // A dispatch writing a whole known plane (starting at it, about its size; not a larger buffer that
 // merely spans it) marks it; the next bind copies it into the image.
-// gow3 GOW3_STENCIL_CLEAR=1 (branch gpu-profiling; plan-gpu-profiling.md, card stage-b/v4): the plane writer of UE4's
+// gow3 GOW3_STENCIL_CLEAR (default on; 0 off; branch gpu-profiling; plan-gpu-profiling.md, card stage-b/v4): the plane writer of UE4's
 // stencil clear is a buffer fill (ClearUAV): element i = cb0[0] while i < cb0[1] (shader 0x6846b3858ae55a9e,
 // user/shader/dumps/cs_0x6846b3858ae55a9e.irprogram.txt: buffer 0 the constants, buffer 1 the plane). Its value is read
 // from the copy stage A made into the constant ring (what the GPU reads; held until the GPU passes it). A value whose four
@@ -2445,8 +2445,8 @@ void Rasterizer::ResetBindings(bool is_compute) {
 // load op instead of copying 5 MB into the image. -1 when off or anything differs (the copy stays).
 int Rasterizer::StencilFillValue(const Shader::Info& info, u64 plane_size) const {
     static const bool on = [] {
-        const char* env = std::getenv("GOW3_STENCIL_CLEAR");
-        return env && env[0] == '1';
+        const char* env = std::getenv("GOW3_STENCIL_CLEAR"); // default on since 2026-12-06 (0: the V4 copy)
+        return !(env && env[0] == '0');
     }();
     constexpr u64 FillShader = 0x6846b3858ae55a9eull;
     if (!on) {
