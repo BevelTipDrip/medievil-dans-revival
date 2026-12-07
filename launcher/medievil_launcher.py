@@ -430,6 +430,13 @@ PERF_PATCHES = [
      'video memory instead of being copied again (about 13 -> 4 MB a frame written over PCIe): heavy-area '
      '0.1% lows ~145 -> ~185 FPS. Applies at once in the in-game menu.',
      {'GOW3_RING_REUSE': '0'}),
+    ('perf_dt_bank', 'Even camera motion',
+     "The game moves the camera by the time between two frame starts, which wobbles by up to a millisecond even when "
+     'every frame is shown evenly, so pans stepped unevenly. The time step now follows the frames as shown: whole '
+     'refreshes on a fixed-refresh display, smoothed at the rate the game runs with G-Sync / FreeSync (set by the '
+     'G-Sync / FreeSync display option). Game time keeps up with real time. Measured: 60 Hz pans even to 0.01 px a '
+     'frame; at 237 FPS with G-Sync, frames off the pan\'s speed 37% -> 13%. Applies at the next start.',
+     {}),
     ('perf_reverb_gate', 'Lighter sound reverb checks',
      "The game's sound engine checked every reverb zone with a collision query each time a sound source moved, "
      'about 930 queries a frame in the Sleeping Village, mostly for sources whose result is never used. Those '

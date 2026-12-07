@@ -544,6 +544,7 @@ PERF_SWITCHES = {
     'perf_pushable_fix': {},  # off: the game's own pushable component
     'perf_dan_unstick': {},  # off: nothing patched
     'perf_dan_min_step': {},  # off: nothing patched
+    'perf_dt_bank': {},  # off: nothing patched (the game's own DeltaTime)
 }
 # The environment that switches a patch on (perf_*=1), for patches the runtime runs only when asked:
 # the particle flip guard (research/patches/ue4/particle-flip-guard.md), a Steam Deck switch until
@@ -731,6 +732,11 @@ def perf_environment(ini):
             env.update(off)
         else:
             env.update(PERF_ON_SWITCHES.get(key, {}))
+    # The DeltaTime bank (research/patches/ue4/dt-bank.md; on by default since 2026-12-06, the user): its mode follows
+    # the display setting, read at start: smoothed at the rate the game runs with G-Sync / FreeSync (2,
+    # design-dt-bank-vrr.md), whole refresh periods on a fixed refresh (1).
+    if ini.get('perf_dt_bank', '1') != '0':
+        env['GOW3_DT_BANK'] = '2' if ini.get('display_vrr', '1') != '0' else '1'
     return env
 
 

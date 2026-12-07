@@ -4,14 +4,14 @@ title: DeltaTime bank (GOW3_DT_BANK, issue #5 fix B): the game's time step in wh
 area: ue4
 status: active
 platforms: all
-default_windows: off
-default_deck: off
+default_windows: on
+default_deck: on
 origin: ours
 class: M
 commits:
 files: src/dt_bank_hook.h, src/runtime_dt_bank.c, src/runtime_dt_bank.h, src/probe.c, src/runtime.c, src/runtime.h, gpu/shim/gow3gpu.cpp, research/tools/models/dt_bank_vrr_sim.py, gpu/gow3gpu.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/CMakeLists.txt, tests/test_dt_bank.c
 symbols: medievil_dt_bank_builds, medievil_dt_bank_find, medievil_dt_bank_check, medievil_dt_bank_build_stub, medievil_dt_bank_step, medievil_dt_smooth_step, runtime_dt_bank_report, install_dt_bank, runtime_dt_bank_tick, runtime_dt_bank_start, gow3gpu_paced_period_s, g_paced_period_ns
-switches: GOW3_DT_BANK
+switches: GOW3_DT_BANK, perf_dt_bank
 tests: dt-bank-test
 docs: study-delta-time-alternation.md, study-camera-dt-path.md, design-display-lock.md, design-dt-bank-vrr.md
 depends_on: display-lock, vsync-pace, precise-limiter
@@ -117,3 +117,7 @@ the window-close path and runtime_report (it was atexit, which the game's exit p
   game dt 4.17-4.64 ms p1-p99 (off: 3.70-5.00, 7 ms jumps); rendered steps 0 frames more than 5 % off the local speed
   (off: 28-32 %); on-screen speed against PresentMon's displayed gaps 13-14 % of frames more than 5 % off (off: 37-38 %),
   the rest the display's own gaps (GPU-bound at this spot, release too). Exit summary printed (window close).
+- 2026-12-06: on by default (the user): launcher Performance patch "Even camera motion" (`perf_dt_bank`, medievil.ini,
+  default 1); run.py (graphics_options.perf_environment) sets `GOW3_DT_BANK=2` when `display_vrr` is on (the default)
+  and `1` when off; `perf_dt_bank=0` patches nothing; a `GOW3_DT_BANK` in extra-env.txt still wins. Tests:
+  test_launcher_controls, test_deck_preset (the Deck preset, fixed 60 Hz: mode 1).
