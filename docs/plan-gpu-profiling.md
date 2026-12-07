@@ -222,6 +222,30 @@ there). Per frame:
   - D32S8 to TransferDst and back once or twice (the V4 stencil copy); 64x64 RGBA16F compute > fragment ~2-4.
 - No single dominant pass-break fix on the draw side; the stencil change is the most concrete.
 
+### The blips after loads (2026-12-06 20:51, release 20:36, stencil clear and bank on, frame trace + WPR Jitter) [run]
+
+Flip trace flip-trace-20261206-205136 (460 s): slow frames (> 1.4x the 4.22 ms median) per 1,000 frames in the two long
+stretches: ~5 in the first 10 s after an area loads, ~1 at 10-20 s, ~0-0.4 later (the user's guess: post-load work).
+WPR ring `blips-graveyard-20261206-205645` (ETW 0-74.8 s = session ~228-303 s) holds the load at 233 s and four blips
+after it; exports `research-data\wpr\blips-205645-w1..w4.csv`:
+
+| Blip (after the 233 s load) | Frame | Where the time went |
+|---|---|---|
+| +5 s (flip 54093) | 10.5 ms | released on time; release -> present_start 10.0 ms: our present thread (8832) in `Swapchain::LatencySleep` (Reflex), ~10 x 1 ms timed waits |
+| +11 s (55591) | 14.5 ms | release -> present_start 14.1 ms: one 14.0 ms wait in the Reflex sleep (normally ~3.7 ms, woken by the driver thread 21596) |
+| +64 s (67968) | 12.2 ms | release -> present_start 11.8 ms: an 11.3 ms wait (WrAlertByThreadId) released by a system-only thread (8076): the same step, a driver-side wait (call not sampled) |
+| +24 s (58489) | 9.7 ms | stage A waited 10.5 ms for stage B; stage B spent ~9 ms of a 13.3 ms frame yield-spinning in `PM4CmdWriteData::Address` (B1's WRITE_DATA wait for a deferred host copy) |
+
+In the three present-side blips the GPU idles (PresentMon on 12-06: normal GPU work in every spike frame), the present
+call itself is normal (0.12 ms), and the next frames' stage A / game thread wait ~13 ms on the backlog. So: **Reflex's
+sleep (or a driver wait in the same step) holding a frame 10-14 ms**, mostly in the seconds after a load [inferred:
+Reflex's pacing model disturbed by the load's long frames]; and **one WRITE_DATA wait on a deferred host copy**
+[inferred: streaming copies after the load].
+
+Candidates: (a) a launch with the Precise limiter instead of Reflex, same routine: do the post-load blips go;
+(b) cap the Reflex sleep's wait (`Swapchain::LatencySleep` waits up to 100 ms) at ~1.5 frame periods; (c) the WRITE_DATA
+wait: which host copies, how large (wait-site / copy diagnostics).
+
 ### Next (proposed)
 
 0. (done: perf-diag run 2 above) A dev run with `GOW3_PERF_DIAG=1` (launcher Diagnostics) at the spot: pass ends by caller, pass switches by reason,
