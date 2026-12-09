@@ -253,6 +253,29 @@ streaming (dxgkrnl took over the DPCs at the 12-06 blips), or the NVIDIA DXGI pr
 priority fix). Next: WPR `JitterGpu` (DxgKrnl queue packets, video-memory work, disk I/O / hard faults) around
 post-load blips; the etw tools need a reader for the DxgKrnl packets.
 
+**JitterGpu capture (2026-12-08 22:59, Reflex, low priority; flip-trace-20261208-225901; WPR
+`blips-gpu-20261208-230005 / 230105 / 230418`, 24 isolated blips mapped; exports `blipsgpu-230105-b1..b3.csv`; new
+tool `research/tools/etw_gpu_packets.py`, DxgKrnl queue packets by context):**
+- No other process's GPU work and no paging context in the blip windows: every context is the game's. During the
+  21.7 ms blip the game queued ~50 GPU packets in 25 ms against ~170 normally (hardware-queue progress events 22 vs
+  ~117): the GPU starves because our process stops submitting, not because Windows or the driver holds it.
+- ETW 8.38 (21.7 ms, 2 s after a load): stage A late 25 ms; it waited 8.0 + 7.4 + 6.9 ms, each time released by a
+  thread in `Shader::TranslateProgram` (GCN -> IR -> SPIR-V, async jobs with a promise): **stage A waits for the
+  translation of shaders seen for the first time this session.**
+- ETW 4.33 (14.7 ms): the game's own submit 19 ms late (stage A's 14 ms wait ended by the game's submit thread,
+  `GnmDriver::PerformSubmit`): the game's render side was late, our pipeline idle.
+- ETW 25.48 (13.9 ms): stage A late 17.5 ms; stage A and stage B each waited ~15 ms and were released by the other; the
+  root is not visible here.
+- Why first-use translation: the log says "Pipeline startup: on demand, no bulk warm-up" (the Vulkan pipelines come
+  from the binary cache: "256 hits, 0 compiled, restore 2.323 ms"), but GCN -> SPIR-V translation runs at each
+  shader's first use in a session. The background warm-up exists (vk_pipeline_serialization.cpp, launcher settings
+  `background_warmup` / `parallel_warmup`) but MediEvil is kept on demand (vk_presenter.cpp: the warm-up "drew levels
+  black with red outlines", the Graveyard, 2026-10-29, validation: descriptor layouts missing bindings).
+- So the post-load blips have several causes: first-use shader translation (fixable on our side: a working warm-up, or
+  a disk cache of translated programs), the game's own late submits, Reflex's sleep holding the present (12-06; may be
+  the same starvation seen from the present thread), a WRITE_DATA wait on a host copy (12-06), and one stage A / B
+  mutual wait.
+
 Earlier candidates: (a) a launch with the Precise limiter instead of Reflex, same routine: do the post-load blips go (done: they stay);
 (b) cap the Reflex sleep's wait (`Swapchain::LatencySleep` waits up to 100 ms) at ~1.5 frame periods; (c) the WRITE_DATA
 wait: which host copies, how large (wait-site / copy diagnostics).
