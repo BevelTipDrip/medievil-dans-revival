@@ -18,6 +18,7 @@
 #endif
 #include "common/serdes.h"
 #include "common/scope_exit.h"
+#include "gow3_translator_hash.h"
 #include "video_core/renderer_vulkan/vk_pipeline_serialization.h"
 #include "common/thread.h"
 #include "gow3_overlay.h"
@@ -876,6 +877,27 @@ bool PipelineCache::LoadPipelineStage(Serialization::Archive& ar, size_t stage) 
     return true;
 }
 
+// gow3: the shader translator the cache was written with (gpu/cmake/TranslatorHash.cmake, a fingerprint of the
+// recompiler and pipeline cache sources; plan-gpu-profiling.md, 2026-12-09). The cache keeps translated SPIR-V and
+// shader metadata by the game's shader hash: a cache from another translator build is rebuilt once instead of
+// reused (stale fog shaders came back through the warm-up). The driver's pipeline binaries are keyed by the
+// driver over the whole create info, shader modules included, so they need no such check.
+static void SaveTranslatorHash() {
+    const u64 hash = GOW3_TRANSLATOR_HASH;
+    std::vector<u8> data(sizeof(hash));
+    std::memcpy(data.data(), &hash, sizeof(hash));
+    Storage::DataBase::Instance().Save(Storage::BlobType::ShaderProfile, "translator", std::move(data));
+}
+static bool TranslatorHashMatches() {
+    std::vector<u8> data{};
+    Storage::DataBase::Instance().Load(Storage::BlobType::ShaderProfile, "translator", data);
+    u64 hash = 0;
+    if (data.size() == sizeof(hash)) {
+        std::memcpy(&hash, data.data(), sizeof(hash));
+    }
+    return data.size() == sizeof(hash) && hash == GOW3_TRANSLATOR_HASH;
+}
+
 bool PipelineCache::CheckCacheProfile() {
     if (!EmulatorSettings.IsPipelineCacheEnabled()) {
         return false;
@@ -893,6 +915,7 @@ bool PipelineCache::CheckCacheProfile() {
         std::memcpy(profile_data.data(), &profile, sizeof(profile));
         Storage::DataBase::Instance().Save(Storage::BlobType::ShaderProfile, "profile",
                                            std::move(profile_data));
+        SaveTranslatorHash();
         return false;
     }
     if (profile_data.size() != sizeof(Shader::Profile)) {
@@ -903,17 +926,23 @@ bool PipelineCache::CheckCacheProfile() {
     if (profile_data.size() == sizeof(Shader::Profile)) {
         std::memcpy(&cached_profile, profile_data.data(), sizeof(cached_profile));
     }
-    if (profile_data.size() != sizeof(Shader::Profile) || cached_profile != profile) {
+    const bool translator_matches = TranslatorHashMatches();
+    if (profile_data.size() != sizeof(Shader::Profile) || cached_profile != profile ||
+        !translator_matches) {
         // gow3: upstream closed the cache for the session here, so it was never rewritten
         // and every later session compiled every shader again (stutters on each new area).
         // Start a fresh cache for this build and GPU instead.
         LOG_WARNING(Render, "Pipeline cache isn't compatible with current system: rebuilding it");
+        std::printf("Shader cache: written by %s: rebuilding it (translator %#llx)\n",
+                    translator_matches ? "another GPU or settings profile" : "another shader translator build",
+                    (unsigned long long)GOW3_TRANSLATOR_HASH);
         Storage::DataBase::Instance().Clear();
         Storage::DataBase::Instance().FinishPreload();
         profile_data.resize(sizeof(profile));
         std::memcpy(profile_data.data(), &profile, sizeof(profile));
         Storage::DataBase::Instance().Save(Storage::BlobType::ShaderProfile, "profile",
                                            std::move(profile_data));
+        SaveTranslatorHash();
         return false;
     }
     return true;

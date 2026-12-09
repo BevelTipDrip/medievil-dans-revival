@@ -212,7 +212,7 @@ FPS_LIMITS = [('-2', ('Auto: refresh (VRR: below it, Reflex rule)',)), ('-3', ('
 APP_DEFAULTS = {'ui_language': 'en', 'game_dir': os.environ.get('GOW3_GAME_DIR', str(PORT_DIR.parent / 'medieval' / 'CUSA11227') if WINDOWS else ''), 'user_dir': '',
                 'mods_dir': '', 'mods_enabled': True, 'patches_dir': '', 'language': '1',
                 'player_name': '', 'draw_pipe': '', 'readbacks': '', 'vulkan_compat': False,
-                'background_warmup': True, 'parallel_warmup': True, 'pipeline_binary_cache': True, 'perf_diag': False, 'frame_capture_key': False, 'frame_stats': False, 'gpu_profile': False, 'dev_build': False,
+                'pipeline_warmup': True, 'background_warmup': True, 'parallel_warmup': True, 'pipeline_binary_cache': True, 'perf_diag': False, 'frame_capture_key': False, 'frame_stats': False, 'gpu_profile': False, 'dev_build': False,
                 'vk_validation': False, 'close_on_play': False, 'prep_workers': '', 'stage_b_core': False,
                 'update_check': True, 'game_patches': {}, 'game_patches_seen': {}, 'controls': {}, 'pad_style': 'playstation', 'stick_range': '',
                 'menu_key': 'Insert', 'mouse': False, 'prompts_prefer_mouse': True,
@@ -681,6 +681,7 @@ def game_environment(s):
     # Safe GPU mode (issues #18/#22): only the Vulkan features of older AMD drivers (RX 400/500, Vega).
     if s.get('vulkan_compat', False):
         env['GOW3_VULKAN_COMPAT'] = '1'
+    env['GOW3_PIPELINE_WARMUP'] = '1' if s.get('pipeline_warmup', True) else '0'
     env['GOW3_BACKGROUND_WARMUP'] = '1' if s.get('background_warmup', True) else '0'
     env['GOW3_PARALLEL_WARMUP'] = '1' if s.get('parallel_warmup', True) else '0'
     if s.get('prep_workers', '') != '':
@@ -2004,6 +2005,10 @@ class Launcher:
         self.check(f, 'pipeline_binary_cache', 'app', _('Use pipeline binary cache (A/B test)'),
                    _('Reuse saved Vulkan pipelines. Disable to compare FPS with normal compilation. '
                      'Takes effect on the next launch; saved caches are preserved.'))
+        self.check(f, 'pipeline_warmup', 'app', _('Prepare saved shaders at start'),
+                   _('Prepares every shader saved by earlier sessions when the game starts (in the background or on '
+                     'the loading screen, below), so areas do not stutter the first time a shader appears. Off: '
+                     'each shader is prepared the first time it is drawn (short stutters after loads).'))
         self.check(f, 'background_warmup', 'app', _('Load shader cache in the background'),
                    _('The game opens at once and the saved shaders load while you play; a small note in the '
                      'corner shows the progress. Switch it off to wait on the loading screen instead.'))

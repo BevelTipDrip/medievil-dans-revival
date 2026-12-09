@@ -175,10 +175,11 @@ Presenter::Presenter(Frontend::WindowSDL& window_, AmdGpu::Liverpool* liverpool_
     // post-load stalls: research/docs/plan-gpu-profiling.md, 2026-12-08). Upstream also noted (1.3.8) that the warm-up
     // "drew levels black with red outlines" (29 Oct, validation: descriptor layouts missing bindings); our own
     // incidents were all RenderDoc runs (plan-work-queue.md, 2026-11-14 / 15), unverified otherwise.
-    // gow3 GOW3_PIPELINE_WARMUP=1 (branch gpu-profiling, off by default for now): warm the cache up anyway, keeping the
-    // binaries: in the background while the game runs, or on a loading screen with GOW3_BACKGROUND_WARMUP=0 (the
-    // launcher's "Load shader cache in the background" unticked).
-    static const bool warmup_wanted = EmulatorSettingsImpl::Flag("GOW3_PIPELINE_WARMUP", false);
+    // gow3 GOW3_PIPELINE_WARMUP (default on since 2026-12-09, the user; 0: on demand; launcher "Prepare saved shaders
+    // at start"): warm the cache up anyway, keeping the binaries: in the background while the game runs, or on a
+    // loading screen with GOW3_BACKGROUND_WARMUP=0 (the launcher's "Load shader cache in the background" unticked). The
+    // translator fingerprint (vk_pipeline_serialization.cpp) keeps the cache from an older translator out.
+    static const bool warmup_wanted = EmulatorSettingsImpl::Flag("GOW3_PIPELINE_WARMUP", true);
     if (!warmup_wanted &&
         UseOnDemandPipelines(binary_cache, instance.GetPipelineBinaryGlobalKey().keySize != 0, capture_only)) {
         rasterizer->GetPipelineCache().StartOnDemand();

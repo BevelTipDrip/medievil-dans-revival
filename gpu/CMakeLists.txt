@@ -248,6 +248,22 @@ add_library(gow3gpu ${GOW3GPU_KIND} ${VIDEO_CORE} ${RECOMPILER} ${COMMON} ${SHIM
     shadps4/core/libraries/kernel/equeue.cpp ${AVPLAYER}
     shadps4/core/libraries/videodec/video_utils.cpp)
 add_dependencies(gow3gpu host_shaders)
+# gow3: the shader translator's fingerprint (cmake/TranslatorHash.cmake): the recompiler and the pipeline cache code that
+# specialises shaders and writes the cache. A build whose translator differs rebuilds the shader cache once.
+file(GLOB_RECURSE TRANSLATOR_SOURCES CONFIGURE_DEPENDS shadps4/shader_recompiler/*.cpp shadps4/shader_recompiler/*.h)
+list(APPEND TRANSLATOR_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/shadps4/video_core/renderer_vulkan/vk_pipeline_serialization.cpp)
+set(TRANSLATOR_LIST ${CMAKE_CURRENT_BINARY_DIR}/generated/translator_sources.txt)
+set(TRANSLATOR_HASH_HEADER ${CMAKE_CURRENT_BINARY_DIR}/generated/gow3_translator_hash.h)
+file(WRITE ${TRANSLATOR_LIST} "${TRANSLATOR_SOURCES}") # a file: the list is too long for a Windows command line
+add_custom_command(OUTPUT ${TRANSLATOR_HASH_HEADER}
+    COMMAND ${CMAKE_COMMAND} "-DLIST=${TRANSLATOR_LIST}" "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}"
+            "-DOUT=${TRANSLATOR_HASH_HEADER}" -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/TranslatorHash.cmake
+    DEPENDS ${TRANSLATOR_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/TranslatorHash.cmake VERBATIM)
+target_sources(gow3gpu PRIVATE ${TRANSLATOR_HASH_HEADER})
+target_include_directories(gow3gpu PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
 # In-game settings menu: Dear ImGui (third_party/imgui, MIT) with its Vulkan backend, and an
 # embedded Cyrillic font (third_party/fonts).
 target_sources(gow3gpu PRIVATE third_party/imgui/imgui.cpp third_party/imgui/imgui_draw.cpp
