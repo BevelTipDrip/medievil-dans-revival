@@ -170,11 +170,17 @@ Presenter::Presenter(Frontend::WindowSDL& window_, AmdGpu::Liverpool* liverpool_
                               EmulatorSettings.IsPipelineCacheEnabled();
     const bool capture_only = EmulatorSettingsImpl::Flag("GOW3_PIPELINE_BINARY_ISOLATED", false) &&
                               EmulatorSettingsImpl::Flag("GOW3_PIPELINE_CAPTURE_ONLY", false);
-    // MediEvil keeps the on-demand start: the background warm-up of the Uncharted port (pipelines
-    // built from the cache during the title screen) drew levels black with red outlines here
-    // (the Graveyard, 29 Oct 2026; validation: descriptor layouts missing bindings).
-    if (UseOnDemandPipelines(binary_cache, instance.GetPipelineBinaryGlobalKey().keySize != 0,
-                            capture_only)) {
+    // On-demand start whenever pipeline binaries are available: upstream's choice (d31e360, 2026-10-11, "to preserve
+    // the FPS"; merged 2026-10-20), which leaves every shader to be translated at its first use in a session (the
+    // post-load stalls: research/docs/plan-gpu-profiling.md, 2026-12-08). Upstream also noted (1.3.8) that the warm-up
+    // "drew levels black with red outlines" (29 Oct, validation: descriptor layouts missing bindings); our own
+    // incidents were all RenderDoc runs (plan-work-queue.md, 2026-11-14 / 15), unverified otherwise.
+    // gow3 GOW3_PIPELINE_WARMUP=1 (branch gpu-profiling, off by default for now): warm the cache up anyway, keeping the
+    // binaries: in the background while the game runs, or on a loading screen with GOW3_BACKGROUND_WARMUP=0 (the
+    // launcher's "Load shader cache in the background" unticked).
+    static const bool warmup_wanted = EmulatorSettingsImpl::Flag("GOW3_PIPELINE_WARMUP", false);
+    if (!warmup_wanted &&
+        UseOnDemandPipelines(binary_cache, instance.GetPipelineBinaryGlobalKey().keySize != 0, capture_only)) {
         rasterizer->GetPipelineCache().StartOnDemand();
         return;
     }
