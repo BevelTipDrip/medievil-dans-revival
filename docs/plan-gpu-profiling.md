@@ -276,6 +276,14 @@ tool `research/tools/etw_gpu_packets.py`, DxgKrnl queue packets by context):**
   the same starvation seen from the present thread), a WRITE_DATA wait on a host copy (12-06), and one stage A / B
   mutual wait.
 
+**Warm-up re-enabled (2026-12-08 / 09; card caches/pipeline-warmup):** the on-demand start came from upstream's
+`d31e360` (merged 2026-10-20), not from us. `GOW3_PIPELINE_WARMUP=1` (build 23:26): the post-load blips gone (the
+user), warm-up 1,081 of 1,121 pipelines in 1.73 s; but volumetric fog missing (the map, Dan's crypt) until the user
+cleared the shader cache: translations from older builds, unused while every session translated on demand, came
+back through the warm-up. After a fresh cache: fog right, no blips on the second start (the user). Fix built
+2026-12-09 00:27: the warm-up on by default (launcher "Prepare saved shaders at start") and a build-time
+fingerprint of the translator's sources that rebuilds a cache written by another translator.
+
 Earlier candidates: (a) a launch with the Precise limiter instead of Reflex, same routine: do the post-load blips go (done: they stay);
 (b) cap the Reflex sleep's wait (`Swapchain::LatencySleep` waits up to 100 ms) at ~1.5 frame periods; (c) the WRITE_DATA
 wait: which host copies, how large (wait-site / copy diagnostics).
