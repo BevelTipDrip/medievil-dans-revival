@@ -242,7 +242,18 @@ sleep (or a driver wait in the same step) holding a frame 10-14 ms**, mostly in 
 Reflex's pacing model disturbed by the load's long frames]; and **one WRITE_DATA wait on a deferred host copy**
 [inferred: streaming copies after the load].
 
-Candidates: (a) a launch with the Precise limiter instead of Reflex, same routine: do the post-load blips go;
+**Precise instead of Reflex (2026-12-08 18:54, flip-trace-20261208-185410, low queue priority on): the blips stay.**
+12 isolated blips in 161 s (mostly 6-10 ms, one 15.5), nearly all 0-25 s after a load; the first stage to fall
+behind: stage A reaching the flip 6, the present step before the call 4, the game's submit 1, the present call 1.
+The user: Precise is worse; GPU usage drops at the blips (the GPU starves); with the DXGI priority fix off as well it
+"goes crazy" (later runs, no frame trace). So not Reflex: several of our threads are held in the same seconds after a
+load while the GPU starves; under Reflex the hold showed in its sleep because the present thread waits there
+[inferred]. Candidates below the game and our pipeline: WDDM video-memory residency / paging after the load's
+streaming (dxgkrnl took over the DPCs at the 12-06 blips), or the NVIDIA DXGI present path (worse without the
+priority fix). Next: WPR `JitterGpu` (DxgKrnl queue packets, video-memory work, disk I/O / hard faults) around
+post-load blips; the etw tools need a reader for the DxgKrnl packets.
+
+Earlier candidates: (a) a launch with the Precise limiter instead of Reflex, same routine: do the post-load blips go (done: they stay);
 (b) cap the Reflex sleep's wait (`Swapchain::LatencySleep` waits up to 100 ms) at ~1.5 frame periods; (c) the WRITE_DATA
 wait: which host copies, how large (wait-site / copy diagnostics).
 
