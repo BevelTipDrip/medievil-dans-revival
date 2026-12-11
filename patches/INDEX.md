@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-257 cards.
+259 cards.
 
 ## memory
 
@@ -84,6 +84,7 @@ _draw recording, rasterizer, pipelines, descriptors, recorder, fences, drains_
 | [cacheline-groups](stage-b/cacheline-groups.md) | active | on / on | deck-lab |  | Deck #6: cache-line groups for draw pipe / scheduler fields written and read by different threads |
 | [deferred-copy-backing](stage-b/deferred-copy-backing.md) | active | on / n/a | deck-lab | GOW3_DEFERRED_COPY_BACKING | Windows: deferred guest copies (recorder, copy threads) read the backing view, never the guest mapping (200% deadlock) |
 | [depth-write-effective](stage-b/depth-write-effective.md) | active | on / on | lab | GOW3_DEPTH_WRITE_EFFECTIVE | A depth target counts as written only with the depth test on or a pending clear (N-6) |
+| [disjoint-uploads](stage-b/disjoint-uploads.md) | active | on / on | - | GOW3_DISJOINT_UPLOADS | No barrier between UE4's HZB occlusion bound uploads that write disjoint blocks of the same texture |
 | [E1](stage-b/e1.md) | active | on / on | lab | GOW3_EOS_DEFERRED, perf_gpu_data_no_waits | End-of-shader fences deferred like end-of-pipe ones (written by the recorder after queued copies) |
 | [eager-reads](stage-b/eager-reads.md) | active | on / on | - | GOW3_EAGER_READS | Images a draw inside a pass reads are made readable at the pass switch after their write (no pass ended and reopened for the barrier) |
 | [frame-cost-dropped-ideas](stage-b/frame-cost-dropped-ideas.md) | rejected | n/a / n/a | - |  | Dropped on analysis (study-frame-cost section 4): mid-frame split submits, idle flush, recorder spin cut, shadow-map rename, shadow flush barrier |
@@ -332,3 +333,4 @@ _diagnostics, tracing, capture, stats, research tools (no gameplay effect)_
 | [wait-sites](tooling/wait-sites.md) | diagnostic | off / off | lab | GOW3_WAIT_SITES | GOW3_WAIT_SITES: every guest wait by call site, requested and actual time (pthread exports, event queues) |
 | [wait-trace](tooling/wait-trace.md) | diagnostic | off / off | deck-lab | GOW3_WAIT_TRACE, GOW3_WAIT_TRACE_MIN_US | GOW3_WAIT_TRACE: every guest wait over a threshold as one CSV row (thread, site, requested, actual), lined up with the flip trace |
 | [wpr-capture](tooling/wpr-capture.md) | diagnostic | off / n/a | deck-lab |  | WPR capture scripts: hotkey ring buffer and timed capture, junction-safe trace folder, failed stops reported, a light jitter profile |
+| [writedata-probe](tooling/writedata-probe.md) | diagnostic | off / off | - | GOW3_WRITEDATA_PROBE | WRITE_DATA wait probe: a stage B wait over 2 ms logged with which wait held it, what was pending and the thread that ended it |
