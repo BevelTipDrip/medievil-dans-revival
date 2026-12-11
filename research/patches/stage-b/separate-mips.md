@@ -52,5 +52,6 @@ state. Otherwise as before. `GOW3_SEPARATE_MIPS=0`: as before.
 
 ## Evidence
 
-- Fix built 2026-12-11 15:32: not run yet. To check: perf-diag counts of the HZB image's barriers (19 a frame
-  before), no popping or missing objects (occlusion), and a validation run without hazards on that image.
+- Fix built 2026-12-11 15:32 (aafb01e), run 2026-12-11 (dev, perf-diag, `perfdiag-graveyard-5.log`): the HZB image's
+  barrier batches 11 a frame (19 before: the per-mip pair now one batch); the user: no pop-in or missing objects, quick
+  camera turns in corridors included. A validation run on the image is still to do.

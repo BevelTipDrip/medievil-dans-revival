@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-256 cards.
+257 cards.
 
 ## memory
 
@@ -85,6 +85,7 @@ _draw recording, rasterizer, pipelines, descriptors, recorder, fences, drains_
 | [deferred-copy-backing](stage-b/deferred-copy-backing.md) | active | on / n/a | deck-lab | GOW3_DEFERRED_COPY_BACKING | Windows: deferred guest copies (recorder, copy threads) read the backing view, never the guest mapping (200% deadlock) |
 | [depth-write-effective](stage-b/depth-write-effective.md) | active | on / on | lab | GOW3_DEPTH_WRITE_EFFECTIVE | A depth target counts as written only with the depth test on or a pending clear (N-6) |
 | [E1](stage-b/e1.md) | active | on / on | lab | GOW3_EOS_DEFERRED, perf_gpu_data_no_waits | End-of-shader fences deferred like end-of-pipe ones (written by the recorder after queued copies) |
+| [eager-reads](stage-b/eager-reads.md) | active | on / on | - | GOW3_EAGER_READS | Images a draw inside a pass reads are made readable at the pass switch after their write (no pass ended and reopened for the barrier) |
 | [frame-cost-dropped-ideas](stage-b/frame-cost-dropped-ideas.md) | rejected | n/a / n/a | - |  | Dropped on analysis (study-frame-cost section 4): mid-frame split submits, idle flush, recorder spin cut, shadow-map rename, shadow flush barrier |
 | [gate2-ordered-fences](stage-b/gate2-ordered-fences.md) | reverted | n/a / n/a | deck-lab | GOW3_GPU_ORDERED_FENCES | GOW3_GPU_ORDERED_FENCES: EOP / EOS reach the guest only once the GPU finished (reverted) |
 | [L4](stage-b/l4.md) | reverted | n/a / n/a | lab |  | Scheduler: keep handing over chunks while waiting for host copies (re-kick; reverted) |

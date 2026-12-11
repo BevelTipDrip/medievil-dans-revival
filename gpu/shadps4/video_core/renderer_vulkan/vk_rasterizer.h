@@ -675,6 +675,12 @@ private:
     bool fault_process_pending{};
     bool attachment_feedback_loop{};
     bool needs_barrier{};
+    /// gow3 GOW3_EAGER_READS (default on): images with eager_read written since the last pass
+    /// switch (id, uid), and the targets of the last BeginRenderingFull (colour, then depth).
+    std::vector<std::pair<VideoCore::ImageId, u64>> eager_pending;
+    std::array<VideoCore::ImageId, AmdGpu::NUM_COLOR_BUFFERS + 1> eager_last_targets{};
+    void NoteEagerWrite(VideoCore::ImageId image_id);
+    void UpdateEagerReads(const GraphicsPipeline* pipeline);
     // gow3: two-stage draw pipeline (stage B state; the thread is the last member so it
     // stops first).
     static inline thread_local const AmdGpu::Regs* stage_regs = nullptr;

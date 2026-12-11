@@ -703,6 +703,10 @@ private:
     OwnedMutex mutex;
 
 public:
+    /// gow3: the image at `image_id` is still the one with this uid (not freed or reused).
+    [[nodiscard]] bool IsLive(ImageId image_id, u64 image_uid) const {
+        return IsLiveImage(image_id, image_uid);
+    }
     [[nodiscard]] bool LockHeldByCurrentThread() const noexcept {
         return mutex.HeldByCurrentThread();
     }

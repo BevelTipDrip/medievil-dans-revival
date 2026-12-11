@@ -439,6 +439,7 @@ void Rasterizer::EliminateFastClear() {
                                        col_buf.CmaskAddress())
                          : std::string{});
     runtime.ClearImage(&image, desc.view_info.range, clear_value);
+    NoteEagerWrite(image_id);
     ScopeMarkerEnd();
 }
 
@@ -2672,6 +2673,7 @@ bool Rasterizer::IsComputeImageClear(const Pipeline* pipeline) {
         .extent = image1.info.resources,
     };
     runtime.ClearImage(&image1, range, clear);
+    NoteEagerWrite(image1_id);
     return true;
 }
 
@@ -2901,6 +2903,73 @@ static bool TextureSetRegions();
 // stage is stored as the image's last use, so the next transition (e.g. back to a render target)
 // waits for these shaders only, not for all commands (N-3: nearly every barrier drained the GPU).
 // Image::GetBarriers only skips a read-after-read barrier when the new reader's stage is covered.
+// gow3 GOW3_EAGER_READS (default on; 0: off): an image whose transition to readable once had to
+// end an open render pass (a draw inside the pass samples it) is made readable as soon as the
+// pass after its write starts with other targets: the barrier joins that switch's batch instead
+// of ending and reopening a pass later (perf-diag "Pass reopened", 2026-12-11).
+static bool EagerReads() {
+    static const bool enabled = [] {
+        const char* env = std::getenv("GOW3_EAGER_READS");
+        return !(env && env[0] == '0');
+    }();
+    return enabled;
+}
+
+void Rasterizer::NoteEagerWrite(VideoCore::ImageId image_id) {
+    if (!EagerReads() || !image_id) {
+        return;
+    }
+    const auto& image = texture_cache.GetImage(image_id);
+    if (!image.eager_read || image.info.props.is_depth) {
+        return;
+    }
+    for (const auto& pending : eager_pending) {
+        if (pending.first == image_id) {
+            return;
+        }
+    }
+    if (eager_pending.size() < 64) {
+        eager_pending.emplace_back(image_id, image.image_uid);
+    }
+}
+
+void Rasterizer::UpdateEagerReads(const GraphicsPipeline* pipeline) {
+    if (!EagerReads()) {
+        return;
+    }
+    std::array<VideoCore::ImageId, AmdGpu::NUM_COLOR_BUFFERS + 1> targets{};
+    const u32 num_colors = std::min<u32>(std::bit_width(pipeline->GetGraphicsKey().mrt_mask),
+                                         AmdGpu::NUM_COLOR_BUFFERS);
+    for (u32 cb = 0; cb < num_colors; ++cb) {
+        targets[cb] = cb_descs[cb].first;
+    }
+    targets[AmdGpu::NUM_COLOR_BUFFERS] = db_desc.first;
+    if (targets == eager_last_targets) {
+        return; // same pass
+    }
+    eager_last_targets = targets;
+    // The previous pass ends here anyway: its written images become readable in this draw's
+    // barrier batch, unless this pass writes them again.
+    std::erase_if(eager_pending, [&](const std::pair<VideoCore::ImageId, u64>& pending) {
+        const auto [image_id, uid] = pending;
+        if (!texture_cache.IsLive(image_id, uid)) {
+            return true;
+        }
+        if (std::ranges::find(targets, image_id) != targets.end()) {
+            return false;
+        }
+        auto& image = texture_cache.GetImage(image_id);
+        needs_barrier |= runtime.Transit(&image, vk::ImageLayout::eShaderReadOnlyOptimal,
+                                         vk::PipelineStageFlagBits2::ePreRasterizationShaders |
+                                             vk::PipelineStageFlagBits2::eFragmentShader,
+                                         vk::AccessFlagBits2::eShaderRead);
+        return true;
+    });
+    for (const auto image_id : targets) {
+        NoteEagerWrite(image_id);
+    }
+}
+
 // gow3 GOW3_SEPARATE_MIPS: the mips of a view as bits (14; a range past mip 13 counts as all).
 static u32 MipMask(const VideoCore::SubresourceRange& range) {
     const u32 end = range.base.level + range.extent.levels;
@@ -3251,15 +3320,23 @@ void Rasterizer::BindTextures(const Shader::Info& stage, const PreparedStage* pr
                         &image, vk::ImageLayout::eGeneral, ImageReadStages(stage),
                         vk::AccessFlagBits2::eShaderRead | vk::AccessFlagBits2::eShaderWrite,
                         desc.view_info.range);
+                    if (!on_helper) {
+                        NoteEagerWrite(image_id);
+                    }
                 } else if (!(image.info.props.is_depth &&
                              image_view.view_aspect == vk::ImageAspectFlagBits::eDepth &&
                              runtime.SampleDepthInPlace(&image))) {
                     const auto new_layout = image.info.props.is_depth
                                                 ? vk::ImageLayout::eDepthStencilReadOnlyOptimal
                                                 : vk::ImageLayout::eShaderReadOnlyOptimal;
-                    barrier |= runtime.Transit(
+                    const bool transited = runtime.Transit(
                         &image, new_layout, ImageReadStages(stage),
                         vk::AccessFlagBits2::eShaderRead, desc.view_info.range);
+                    barrier |= transited;
+                    // (GPU thread only: the helper runs while buffer binding may end the pass.)
+                    if (transited && !on_helper && scheduler.IsRendering() && EagerReads()) {
+                        image.eager_read = true; // GOW3_EAGER_READS
+                    }
                 }
             }
             image.usage.storage |= is_storage;
@@ -3646,8 +3723,12 @@ bool Rasterizer::BindTexturesFromSetIn(const Table& table, const Shader::Info& s
             const auto new_layout = image.info.props.is_depth
                                         ? vk::ImageLayout::eDepthStencilReadOnlyOptimal
                                         : vk::ImageLayout::eShaderReadOnlyOptimal;
-            barrier |= runtime.Transit(&image, new_layout, ImageReadStages(stage),
-                                       vk::AccessFlagBits2::eShaderRead, entry.range);
+            const bool transited = runtime.Transit(&image, new_layout, ImageReadStages(stage),
+                                                   vk::AccessFlagBits2::eShaderRead, entry.range);
+            barrier |= transited;
+            if (transited && scheduler.IsRendering() && EagerReads()) {
+                image.eager_read = true; // GOW3_EAGER_READS
+            }
         }
         image_infos.emplace_back(VK_NULL_HANDLE, entry.view, image.backing->state.layout);
     }
@@ -3864,6 +3945,7 @@ RenderState Rasterizer::BeginRendering(const GraphicsPipeline* pipeline) {
 
 RenderState Rasterizer::BeginRenderingFull(const GraphicsPipeline* pipeline) {
     attachment_feedback_loop = false;
+    UpdateEagerReads(pipeline);
     using VulkanUpscalerTarget = TemporalUpscaler::Target;
     VulkanUpscalerTarget redirect{};
     bool color_redirected = false, depth_redirected = false;

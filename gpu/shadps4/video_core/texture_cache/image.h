@@ -158,6 +158,9 @@ public:
         u32 sampled_separate : 1;
         u32 sampled_overlap : 1;
     } binding{};
+    /// gow3 GOW3_EAGER_READS: a read transition of this image once ended an open render pass;
+    /// after a write it is made readable at the next pass switch (Rasterizer::UpdateEagerReads).
+    bool eager_read = false;
     struct {
         u32 texture : 1;
         u32 storage : 1;
