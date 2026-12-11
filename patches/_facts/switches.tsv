@@ -94,7 +94,7 @@ GOW3_FSR4_PROFILE	upstream	gpu/patches/fsr-vulkan/0001-FSR-4-v07-provider-GOW3_F
 GOW3_FSR4_STATS	upstream	gpu/patches/fsr-vulkan/0001-FSR-4-v07-provider-GOW3_FSR4_PROFILE-pass-timings-GOW3_F.patch:87 gpu/tools/fsr4_bench.cpp:281
 GOW3_FSR_SHARPNESS	upstream	gpu/shim/gow3_settings.cpp:751
 GOW3_FULLSCREEN	upstream	gpu/shim/window.cpp:83
-GOW3_FULLSCREEN_EXCLUSIVE	ours	gpu/shadps4/video_core/renderer_vulkan/vk_platform.cpp:136
+GOW3_FULLSCREEN_EXCLUSIVE	ours	gpu/shadps4/video_core/renderer_vulkan/vk_platform.cpp:190
 GOW3_FUTEX_COND	upstream	src/runtime_mutex.c:551 tests/test_mutex.c:742 tests/test_mutex.c:742
 GOW3_GC_BUDGET_MB	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:2577
 GOW3_GC_STARTUP_RULE	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:2581
