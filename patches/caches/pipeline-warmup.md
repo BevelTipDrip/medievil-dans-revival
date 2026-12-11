@@ -82,6 +82,12 @@ checked:
   fits the "exploded vertex" seen on the map screen consistently for a few days (the user, 2026-12-10). Both warm-up
   paths took the stage order; the blocking load could also carry a failed pipeline's stages into the next.
 
+- Open (2026-12-10, the user): one "exploded vertex" (a stretched object or effect) remains on the map screen,
+  months old, also with the warm-up off, almost every time; it often stays away after a long wait on the menu. Not
+  this patch. Candidate: a once-only draw skipped while its pipeline compiles in the background (as the particle
+  curve injection and the HDR UI LUT, `MustCompileSync`). Tests: "Compile new shaders in the background" off (gone
+  = a skipped draw), then a dev launch with `GOW3_DROP_LOG=1` for the program pairs skipped on the way into the map.
+
 ## Evidence
 
 - Fetch-shader fix built 2026-12-10 21:58 (`7fe332b`), run 2026-12-10: one rebuilding launch, then three warmed
