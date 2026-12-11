@@ -164,7 +164,7 @@ what they could cost: wrong past conclusions first, then latent bugs, then traps
 20. HZB remap needs `GOW3_DEFERRED_READBACK=1`, otherwise it falls back to the game's own results every frame
     ([hzb-remap](ue4/hzb-remap.md)).
 21. The single particle pass is off only because run.py exports `GOW3_PARTICLE_FIXED_STEP=1`; any launch that skips
-    run.py gets it on ([particle-single-fixed](ue4/particle-single-fixed.md)). Since 2026-11-13 it is on by default
+    run.py gets it on ([single-particle-pass](ue4/single-particle-pass.md)). Since 2026-11-13 it is on by default
     (the key off sets the variable); a launch that skips run.py also gets no flip guard (its variable is set only by
     run.py), so the pass runs unguarded there.
 22. Finer occlusion culling's auto rule (scene up to 1280x800) adds the patch even when unticked and with

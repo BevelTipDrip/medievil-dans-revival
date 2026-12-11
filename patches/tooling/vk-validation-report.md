@@ -48,7 +48,7 @@ since the first message, then a line at 10, 100, 1,000 ... repeats. At most 8,19
   (VUID-vkCmdClearColorImage-image-00002), a sampled image in GENERAL while the draw expects SHADER_READ_ONLY
   (VUID-vkCmdDraw-None-09600), and WRITE_AFTER_PRESENT on the swapchain images. Report built 2026-12-11 01:08.
 - Dev run 2026-12-11 01:49 (55 s, the map): 12 distinct messages, none on the fog volumes, the particle state
-  textures or the passes between them (the wedge did not show in that run). Named now: the WRITE_AFTER_WRITE is the
+  textures or the passes between them (the wedge, about one frame in eight, was not in that run's screenshot; it was the particle fixed-step patch, card particle-single-fixed). Named now: the WRITE_AFTER_WRITE is the
   scene depth (2880x1620 D32S8): a pass in a read-only depth layout is tracked as a read (GOW3_SKIP_READ_BARRIERS)
   while Vulkan counts its storeOp as a write (harmless in practice; storeOp NONE would be the clean form); the
   missing TRANSFER_DST clears are DLSS's own (nv.ngx.dlss.Evaluate, unnamed images); a queue used by gow3:DrawRec

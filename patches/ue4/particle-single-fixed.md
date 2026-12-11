@@ -2,21 +2,21 @@
 id: particle-single-fixed
 title: GPU particle fixed step in the single pass (eboot patch, GOW3_PARTICLE_SINGLE_FIXED)
 area: ue4
-status: rejected
+status: reverted
 platforms: all
 default_windows: off
 default_deck: off
 origin: ours
 class: M
 commits: b3c01fd965
-files: patches/MediEvil.xml, scripts/graphics_options.py, run.py
-symbols: PARTICLE_SINGLE_FIXED_PATCH, particle_single_fixed_environment
+files: patches/MediEvil.xml, scripts/graphics_options.py, run.py, scripts/patches.py, launcher/medievil_launcher.py, tests/test_particle_fixed_step.py
+symbols: REMOVED_PATCHES
 switches:
-tests:
+tests: test_particle_fixed_step
 docs: plan-linux-deck.md#particle-fix-1-2026-11-05-2110-2128-build-49291f3-particlefix-log-datadeck-particlefix-1log, plan-linux-deck.md#particle-fix-2-the-guard-alone-2026-11-06-build-49291f3-particlefix, study-particle-fixed-step.md#the-change, study-particle-fixed-step.md#the-emitters-per-frame-data-game-thread-code
 depends_on: single-particle-pass
 related: particle-flip-guard
-checked: 2026-11-07
+checked: 2026-12-11
 ---
 ## What it does
 
@@ -51,6 +51,19 @@ because it is a Python-only key. Unset, the launcher's Patches page decides (`is
   fine". So the patch is not needed.
 
 ## History and pitfalls
+
+- **Removed 2026-12-11: it caused the map screen's "exploded vertex"**, a pale fog wedge with hard diagonal edges
+  over part of the screen (the user: five launches with it off, never; on again, at once). It had stayed available
+  in the launcher (shown with the flip guard) and was on in the user's settings. The wedge showed on about one
+  frame in eight (the user's RenderDoc and F12 hit rate) at ~200 FPS, close to the share of frames on which a
+  1/30 s step lands; on those the fog voxelization drew the map's cloud particles from state that did not match
+  (inferred: the patched steps and the single pass with the flip guard disagree on which state pair is current).
+  Rarely seen after a long wait on the menu [not explained; possibly the cloud emitter's spawn timing]. The hunt
+  first blamed warmed pipelines (most exploded vertices were that: pipeline-warmup), then NaN particles
+  (gs-nan-position, reverted), and a replay of a capture without the step looked clean. Removed from
+  patches/MediEvil.xml (both builds), the `GOW3_PARTICLE_SINGLE_FIXED` switch from run.py / graphics_options.py
+  and the launcher's row; `REMOVED_PATCHES` (patches.py) drops the name from saved selections, which would
+  otherwise stop the start (`compile_patches` raises on an unknown name).
 
 - Built from the hypothesis that the crypt ember was `PS_air_sparkles` (flag 8) losing its 1/30 s steps. The
   ember turned out to be the same lost update as the torch, a flip without a simulation.

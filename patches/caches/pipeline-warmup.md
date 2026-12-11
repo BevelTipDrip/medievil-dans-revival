@@ -82,7 +82,8 @@ checked:
   fits the "exploded vertex" seen on the map screen consistently for a few days (the user, 2026-12-10). Both warm-up
   paths took the stage order; the blocking load could also carry a failed pipeline's stages into the next.
 
-- Open (2026-12-10, the user): one "exploded vertex" (a stretched object or effect) remains on the map screen,
+- Resolved 2026-12-11: the remaining wedge was the eboot patch "GPU particle fixed step in the single pass"
+  (removed, card particle-single-fixed), not a skipped draw. Was (2026-12-10, the user): one "exploded vertex" (a stretched object or effect) remains on the map screen,
   months old, also with the warm-up off, almost every time; it often stays away after a long wait on the menu. Not
   this patch. Candidate: a once-only draw skipped while its pipeline compiles in the background (as the particle
   curve injection and the HDR UI LUT, `MustCompileSync`). Tests: "Compile new shaders in the background" off (gone

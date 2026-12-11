@@ -64,6 +64,8 @@ when going to the map quickly, rarely after a long wait on the menu (the user): 
   the NaN particles, present in the replay, are harmless on this GPU, and the wedge comes from how the frame ran
   live (a race, or contents the replay resets). Reverted the same day (the user: no unnecessary code); next, a
   synchronization validation run.
+- 2026-12-11: the wedge was the eboot patch "GPU particle fixed step in the single pass" (card
+  particle-single-fixed, removed); it shows on about one frame in eight, which is why most captures missed it.
 
 - Found 2026-12-10 from the capture above (pixel history, the fog volume's writers, GS output per instance: NaN
   exactly on the size-0 particles). Fix built 2026-12-11 00:09 (6190293); run above.
