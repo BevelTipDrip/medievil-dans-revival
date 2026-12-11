@@ -2085,6 +2085,9 @@ bool Rasterizer::BindResources(const Pipeline* pipeline) {
         return false;
     }
     NoteStencilPlaneWrites(pipeline);
+    eager_draw_targets = pipeline->IsCompute()
+                             ? decltype(eager_draw_targets){}
+                             : DrawTargets(static_cast<const GraphicsPipeline*>(pipeline));
 
     set_write_index = 0;
     set_writes.clear();
@@ -2933,10 +2936,8 @@ void Rasterizer::NoteEagerWrite(VideoCore::ImageId image_id) {
     }
 }
 
-void Rasterizer::UpdateEagerReads(const GraphicsPipeline* pipeline) {
-    if (!EagerReads()) {
-        return;
-    }
+std::array<VideoCore::ImageId, AmdGpu::NUM_COLOR_BUFFERS + 1> Rasterizer::DrawTargets(
+    const GraphicsPipeline* pipeline) const {
     std::array<VideoCore::ImageId, AmdGpu::NUM_COLOR_BUFFERS + 1> targets{};
     const u32 num_colors = std::min<u32>(std::bit_width(pipeline->GetGraphicsKey().mrt_mask),
                                          AmdGpu::NUM_COLOR_BUFFERS);
@@ -2944,6 +2945,19 @@ void Rasterizer::UpdateEagerReads(const GraphicsPipeline* pipeline) {
         targets[cb] = cb_descs[cb].first;
     }
     targets[AmdGpu::NUM_COLOR_BUFFERS] = db_desc.first;
+    return targets;
+}
+
+bool Rasterizer::ContinuesOpenPass() const {
+    return scheduler.IsRendering() && eager_draw_targets != decltype(eager_draw_targets){} &&
+           eager_draw_targets == eager_last_targets;
+}
+
+void Rasterizer::UpdateEagerReads(const GraphicsPipeline* pipeline) {
+    if (!EagerReads()) {
+        return;
+    }
+    const auto targets = DrawTargets(pipeline);
     if (targets == eager_last_targets) {
         return; // same pass
     }
@@ -2959,6 +2973,10 @@ void Rasterizer::UpdateEagerReads(const GraphicsPipeline* pipeline) {
             return false;
         }
         auto& image = texture_cache.GetImage(image_id);
+        if (image.backing->state.layout == vk::ImageLayout::eShaderReadOnlyOptimal &&
+            image.backing->subresource_states.empty()) {
+            return true; // already readable: no barrier for a stage
+        }
         needs_barrier |= runtime.Transit(&image, vk::ImageLayout::eShaderReadOnlyOptimal,
                                          vk::PipelineStageFlagBits2::ePreRasterizationShaders |
                                              vk::PipelineStageFlagBits2::eFragmentShader,
@@ -3334,7 +3352,7 @@ void Rasterizer::BindTextures(const Shader::Info& stage, const PreparedStage* pr
                         vk::AccessFlagBits2::eShaderRead, desc.view_info.range);
                     barrier |= transited;
                     // (GPU thread only: the helper runs while buffer binding may end the pass.)
-                    if (transited && !on_helper && scheduler.IsRendering() && EagerReads()) {
+                    if (transited && !on_helper && EagerReads() && ContinuesOpenPass()) {
                         image.eager_read = true; // GOW3_EAGER_READS
                     }
                 }
@@ -3726,7 +3744,7 @@ bool Rasterizer::BindTexturesFromSetIn(const Table& table, const Shader::Info& s
             const bool transited = runtime.Transit(&image, new_layout, ImageReadStages(stage),
                                                    vk::AccessFlagBits2::eShaderRead, entry.range);
             barrier |= transited;
-            if (transited && scheduler.IsRendering() && EagerReads()) {
+            if (transited && EagerReads() && ContinuesOpenPass()) {
                 image.eager_read = true; // GOW3_EAGER_READS
             }
         }

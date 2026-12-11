@@ -679,6 +679,12 @@ private:
     /// switch (id, uid), and the targets of the last BeginRenderingFull (colour, then depth).
     std::vector<std::pair<VideoCore::ImageId, u64>> eager_pending;
     std::array<VideoCore::ImageId, AmdGpu::NUM_COLOR_BUFFERS + 1> eager_last_targets{};
+    /// The current draw's targets (empty for a dispatch): a read transition is marked only when
+    /// they equal the open pass's (the draw continues it, so the barrier ends and reopens it).
+    std::array<VideoCore::ImageId, AmdGpu::NUM_COLOR_BUFFERS + 1> eager_draw_targets{};
+    std::array<VideoCore::ImageId, AmdGpu::NUM_COLOR_BUFFERS + 1> DrawTargets(
+        const GraphicsPipeline* pipeline) const;
+    bool ContinuesOpenPass() const;
     void NoteEagerWrite(VideoCore::ImageId image_id);
     void UpdateEagerReads(const GraphicsPipeline* pipeline);
     // gow3: two-stage draw pipeline (stage B state; the thread is the last member so it
