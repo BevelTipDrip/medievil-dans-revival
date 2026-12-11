@@ -283,6 +283,12 @@ cleared the shader cache: translations from older builds, unused while every ses
 back through the warm-up. After a fresh cache: fog right, no blips on the second start (the user). Fix built
 2026-12-09 00:27: the warm-up on by default (launcher "Prepare saved shaders at start") and a build-time
 fingerprint of the translator's sources that rebuilds a cache written by another translator.
+That was not the cause (2026-12-09): the fog broke again on a warmed start from a cache the same build had just
+written. Found: warmed pipelines took the fetch shader of their last stage, none in the 13 pipelines with a geometry
+stage (UE4's volume-slice passes: volumetric fog, the translucency lighting volume), so they drew without vertex
+layout or offsets; a race against the game's own build of the same pipeline decided which one a session used. Also
+fits the map screen's "exploded vertex". Fix built 2026-12-10 21:58, with a dev check `GOW3_WARMUP_VERIFY=1`
+(card caches/pipeline-warmup).
 
 Earlier candidates: (a) a launch with the Precise limiter instead of Reflex, same routine: do the post-load blips go (done: they stay);
 (b) cap the Reflex sleep's wait (`Swapchain::LatencySleep` waits up to 100 ms) at ~1.5 frame periods; (c) the WRITE_DATA

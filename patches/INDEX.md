@@ -150,7 +150,7 @@ _texture cache, buffer cache, readbacks, page tracking, uploads/downloads_
 | [obtainbuffer-memo](caches/obtainbuffer-memo.md) | rejected | n/a / n/a | - |  | ObtainBuffer memo (S4): (addr, size) -> arena binding for repeated large vertex buffers (not built) |
 | [P2](caches/p2.md) | superseded | off / off | lab | GOW3_IDLE_EOP_SKIP, toggle:IdleEopSkip | Skip the end-of-pipe host-copy wait when there is no readback work (opt-in) |
 | [park-unmapped](caches/park-unmapped.md) | active | on / on | lab | GOW3_PARK_UNMAPPED | Park render / depth targets a guest unmap frees; the next image with the same address and geometry takes them back (N-24) |
-| [pipeline-warmup](caches/pipeline-warmup.md) | active | on / on | - | GOW3_PIPELINE_WARMUP | Shader cache warm-up at start with pipeline binaries (GOW3_PIPELINE_WARMUP), and a translator fingerprint that rebuilds a stale cache |
+| [pipeline-warmup](caches/pipeline-warmup.md) | active | on / on | - | GOW3_PIPELINE_WARMUP, GOW3_WARMUP_VERIFY | Shader cache warm-up at start with pipeline binaries (GOW3_PIPELINE_WARMUP), a translator fingerprint that rebuilds a stale cache, and the warmed pipelines' fetch shader |
 | [R1-readback](caches/r1-readback.md) | active | on / on | lab | GOW3_READBACK_SUBMIT | A readback copy recorded at an end of pipe is submitted once the readback locks are released |
 | [R1-stale-eop](caches/r1-stale-eop.md) | reverted | n/a / n/a | lab | GOW3_STALE_SKIP_COPY_WAIT | In stale-readback mode, skip the host copy wait at end of pipe (reverted: caused V2 black torch boxes) |
 | [R2-residency-bitmap](caches/r2-residency-bitmap.md) | active | on / on | deck-lab | toggle2:ResidencyBitmap | Buffer cache residency check answered from a bitmap of resident blocks |
