@@ -44,7 +44,7 @@ GOW3_DECOMMIT_KEEP_ACCESS	upstream	gpu/shim/gow3_settings.cpp:822 src/runtime_me
 GOW3_DEFERRED_COPY_BACKING	ours	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:805
 GOW3_DEFERRED_READBACK	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:560 gpu/shim/gow3_settings.cpp:755
 GOW3_DEPEN_MIN_MOVE	ours	src/probe.c:1463
-GOW3_DEPTH_SAMPLE_IN_PLACE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4094 gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp:243
+GOW3_DEPTH_SAMPLE_IN_PLACE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4094 gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp:253
 GOW3_DEPTH_WRITE_EFFECTIVE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4060
 GOW3_DIRECT_MEMORY_ACCESS	upstream	gpu/shim/core/emulator_settings.h:60
 GOW3_DISPLAY_LOCK	ours	gpu/shadps4/core/libraries/videoout/driver.cpp:1643

@@ -4,6 +4,8 @@
 #pragma once
 
 #include <source_location>
+#include <string>
+#include <unordered_map>
 #include "common/types.h"
 #include "video_core/buffer_cache/buffer.h"
 #include "video_core/renderer_vulkan/vk_barrier_tracker.h"
@@ -116,7 +118,8 @@ public:
                       const VideoCore::SubresourceRange& src_range,
                       const VideoCore::SubresourceRange& dst_range);
     void ClearImage(VideoCore::Image* dst, const VideoCore::SubresourceRange& range,
-                    const vk::ClearValue& clear_value);
+                    const vk::ClearValue& clear_value,
+                    std::source_location caller = std::source_location::current());
     /// gow3: the stencil aspect of layer 0 from `width` x `height` bytes at `offset` of `src`.
     void CopyBufferToStencil(VideoCore::Image* dst, const VideoCore::Buffer* src, u64 offset,
                              u32 width, u32 height);
@@ -153,6 +156,9 @@ private:
     BarrierTracker barrier_tracker;
     VideoCore::Image::Barriers image_barriers;
     std::string first_image_desc; ///< gow3 GOW3_PERF_DIAG: the first image barrier's image
+    /// gow3 GOW3_PERF_DIAG: images ClearImage cleared, until their next layout change
+    /// (WaitDiagnostics::FastClears). Recording thread only.
+    std::unordered_map<const VideoCore::Image*, std::string> clear_watch;
     vk::MemoryBarrier2 memory_barrier{};
     // gow3: ranges inserted into barrier_tracker since its last Clear(); re-inserting a
     // contained range is a no-op, and draws re-bind the same ranges constantly.

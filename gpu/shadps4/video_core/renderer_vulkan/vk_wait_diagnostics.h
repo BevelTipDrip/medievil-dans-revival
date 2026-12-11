@@ -88,6 +88,13 @@ public:
         static WaitDiagnostics stats;
         return stats;
     }
+    /// gow3: Runtime::ClearImage (fast-clear eliminates, recognised compute clears): the cleared
+    /// image, who cleared it, whether a pass was open, and its next use (the next layout it is
+    /// moved to): a render target could take the clear as a load-op clear instead.
+    static WaitDiagnostics& FastClears() {
+        static WaitDiagnostics stats;
+        return stats;
+    }
     static void Report() {
         if (!Enabled()) return;
         // Written by a background thread (gow3_async_log.h): printed here, on the flip path, the
@@ -142,6 +149,14 @@ public:
         for (const auto& row : rows) {
             if (row.calls) {
                 Gow3AsyncLog::Append(out,"Barrier: %.*s; %u\n", int(row.file.size()), row.file.data(), row.calls);
+            }
+        }
+        rows = FastClears().Take();
+        std::sort(rows.begin(), rows.end(),
+                  [](const Entry& a, const Entry& b) { return a.calls > b.calls; });
+        for (const auto& row : rows) {
+            if (row.calls) {
+                Gow3AsyncLog::Append(out, "Clear: %.*s; %u\n", int(row.file.size()), row.file.data(), row.calls);
             }
         }
         rows = PassReopens().Take();

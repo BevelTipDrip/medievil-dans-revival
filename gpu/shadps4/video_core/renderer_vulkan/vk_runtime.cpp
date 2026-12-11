@@ -222,10 +222,20 @@ void Runtime::InlineData(VideoCore::Buffer* dst, u64 offset, u32 value) {
                  vk::AccessFlagBits2::eTransferWrite);
 }
 
+static std::string_view InternKey(std::string key);
+
 bool Runtime::Transit(VideoCore::Image* image, vk::ImageLayout dst_layout,
                       vk::PipelineStageFlags2 dst_stage, vk::AccessFlags2 dst_access,
                       std::optional<VideoCore::SubresourceRange> subres_range) {
     BeforeImageAccess();
+    // gow3 GOW3_PERF_DIAG: the first use of an image after ClearImage (its next layout).
+    if (!clear_watch.empty() && dst_layout != vk::ImageLayout::eTransferDstOptimal) [[unlikely]] {
+        if (const auto it = clear_watch.find(image); it != clear_watch.end()) {
+            WaitDiagnostics::FastClears().Add(
+                InternKey(it->second + " -> next " + vk::to_string(dst_layout)), 0, 0, 0);
+            clear_watch.erase(it);
+        }
+    }
     if (scene_targets) scene_targets->NativeAccess(*image, dst_access);
     const size_t prev_num_barriers = static_cast<size_t>(image_barriers.size());
     image->GetBarriers(image_barriers, dst_layout, dst_access, dst_stage, subres_range);
@@ -803,10 +813,20 @@ void Runtime::ResolveImage(VideoCore::Image* src, VideoCore::Image* dst,
 }
 
 void Runtime::ClearImage(VideoCore::Image* dst, const VideoCore::SubresourceRange& range,
-                         const vk::ClearValue& clear_value) {
+                         const vk::ClearValue& clear_value, std::source_location caller) {
     if (dst->info.props.is_volume && dst->info.type == AmdGpu::ImageType::Color3D) {
         ClearVolumeSlices(dst, range, clear_value);
         return;
+    }
+    std::string clear_key;
+    if (WaitDiagnostics::Enabled()) {
+        std::string file{caller.file_name()};
+        file = file.substr(file.find_last_of("/\\") + 1);
+        clear_key = file + ":" + std::to_string(caller.line()) + " " +
+                    std::to_string(dst->info.size.width) + "x" + std::to_string(dst->info.size.height) +
+                    " " + vk::to_string(dst->info.pixel_format) + " mips " +
+                    std::to_string(range.extent.levels) +
+                    (scheduler.IsRendering() ? " (ended a pass)" : " (between passes)");
     }
     scheduler.EndRendering();
 
@@ -838,6 +858,12 @@ void Runtime::ClearImage(VideoCore::Image* dst, const VideoCore::SubresourceRang
                       vk_range](vk::CommandBuffer cmdbuf) {
         cmdbuf.clearColorImage(image, vk::ImageLayout::eTransferDstOptimal, color, vk_range);
     });
+    if (!clear_key.empty()) {
+        if (clear_watch.size() >= 256) {
+            clear_watch.clear(); // images never used again (or used without a layout change)
+        }
+        clear_watch[dst] = std::move(clear_key);
+    }
 
     dst->flags |= VideoCore::ImageFlagBits::GpuModified;
     dst->flags &= ~VideoCore::ImageFlagBits::Dirty;
