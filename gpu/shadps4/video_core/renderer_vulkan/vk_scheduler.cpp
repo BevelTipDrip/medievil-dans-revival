@@ -433,6 +433,11 @@ std::unique_ptr<RecordChunk> Scheduler::AcquireChunk() {
     return chunk;
 }
 
+namespace {
+std::mutex probe_mutex;
+std::string probe_last_signal_thread;
+} // namespace
+
 void Scheduler::SignalAfterHostCopies(std::function<void()> signal, bool urgent) {
     // gow3 gate 2 (GOW3_FRAME_STATS): the fence's timeline tick and our signal time, for the lag.
     const u64 fence = Gow3FenceStats::BeginFence();
@@ -455,6 +460,17 @@ void Scheduler::SignalAfterHostCopies(std::function<void()> signal, bool urgent)
         Gow3Copy::AfterCopies([fence, signal = std::move(signal), done = std::move(done)] {
             signal();
             Gow3FenceStats::FenceSignaled(fence);
+            if (WriteDataProbe()) {
+#ifdef _WIN32
+                const unsigned long tid = GetCurrentThreadId();
+#else
+                const unsigned long tid = 0;
+#endif
+                thread_local const std::string name =
+                    std::to_string(tid) + " '" + Common::GetCurrentThreadName() + "'";
+                std::scoped_lock lk{probe_mutex};
+                probe_last_signal_thread = name;
+            }
             done->fetch_add(1, std::memory_order_release);
             Gow3SignalWait::Notify(); // a recording thread may sleep in WaitDeferredSignals
         });
@@ -463,6 +479,28 @@ void Scheduler::SignalAfterHostCopies(std::function<void()> signal, bool urgent)
     // recorder asleep (lean mode); the order of the signals does not change, only when the
     // recorder starts on them. Stage B is the only thread whose idle Kick() can count on.
     Kick(!urgent && Gow3Sections::recording_thread ? KickKind::Label : KickKind::Now);
+}
+
+bool Scheduler::WriteDataProbe() {
+    if constexpr (!GOW3_DEV_TOOLS) {
+        return false; // release build
+    }
+    static const bool enabled = [] {
+        const char* env = std::getenv("GOW3_WRITEDATA_PROBE");
+        return env && env[0] == '1';
+    }();
+    return enabled;
+}
+
+std::string Scheduler::LastSignalThread() {
+    std::scoped_lock lk{probe_mutex};
+    return probe_last_signal_thread;
+}
+
+std::pair<u64, u64> Scheduler::PendingCopiesAndSignals() const {
+    return {host_copies_issued - host_copies_done.load(std::memory_order_acquire),
+            deferred_signals_issued.load(std::memory_order_relaxed) -
+                deferred_signals_done->load(std::memory_order_acquire)};
 }
 
 void Scheduler::WaitDeferredSignals() {

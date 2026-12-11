@@ -167,6 +167,9 @@ public:
     void WaitDeferredSignals() {
         scheduler.WaitDeferredSignals();
     }
+    [[nodiscard]] std::pair<u64, u64> PendingCopiesAndSignals() const {
+        return scheduler.PendingCopiesAndSignals();
+    }
     /// Runs `signal` after the guest memory copies issued so far, without waiting here.
     /// `urgent` false: a polled label (Scheduler::SignalAfterHostCopies).
     void SignalAfterHostCopies(std::function<void()> signal, bool urgent = true) {
@@ -557,6 +560,8 @@ private:
         int fill = -1; ///< GOW3_STENCIL_CLEAR: the stencil value of a recognised uniform clear fill, else -1
     };
     int StencilFillValue(const Shader::Info& info, u64 plane_size) const;
+    /// gow3 GOW3_DISJOINT_UPLOADS: true when this storage write needs no barrier (see the .cpp).
+    bool DisjointUpload(const Shader::Info& stage, VideoCore::Image& image);
     std::unordered_map<VAddr, u64> stencil_planes;
     std::unordered_map<VAddr, StencilPlaneWrite> stencil_plane_writes;
     std::mutex stencil_plane_mutex;

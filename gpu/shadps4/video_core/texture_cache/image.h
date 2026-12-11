@@ -161,6 +161,13 @@ public:
     /// gow3 GOW3_EAGER_READS: a read transition of this image once ended an open render pass;
     /// after a write it is made readable at the next pass switch (Rasterizer::UpdateEagerReads).
     bool eager_read = false;
+    /// gow3 GOW3_DISJOINT_UPLOADS: blocks UE4's rectangle-upload compute shader wrote into this
+    /// image since its last barrier (0: not tracking; any other access resets it).
+    struct UploadRect {
+        u32 x, y, w, h;
+    };
+    std::array<UploadRect, 16> upload_rects{};
+    u8 num_upload_rects = 0;
     struct {
         u32 texture : 1;
         u32 storage : 1;

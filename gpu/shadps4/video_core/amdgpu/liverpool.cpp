@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <chrono>
+#include <ctime>
 #include <pthread.h>
 #ifndef _WIN32
 #include <sys/resource.h>
@@ -714,9 +715,42 @@ void RunWriteData(Vulkan::Rasterizer& rasterizer, const u8* data) {
                                                : std::chrono::steady_clock::time_point{};
     {
         GOW3_SECTION(WriteDataWait);
+        // gow3 GOW3_WRITEDATA_PROBE=1 (dev): which wait held stage B, what was pending, who ended it
+        // (the ~12 ms spikes with the GPU starved, WPR 2026-12-11).
+        const bool probe = Vulkan::Scheduler::WriteDataProbe();
+        using Clock = std::chrono::steady_clock;
+        const auto pending = probe ? rasterizer.PendingCopiesAndSignals() : std::pair<u64, u64>{};
+        const auto t0 = probe ? Clock::now() : Clock::time_point{};
         rasterizer.WaitHostCopiesFor(write_data->Address<VAddr>(),
                                      (header->type3.count.Value() - 2) * sizeof(u32));
+        const auto t1 = probe ? Clock::now() : Clock::time_point{};
         rasterizer.WaitDeferredSignals();
+        if (probe) {
+            const auto t2 = Clock::now();
+            const auto ms = [](auto d) { return std::chrono::duration<double, std::milli>(d).count(); };
+            if (t2 - t0 > std::chrono::milliseconds(2)) {
+                const auto wall = std::chrono::system_clock::now();
+                const auto secs = std::chrono::system_clock::to_time_t(wall);
+                std::tm local{};
+#ifdef _WIN32
+                localtime_s(&local, &secs);
+#else
+                localtime_r(&secs, &local);
+#endif
+                const int millis = int(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                           wall.time_since_epoch()).count() % 1000);
+                std::printf("WriteData wait %.2f ms (host copies %.2f, deferred signals %.2f) at "
+                            "%02d:%02d:%02d.%03d, target %#llx %u B; pending at start: %llu copies, "
+                            "%llu signals; last signal done by %s\n",
+                            ms(t2 - t0), ms(t1 - t0), ms(t2 - t1), local.tm_hour, local.tm_min,
+                            local.tm_sec, millis,
+                            (unsigned long long)write_data->Address<VAddr>(),
+                            unsigned((header->type3.count.Value() - 2) * sizeof(u32)),
+                            (unsigned long long)pending.first, (unsigned long long)pending.second,
+                            Vulkan::Scheduler::LastSignalThread().c_str());
+                std::fflush(stdout);
+            }
+        }
     }
     if (Gow3Stats::enabled) {
         NoteWriteData(write_data->Address<VAddr>(), (header->type3.count.Value() - 2) * sizeof(u32),

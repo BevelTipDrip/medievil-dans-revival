@@ -928,6 +928,12 @@ public:
     /// the write cannot overtake an earlier fence. Otherwise the guest, seeing the later value,
     /// may free memory the earlier fence then writes into (corrupted heap, guest fault).
     void WaitDeferredSignals();
+    /// gow3 GOW3_WRITEDATA_PROBE=1 (dev builds): a WRITE_DATA wait over 2 ms is logged with what
+    /// was pending and which thread completed the last deferred signal (liverpool.cpp).
+    static bool WriteDataProbe();
+    static std::string LastSignalThread();
+    /// Host copies and deferred signals issued but not done (the recording thread's view).
+    [[nodiscard]] std::pair<u64, u64> PendingCopiesAndSignals() const;
 
     /// Whether a render pass with exactly this state is open.
     [[nodiscard]] bool IsRenderingWith(const RenderState& state) const {

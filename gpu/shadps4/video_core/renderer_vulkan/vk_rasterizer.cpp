@@ -2492,6 +2492,63 @@ int Rasterizer::StencilFillValue(const Shader::Info& info, u64 plane_size) const
     return cb[0] == byte * 0x01010101u ? int(byte) : rejected("value bytes differ", cb[0], cb[1]);
 }
 
+// gow3 GOW3_DISJOINT_UPLOADS (default on; 0: off): UE4's HZB occlusion tester uploads its
+// primitive bounds into two 256x256 RGBA32UI textures with the game's rectangle-copy compute
+// shader, one 8x8 block a dispatch (texels cb[4]+x, cb[5]+y for x < cb[6], y < cb[7]; it never
+// reads the texture). Every dispatch got a write-after-write barrier (~13 a frame at the
+// Graveyard); blocks that do not overlap need none: the test draw's own barrier waits for all.
+// The barrier is skipped only when the image's last access was this shader's write (tracked
+// since its last barrier, any other storage access resets it) and the new block overlaps none.
+bool Rasterizer::DisjointUpload(const Shader::Info& stage, VideoCore::Image& image) {
+    static const bool on = [] {
+        const char* env = std::getenv("GOW3_DISJOINT_UPLOADS");
+        return !(env && env[0] == '0');
+    }();
+    constexpr u64 RectUploadShader = 0x8a80b0c16b52099bull;
+    if (!on || stage.pgm_hash != RectUploadShader || stage.buffers.empty() ||
+        stage.buffers[0].is_written || !constant_ring) {
+        image.num_upload_rects = 0;
+        return false;
+    }
+    const RingBinding* ring = num_ring_stages ? FindRingBinding(stage, 0) : nullptr;
+    if (!ring || ring->size < 32) {
+        image.num_upload_rects = 0;
+        return false;
+    }
+    u32 cb[8];
+    std::memcpy(cb, constant_ring->Data(ring->offset), sizeof(cb));
+    const VideoCore::Image::UploadRect rect{cb[4], cb[5], cb[6], cb[7]};
+    if (rect.w == 0 || rect.h == 0 || rect.w > image.info.size.width ||
+        rect.h > image.info.size.height || rect.x > image.info.size.width ||
+        rect.y > image.info.size.height) {
+        image.num_upload_rects = 0;
+        return false;
+    }
+    const auto& state = image.backing->state;
+    const bool after_upload = image.num_upload_rects > 0 &&
+                              image.num_upload_rects < image.upload_rects.size() &&
+                              image.backing->subresource_states.empty() &&
+                              state.layout == vk::ImageLayout::eGeneral &&
+                              state.pl_stage == vk::PipelineStageFlagBits2::eComputeShader &&
+                              (state.access_mask & vk::AccessFlagBits2::eShaderWrite);
+    if (after_upload) {
+        bool overlaps = false;
+        for (u32 i = 0; i < image.num_upload_rects && !overlaps; ++i) {
+            const auto& other = image.upload_rects[i];
+            overlaps = rect.x < other.x + other.w && other.x < rect.x + rect.w &&
+                       rect.y < other.y + other.h && other.y < rect.y + rect.h;
+        }
+        if (!overlaps) {
+            image.upload_rects[image.num_upload_rects++] = rect;
+            return true;
+        }
+    }
+    // A barrier now (the caller's transition); only this block is written after it.
+    image.upload_rects[0] = rect;
+    image.num_upload_rects = 1;
+    return false;
+}
+
 void Rasterizer::NoteStencilPlaneWrites(const Pipeline* pipeline) {
     if (!pipeline->IsCompute() || Gow3Toggle::Disabled(Gow3Toggle::StencilPlaneWrites)) {
         return;
@@ -3323,6 +3380,7 @@ void Rasterizer::BindTextures(const Shader::Info& stage, const PreparedStage* pr
             }
             if ((binding.force_general || binding.is_target) && !image.info.props.is_depth &&
                 !separate_mips) {
+                image.num_upload_rects = 0; // GOW3_DISJOINT_UPLOADS: another write in General
                 if (instance.IsAttachmentFeedbackLoopLayoutSupported() && image.binding.is_target) {
                     barrier |= runtime.Transit(
                         &image, vk::ImageLayout::eAttachmentFeedbackLoopOptimalEXT,
@@ -3334,10 +3392,19 @@ void Rasterizer::BindTextures(const Shader::Info& stage, const PreparedStage* pr
                 }
             } else {
                 if (is_storage) {
-                    barrier |= runtime.Transit(
-                        &image, vk::ImageLayout::eGeneral, ImageReadStages(stage),
-                        vk::AccessFlagBits2::eShaderRead | vk::AccessFlagBits2::eShaderWrite,
-                        desc.view_info.range);
+                    // (Dispatches bind on the GPU thread; a helper bind only stops the tracking.)
+                    const bool disjoint = !on_helper && DisjointUpload(stage, image);
+                    if (on_helper) {
+                        image.num_upload_rects = 0;
+                    }
+                    if (disjoint) {
+                        runtime.BeforeImageAccess();
+                    } else {
+                        barrier |= runtime.Transit(
+                            &image, vk::ImageLayout::eGeneral, ImageReadStages(stage),
+                            vk::AccessFlagBits2::eShaderRead | vk::AccessFlagBits2::eShaderWrite,
+                            desc.view_info.range);
+                    }
                     if (!on_helper) {
                         NoteEagerWrite(image_id);
                     }
