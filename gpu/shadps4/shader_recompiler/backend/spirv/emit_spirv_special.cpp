@@ -217,7 +217,24 @@ void EmitDiscardCond(EmitContext& ctx, Id condition) {
     ctx.AddLabel(merge_label);
 }
 
+// gow3: a geometry shader vertex whose position has a NaN component goes outside the view volume
+// on every side (w = -1). AMD hardware discards primitives with NaN vertices; Vulkan leaves them
+// undefined, and NVIDIA rasterized some as long slivers: UE4's volumetric fog voxelization divides
+// by a dead GPU particle's zero size, and the slivers became a wedge of fog on the map screen
+// (the "exploded vertex", RenderDoc capture 2026-12-10, card ue4/gs-nan-position).
+// A primitive whose vertices are all NaN is rejected whole. Geometry shaders only (13 in the game).
+static void DropNanPosition(EmitContext& ctx) {
+    const Id position = ctx.OpLoad(ctx.F32[4], ctx.output_position);
+    const Id has_nan = ctx.OpAny(ctx.U1[1], ctx.OpIsNan(ctx.U1[4], position));
+    const Id outside = ctx.ConstantComposite(ctx.F32[4], ctx.ConstF32(0.f), ctx.ConstF32(0.f),
+                                             ctx.ConstF32(0.f), ctx.ConstF32(-1.f));
+    ctx.OpStore(ctx.output_position, ctx.OpSelect(ctx.F32[4], has_nan, outside, position));
+}
+
 void EmitEmitVertex(EmitContext& ctx) {
+    if (ctx.hw_stage == HwStage::Geometry && Sirit::ValidId(ctx.output_position)) {
+        DropNanPosition(ctx);
+    }
     ctx.OpEmitVertex();
 }
 

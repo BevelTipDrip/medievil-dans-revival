@@ -1,0 +1,64 @@
+---
+id: gs-nan-position
+title: Geometry shader vertices with a NaN position go outside the view volume (the map screen's fog wedge, "exploded vertex")
+area: ue4
+status: active
+platforms: all
+default_windows: on
+default_deck: on
+origin: ours
+class: C
+commits:
+files: gpu/shadps4/shader_recompiler/backend/spirv/emit_spirv_special.cpp
+symbols: DropNanPosition, EmitEmitVertex
+switches:
+tests:
+docs: plan-gpu-profiling.md
+related: pipeline-warmup
+checked:
+---
+## What it does
+
+Before each `EmitVertex` of a geometry shader, a position with a NaN component is replaced by (0, 0, 0, -1): outside
+the view volume on every side, so a primitive whose vertices are all NaN is rejected whole. AMD hardware discards
+primitives with NaN vertices; Vulkan leaves them undefined, and NVIDIA rasterized some as long slivers.
+
+The case (RenderDoc, `research-data/map-exploded-vertex-20261210/map_frame4570.rdc`, the map screen): UE4's
+volumetric fog voxelization of a GPU particle emitter (eid 3847, `es_0x59e60dfe5201843d` / `gs_0xf9a54ecee1c50236` /
+`fs_0x59e60dfe32c85d7f`, 96 indices x 17 instances, 16 particles each) into the 180x102x64 fog volumes. The last 22
+particle slots had size 0 (dead or unused); the geometry shader scales by 1 / size (plain `V_RCP_F32`, no clamp or
+legacy forms, so the PS4 computes the same NaN), every corner of those quads was NaN, and the slivers they drew
+in a few slices became, after the fog integration, a pale wedge with hard edges across the left half of the screen
+(the fog composite at eid 7086 brightened 2x there). Every other voxelize draw was clean. Seen "almost every time"
+when going to the map quickly, rarely after a long wait on the menu (the user): a fresh emitter has dead slots.
+
+## Invariants
+
+- Geometry shaders only: 13 in the game (volumetric fog voxelization and light injection, the translucency
+  lighting volume). Vertex shaders without a geometry stage are unchanged (no cost there); extend to
+  `EmitEpilogue` only if a vertex shader case is found.
+- A primitive with some NaN vertices is clipped, not discarded as on AMD (w = -1 moves that vertex outside every
+  plane); w = 0 (a NaN replaced by zero) would have been worse: a vertex at infinity can stretch a mixed triangle
+  across the screen.
+- Cost: an IsNan, Any and Select per emitted vertex, branchless.
+- Changes translated shaders: the translator fingerprint rebuilds the cache once.
+
+## Interactions
+
+- pipeline-warmup: the same geometry shader pipelines lost their vertex fetch data when warmed (the fog missing);
+  that fix removed most exploded vertices, this one the remaining fog wedge.
+- Not fixed here: the translator maps `V_MAC_LEGACY_F32` / `V_MAD_LEGACY_F32` to the plain multiply-add (0 x inf
+  gives NaN where GCN gives 0; `V_MUL_LEGACY_F32` is handled). Not used by these shaders.
+
+## History and pitfalls
+
+- Present for months, "low priority" (the user); most of the map's exploded vertices went with the warmed fetch
+  shader fix (pipeline-warmup, 2026-12-10); this wedge stayed, also with the warm-up off.
+- Making the math NaN-free instead (a clamped reciprocal) was rejected: the PS4 computes the same NaN; only its
+  rasterizer differs, and a translator change would touch every shader using the instruction.
+
+## Evidence
+
+- Found 2026-12-10 from the capture above (pixel history, the fog volume's writers, GS output per instance: NaN
+  exactly on the size-0 particles). Fix built 2026-12-11: not run yet. The test: going straight to the map screen
+  on fresh starts, the wedge gone; fog otherwise unchanged.
