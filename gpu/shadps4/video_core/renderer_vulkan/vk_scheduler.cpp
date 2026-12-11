@@ -158,7 +158,11 @@ void Scheduler::BeginRendering(const RenderState& new_state) {
         if (is_rendering) {
             WaitDiagnostics::PassSwitches().Add(SwitchReason(render_state, new_state), 0, 0, 0);
         } else if (last_end_file && SameTargets(last_ended, new_state)) {
-            WaitDiagnostics::PassReopens().Add(last_end_file, last_end_line, 0, 0);
+            if (!last_end_detail.empty()) {
+                WaitDiagnostics::PassReopens().Add(last_end_detail, 0, 0, 0);
+            } else {
+                WaitDiagnostics::PassReopens().Add(last_end_file, last_end_line, 0, 0);
+            }
         }
         last_end_file = nullptr;
     }
@@ -259,6 +263,8 @@ void Scheduler::BeginRendering(const RenderState& new_state) {
 
 void Scheduler::EndRendering(std::source_location caller) {
     SyncWithDrawRecorder(__builtin_return_address(0));
+    const std::string_view detail = end_detail;
+    end_detail = {};
     if (!is_rendering) {
         return;
     }
@@ -268,6 +274,7 @@ void Scheduler::EndRendering(std::source_location caller) {
         last_ended = render_state;
         last_end_file = caller.file_name();
         last_end_line = caller.line();
+        last_end_detail = detail;
     }
     if (render_pass_hook) {
         render_pass_hook->OnEndRendering();

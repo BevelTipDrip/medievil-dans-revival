@@ -38,7 +38,7 @@ public:
         entry->wait_ns += wait;
         entry->max_wait_ns = std::max(entry->max_wait_ns, wait);
     }
-    std::array<Entry, 64> Take() {
+    std::array<Entry, 256> Take() {
         std::scoped_lock lock{mutex};
         const auto result = entries;
         entries = {};
@@ -164,6 +164,11 @@ public:
                   [](const Entry& a, const Entry& b) { return a.calls > b.calls; });
         for (const auto& row : rows) {
             if (!row.calls) continue;
+            if (!row.line) { // an end detail (Scheduler::NoteEndDetail): the barrier or copy
+                Gow3AsyncLog::Append(out, "Pass reopened on the same targets after %.*s; %u\n",
+                                     int(row.file.size()), row.file.data(), row.calls);
+                continue;
+            }
             const auto filename = row.file.substr(row.file.find_last_of("/\\") + 1);
             Gow3AsyncLog::Append(out,"Pass reopened on the same targets after an end at %.*s:%u; %u\n",
                         int(filename.size()), filename.data(), row.line, row.calls);
@@ -171,6 +176,6 @@ public:
     }
 private:
     std::mutex mutex;
-    std::array<Entry, 64> entries{};
+    std::array<Entry, 256> entries{};
 };
 }

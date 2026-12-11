@@ -127,8 +127,23 @@ void Runtime::TickFrame() {
     staging_pool.TickFrame();
 }
 
+static std::string_view InternKey(std::string key); // GOW3_PERF_DIAG keys (defined below)
+
 void Runtime::CopyBuffer(const VideoCore::Buffer* src, const VideoCore::Buffer* dst,
                          std::span<const vk::BufferCopy> copies, const char* what) {
+    if (WaitDiagnostics::Enabled() && scheduler.IsRendering()) {
+        u64 total = 0;
+        for (const auto& copy : copies) {
+            total += copy.size;
+        }
+        u64 bucket_kb = 1;
+        while (bucket_kb * 1024 < total) {
+            bucket_kb *= 4;
+        }
+        scheduler.NoteEndDetail(InternKey(fmt::format(
+            "CopyBuffer: {}, {} region(s), up to {} KB", what,
+            copies.size() > 4 ? std::string("5+") : std::to_string(copies.size()), bucket_kb)));
+    }
     scheduler.EndRendering();
     std::string label_text;
     if (LabelsOn()) {
@@ -1162,7 +1177,9 @@ void Runtime::FlushBarriers(std::source_location caller) {
                    vk::to_string(first.oldLayout) + ">" + vk::to_string(first.newLayout) + " from " +
                    StageNames(first.srcStageMask) + " to " + StageNames(first.dstStageMask);
         }
-        WaitDiagnostics::BarrierBreaks().Add(InternKey(std::move(key)), 0, 0, 0);
+        const auto interned = InternKey(std::move(key));
+        WaitDiagnostics::BarrierBreaks().Add(interned, 0, 0, 0);
+        scheduler.NoteEndDetail(interned);
     }
 
     // gow3: the largest batches in the log (AMD's older driver crashed at 3696 image barriers).

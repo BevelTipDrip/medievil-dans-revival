@@ -715,6 +715,11 @@ public:
     /// Ends current rendering scope.
     /// `caller`: for GOW3_PERF_DIAG (render passes ended, by caller).
     void EndRendering(std::source_location caller = std::source_location::current());
+    /// gow3 GOW3_PERF_DIAG: what the next EndRendering is for (a barrier, a copy), an interned
+    /// string: a pass reopened on the same targets is reported under it (PassReopens).
+    void NoteEndDetail(std::string_view detail) noexcept {
+        end_detail = detail;
+    }
 
     /// Sets a function to be called on every scheduler submission.
     void SetSubmitCallback(SubmitFunc&& on_submit) {
@@ -938,6 +943,7 @@ public:
     RenderState last_ended{};
     const char* last_end_file = nullptr;
     unsigned last_end_line = 0;
+    std::string_view end_detail{}, last_end_detail{};
     const char* pass_end_reason = nullptr; ///< gow3 GOW3_VK_HOST_MARKERS: a pass switch's reason (label)
 
     /// CommandBuffer() calls that waited for a recording thread (GOW3_FRAME_STATS).
