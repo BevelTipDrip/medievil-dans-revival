@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-254 cards.
+255 cards.
 
 ## memory
 
@@ -326,6 +326,7 @@ _diagnostics, tracing, capture, stats, research tools (no gameplay effect)_
 | [ue4-frame-map](tooling/ue4-frame-map.md) | diagnostic | off / off | deck-lab | GOW3_UE4_FRAME_MAP, GOW3_UE4_FRAME_MAP_SHADERS | UE4 frame map (U1): logs the velocity pass, TAA (draws or compute), the View buffer, tonemap and first UI draw each frame |
 | [upstream-frame-analyzer-fix](tooling/upstream-frame-analyzer-fix.md) | active | on / on | - | GOW3_CAPTURE_TRIGGER, GOW3_CAPTURE_DIR | Upstream frame analyzer crash on flatbuf ring bindings (address 0 passed IsValidGpuMapping) |
 | [upstream-screenshots](tooling/upstream-screenshots.md) | active | on / on | - | GOW3_SCREENSHOT_DIR, GOW3_FRAME_DUMP_TRIGGER, GOW3_FRAME_DUMP_COUNT … | Upstream F12 PNG screenshots (Shift+F12 raw dump) |
+| [vk-validation-report](tooling/vk-validation-report.md) | diagnostic | off / off | - | GOW3_VK_VALIDATION, GOW3_VK_VALIDATION_SYNC | Vulkan validation report: every distinct message once with object names, the layer's duplicate limit off under synchronization validation |
 | [wait-sites](tooling/wait-sites.md) | diagnostic | off / off | lab | GOW3_WAIT_SITES | GOW3_WAIT_SITES: every guest wait by call site, requested and actual time (pthread exports, event queues) |
 | [wait-trace](tooling/wait-trace.md) | diagnostic | off / off | deck-lab | GOW3_WAIT_TRACE, GOW3_WAIT_TRACE_MIN_US | GOW3_WAIT_TRACE: every guest wait over a threshold as one CSV row (thread, site, requested, actual), lined up with the flip trace |
 | [wpr-capture](tooling/wpr-capture.md) | diagnostic | off / n/a | deck-lab |  | WPR capture scripts: hotkey ring buffer and timed capture, junction-safe trace folder, failed stops reported, a light jitter profile |

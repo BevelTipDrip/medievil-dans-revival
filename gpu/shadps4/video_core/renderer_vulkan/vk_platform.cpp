@@ -13,9 +13,12 @@
 #define VK_USE_PLATFORM_XLIB_KHR
 #endif
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <mutex>
 #include <string>
+#include <unordered_map>
 #include <vector>
 #include <fmt/ranges.h>
 
@@ -56,9 +59,60 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL DebugUtilsCallback(
         level = spdlog::level::info;
     }
 
-    LOG_GENERIC(Common::Log::Class::Render_Vulkan, level, "{}: {}",
-                callback_data->pMessageIdName ? callback_data->pMessageIdName : "<null>",
-                callback_data->pMessage ? callback_data->pMessage : "<null>");
+    const char* id = callback_data->pMessageIdName ? callback_data->pMessageIdName : "<null>";
+    const char* message = callback_data->pMessage ? callback_data->pMessage : "<null>";
+
+    // gow3: each distinct message once (its text with numbers masked, plus the images and buffers
+    // it names), with the names of its objects and the time since the first message; then a line
+    // at 10, 100, 1000 ... repeats. The layer's own duplicate limit is off with synchronization
+    // validation (CreateInstance), which otherwise ended reporting during start-up.
+    static std::mutex mutex;
+    static std::unordered_map<std::string, u64> seen;
+    static const auto started = std::chrono::steady_clock::now();
+    std::string key = id;
+    key += '|';
+    for (const char* c = message; *c && key.size() < 400; ++c) {
+        const bool digit = (*c >= '0' && *c <= '9');
+        if (digit || (*c == 'x' && key.back() == '#')) {
+            if (key.back() != '#') {
+                key += '#';
+            }
+        } else if (key.back() == '#' && ((*c >= 'a' && *c <= 'f') || (*c >= 'A' && *c <= 'F'))) {
+            // hex digits of a handle
+        } else {
+            key += *c;
+        }
+    }
+    std::string objects;
+    for (u32 i = 0; i < callback_data->objectCount; ++i) {
+        const auto& object = callback_data->pObjects[i];
+        const bool resource = object.objectType == vk::ObjectType::eImage ||
+                              object.objectType == vk::ObjectType::eBuffer;
+        if (resource) {
+            key += fmt::format("|{:x}", object.objectHandle);
+        }
+        objects += fmt::format(" [{} {:#x}{}{}]", vk::to_string(object.objectType),
+                               object.objectHandle, object.pObjectName ? " " : "",
+                               object.pObjectName ? object.pObjectName : "");
+    }
+    u64 count = 0;
+    {
+        std::scoped_lock lock{mutex};
+        if (seen.size() >= 8192 && !seen.contains(key)) {
+            return VK_FALSE; // bounded: new kinds beyond this are dropped
+        }
+        count = ++seen[key];
+    }
+    const double seconds =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+    if (count == 1) {
+        LOG_GENERIC(Common::Log::Class::Render_Vulkan, level, "{} (t {:.1f} s): {}{}", id,
+                    seconds, message, objects);
+    } else if (count == 10 || count == 100 || count == 1000 || count == 10000 ||
+               count == 100000) {
+        LOG_GENERIC(Common::Log::Class::Render_Vulkan, level, "{} (t {:.1f} s): seen {} times:{}",
+                    id, seconds, count, objects);
+    }
 
     return VK_FALSE;
 }
@@ -389,6 +443,11 @@ vk::UniqueInstance CreateInstance(Frontend::WindowSystemType window_type, bool e
     vk::Bool32 enable_core = EmulatorSettings.IsVkValidationCoreEnabled() ? vk::True : vk::False;
     vk::Bool32 enable_sync = EmulatorSettings.IsVkValidationSyncEnabled() ? vk::True : vk::False;
     vk::Bool32 enable_gpuav = EmulatorSettings.IsVkValidationGpuEnabled() ? vk::True : vk::False;
+    // gow3: with synchronization validation, every hazard is passed on (the layer's limit of 10
+    // per message ID ended reporting during start-up) and DebugUtilsCallback reports each distinct
+    // one once; the extra properties name the resource and accesses (the map fog wedge, 2026-12-11).
+    vk::Bool32 limit_messages = enable_sync ? vk::False : vk::True;
+    vk::Bool32 extra_properties = enable_sync;
 
     // Crash diagnostics settings
     static const auto crash_diagnostic_path =
@@ -417,6 +476,20 @@ vk::UniqueInstance CreateInstance(Frontend::WindowSystemType window_type, bool e
             .type = vk::LayerSettingTypeEXT::eBool32,
             .valueCount = 1,
             .pValues = &enable_sync,
+        },
+        vk::LayerSettingEXT{
+            .pLayerName = VALIDATION_LAYER_NAME,
+            .pSettingName = "enable_message_limit",
+            .type = vk::LayerSettingTypeEXT::eBool32,
+            .valueCount = 1,
+            .pValues = &limit_messages,
+        },
+        vk::LayerSettingEXT{
+            .pLayerName = VALIDATION_LAYER_NAME,
+            .pSettingName = "syncval_message_extra_properties",
+            .type = vk::LayerSettingTypeEXT::eBool32,
+            .valueCount = 1,
+            .pValues = &extra_properties,
         },
         vk::LayerSettingEXT{
             .pLayerName = VALIDATION_LAYER_NAME,
