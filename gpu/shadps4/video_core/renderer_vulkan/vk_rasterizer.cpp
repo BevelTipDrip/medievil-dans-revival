@@ -40,10 +40,13 @@
 #include "video_core/renderer_vulkan/vk_runtime.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
 #include "video_core/renderer_vulkan/vk_shader_hle.h"
+#include "video_core/renderer_vulkan/vk_wait_diagnostics.h"
 #include "video_core/texture_cache/image_view.h"
 #include "video_core/texture_cache/texture_cache.h"
 
 namespace Vulkan {
+
+static u32 MipMask(const VideoCore::SubresourceRange& range); // GOW3_SEPARATE_MIPS, below
 
 static Shader::PushData MakeUserData(const AmdGpu::Regs& regs) {
     // TODO(roamic): Add support for multiple viewports and geometry shaders when ViewportIndex
@@ -312,6 +315,7 @@ void Rasterizer::PrepareRenderState(const GraphicsPipeline* pipeline) {
             col_buf, hint));
         auto& image = texture_cache.GetImage(image_id);
         image.binding.is_target = 1u;
+        image.binding.target_mips |= MipMask(desc.view_info.range);
     }
 
     if (GetEffectiveDepthStencilState(regs).needs_attachment) {
@@ -1807,6 +1811,9 @@ void Rasterizer::DispatchRecord(const ComputePipeline* pipeline) {
     }
 
     if (needs_barrier) {
+        if (WaitDiagnostics::Enabled()) {
+            runtime.NoteDiagShader(cs.pgm_hash);
+        }
         runtime.FlushBarriers();
     }
 
@@ -2894,6 +2901,23 @@ static bool TextureSetRegions();
 // stage is stored as the image's last use, so the next transition (e.g. back to a render target)
 // waits for these shaders only, not for all commands (N-3: nearly every barrier drained the GPU).
 // Image::GetBarriers only skips a read-after-read barrier when the new reader's stage is covered.
+// gow3 GOW3_SEPARATE_MIPS: the mips of a view as bits (14; a range past mip 13 counts as all).
+static u32 MipMask(const VideoCore::SubresourceRange& range) {
+    const u32 end = range.base.level + range.extent.levels;
+    if (range.extent.levels == 0 || end > 14) {
+        return 0x3FFFu;
+    }
+    return ((1u << end) - 1u) & ~((1u << range.base.level) - 1u);
+}
+
+static bool SeparateMips() {
+    static const bool enabled = [] {
+        const char* env = std::getenv("GOW3_SEPARATE_MIPS");
+        return !(env && env[0] == '0');
+    }();
+    return enabled;
+}
+
 static vk::PipelineStageFlags2 ImageReadStages(const Shader::Info& stage) {
     static const bool narrow = [] {
         const char* env = std::getenv("GOW3_NARROW_IMAGE_STAGES");
@@ -3196,7 +3220,22 @@ void Rasterizer::BindTextures(const Shader::Info& stage, const PreparedStage* pr
             // The image is either bound as storage in a separate descriptor or bound as render
             // target in feedback loop. Depth images are excluded because they can't be bound as
             // storage and feedback loop doesn't make sense for them
-            if ((binding.force_general || binding.is_target) && !image.info.props.is_depth) {
+            // gow3 GOW3_SEPARATE_MIPS (default on): a target sampled only in mips it does not render
+            // to (UE4's HZB: mip k-1 read, mip k written) is not a feedback loop: those mips are
+            // made readable on their own, the target mips writable at the pass start, in the
+            // draw's one barrier batch (the whole-image feedback layout took two batches a mip).
+            const bool separate_mips = SeparateMips() && binding.is_target && !binding.force_general &&
+                                       !image.info.props.is_depth &&
+                                       (binding.target_mips & MipMask(desc.view_info.range)) == 0;
+            if (binding.is_target && !image.info.props.is_depth) {
+                if (separate_mips) {
+                    image.binding.sampled_separate = 1u;
+                } else {
+                    image.binding.sampled_overlap = 1u;
+                }
+            }
+            if ((binding.force_general || binding.is_target) && !image.info.props.is_depth &&
+                !separate_mips) {
                 if (instance.IsAttachmentFeedbackLoopLayoutSupported() && image.binding.is_target) {
                     barrier |= runtime.Transit(
                         &image, vk::ImageLayout::eAttachmentFeedbackLoopOptimalEXT,
@@ -3938,7 +3977,9 @@ RenderState Rasterizer::BeginRenderingFull(const GraphicsPipeline* pipeline) {
 
         if (reduced) {
             // The native image is resolved lazily when a shader/copy actually reads it.
-        } else if (image->binding.is_bound) {
+        } else if (image->binding.is_bound &&
+                   (image->binding.sampled_overlap || !image->binding.sampled_separate)) {
+            // (Sampled only in other mips: the plain attachment path below, GOW3_SEPARATE_MIPS.)
             ASSERT_MSG(!image->binding.force_general,
                        "Having image both as storage and render target is unsupported");
             runtime.FlushBarriers();

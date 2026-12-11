@@ -1177,6 +1177,10 @@ void Runtime::FlushBarriers(std::source_location caller) {
                    vk::to_string(first.oldLayout) + ">" + vk::to_string(first.newLayout) + " from " +
                    StageNames(first.srcStageMask) + " to " + StageNames(first.dstStageMask);
         }
+        if (diag_shader) {
+            key += fmt::format(" (before cs {:#018x})", diag_shader);
+            diag_shader = 0;
+        }
         const auto interned = InternKey(std::move(key));
         WaitDiagnostics::BarrierBreaks().Add(interned, 0, 0, 0);
         scheduler.NoteEndDetail(interned);

@@ -151,6 +151,12 @@ public:
         u32 is_target : 1;
         u32 needs_rebind : 1;
         u32 force_general : 1;
+        /// gow3 GOW3_SEPARATE_MIPS: the mips this draw renders to (bit per mip, 14 bits), and
+        /// whether the draw samples the image only in other mips (separate) or also in these or
+        /// unknown ones (overlap): UE4's HZB build reads mip k-1 while writing mip k.
+        u32 target_mips : 14;
+        u32 sampled_separate : 1;
+        u32 sampled_overlap : 1;
     } binding{};
     struct {
         u32 texture : 1;

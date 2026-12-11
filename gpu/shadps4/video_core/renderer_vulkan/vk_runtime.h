@@ -133,6 +133,10 @@ public:
                           bool check_read_access = false);
 
     void FlushBarriers(std::source_location caller = std::source_location::current());
+    /// gow3 GOW3_PERF_DIAG: the dispatch shader named in the next flush's report key.
+    void NoteDiagShader(u64 hash) noexcept {
+        diag_shader = hash;
+    }
 
     /// gow3: runs before this thread changes image state (layouts, pending image
     /// barriers): the rasterizer joins its texture binding helper there (BindHelper).
@@ -156,6 +160,7 @@ private:
     BarrierTracker barrier_tracker;
     VideoCore::Image::Barriers image_barriers;
     std::string first_image_desc; ///< gow3 GOW3_PERF_DIAG: the first image barrier's image
+    u64 diag_shader = 0; ///< gow3 GOW3_PERF_DIAG: the dispatch's shader, for the next flush's key
     /// gow3 GOW3_PERF_DIAG: images ClearImage cleared, until their next layout change
     /// (WaitDiagnostics::FastClears). Recording thread only.
     std::unordered_map<const VideoCore::Image*, std::string> clear_watch;
