@@ -2,13 +2,13 @@
 id: gs-nan-position
 title: Geometry shader vertices with a NaN position go outside the view volume (the map screen's fog wedge, "exploded vertex")
 area: ue4
-status: active
+status: reverted
 platforms: all
-default_windows: on
-default_deck: on
+default_windows: off
+default_deck: off
 origin: ours
 class: C
-commits:
+commits: 6190293
 files: gpu/shadps4/shader_recompiler/backend/spirv/emit_spirv_special.cpp
 symbols: DropNanPosition, EmitEmitVertex
 switches:
@@ -59,6 +59,11 @@ when going to the map quickly, rarely after a long wait on the menu (the user): 
 
 ## Evidence
 
+- Run 2026-12-11 00:1x (build 6190293, cache rebuilt): the wedge still showed on the map (the user). Then the user
+  opened the capture: the replay has no wedge at all, while the port's F12 screenshot of the same frame has it. So
+  the NaN particles, present in the replay, are harmless on this GPU, and the wedge comes from how the frame ran
+  live (a race, or contents the replay resets). Reverted the same day (the user: no unnecessary code); next, a
+  synchronization validation run.
+
 - Found 2026-12-10 from the capture above (pixel history, the fog volume's writers, GS output per instance: NaN
-  exactly on the size-0 particles). Fix built 2026-12-11: not run yet. The test: going straight to the map screen
-  on fresh starts, the wedge gone; fog otherwise unchanged.
+  exactly on the size-0 particles). Fix built 2026-12-11 00:09 (6190293); run above.
