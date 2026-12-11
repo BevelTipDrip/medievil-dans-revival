@@ -227,7 +227,7 @@ _UE4 config overrides, eboot patches, game hooks, particles, render scale, boot 
 | [particle-bounds](ue4/particle-bounds.md) | active | on / on | lab |  | GPU particle bounds: a 40 m box for GPU emitters without fixed bounds (eboot patch) |
 | [particle-flip-guard](ue4/particle-flip-guard.md) | active | on / on | deck-lab | GOW3_PARTICLE_FLIP_GUARD, toggle2:ParticleFlipGuardOff, perf_particle_flip_guard | GPU particle flip guard: one state flip per main-phase simulation (fixes the single pass's torch / crypt floor bug) |
 | [particle-identity-skip](ue4/particle-identity-skip.md) | rejected | n/a / n/a | - |  | Skip identity GPU-particle sim draws (dt = 0, output equals input; not built) |
-| [particle-single-fixed](ue4/particle-single-fixed.md) | rejected | off / off | deck-lab |  | GPU particle fixed step in the single pass (eboot patch, GOW3_PARTICLE_SINGLE_FIXED) |
+| [particle-single-fixed](ue4/particle-single-fixed.md) | reverted | off / off | deck-lab |  | GPU particle fixed step in the single pass (eboot patch, GOW3_PARTICLE_SINGLE_FIXED) |
 | [pc-settings-entry](ue4/pc-settings-entry.md) | active | on / on | deck-lab | GOW3_PC_SETTINGS_OPEN | PC Settings in the game's pause menu (its hidden Button_Controls), opening the port's settings menu (medievil.ini pc_settings_entry) |
 | [preshadows-live](ue4/preshadows-live.md) | active | off / on | lab |  | Preshadows (r.Shadow.Preshadows) as a live switch through the game's console variable |
 | [R4a](ue4/r4a.md) | rejected | off / off | - |  | r.NumBufferedOcclusionQueries=2 (rejected) |

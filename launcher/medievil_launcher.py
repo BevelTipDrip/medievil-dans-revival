@@ -315,7 +315,6 @@ GAME_AA = ('taa', 'fxaa', 'off')
 BUILTIN_PATCH_ROWS = {
     'GPU particle bounds': 'graphics',
     'Finer occlusion culling (low render resolutions, Steam Deck)': 'perf_hzb_occlusion',
-    'GPU particle fixed step in the single pass': 'perf_particle_flip_guard',
     'Native 4K framebuffer pool (512 MB)': 'perf_4k_memory',
     'Navigation path purge without fences (CPU)': 'deck',
     'RHI pending-delete check without fences (CPU)': 'deck',

@@ -162,6 +162,11 @@ def eboot_matches(game, profile):
 # enable one, never both. A chosen resolution patch replaces the default texture fix.
 EXCLUSIVE_PREFIX='Resolution Patch'
 REPLACED_BY_EXCLUSIVE={'Bug Fix - Texture Corruption Fix'}
+# Built-in patches taken out of patches/MediEvil.xml: a saved selection may still name them, and an
+# unknown name stops compile_patches, so they are dropped here. "GPU particle fixed step in the
+# single pass": the map screen's fog wedge on the frames with a 1/30 s step (card
+# ue4/particle-single-fixed, removed 2026-12-11).
+REMOVED_PATCHES={'GPU particle fixed step in the single pass'}
 
 
 def selected_patches(xml, app_version, extra, only=False):
@@ -169,7 +174,8 @@ def selected_patches(xml, app_version, extra, only=False):
     only: extra is the whole selection (the launcher's), without the file's defaults."""
     names=[] if only else [m.get('Name') for m in ET.parse(xml).getroot().iter('Metadata')
                            if m.get('AppVer')==app_version and m.get('isEnabled','false').lower()=='true']
-    names+=[n for n in (n.strip() for n in extra.split(';')) if n and n not in names]
+    names+=[n for n in (n.strip() for n in extra.split(';'))
+            if n and n not in names and n not in REMOVED_PATCHES]
     exclusive=[n for n in names if n.startswith(EXCLUSIVE_PREFIX)]
     if len(exclusive)>1:
         raise ValueError(f'choose one resolution patch, not {exclusive}')
