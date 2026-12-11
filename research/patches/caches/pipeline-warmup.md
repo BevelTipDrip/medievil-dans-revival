@@ -84,9 +84,11 @@ checked:
 
 ## Evidence
 
-- Fetch-shader fix built 2026-12-10 21:58 (release and dev, translator `0x37c9efbc56e1b302`): not run yet. The test:
-  the first launch rebuilds the cache; warmed launches after it must show the fog (map, Dan's crypt) and no exploded
-  vertex every time; a dev launch with `GOW3_WARMUP_VERIFY=1` should report no fetch-shader difference.
+- Fetch-shader fix built 2026-12-10 21:58 (`7fe332b`), run 2026-12-10: one rebuilding launch, then three warmed
+  (two release, one dev with `GOW3_WARMUP_VERIFY=1`): the fog loaded every time (the user). The dev run checked 470
+  warmed shader permutations and 42 warmed pipelines: SPIR-V, specialization, SRT walkers, Info fields, fetch
+  shaders and pipeline state all the same as a fresh build. (It flagged 307 for resource-list bytes that were all
+  padding: the check compares field by field since, rebuilt 22:23.)
 
 - Fix built 2026-12-09 00:27 (release and dev, translator `0xe6086f7cb86b7270`); launcher tests pass. Not run yet with
   the fingerprint: the first start rebuilds the cache (no "translator" entry yet), the second should warm up from it

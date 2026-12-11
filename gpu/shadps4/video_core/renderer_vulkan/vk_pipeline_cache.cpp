@@ -12,6 +12,8 @@
 #include <mutex>
 #include <ranges>
 #include <string>
+#include <tuple>
+#include <type_traits>
 #include <unordered_set>
 #include "gow3_threads.h"
 
@@ -1419,19 +1421,32 @@ void PipelineCache::VerifyWarmStage(Program& program, size_t perm_idx, HwStage h
         diffs += what;
     };
     const auto& kept = program.info;
+    // Field by field: the structs' padding bytes are uninitialized and differ between builds of
+    // the same shader (the first run flagged only padding, 2026-12-10).
+    const auto fields = [](const auto& r) {
+        using R = std::remove_cvref_t<decltype(r)>;
+        if constexpr (std::is_same_v<R, Shader::BufferResource>) {
+            return std::tuple{r.sharp_fetch, r.used_types, r.buffer_type, r.is_written,
+                              r.is_formatted, r.post_op, r.post_op_dw1_mask};
+        } else if constexpr (std::is_same_v<R, Shader::ImageResource>) {
+            return std::tuple{r.sharp_fetch, r.is_depth, r.is_atomic, r.is_array, r.is_written,
+                              r.is_r128, r.needs_native, r.constant_mip_index,
+                              r.mip_fallback_mode, r.post_op};
+        } else if constexpr (std::is_same_v<R, Shader::SamplerResource>) {
+            return std::tuple{r.sharp_fetch, r.post_op, r.post_op_tsharp_dw3_off, r.is_depth};
+        } else {
+            return std::tuple{r.sharp_idx};
+        }
+    };
     const auto lists = [&](std::string_view name, const auto& a, const auto& b) {
         if (a.size() != b.size()) {
             note(fmt::format("{} {} vs {}", name, a.size(), b.size()));
             return;
         }
         for (size_t i = 0; i < a.size(); ++i) {
-            const auto* x = reinterpret_cast<const u8*>(&a[i]);
-            const auto* y = reinterpret_cast<const u8*>(&b[i]);
-            for (size_t byte = 0; byte < sizeof(a[i]); ++byte) {
-                if (x[byte] != y[byte]) {
-                    note(fmt::format("{}[{}] byte {} of {}", name, i, byte, sizeof(a[i])));
-                    return;
-                }
+            if (fields(a[i]) != fields(b[i])) {
+                note(fmt::format("{}[{}]", name, i));
+                return;
             }
         }
     };
