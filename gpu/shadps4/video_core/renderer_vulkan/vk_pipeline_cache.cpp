@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2024-2026 shadPS4 Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <algorithm>
 #include <atomic>
 #include <bit>
 #include <chrono>
@@ -21,6 +22,7 @@
 #include "core/debug_state.h"
 #include "core/emulator_settings.h"
 #include "shader_recompiler/backend/spirv/emit_spirv.h"
+#include "shader_recompiler/backend/spirv/emit_spirv_quad_rect.h"
 #include "shader_recompiler/info.h"
 #include "shader_recompiler/recompiler.h"
 #include "shader_recompiler/runtime_info.h"
@@ -859,7 +861,7 @@ const GraphicsPipeline* PipelineCache::GetGraphicsPipeline(const DrawIndirectPar
     PumpWarmUp();
     used_prepared = nullptr;
     RecordLightGridScene(liverpool->regs);
-    if (prepared) {
+    if (prepared && !WarmVerify()) { // GOW3_WARMUP_VERIFY: every draw takes the checked path
         if (const auto* pipeline = TryPreparedPipeline(*prepared)) {
             used_prepared = prepared;
             return pipeline;
@@ -872,6 +874,13 @@ const GraphicsPipeline* PipelineCache::GetGraphicsPipeline(const DrawIndirectPar
             NoteDroppedDraw(sel.infos);
         }
         return nullptr;
+    }
+    if (WarmVerify() && !warm_verify_sdata.empty()) [[unlikely]] {
+        if (const auto warmed = warm_verify_sdata.find(sel.graphics_key);
+            warmed != warm_verify_sdata.end()) {
+            VerifyWarmPipeline(sel.graphics_key, warmed->second);
+            warm_verify_sdata.erase(warmed);
+        }
     }
     const bool sync_stage = std::ranges::any_of(
         sel.infos, [](const Shader::Info* info) { return info && MustCompileSync(info->pgm_hash); });
@@ -1357,6 +1366,213 @@ vk::ShaderModule PipelineCache::CompileModule(Shader::Info& info, Shader::Runtim
     return module;
 }
 
+// gow3: GOW3_WARMUP_VERIFY=1 (dev builds; see the header). A line for each warmed shader
+// permutation or pipeline that differs from a fresh build of the same draw, both SPIR-V files in
+// user/shader/warm-verify, and a running count. Slow (a translation per warmed permutation at its
+// first use, on the GPU thread): a diagnostic run only.
+bool PipelineCache::WarmVerify() {
+    if constexpr (!GOW3_DEV_TOOLS) {
+        return false;
+    }
+    static const bool enabled = [] {
+        const char* env = std::getenv("GOW3_WARMUP_VERIFY");
+        const bool on = env && env[0] == '1';
+        if (on) {
+            std::printf("Warm-up verify: on (warmed shaders and pipelines are checked at first use)\n");
+        }
+        return on;
+    }();
+    return enabled;
+}
+
+void PipelineCache::ReportWarmVerify(bool differs) {
+    warm_verify_differ += differs ? 1 : 0;
+    const u32 checked = warm_verify_stages + warm_verify_pipelines;
+    if ((checked & (checked - 1)) == 0 || checked % 256 == 0) {
+        std::printf("Warm-up verify: %u shader permutations and %u pipelines checked, %u differ\n",
+                    warm_verify_stages, warm_verify_pipelines, warm_verify_differ);
+    }
+}
+
+void PipelineCache::VerifyWarmStage(Program& program, size_t perm_idx, HwStage hw_stage,
+                                    SwStage sw_stage, const Shader::ShaderParams& params,
+                                    Shader::RuntimeInfo runtime_info,
+                                    Shader::Backend::Bindings binding) {
+    std::shared_ptr<const std::vector<u32>> cached;
+    {
+        std::unique_lock lock{programs_mutex};
+        cached = std::move(program.modules[perm_idx].warm_spv);
+    }
+    ++warm_verify_stages;
+    const auto start = binding;
+    Shader::Info fresh(hw_stage, sw_stage, params);
+    const auto ir_program =
+        Shader::TranslateProgram(params.code, pools, fresh, runtime_info, profile);
+    const auto spv = Shader::Backend::SPIRV::EmitSPIRV(profile, runtime_info, ir_program, binding);
+    const Shader::StageSpecialization fresh_spec(fresh, runtime_info, profile, start);
+
+    std::string diffs;
+    const auto note = [&](std::string_view what) {
+        if (!diffs.empty()) {
+            diffs += "; ";
+        }
+        diffs += what;
+    };
+    const auto& kept = program.info;
+    const auto lists = [&](std::string_view name, const auto& a, const auto& b) {
+        if (a.size() != b.size()) {
+            note(fmt::format("{} {} vs {}", name, a.size(), b.size()));
+            return;
+        }
+        for (size_t i = 0; i < a.size(); ++i) {
+            const auto* x = reinterpret_cast<const u8*>(&a[i]);
+            const auto* y = reinterpret_cast<const u8*>(&b[i]);
+            for (size_t byte = 0; byte < sizeof(a[i]); ++byte) {
+                if (x[byte] != y[byte]) {
+                    note(fmt::format("{}[{}] byte {} of {}", name, i, byte, sizeof(a[i])));
+                    return;
+                }
+            }
+        }
+    };
+    const auto field = [&](std::string_view name, s64 a, s64 b) {
+        if (a != b) {
+            note(fmt::format("{} {} vs {}", name, a, b));
+        }
+    };
+    lists("buffers", kept.buffers, fresh.buffers);
+    lists("images", kept.images, fresh.images);
+    lists("samplers", kept.samplers, fresh.samplers);
+    lists("fmasks", kept.fmasks, fresh.fmasks);
+    field("ud_mask", kept.ud_mask.mask, fresh.ud_mask.mask);
+    field("fetch_shader_sgpr_base", kept.fetch_shader_sgpr_base, fresh.fetch_shader_sgpr_base);
+    field("shared_memory_scratch_size", kept.shared_memory_scratch_size,
+          fresh.shared_memory_scratch_size);
+    field("tess_consts_dword_offset", kept.tess_consts_dword_offset,
+          fresh.tess_consts_dword_offset);
+    field("tess_consts_ptr_base", s64(kept.tess_consts_ptr_base), s64(fresh.tess_consts_ptr_base));
+    field("mrt_mask", kept.mrt_mask, fresh.mrt_mask);
+    field("has_fetch_shader", kept.has_fetch_shader, fresh.has_fetch_shader);
+    field("has_bitwise_xor", kept.has_bitwise_xor, fresh.has_bitwise_xor);
+    field("uses_dma", kept.uses_dma, fresh.uses_dma);
+    field("uses_light_grid", kept.uses_light_grid, fresh.uses_light_grid);
+    field("uses_refraction_scale", kept.uses_refraction_scale, fresh.uses_refraction_scale);
+    field("srt flattened_bufsize_dw", kept.srt_info.flattened_bufsize_dw,
+          fresh.srt_info.flattened_bufsize_dw);
+    field("srt walker size", s64(kept.srt_info.walker_func_size),
+          s64(fresh.srt_info.walker_func_size));
+    if (kept.srt_info.walker_func_size == fresh.srt_info.walker_func_size &&
+        kept.srt_info.walker_func_size && kept.srt_info.walker_func && fresh.srt_info.walker_func &&
+        std::memcmp(reinterpret_cast<const void*>(kept.srt_info.walker_func),
+                    reinterpret_cast<const void*>(fresh.srt_info.walker_func),
+                    kept.srt_info.walker_func_size) != 0) {
+        note("srt walker code");
+    }
+    if (!(program.modules[perm_idx].spec == fresh_spec)) {
+        note("specialization");
+    }
+    const bool spv_differs = cached && *cached != spv;
+    if (!cached) {
+        note("no cached SPIR-V");
+    } else if (spv_differs) {
+        const auto first = std::ranges::mismatch(*cached, spv).in1 - cached->begin();
+        note(fmt::format("SPIR-V {} vs {} words, first difference at word {}", cached->size(),
+                         spv.size(), first));
+    }
+    if (diffs.empty()) {
+        ReportWarmVerify(false);
+        return;
+    }
+    const auto name = GetShaderName(hw_stage, params.hash, perm_idx);
+    std::printf("Warm-up verify: %s (cached, kept info vs fresh) differs: %s\n", name.c_str(),
+                diffs.c_str());
+    if (spv_differs) {
+        using namespace Common::FS;
+        const auto dir = GetUserPath(PathType::ShaderDir) / "warm-verify";
+        std::error_code error;
+        std::filesystem::create_directories(dir, error);
+        IOFile{dir / (name + ".cached.spv"), FileAccessMode::Create}.WriteSpan(
+            std::span<const u32>{*cached});
+        IOFile{dir / (name + ".fresh.spv"), FileAccessMode::Create}.WriteSpan(
+            std::span<const u32>{spv});
+    }
+    ReportWarmVerify(true);
+}
+
+void PipelineCache::VerifyWarmPipeline(const GraphicsPipelineKey& key,
+                                       const GraphicsPipeline::SerializationSupport& cached) {
+    using Shader::Backend::SPIRV::AuxShaderType;
+    using Shader::Backend::SPIRV::EmitAuxilaryTessShader;
+    ++warm_verify_pipelines;
+    std::string diffs;
+    const auto note = [&](std::string_view what) {
+        if (!diffs.empty()) {
+            diffs += "; ";
+        }
+        diffs += what;
+    };
+    // The same derivations as GraphicsPipeline's constructor outside preloading.
+    const auto& fs = sel.runtime_infos[u32(SwStage::Fragment)].hw.fs;
+    const auto samples = LiverpoolToVK::NumSamples(
+        key.num_samples, instance.GetColorSampleCounts() & instance.GetDepthSampleCounts());
+    if (cached.multisampling.rasterizationSamples != samples) {
+        note(fmt::format("samples {} vs {}", u32(cached.multisampling.rasterizationSamples),
+                         u32(samples)));
+    }
+    const bool shading = fs.addr_flags.persp_sample_ena || fs.addr_flags.linear_sample_ena;
+    if (bool(cached.multisampling.sampleShadingEnable) != shading) {
+        note("sample shading");
+    }
+    const bool rect = key.prim_type == AmdGpu::PrimitiveType::RectList;
+    const bool quad = key.prim_type == AmdGpu::PrimitiveType::QuadList;
+    if ((rect || quad) && !sel.infos[u32(SwStage::TessellationControl)] &&
+        EmitAuxilaryTessShader(quad ? AuxShaderType::QuadListTCS : AuxShaderType::RectListTCS,
+                               fs) != cached.tcs) {
+        note("rect/quad tessellation control shader");
+    }
+    if ((rect || quad) && !sel.infos[u32(SwStage::TessellationEval)] &&
+        EmitAuxilaryTessShader(AuxShaderType::PassthroughTES, fs) != cached.tes) {
+        note("pass-through tessellation evaluation shader");
+    }
+    if (!sel.infos[u32(SwStage::Fragment)] && fs.clip_distance_emulation) {
+        note("clip-distance discard fragment shader missing");
+    }
+    if (const auto found = graphics_pipelines.find(key);
+        found != graphics_pipelines.end() && found->second &&
+        found->second->GetFetchShader() != sel.fetch_shader) {
+        note(fmt::format("fetch shader {} vs {}", found->second->GetFetchShader() ? "set" : "none",
+                         sel.fetch_shader ? "set" : "none"));
+    }
+    if (!instance.IsVertexInputDynamicState()) {
+        const auto found = graphics_pipelines.find(key);
+        if (found != graphics_pipelines.end() && found->second) {
+            VertexInputs<vk::VertexInputAttributeDescription> attributes;
+            VertexInputs<vk::VertexInputBindingDescription> bindings;
+            VertexInputs<vk::VertexInputBindingDivisorDescriptionEXT> divisors;
+            VertexInputs<AmdGpu::Buffer> guest_buffers;
+            const auto& vs = sel.runtime_infos[u32(SwStage::Vertex)].sw.vs;
+            found->second->GetVertexInputs(attributes, bindings, divisors, guest_buffers,
+                                           vs.step_rate_0, vs.step_rate_1);
+            if (attributes != cached.vertex_attributes || bindings != cached.vertex_bindings ||
+                divisors != cached.divisors) {
+                note("vertex inputs");
+            }
+        }
+    }
+    if (diffs.empty()) {
+        ReportWarmVerify(false);
+        return;
+    }
+    const auto* fs_info = sel.infos[u32(SwStage::Fragment)];
+    const auto* vs_info = sel.infos[u32(SwStage::Vertex)];
+    std::printf("Warm-up verify: pipeline %#llx (prim %u, vs %#llx, fs %#llx) differs: %s\n",
+                static_cast<unsigned long long>(std::hash<GraphicsPipelineKey>{}(key)),
+                u32(key.prim_type),
+                static_cast<unsigned long long>(vs_info ? vs_info->pgm_hash : 0),
+                static_cast<unsigned long long>(fs_info ? fs_info->pgm_hash : 0), diffs.c_str());
+    ReportWarmVerify(true);
+}
+
 PipelineCache::Result PipelineCache::GetProgram(PipelineSelection& sel, HwStage hw_stage,
                                                 SwStage sw_stage,
                                                 const Shader::ShaderParams& params,
@@ -1390,7 +1606,8 @@ PipelineCache::Result PipelineCache::GetProgram(PipelineSelection& sel, HwStage 
         auto spec = Shader::StageSpecialization(info, runtime_info, profile, binding);
         runtime_fault_recover = nullptr;
         const auto it = std::ranges::find(program->modules, spec, &Program::Module::spec);
-        if (it == program->modules.end()) {
+        if (it == program->modules.end() || (WarmVerify() && it->warm_spv)) {
+            // GOW3_WARMUP_VERIFY: a warmed permutation's first use is checked on the GPU thread.
             worker.failed = true;
             return {};
         }
@@ -1504,6 +1721,10 @@ PipelineCache::Result PipelineCache::GetProgram(PipelineSelection& sel, HwStage 
         std::unique_lock lk{programs_mutex};
         program->AddPermut(module, std::move(spec));
     } else {
+        if (WarmVerify() && it->warm_spv) [[unlikely]] {
+            VerifyWarmStage(*program, std::distance(program->modules.begin(), it), hw_stage,
+                            sw_stage, params, runtime_info, binding);
+        }
         info.AddBindings(binding);
         module = it->module;
         perm_idx = std::distance(program->modules.begin(), it);

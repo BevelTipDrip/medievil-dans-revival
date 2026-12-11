@@ -665,7 +665,12 @@ bool LoadShaderMeta(Serialization::Archive& ar, Shader::Info& info,
         return false;
     }
 
-    fetch_shader_data = spec.fetch_shader_data;
+    // gow3: only a stage with a fetch shader sets it: the blocking warm-up loads every stage of
+    // a pipeline into one selection, and a later stage without one (Geometry follows Vertex)
+    // cleared the vertex stage's (see PumpWarmUp).
+    if (spec.fetch_shader_data) {
+        fetch_shader_data = spec.fetch_shader_data;
+    }
     return true;
 }
 
@@ -772,6 +777,11 @@ bool GraphicsPipeline::SerializationSupport::Deserialize(Serialization::Archive&
 }
 
 bool PipelineCache::LoadGraphicsPipeline(Serialization::Archive& ar) {
+    // gow3: a pipeline whose load failed part-way returns without clearing these; the next one
+    // must not inherit its fetch shader (LoadShaderMeta sets it only from a stage that has one).
+    sel.fetch_shader.reset();
+    sel.infos.fill(nullptr);
+    sel.modules.fill(nullptr);
     sel.graphics_key.Deserialize(ar);
 
     GraphicsPipeline::SerializationSupport sdata{};
@@ -809,12 +819,18 @@ bool PipelineCache::LoadGraphicsPipeline(Serialization::Archive& ar) {
                 runtime_infos, fetch, modules, sdata, true);
             std::scoped_lock lock{warmup_results_mutex};
             warmup_graphics.emplace_back(key, std::move(pipeline));
+            if (WarmVerify()) {
+                warm_verify_sdata[key] = sdata;
+            }
             return true;
         });
     } else {
         it.value() = std::make_unique<GraphicsPipeline>(
             instance, scheduler, desc_heap, profile, sel.graphics_key, *pipeline_cache, sel.infos,
             sel.runtime_infos, sel.fetch_shader, sel.modules, sdata, true);
+        if (WarmVerify()) {
+            warm_verify_sdata[sel.graphics_key] = sdata;
+        }
     }
 
     sel.infos.fill(nullptr);
@@ -870,6 +886,10 @@ bool PipelineCache::LoadPipelineStage(Serialization::Archive& ar, size_t stage) 
         }
     }
     it_pgm.value()->InsertPermut(module, std::move(spec), perm_idx);
+    if (WarmVerify()) {
+        it_pgm.value()->modules[perm_idx].warm_spv =
+            std::make_shared<const std::vector<u32>>(std::move(spv));
+    }
 
     sel.infos[stage] = &it_pgm.value()->info;
     sel.modules[stage] = module;
@@ -1052,6 +1072,7 @@ struct PipelineCache::WarmStage {
     std::optional<Shader::Gcn::FetchShaderData> fetch;
     size_t perm_idx{};
     vk::ShaderModule module{};
+    std::shared_ptr<const std::vector<u32>> spv; ///< GOW3_WARMUP_VERIFY only
     // GPU thread, from the merge on.
     bool merged = false;
     bool module_kept = false;           ///< the module now belongs to a Program
@@ -1081,6 +1102,7 @@ struct PipelineCache::BackgroundWarmup {
         ComputePipelineKey compute_key{};
         std::unique_ptr<GraphicsPipeline> graphics;
         std::unique_ptr<ComputePipeline> compute;
+        std::optional<GraphicsPipeline::SerializationSupport> sdata; ///< GOW3_WARMUP_VERIFY only
     };
 
     std::unordered_map<u64, std::shared_ptr<WarmStage>> stages; ///< read job only
@@ -1190,6 +1212,9 @@ void PipelineCache::ReadWarmEntry(BackgroundWarmup& warm, std::vector<u8>&& data
                         module_time = ElapsedNs(module_started);
                         warm.module_ns += module_time;
                         ++warm.modules;
+                        if (WarmVerify()) {
+                            stage->spv = std::make_shared<const std::vector<u32>>(std::move(spv));
+                        }
                     }
                 }
             }
@@ -1211,6 +1236,7 @@ bool PipelineCache::MergeWarmStage(WarmStage& stage) {
     if (it_pgm == program_cache.end()) {
         Program* program = stage.program.get();
         program->InsertPermut(stage.module, std::move(stage.spec), stage.perm_idx);
+        program->modules[stage.perm_idx].warm_spv = std::move(stage.spv);
         program_cache.emplace(hash, std::move(stage.program));
         stage.module_kept = true;
         stage.result = stage.module;
@@ -1234,6 +1260,7 @@ bool PipelineCache::MergeWarmStage(WarmStage& stage) {
         }
         stage.spec.info = &program.info;
         program.InsertPermut(stage.module, std::move(stage.spec), stage.perm_idx);
+        program.modules[stage.perm_idx].warm_spv = std::move(stage.spv);
         stage.module_kept = true;
         stage.result = stage.module;
     }
@@ -1266,6 +1293,9 @@ void PipelineCache::PumpWarmUp() {
             built.graphics
                 ? PublishFirst(graphics_pipelines, built.graphics_key, std::move(built.graphics))
                 : PublishFirst(compute_pipelines, built.compute_key, std::move(built.compute));
+        if (kept && built.sdata) {
+            warm_verify_sdata[built.graphics_key] = std::move(*built.sdata);
+        }
         warm.loaded += kept;
         warm.done.fetch_add(1, std::memory_order_relaxed);
     }
@@ -1304,7 +1334,13 @@ void PipelineCache::PumpWarmUp() {
                 usable = stage.info != nullptr;
                 infos[i] = stage.info;
                 modules[i] = stage.result;
-                fetch = stage.fetch; // the blocking load keeps the last stage's too
+                // gow3: the stage with a fetch shader (the vertex stage), as RefreshGraphicsStages
+                // takes it. Taking the last stage's lost it in pipelines with a geometry stage
+                // (Geometry follows Vertex): drawn without vertex layout or offsets (the fog and
+                // map glitches with a warmed cache, 2026-12-09).
+                if (stage.fetch) {
+                    fetch = stage.fetch;
+                }
             }
         }
         if (!usable) {
@@ -1329,6 +1365,9 @@ void PipelineCache::PumpWarmUp() {
                 built.graphics = std::make_unique<GraphicsPipeline>(
                     instance, scheduler, desc_heap, profile, graphics_key, *pipeline_cache, infos,
                     no_runtime_infos, fetch, modules, sdata, true);
+                if (WarmVerify()) {
+                    built.sdata = sdata;
+                }
             }
             warm.built.Push(std::move(built));
             return true;

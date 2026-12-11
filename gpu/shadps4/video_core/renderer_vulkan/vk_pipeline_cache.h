@@ -48,6 +48,9 @@ struct Program {
     struct Module {
         vk::ShaderModule module;
         Shader::StageSpecialization spec;
+        /// gow3: GOW3_WARMUP_VERIFY (dev builds): the cached SPIR-V of a permutation the
+        /// warm-up loaded, until its first use compares it with a fresh translation.
+        std::shared_ptr<const std::vector<u32>> warm_spv{};
     };
     static constexpr size_t MaxPermutations = 8;
     using ModuleList = boost::container::small_vector<Module, MaxPermutations>;
@@ -209,6 +212,17 @@ private:
     bool RefreshGraphicsStages(PipelineSelection& sel);
     bool RefreshComputeKey();
 
+    /// gow3: GOW3_WARMUP_VERIFY=1 (dev builds): at the first use of each shader permutation and
+    /// graphics pipeline the warm-up loaded, build it again from the live draw and log what
+    /// differs (plan-gpu-profiling.md, the fog lost with a warmed cache, 2026-12-09).
+    static bool WarmVerify();
+    void VerifyWarmStage(Program& program, size_t perm_idx, Shader::HwStage hw_stage,
+                         Shader::SwStage sw_stage, const Shader::ShaderParams& params,
+                         Shader::RuntimeInfo runtime_info, Shader::Backend::Bindings binding);
+    void VerifyWarmPipeline(const GraphicsPipelineKey& key,
+                            const GraphicsPipeline::SerializationSupport& cached);
+    void ReportWarmVerify(bool differs);
+
     void DumpShader(std::span<const u32> code, u64 hash, Shader::HwStage stage, size_t perm_idx,
                     std::string_view ext);
     std::optional<std::vector<u32>> GetShaderPatch(u64 hash, Shader::HwStage stage, size_t perm_idx,
@@ -256,6 +270,11 @@ private:
     PipelineSelection sel{}; ///< GPU thread selection state
     ComputePipelineKey compute_key{};
     u32 num_new_pipelines{}; // new pipelines added to the cache since the game start
+    /// gow3: GOW3_WARMUP_VERIFY: the cached data of graphics pipelines the warm-up published,
+    /// until their first use (GPU thread; the blocking warm-up fills it under
+    /// warmup_results_mutex before the game draws).
+    tsl::robin_map<GraphicsPipelineKey, GraphicsPipeline::SerializationSupport> warm_verify_sdata;
+    u32 warm_verify_stages = 0, warm_verify_pipelines = 0, warm_verify_differ = 0;
 
     // Only if Config::collectShadersForDebug()
     tsl::robin_map<vk::ShaderModule,

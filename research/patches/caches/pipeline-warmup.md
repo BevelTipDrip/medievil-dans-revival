@@ -1,6 +1,6 @@
 ---
 id: pipeline-warmup
-title: Shader cache warm-up at start with pipeline binaries (GOW3_PIPELINE_WARMUP), and a translator fingerprint that rebuilds a stale cache
+title: Shader cache warm-up at start with pipeline binaries (GOW3_PIPELINE_WARMUP), a translator fingerprint that rebuilds a stale cache, and the warmed pipelines' fetch shader
 area: caches
 status: active
 platforms: all
@@ -9,9 +9,9 @@ default_deck: on
 origin: ours
 class: M
 commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_serialization.cpp, gpu/cmake/TranslatorHash.cmake, gpu/CMakeLists.txt, launcher/medievil_launcher.py, tests/test_launcher_controls.py
-symbols: UseOnDemandPipelines, StartBackgroundWarmUp, WarmUp, CheckCacheProfile, SaveTranslatorHash, TranslatorHashMatches, GOW3_TRANSLATOR_HASH
-switches: GOW3_PIPELINE_WARMUP
+files: gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_serialization.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.h, gpu/cmake/TranslatorHash.cmake, gpu/CMakeLists.txt, launcher/medievil_launcher.py, tests/test_launcher_controls.py
+symbols: UseOnDemandPipelines, StartBackgroundWarmUp, WarmUp, CheckCacheProfile, SaveTranslatorHash, TranslatorHashMatches, GOW3_TRANSLATOR_HASH, LoadShaderMeta, PumpWarmUp, LoadGraphicsPipeline, WarmVerify, VerifyWarmStage, VerifyWarmPipeline
+switches: GOW3_PIPELINE_WARMUP, GOW3_WARMUP_VERIFY
 tests: test_launcher_controls
 docs: plan-gpu-profiling.md
 related:
@@ -33,6 +33,17 @@ checked:
   and rebuilds the cache once when it is missing or differs ("Shader cache: written by another shader translator
   build: rebuilding it"). The driver's pipeline binaries need no such check: the driver keys them over the whole
   create info, shader modules included.
+
+- **Fetch shader of warmed pipelines**: a pipeline takes its vertex fetch data (vertex layout, vertex and instance
+  offset registers) from the stage that has a fetch shader, as `RefreshGraphicsStages` does. The warm-up took the
+  last stage's: in pipelines with a geometry stage (SwStage order Fragment, TCS, TES, Vertex, Geometry) that was the
+  geometry stage's, none, so the warmed pipeline drew without vertex layout or offsets.
+- **Check (dev builds)**: `GOW3_WARMUP_VERIFY=1` translates each warmed shader permutation again at its first use and
+  compares SPIR-V, the kept Info, the SRT walker and the specialization; each warmed graphics pipeline at its first
+  use against the live draw (fetch shader, samples, sample shading, rect/quad tessellation shaders, clip-distance
+  shader, vertex inputs without dynamic vertex input). Lines `Warm-up verify: ...`; differing SPIR-V in
+  user/shader/warm-verify. Slow (a translation per warmed permutation on the GPU thread): diagnostic runs only;
+  draw-preparation workers are bypassed while on. Release builds compile it out.
 
 ## Invariants
 
@@ -60,8 +71,22 @@ checked:
   the warm-up reused them. Hence the fingerprint. (Upstream's note that the warm-up "drew levels black with red
   outlines" (1.3.8, 29 Oct) and our 2026-11-14/15 incidents, all RenderDoc runs, may be the same stale-cache effect.)
 - 2026-12-09: on by default (the user), with the launcher checkbox.
+- 2026-12-09: the fog broke again on the second launch of the fingerprint build (the first, rebuilding, was fine): a
+  cache written by the same build. So not (only) a stale cache. Ruled out by reading: Info fields the cache does not
+  keep (unused after translation), SRT walkers (position-independent; no patched-walker lines), session addresses
+  (motion vertex shaders already refused), shader patches (none, compiled off), the permutation key. Found: the
+  warmed pipelines' fetch shader came from the last stage; the game has 13 geometry shaders (UE4 draws volume
+  slices with them: volumetric fog voxelization and light injection, the translucency lighting volume). Which
+  pipeline a session used depended on a race: the first one ready for a key wins (`PublishFirst`), the game's own
+  when it drew the fog before the warm-up (about 1.2 s) got there; hence the good warmed session at 00:02. Also
+  fits the "exploded vertex" seen on the map screen consistently for a few days (the user, 2026-12-10). Both warm-up
+  paths took the stage order; the blocking load could also carry a failed pipeline's stages into the next.
 
 ## Evidence
+
+- Fetch-shader fix built 2026-12-10 21:58 (release and dev, translator `0x37c9efbc56e1b302`): not run yet. The test:
+  the first launch rebuilds the cache; warmed launches after it must show the fog (map, Dan's crypt) and no exploded
+  vertex every time; a dev launch with `GOW3_WARMUP_VERIFY=1` should report no fetch-shader difference.
 
 - Fix built 2026-12-09 00:27 (release and dev, translator `0xe6086f7cb86b7270`); launcher tests pass. Not run yet with
   the fingerprint: the first start rebuilds the cache (no "translator" entry yet), the second should warm up from it
