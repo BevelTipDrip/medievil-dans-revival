@@ -7,6 +7,9 @@ update an item's state here when it moves; details live in the linked plan or st
 
 ## Current order (the user, 2026-12-04)
 
+0. **Jitter regression in views that were flat (the user, 2026-12-13: after the documentation work).** Static
+   Graveyard view 0.1% lows ~230 -> ~180-195 since about 2026-12-11; cause open; next: profiling. Record:
+   [issues/graveyard-static-jitter.md](../issues/graveyard-static-jitter.md).
 1. **Frame pacing and DeltaTime (now).**
    - DeltaTime bank under VRR: the before run (237 cap, G-Sync, Reflex, dev + trace + `GOW3_STALE_DETECT=2`,
      PresentMon `-Qpc`), then build `GOW3_DT_BANK=2` (the smoothed bank) and the after run.

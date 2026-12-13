@@ -71,6 +71,10 @@ because it is a Python-only key. Unset, the launcher's Patches page decides (`is
   frame-time jitter appeared in areas that were flat; the 2.5.0 release in three runs had neither. So the patch
   was one way to produce the wedge, not the only one; the cause of the return is open (found: not this patch).
 
+- 2026-12-13: a test with the patch put back (working-tree revert of 07038ba, not committed) did not apply it
+  (run log 57 writes: the launcher's saved selection lacked it), so whether its removal causes the jitter in
+  [[graveyard-static-jitter]] is still untested.
+
 - Built from the hypothesis that the crypt ember was `PS_air_sparkles` (flag 8) losing its 1/30 s steps. The
   ember turned out to be the same lost update as the torch, a flip without a simulation.
 - Dropped because it costs the flag-8 emitters their look-ahead step (they move in 1/30 s steps, a possible judder
