@@ -29,20 +29,23 @@ When sources disagree: a card's dated History beats a plan or study paragraph; t
 order; the code beats every document (and the document is then corrected). Never repeat a claim about history from
 memory or a summary: look it up (`patchmap.py show <id>`) and cite the card.
 
-## How an agent gets the right context (pilot hooks, 2026-12-13)
+## How an agent gets the right context (hooks, 2026-12-13)
 
-Claude Code hooks in `C:\Users\Ty\MediEvil\.claude\settings.json` run `C:\Users\Ty\MediEvil\.claude\hooks\kb_hook.py`
+Claude Code hooks in `C:\Users\Ty\MediEvil\.claude\settings.json` run `tools/kb_hook.py` from this knowledge base
 (fail-open; log and caches in `%LOCALAPPDATA%\medievil-kb\`; off: a file named `off` there, or `KB_HOOK_OFF=1`):
 
 - **Session start / after a compaction:** a short note that the hooks are on; the "already shown" set is reset.
-- **Reading a code file:** once per session, a summary of the cards that cover it (live ones, rejected / reverted
-  ones to read before retrying, landmines); for a partial read, the cards of each function in the range.
-- **The first edit of a function that cards cover:** declined once with those cards' notes (header, the invariants
-  that name the function, landmines, rejected attempts). Repeating the identical edit goes through. A hook's text
-  before an edit only reaches the model after the edit ran, so declining once is how the notes arrive in time.
+- **Reading a code file:** once per session, a summary of the cards that cover it with their `digest:` lines (live
+  ones, rejected / reverted ones to read before retrying, landmines); for a partial read, the cards of each function
+  in the range.
+- **The first edit of a function that cards cover:** declined once with those cards' notes (header, digest, the
+  invariants that name the function, landmines, rejected attempts). Repeating the identical edit goes through. A
+  hook's text before an edit only reaches the model after the edit ran, so declining once is how the notes arrive in
+  time. `patchmap.py at <file>:<line|symbol>` prints the same note on demand.
 
-The mapping is today's card front matter (`files:` and `symbols:`) plus a function indexer (C/C++ braces, Python
-`ast`). Cards that do not list a file or name its functions are invisible to it: keep `files:` and `symbols:` right.
+The mapping is the card front matter (`files:` and `symbols:`) plus a function indexer (C/C++ braces, Python `ast`)
+in `tools/kbindex.py`. Cards that do not list a file or name its functions are invisible to it: keep `files:` and
+`symbols:` right.
 
 ## Rules for writing
 
@@ -50,15 +53,19 @@ The mapping is today's card front matter (`files:` and `symbols:`) plus a functi
   places link to it instead of restating it.
 - **History is dated and uses the status words** found / confirmed / fix built / run / verified (never "fixed").
   When a later result overturns an entry, mark the old one `(overturned <date>: <where>)`; never leave it standing.
-- **Every code change gets a card or a card update** (files, symbols, switches, commits, an Invariants line).
-  Diagnostics follow the in-memory model: per-frame rows written at exit (`gow3_frame_rows.h`), no periodic log lines.
+- **Every code change gets a card or a card update** (files, symbols, switches, commits, an Invariants line, the
+  `digest:` if the one thing to know changed), and its commit message ends with a `Card: <id>` (or
+  `Card: none (<reason>)`) trailer; the code repo's commit-msg hook warns when it is missing. Diagnostics follow the in-memory model: per-frame rows written at exit (`gow3_frame_rows.h`), no periodic log lines.
 - **Ask, then record:** a decision the user makes goes into the card or the queue with the date.
 
 ## Looking things up
 
-`py -3.14 C:/Users/Ty/MediEvil/kb/tools/patchmap.py` (or `research/tools/patchmap.py` from a code checkout) with `file <path>` (cards on a file), `show <id>`, `find <text>` (card titles
-and bodies), `switch <NAME>`, `commit <hash>`, `test <id>`, `doc <file.md>` (a doc's outline with anchors),
-`check` (validate cards against the code).
+`py -3.14 C:/Users/Ty/MediEvil/kb/tools/patchmap.py` (or `research/tools/patchmap.py` from a code checkout) with:
+`file <path>` (cards on a file), `at <file>:<line|symbol>` (the notes for that spot), `why <file>:<line>` (blame ->
+commit -> card -> its history), `show <id>`, `find <text>` (card titles and bodies), `switch <NAME>`,
+`commit <hash>`, `test <id>`, `doc <file.md>` (a doc's outline with anchors), `drift` (cards whose functions changed
+since the card), `check` (validate cards against the code on every local branch). Tool list: `tools/README.md`; the
+code repo's analysis tools: [tools-catalog.md](tools-catalog.md).
 
 ## Known problems (audit 2026-12-12) and the plan
 
