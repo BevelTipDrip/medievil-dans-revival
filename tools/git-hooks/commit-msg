@@ -1,0 +1,17 @@
+#!/bin/sh
+# medievil-kb commit-msg hook (installed by kb/tools/install-git-hooks.py; source: kb/tools/git-hooks/commit-msg).
+# A commit touching src/, gpu/ (not gpu/third_party/), scripts/, launcher/ or run.py gets a WARNING when its message
+# has no "Card: <id>" / "Card: none (<reason>)" trailer or names an unknown card. Never blocks: always exits 0.
+# Off for one commit: KB_COMMIT_MSG_OFF=1 git commit ...
+KB_TOOLS_DEFAULT='C:/Users/Ty/MediEvil/kb/tools'
+[ "${KB_COMMIT_MSG_OFF:-0}" = 1 ] && exit 0
+helper="${KB_TOOLS:-$KB_TOOLS_DEFAULT}/git-hooks/commit_msg_check.py"
+[ -f "$helper" ] || exit 0
+for py in "py -3.14" "py -3" python3 python; do
+    # shellcheck disable=SC2086 # "py -3.14" is a command and its argument
+    if $py -c "" >/dev/null 2>&1; then
+        $py "$helper" "$1" || true
+        exit 0
+    fi
+done
+exit 0
