@@ -15,6 +15,7 @@ commits:
   - 8f6718072c
   - daeebdb3b9
   - d032cd4
+  - 521fd14
 files:
   - gpu/shim/gow3_flip_trace.h
   - gpu/shim/gow3gpu.cpp
@@ -25,6 +26,8 @@ files:
   - gpu/shadps4/core/libraries/videoout/driver.cpp
   - gpu/shadps4/core/libraries/videoout/video_out.cpp
   - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
   - scripts/graphics_options.py
   - launcher/medievil_launcher.py
   - run.py
@@ -33,6 +36,8 @@ symbols:
   - Note
   - Write
   - GpuReadyEnabled
+  - SubmitMarks
+  - SetSubmitMarks
   - gow3gpu_flip_trace_write
   - Start
   - TraceGpuReady
@@ -42,6 +47,7 @@ symbols:
 switches:
   - GOW3_FLIP_TRACE
   - GOW3_FLIP_TRACE_GPU_READY
+  - GOW3_FLIP_TRACE_SUBMITS
   - present_frame_trace
 tests:
   - T-L2
@@ -89,6 +95,16 @@ at the window-close exit (`gow3gpu.cpp`, before `std::_Exit`, which skips atexit
 (`GOW3_FLIP_TRACE_GPU_READY=1`): the thread cost small overshoots at 237 FPS (Evidence). Without them
 `flip_slow_stages.py` leaves out its GPU column and `etw_common.flip_frames` stops requiring the stage;
 `frame_clocks.py` and `flip_stages.py` show NaN for it. Deck GPU studies need `=1` (deck.sh's trace note). `flip-trace-bench <dir>` (tests/bench_flip_trace.cpp) times the old writer against the new `Note`.
+
+`GOW3_FLIP_TRACE_SUBMITS=1` (dev build only, with the trace on; 2026-12-13, issue [[graveyard-static-jitter]]):
+`Gow3FlipTrace::SubmitMarks()` adds a row for every queue submission and for the present preparation's two waits.
+`Scheduler::SubmitExecution` notes `<scheduler>_flush` when entered (before the submit lock) and `<scheduler>_submit`
+when `vkQueueSubmit` returned, for the schedulers `draw`, `flip` (the present preparation's copy) and `present`
+(names set in the `Presenter` constructor, `Scheduler::SetSubmitMarks`). `Presenter::GetRenderFrame` notes
+`prep_free` (a free present frame taken) and `prep_fence` (its present-done fence passed). These rows carry a
+negative `flip_arg` (minus the timeline tick; minus the pool index + 1), so no frame tag is shared and the frame
+tools skip them; line them up by time. ~40 submissions a frame: ~10,000 more rows a second at 237 FPS. Purpose: tie
+each GPU idle gap of an Nsight capture to the submission that ended it.
 
 ## Invariants
 

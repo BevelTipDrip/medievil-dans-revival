@@ -41,12 +41,17 @@ Present with the release exes of faa5eb8 (built 2026-12-11 22:27) and 07038ba (2
 drains, transfers, shader cache warm-up / streaming, readbacks, occlusion); the DeltaTime bank ([[dt-bank]],
 [[deltatime-bank-vrr]]), on by default since 2026-12-06 (ef6c374), code unchanged since.
 
-Next: a reference run with the 2.5.2 pre-release (v2.5.2, 4b1a958; the user would rather have a newer build after
-it) at the same spot and settings, compared with the 12:00 run on the same measures (present intervals, stage B's
-hand-off, present preparation, the present thread's wait). Proposed, not built: dev-only flip-trace marks inside
-the present preparation (free-frame wait, GPU fence wait, image update) and inside `Present()` (acquire, blit
-submit, limiter / Reflex wait, submit lock). Old flip traces and run logs are not used for conclusions: they lack
-the spot and what the user was testing (the user, 2026-12-13).
+Found (2026-12-13 15:35 run, Evidence): in the jitter the GPU runs dry at the frame boundary. Stage B submits a
+whole frame at the flip (2 submissions, both within ~1 ms after `irq`), after waiting for the VkRecorder thread to
+finish the frame (`PrepareFrame` -> `CommandBuffer()` -> `SyncRecording`, median 456 us, p90 857 us), then waits for
+the GPU to finish the previous frame (`frames_queued` = 1). When stage B + the recorder take longer than the GPU's
+frame, the GPU idles until the next submission (gaps end ~20 us after it): those frames are the slow ones. The
+2.5.2 pre-release shows the jitter too (the user, 12:45 run), although the user knows of testing with it and later
+builds in this area without it: what tipped the balance (CPU side slower, GPU side faster, or the system) is open.
+
+Next: decide between a test of the mechanism (frames_queued 2, an existing setting: a frame more latency, rejected
+as a default before, card frames-queued-2) and a code change that submits part of the frame earlier. Old flip traces
+and run logs are not used for conclusions: they lack the spot and what the user was testing (the user, 2026-12-13).
 
 ## Ruled out (and how far)
 
@@ -95,6 +100,28 @@ the spot and what the user was testing (the user, 2026-12-13).
     1.62 / 1.98 ms.
   - Averaged around a slow present, against the stretch's average: stage B's interval for that frame +0.18 ms (every
     pass 4-7 % longer), the present thread's `release` -> `present_start` +0.23 ms.
+- 2026-12-13 12:45 run, 2.5.2 pre-release (published zip, SHA-256 checked), same settings and spot: from 68 s
+  215-225 FPS, 20-35 % of frames over 4.6 ms: the jitter is there too.
+- 2026-12-13 14:03 WPR JitterGpu (`gy-cpu-20261213-140457.etl`, release exe faa5eb8; steady jitter ETW 11.2-15.8 s,
+  1,050 frames): main GPU queue executing 99.7 % (slow frames 4.82 of 4.89 ms); per frame, slow and normal frames
+  have the same CPU picture (stage B / recorder / stage A run times, scheduling delays 0.02-0.1 ms, DPC + ISR
+  0.65 ms). A separate stretch of 8-12 ms frames (88-93 s) had the GPU idle with nothing queued (1-3.7 ms) while the
+  game frame / stage A stretched: not the steady jitter.
+- 2026-12-13 14:36 Nsight Systems light (`nsysl-gy-jitter-1`, GPU metrics at 20 kHz; script `nsys_frames.py`,
+  `nsys_samples.py`, `nsys_gaps.py`, session scratchpad): GPC clock flat (2.78-2.79 GHz). Jitter stretches, slow vs
+  normal frames: graphics engine busy 4.75 vs 4.18 ms, idle 0.27 vs 0.06 ms (one gap of ~0.2-0.35 ms in about half
+  of the slow frames, almost no PCIe traffic during it), busy with SM issue < 15 % 1.62 vs 1.41 ms, PCIe received
+  +25 %, BAR1 writes +35 %. No other process's context on the GPU in any jitter frame (114-139 s: DWM composition
+  after an alt-tab during the capture, excluded). 746 gaps >= 150 us in ~39 s; stage B on the CPU through 97 % of
+  them; 26 % inside the present preparation (end at `queued`, +1 us median), 74 % before stage B reaches the flip
+  (end 0.13 ms after `irq`).
+- 2026-12-13 15:35 dev run, `GOW3_FLIP_TRACE_SUBMITS=1` (521fd14) + Nsight light (`nsysl-gy-submits-1`, 136-149 s:
+  216.7 FPS, 35 % over 4.6 ms; script `nsys_submits.py`): draw submissions 2.00 a frame, 55 % within 0.2 ms after
+  `irq`, 41 % 0.2-1 ms after, none earlier in the frame; 412 gaps >= 150 us (median 450 us): 282 end ~20 us (p90
+  52 us) after a draw submission returned, 44 after a present submission; a gap starts 4.55 ms (p10-p90 4.41-4.64)
+  after the previous draw submission. Present preparation: free-frame wait 1 us, fence wait 2 us, then 456 us
+  (p90 857, p99 1,076) until `queued`: `CommandBuffer()` waits for the VkRecorder thread (`SyncRecording`), then
+  the present copy is recorded.
 
 ## Timeline
 
@@ -116,4 +143,8 @@ the spot and what the user was testing (the user, 2026-12-13).
 - 2026-12-13 12:00 dev run, shadows 1024: the jitter never goes away (the user); measurements in Evidence.
 - 2026-12-13 the 2.5.2 pre-release unpacked to `C:\Users\Ty\MediEvil\medievil-2.5.2-preview` (portable: its own
   launcher settings; the current medievil.ini, extra-env.txt and saves copied; DLSS 310.9.16 DLL added) for the
-  reference run.
+  reference run. 12:45 run: the jitter is there too (the user).
+- 2026-12-13 14:03 WPR (CPU) and 14:36 Nsight runs: the steady jitter is GPU-side time per frame plus GPU idle
+  gaps at the frame boundary; nothing else on the CPU or the GPU interrupts the game.
+- 2026-12-13 15:31 521fd14: submission marks (`GOW3_FLIP_TRACE_SUBMITS`, dev build); 15:35 run: the gaps are the GPU
+  waiting for stage B's whole-frame submission at the flip.
