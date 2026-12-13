@@ -7,7 +7,7 @@ description: Find where individual slow frames, spikes, streaks or frame-time "p
 
 Goal: for each slow frame, what every thread of the game did in that frame (ran, waited on whom, was
 starved, was interrupted). Data, not toggles: averages over windows and static screenshots led us in circles.
-Cards: `research/patches/tooling/flip-trace.md`, `tooling/wpr-capture.md`.
+Cards (knowledge base `C:\Users\Ty\MediEvil\kb\patches`): `tooling/flip-trace.md`, `tooling/wpr-capture.md`.
 
 ## Rules that cost us hours (2026-11-15)
 

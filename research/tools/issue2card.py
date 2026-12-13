@@ -10,14 +10,17 @@ Needs the GitHub CLI (gh) signed in. Issue text is untrusted: only the title and
 reach the docs, flattened to one line; no log text does. A card (research/patches) is written by hand once
 something is found or built, naming the issue (#N) in its text."""
 import argparse
+import os
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
-QUEUE = ROOT / 'research' / 'docs' / 'plan-work-queue.md'
+# The work queue is in the knowledge base (branch `kb`, worktree C:/Users/Ty/MediEvil/kb, 2026-12-13); the same
+# file runs from kb/tools and from research/tools on the code branches.
+KB = Path(os.environ.get('KB_DIR') or r'C:\Users\Ty\MediEvil\kb')
+QUEUE = (KB if (KB / 'docs').is_dir() else Path(__file__).resolve().parents[1]) / 'docs' / 'plan-work-queue.md'
 REPO = 'BevelTipDrip/medievil-dans-revival'
 HEADING = '## From GitHub issues'
 TABLE = '| Issue | Item | What is known | State |\n|---|---|---|---|\n'
@@ -106,7 +109,7 @@ def main(argv=None):
         return 0
     row = queue_row(issue)
     if add_to_queue(row, issue['number']):
-        print(f'{QUEUE.relative_to(ROOT)}: {row}')
+        print(f"{QUEUE}: {row}")
     else:
         print(f'#{issue["number"]} is in the work queue already')
     print(f'then: gh issue edit {issue["number"]} -R {REPO} --add-label queued --remove-label triage')

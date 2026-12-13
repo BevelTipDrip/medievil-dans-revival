@@ -33,6 +33,8 @@
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 repo=$(cd -- "$here/../.." && pwd)
+# Run logs go to the knowledge base (branch kb, 2026-12-13) when it is there.
+data=/c/Users/Ty/MediEvil/kb/docs/data; [[ -d $data ]] || data=$repo/research/docs/data
 data_dir=.local/share/medievil-pc
 toggle_file=/home/deck/$data_dir/toggles.txt
 remote() { ssh -o ConnectTimeout=10 deck "$@"; }
@@ -98,12 +100,12 @@ steps)
     ;;
 pull)
     name=${1:?NAME}
-    remote "cat ~/$data_dir/user/last_run.log" > "$repo/research/docs/data/$name.log"
-    echo "research/docs/data/$name.log ($(wc -l < "$repo/research/docs/data/$name.log") lines)"
+    remote "cat ~/$data_dir/user/last_run.log" > "$data/$name.log"
+    echo "$data/$name.log ($(wc -l < "$data/$name.log") lines)"
     ;;
 summary)
     target=${1:?NAME or path}; shift
-    [[ -f $target ]] || target=$repo/research/docs/data/$target.log
+    [[ -f $target ]] || target=$data/$target.log
     py -3.14 "$here/deck_summary.py" "$target" "$@"
     ;;
 trace)

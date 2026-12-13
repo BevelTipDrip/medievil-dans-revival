@@ -18,7 +18,7 @@ Ask the user to leave the game open; capturing is read-only and safe.
    ```
    ~1,700 lines; thread names are in the `Id:` lines (`"gow3:VkRecorder"`, `"shadPS4:GpuCommandProcessor"`,
    `"gow3:DrawRec"`, `"RHIThread"`, `"RenderThread 1"` ...). Keep the stacks of a real finding in
-   `research/docs/data/` (as `hang-200pct-stacks-20261115.txt`).
+   `C:\Users\Ty\MediEvil\kb\docs\data\` (as `hang-200pct-stacks-20261115.txt`).
 3. Symbolize the runtime frames (`medievil_runtime+0x...`; the exe is clang/DWARF, cdb cannot):
    ```
    /c/msys64/clang64/bin/llvm-symbolizer.exe --obj=out/medievil-runtime.exe -C --no-inlines --pretty-print 0x<0x140000000 + offset>

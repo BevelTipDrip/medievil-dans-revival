@@ -8,7 +8,7 @@ description: The MediEvil port's own logging, trace and stats switches (GOW3_* v
 ## Find, don't remember
 
 Every diagnostic has a card. The catalogue is the "diagnostics, tracing, capture, stats" section of
-`research/patches/INDEX.md` (status `diagnostic`). From a switch or a log line:
+`C:\Users\Ty\MediEvil\kb\patches\INDEX.md` (status `diagnostic`). From a switch or a log line:
 
 ```
 py -3.14 research/tools/patchmap.py switch GOW3_FLIP_TRACE     # its card, default, code sites

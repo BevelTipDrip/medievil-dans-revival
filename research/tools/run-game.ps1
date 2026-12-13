@@ -31,14 +31,17 @@ param([switch]$Validation, [switch]$Samples, [switch]$TextureHelper, [switch]$Ps
       [hashtable]$Env = @{},
       [string]$Tag = '')
 $Port = Resolve-Path (Join-Path $PSScriptRoot '..\..')
+# Run logs go to the knowledge base (branch kb, C:\Users\Ty\MediEvil\kb, 2026-12-13) when it is there.
+$Data = 'C:\Users\Ty\MediEvil\kb\docs\data'
+if (-not (Test-Path $Data)) { $Data = Join-Path $Port 'research\docs\data'; New-Item -ItemType Directory -Force $Data | Out-Null }
 if (-not $Tag) { $Tag = 'run-' + (Get-Date -Format 'yyyy-MM-dd-HHmm') }
 # Rolling logs: a run never overwrites an earlier one (an accidental re-run of the same command did,
 # 2026-10-28). An existing <tag>.log (and .times) moves aside as <tag>.<its end time>.log; this run is
 # always <tag>.log.
-$previous = Join-Path $Port "research\docs\data\$Tag.log"
+$previous = Join-Path $Data "$Tag.log"
 if (Test-Path $previous) {
     $stamp = (Get-Item $previous).LastWriteTime.ToString('yyyyMMdd-HHmmss')
-    $archived = Join-Path $Port "research\docs\data\$Tag.$stamp.log"
+    $archived = Join-Path $Data "$Tag.$stamp.log"
     Move-Item $previous $archived
     if (Test-Path "$previous.times") { Move-Item "$previous.times" "$archived.times" }
     Write-Host "Earlier '$Tag' log kept as $(Split-Path $archived -Leaf)"
@@ -108,7 +111,7 @@ Get-Content $ini | Where-Object { $_ -match '^(output_resolution|render_scale|di
     ForEach-Object { Write-Host "  $_" }
 foreach ($k in $set.Keys) { Write-Host "  env $k=$($set[$k])"; Set-Item "env:$k" $set[$k] }
 
-$log = Join-Path $Port "research\docs\data\$Tag.log"
+$log = Join-Path $Data "$Tag.log"
 Push-Location $Port
 $tee = @((Join-Path $PSScriptRoot 'tee_run.py'), $log, 'py', '-3.14', 'run.py')
 if (-not $nsysOn) {

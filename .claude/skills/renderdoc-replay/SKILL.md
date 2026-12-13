@@ -14,7 +14,7 @@ description: Replay and read MediEvil RenderDoc captures (.rdc) with the researc
   means the game is running: stop, tell the user, copy `out/gpu-release/medievil-runtime.exe` (+ `medievil-gpu-check.exe`,
   `medievil-play.exe`) to `out/` after they close it.
 - Captures live in `research-data/<topic-date>/*.rdc` (1-2 GB each). Notes on what each shows are in the study doc
-  that made them (grep its name in `research/docs`). Ask the user which capture shows what before guessing.
+  that made them (grep its name in `C:\Users\Ty\MediEvil\kb\docs`). Ask the user which capture shows what before guessing.
 
 ## Running a script
 
