@@ -1,6 +1,7 @@
 ---
 id: launcher-chore
 title: Launcher text fixes with no behaviour of their own
+digest: "Text only: launcher PERF_PATCHES texts and in-game PerfPatchesSection hints are written separately with no test; check the other side after a text fix."
 area: launcher
 status: chore
 platforms: all

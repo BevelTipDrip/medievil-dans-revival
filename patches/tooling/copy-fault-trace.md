@@ -1,6 +1,7 @@
 ---
 id: copy-fault-trace
 title: "GOW3_COPY_FAULT_LOG: a guest fault inside a host copy logged before and after it is handled (thread, copy, protection, age); dev build only"
+digest: "Dev build only, on by default (GOW3_COPY_FAULT_LOG=0: one branch per copy); 20 faults, then powers of two; a fault line with no handled line is a deadlock."
 area: tooling
 status: diagnostic
 platforms: all

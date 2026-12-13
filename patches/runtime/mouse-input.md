@@ -1,6 +1,7 @@
 ---
 id: mouse-input
 title: Mouse input through the game's own sceMouse path, from a batched Raw Input reader (GOW3_MOUSE=1, Windows)
+digest: Off by default (GOW3_MOUSE=1); sceMouseRead runs once a frame and may only read atomics; no SDL relative mode, it replaces our raw input registration.
 area: runtime
 status: active
 platforms: windows

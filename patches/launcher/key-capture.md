@@ -1,6 +1,7 @@
 ---
 id: key-capture
 title: "Launcher key capture: a Controls key box takes the next key pressed (Tk keysym to SDL scancode name); menu key and mouse buttons"
+digest: Stored names must be SDL scancode names runtime_pad.c knows; mouse buttons reach the game only as pad buttons, never sceMouse (clicks broke menu focus).
 area: launcher
 status: active
 platforms: all

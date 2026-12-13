@@ -1,6 +1,7 @@
 ---
 id: renderdoc-capture
 title: "RenderDoc and frame-map capture helpers: run under renderdoccmd, capture at a pass into a WxH target, texel statistics"
+digest: "Captures change timing and turn the memos off: no frame times from captured runs; keep the 400-entry cap on target-started recordings; Deck: loader variable."
 area: tooling
 status: diagnostic
 platforms: all

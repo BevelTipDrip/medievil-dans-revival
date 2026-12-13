@@ -1,6 +1,7 @@
 ---
 id: pad-hotplug
 title: "Pads plugged in after start: SDL hotplug hints (fork port, #64)"
+digest: "SDL reads the hints once, at the first gamepad init: both init paths must set the same hints before it; if pad input regresses, A/B GOW3_PAD_HOTPLUG=0 first."
 area: runtime
 status: active
 platforms: all

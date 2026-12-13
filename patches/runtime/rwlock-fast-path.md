@@ -1,6 +1,7 @@
 ---
 id: rwlock-fast-path
 title: "Guest rwlocks without a global lock or heap allocation per operation: lock-free handle lookup, per-thread ownership, SRW locks on Windows"
+digest: Error codes must stay identical (both rwlock tests must pass); a read the thread already holds is counted, never retaken from the SRW lock (not recursive).
 area: runtime
 status: active
 platforms: all

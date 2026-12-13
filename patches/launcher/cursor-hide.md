@@ -1,6 +1,7 @@
 ---
 id: cursor-hide
 title: Hide the mouse cursor in borderless and fullscreen and when idle in a window; shown while unfocused
+digest: Every overlay state that takes the mouse must be in CapturesInput or the cursor hides under it; without focus it stays shown; record motion before HandleEvent.
 area: launcher
 status: active
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: gpu-profiler-fixes
 title: "GOW3_GPU_PROFILE fixes: frames end at the display pass, one frame per display pass, timestamps read without waiting, slow passes by growth"
+digest: "GOW3_GPU_PROFILE: GPU time per pass every 5 s; Collect must never block (it stalled boot); it adds pass breaks and a frame is a display pass; not for pacing."
 area: tooling
 status: diagnostic
 platforms: all

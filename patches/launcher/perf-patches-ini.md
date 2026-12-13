@@ -1,6 +1,7 @@
 ---
 id: perf-patches-ini
 title: Performance patches as launcher toggles, stored in medievil.ini and shared with the in-game menu
+digest: Each bundle's four tables must stay in step (perf_off is untested); an off-to-on default needs a SETTINGS_STEPS step; Apply and restart fix built, not run.
 area: launcher
 status: active
 platforms: all

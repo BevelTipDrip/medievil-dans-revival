@@ -1,6 +1,7 @@
 ---
 id: wait-sites
 title: "GOW3_WAIT_SITES: every guest wait by call site, requested and actual time (pthread exports, event queues)"
+digest: "GOW3_WAIT_SITES=1: top 16 guest wait sites every 5 s; measure in the export the guest calls, not a helper; on: clock reads and atomics per wait; off: one load."
 area: tooling
 status: diagnostic
 platforms: all

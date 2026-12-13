@@ -1,6 +1,7 @@
 ---
 id: fence-stats
 title: "Deck gate 2 stats: guest fence waits, submission lock, cache actions, faults by PS4 type, fence lag, invalidations"
+digest: "GOW3_FRAME_STATS=1: fence waits, submit lock, fault map, fence lag every 5 s plus a probe thread: counts, not pacing; never change stream or signal order."
 area: tooling
 status: diagnostic
 platforms: all

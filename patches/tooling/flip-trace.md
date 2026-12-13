@@ -1,6 +1,7 @@
 ---
 id: flip-trace
 title: "GOW3_FLIP_TRACE: per-flip timestamps from submit to the game's flip event, gpu_ready, present_start, WPR clock origin"
+digest: "GOW3_FLIP_TRACE / present_frame_trace: rows in memory (~80 MB an hour), written once at exit, none if killed; traces before 2026-11-15 carry its own spikes."
 area: tooling
 status: diagnostic
 platforms: all

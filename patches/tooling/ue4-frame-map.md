@@ -1,6 +1,7 @@
 ---
 id: ue4-frame-map
 title: "UE4 frame map (U1): logs the velocity pass, TAA (draws or compute), the View buffer, tonemap and first UI draw each frame"
+digest: "GOW3_UE4_FRAME_MAP=1: read-only, lines on shape changes and a summary every 300 frames; off is one pointer test; must run before BindResources, change no state."
 area: tooling
 status: diagnostic
 platforms: all

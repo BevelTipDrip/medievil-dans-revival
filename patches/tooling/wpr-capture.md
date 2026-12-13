@@ -1,6 +1,7 @@
 ---
 id: wpr-capture
 title: "WPR capture scripts: hotkey ring buffer and timed capture, junction-safe trace folder, failed stops reported, a light jitter profile"
+digest: Pass WPR the real path, never a junction (stop fails, nothing saved); cancel after a failed stop; Jitter profile for frame jitter; never F9 or F10 as the key.
 area: tooling
 status: diagnostic
 platforms: windows

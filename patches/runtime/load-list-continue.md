@@ -1,6 +1,7 @@
 ---
 id: load-list-continue
 title: "Load list: \"Continue\" (the newest save) in place of the dead \"New save\" entry; \"Slot N\" on every save"
+digest: Continue and the list order use read_param's date, the one the game's save search sorts by; any other date makes Continue load a slot the game will not save to.
 area: runtime
 status: active
 platforms: all

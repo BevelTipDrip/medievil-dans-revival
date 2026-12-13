@@ -1,6 +1,7 @@
 ---
 id: frame-stats-lines
 title: "GOW3_FRAME_STATS lines: upload rates, WriteData targets, fault handler time, frame pacing lows"
+digest: "GOW3_FRAME_STATS=1: the 5 s report is synchronous printf on the flip path, not for smoothness runs; additions only read counters; keep setting pacing_median."
 area: tooling
 status: diagnostic
 platforms: all

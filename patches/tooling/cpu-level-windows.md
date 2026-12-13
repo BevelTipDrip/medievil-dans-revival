@@ -1,6 +1,7 @@
 ---
 id: cpu-level-windows
 title: x86-64-v3 (AVX2) and x86-64-v4 (AVX-512) release exes on Windows (GOW3_CPU_LEVEL=v3|v4); measured, not shipped (the baseline won)
+digest: "Not shipped: v3 / v4 had more gameplay spikes and lower 0.1% lows than the baseline (one run each); the exe cannot check its CPU; keep -ffp-contract=off."
 area: tooling
 status: rejected
 platforms: windows

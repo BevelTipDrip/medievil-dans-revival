@@ -1,6 +1,7 @@
 ---
 id: cond-precise-timeout
 title: Timed guest condition waits end at their deadline (100 ns timeouts, 0.5 ms timer), not rounded up to whole ms; optional spin for short waits
+digest: Waiters read seq under the mutex and wakes bump it before WakeByAddress; precise mode sets a process-wide 0.5 ms timer; GOW3_COND_SPIN_US keeps a core busy.
 area: runtime
 status: active
 platforms: windows

@@ -1,6 +1,7 @@
 ---
 id: slow-frames
 title: "GOW3_SLOW_FRAMES: what slow frames did, against samples; stage A idle, stage B sections, misses and unprepared draws per frame"
+digest: GOW3_SLOW_FRAMES=ratio needs GOW3_FRAME_STATS=1 exactly (dev build); its lines change timing, never judge smoothness with it on; values are counter deltas.
 area: tooling
 status: diagnostic
 platforms: all

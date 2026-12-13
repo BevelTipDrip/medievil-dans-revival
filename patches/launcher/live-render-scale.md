@@ -1,6 +1,7 @@
 ---
 id: live-render-scale
 title: Render scale live in the in-game menu, any whole percent from 50 to 200
+digest: "Live range is min(start, 50) to max(start, 100): memory is sized at start; set the upsampling cvar before r.ScreenPercentage; never apply per slider step."
 area: launcher
 status: active
 platforms: all

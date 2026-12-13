@@ -1,6 +1,7 @@
 ---
 id: upstream-audio-input
 title: "Upstream audio and input: 7.1 -> stereo downmix, every controller merged, background pad events, stick range"
+digest: downmix_stereo works in place and must read all eight channels before it writes; Wwise must see 2 channels (3, 4, 5 or 7 silence it, 8 costs CPU).
 area: runtime
 status: active
 platforms: all

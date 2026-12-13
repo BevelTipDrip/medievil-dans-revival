@@ -1,6 +1,7 @@
 ---
 id: dan-trace
 title: "GOW3_DAN_TRACE: Dan's movement state per tick and every penetration / step-up / push event, dumped on F7 or when he is stuck (dev build, P19 S1)"
+digest: "Dev build, GOW3_DAN_TRACE=1 (off: nothing installed); hooks only if every slot and byte check passes; wrappers stay passive; no lock or log on the hot path."
 area: tooling
 status: diagnostic
 platforms: all

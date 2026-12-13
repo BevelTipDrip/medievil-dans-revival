@@ -1,6 +1,7 @@
 ---
 id: test-patterns
 title: "Test patterns for a colorimeter: a local socket asks for raw patches (written before presentation) or game patches (a scene value through the game's grading over the tonemapper's output); a meter script"
+digest: "Dev build, GOW3_PATTERN_SERVER=1 (TCP 127.0.0.1:21977; =pgen adds port 85 and UDP 1977); off: no thread, one atomic test; close the overlay when measuring."
 area: tooling
 status: diagnostic
 platforms: all

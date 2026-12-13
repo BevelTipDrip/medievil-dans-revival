@@ -1,6 +1,7 @@
 ---
 id: pgo-build
 title: PGO / BOLT / -march=znver2 builds (not built)
+digest: Not built, gated (PGO waited on LTO paying; N-29 was neutral). A stale GCC .gcda in pgo/ silently makes a Linux build use PGO; Windows clang PGO is clang-pgo.
 area: launcher
 status: rejected
 platforms: all

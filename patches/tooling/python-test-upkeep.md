@@ -1,6 +1,7 @@
 ---
 id: python-test-upkeep
 title: "Python upkeep: test suite (stale GoW3 tests, Linux-only and Pillow-less skips, version pin) and the Windows package's Python (3.10+)"
+digest: Keeps the Python suite green; ReleaseVersionTest pins launcher.VERSION (bump each release); the port needs Python 3.10+, so never freeze a package with 3.8.
 area: tooling
 status: chore
 platforms: all

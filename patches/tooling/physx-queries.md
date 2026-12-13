@@ -1,6 +1,7 @@
 ---
 id: physx-queries
 title: "GOW3_PHYSX_QUERY_STATS: PhysX scene queries (count + time), Blueprint natives (AI paths, sound posts, emitter / decal spawns) and CPU per thread, per frame / thread / caller (dev build)"
+digest: Dev build, GOW3_PHYSX_QUERY_STATS=1, CSV at a normal quit; hooks only if all byte checks pass; stubs replay bytes exactly; unlock hook before lock hook.
 area: tooling
 status: diagnostic
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: mausoleum-diagnostics
 title: "Image watch and readback logs: every event that can set or lose a watched image's contents, skipped targets, first copies"
+digest: "Image watch and readback logs only log (off: one static test per site); a new event site must call Watched; GOW3_READBACK_LOG adds a download per first copy."
 area: tooling
 status: diagnostic
 platforms: all

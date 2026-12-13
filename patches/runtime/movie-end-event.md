@@ -1,6 +1,7 @@
 ---
 id: movie-end-event
 title: A movie that plays to its end also sends WAR_LOOPING_BACK (UE4 PlaybackEndReached; the Best ending's second movie)
+digest: Only a natural end (UpdateEndOfFileState, once per source) sends WAR_LOOPING_BACK, and before StateStop; without it the Best ending's second movie never opens.
 area: runtime
 status: active
 platforms: all

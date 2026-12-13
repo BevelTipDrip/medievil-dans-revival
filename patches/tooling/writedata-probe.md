@@ -1,6 +1,7 @@
 ---
 id: writedata-probe
 title: "WRITE_DATA wait probe: a stage B wait over 2 ms logged with which wait held it, what was pending and the thread that ended it"
+digest: "GOW3_WRITEDATA_PROBE=1 (dev build): one line per WRITE_DATA wait over 2 ms, naming the thread that ended it; off: one static bool read; built, not run."
 area: tooling
 status: diagnostic
 platforms: all

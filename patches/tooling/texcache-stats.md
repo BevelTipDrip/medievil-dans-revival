@@ -1,6 +1,7 @@
 ---
 id: texcache-stats
 title: "GOW3_TEXCACHE_STATS: per 5 s images created / freed, lookups, overlaps, expands, uploads, re-created and re-uploaded images"
+digest: "GOW3_TEXCACHE_STATS=1: 5 s report by synchronous printf, partly under the texture cache mutex; changes timing and can hide memory bugs; off is one bool load."
 area: tooling
 status: diagnostic
 platforms: all

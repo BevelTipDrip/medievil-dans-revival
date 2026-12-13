@@ -1,6 +1,7 @@
 ---
 id: save-backup-keep-all
 title: Launcher save backups are never deleted (no keep-10 pruning)
+digest: Backups are never deleted; copies must keep file times (the game saves into the newest slot); any future limit goes by age or size, never by a count of names.
 area: launcher
 status: active
 platforms: all

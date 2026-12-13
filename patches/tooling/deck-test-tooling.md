@@ -1,6 +1,7 @@
 ---
 id: deck-test-tooling
 title: "Clock push-pull tooling: APU trace beside the flip trace, frame alignment, live frame cap as the toggle file's third word"
+digest: Every toggle-file writer must write all three words or the frame cap reverts to the menu's; APU and flip traces share CLOCK_MONOTONIC; sample at 8 ms or slower.
 area: tooling
 status: diagnostic
 platforms: all

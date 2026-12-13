@@ -1,6 +1,7 @@
 ---
 id: ue4-cvars-tool
 title: "UE4 override pak: GOW3_UE4_CVARS adds console variables (opt-in test tool)"
+digest: "Boot-time only and unchecked: a misspelt or unread cvar silently does nothing, so confirm its effect before trusting a null result; values.update stays last."
 area: tooling
 status: diagnostic
 platforms: all

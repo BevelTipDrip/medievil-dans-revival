@@ -1,6 +1,7 @@
 ---
 id: draw-classes
 title: "N0: recorded draws per frame by class; particle sim on the previous run's target"
+digest: "GOW3_FRAME_STATS=1: draws and stage B us per class every 5 s; off is one untaken branch; keep DrawClass after PrepareRenderState; single recording thread."
 area: tooling
 status: diagnostic
 platforms: all

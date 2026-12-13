@@ -1,6 +1,7 @@
 ---
 id: clang-pgo
 title: Clang PGO for the Windows release build (GOW3_BUILD=pgo-train, pgo-merge.sh, GOW3_PGO=use); off, the first profile made gameplay spikes and lows worse
+digest: "Off: the first profile made gameplay spikes and 0.1% lows worse, average unchanged (A/B 2026-11-16); retry only if rare code is not treated as cold."
 area: tooling
 status: rejected
 platforms: windows

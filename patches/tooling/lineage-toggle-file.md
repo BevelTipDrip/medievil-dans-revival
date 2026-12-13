@@ -1,6 +1,7 @@
 ---
 id: lineage-toggle-file
 title: "Live toggle file: a decimal mask re-read every 250 ms; a set bit switches a fix off (second and third words)"
+digest: Bits only switch paths off and must be read at use; write all three words; bit 31 is two switches on Windows; PC toggle scripts reach only run-game.ps1 games.
 area: tooling
 status: active
 platforms: all

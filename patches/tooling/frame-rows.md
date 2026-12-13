@@ -1,6 +1,7 @@
 ---
 id: frame-rows
 title: "Frame rows: the frame-stats counters as one row per flip, kept in memory and written at exit (no log lines while the game runs)"
+digest: "GOW3_FRAME_ROWS=file (dev): a row per flip in memory, written at exit, no log lines; costs what frame stats cost; new periodic lines must test reports."
 area: tooling
 status: diagnostic
 platforms: all

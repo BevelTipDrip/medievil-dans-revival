@@ -1,6 +1,7 @@
 ---
 id: perf-diag
 title: "GOW3_PERF_DIAG additions: write-fault downloads by guest instruction and owner, host copy waits and pass ends by caller, pass-break barriers, long waits"
+digest: "GOW3_PERF_DIAG=1 prints only with GOW3_FRAME_STATS=1; a mutex per event changes timing (N-23's spikes vanished): not for pacing; keys must outlive the table."
 area: tooling
 status: diagnostic
 platforms: all

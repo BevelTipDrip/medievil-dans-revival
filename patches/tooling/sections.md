@@ -1,6 +1,7 @@
 ---
 id: sections
 title: "GOW3_SECTIONS: stage B time per packet by part (rdtsc scopes), Record calls, ordered tasks by function, texture-binding and ObtainBuffer splits"
+digest: "GOW3_SECTIONS=1 + GOW3_FRAME_STATS: stage B us per part every 5 s; scopes change timing (no smoothness judgement); parts nest, never sum them."
 area: tooling
 status: diagnostic
 platforms: all

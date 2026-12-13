@@ -1,6 +1,7 @@
 ---
 id: dev-tools-build
 title: "Release and dev builds (GOW3_DEV_TOOLS): the release build has the diagnostics compiled out; the launcher runs it unless Development build is ticked"
+digest: A diagnostic is free in release only if its switch is a compile-time constant; nothing functional sits behind GOW3_DEV_TOOLS; compare runs in one build type.
 area: tooling
 status: active
 platforms: all

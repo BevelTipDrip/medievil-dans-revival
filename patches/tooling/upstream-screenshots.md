@@ -1,6 +1,7 @@
 ---
 id: upstream-screenshots
 title: Upstream F12 PNG screenshots (Shift+F12 raw dump)
+digest: "The copy runs inside the present command buffer: move the image to transfer-source and back to the present layout; PNG encoding stays off the present thread."
 area: tooling
 status: active
 platforms: all

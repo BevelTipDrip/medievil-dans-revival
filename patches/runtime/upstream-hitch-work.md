@@ -1,6 +1,7 @@
 ---
 id: upstream-hitch-work
 title: "Upstream hitch work: 1 ms timer, no power throttling, spare GPU block, pageable memory, futex condvars, merged barrier ranges"
+digest: "Futex condvars: read seq under the mutex, bump it before WakeByAddress, and check futex_cond_enabled on every wait or wake path (one mechanism per process)."
 area: runtime
 status: active
 platforms: all

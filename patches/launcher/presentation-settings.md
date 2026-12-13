@@ -1,6 +1,7 @@
 ---
 id: presentation-settings
 title: "Launcher Presentation settings: tick rate, present mode, no built-in frame caps, present switches"
+digest: present_environment never overwrites a variable already set, and every key it derives must be listed in GOW3_DERIVED or an in-game restart keeps the old value.
 area: launcher
 status: active
 platforms: all

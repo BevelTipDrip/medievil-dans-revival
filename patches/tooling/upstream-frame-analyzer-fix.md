@@ -1,6 +1,7 @@
 ---
 id: upstream-frame-analyzer-fix
 title: Upstream frame analyzer crash on flatbuf ring bindings (address 0 passed IsValidGpuMapping)
+digest: Every reader of a ring binding must treat address 0 as the flatbuf (data in FlatUserData), never as a guest pointer, or a frame capture crashes the game.
 area: tooling
 status: active
 platforms: all

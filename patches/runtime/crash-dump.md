@@ -1,6 +1,7 @@
 ---
 id: crash-dump
 title: Minidump on any fatal fault, with fallbacks to smaller dump types and faults inside winpthreads
+digest: The dump runs only after the text report is printed and flushed (exit 3); keep the winpthreads rule after the guest-page and speculative-read fault handlers.
 area: runtime
 status: active
 platforms: windows

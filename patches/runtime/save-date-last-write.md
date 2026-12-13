@@ -1,6 +1,7 @@
 ---
 id: save-date-last-write
 title: A save's date is its last write (param.bin or any save file), so MediEvil saves into the slot it loaded
+digest: Save search order and the Load list date both come from read_param (newest file time in the save); copies without file times scramble the game's save target.
 area: runtime
 status: active
 platforms: all

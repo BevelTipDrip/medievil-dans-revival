@@ -1,6 +1,7 @@
 ---
 id: vsync-control
 title: "Launcher: one VSync / present mode control, Frame limiter choice (Reflex default), Engine frame rate with Unlimited"
+digest: On and Off must leave present_mode=auto or the in-game VSync switch stops working; the reflex bundle keeps the precise limiter's variables (AMD and Intel).
 area: launcher
 status: active
 platforms: all

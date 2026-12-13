@@ -1,6 +1,7 @@
 ---
 id: quiet-log
 title: GOW3_FPS_LOG gates the periodic log lines (FPS line, particle guard summary); default off, =1 on
+digest: "GOW3_FPS_LOG gates the 5 s FPS line and the particle guard summary: off unless =1 (since P5), so a default launch prints no periodic log line."
 area: runtime
 status: active
 platforms: all

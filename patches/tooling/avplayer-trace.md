@@ -1,6 +1,7 @@
 ---
 id: avplayer-trace
 title: "AvPlayer trace: player calls and the frames each player delivered"
+digest: "Always on, a few lines per movie; its traces map is movie-suspend's list of live players: never gate it behind a switch or delete a player before TraceForget."
 area: tooling
 status: diagnostic
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: profiler-support
 title: "Profiling support: VkRecorder samples (GOW3_SAMPLE_FILE), Nsight (skip tool info, stdout file, run-game -Nsys / -Ngfx)"
+digest: "GOW3_SAMPLE_FILE's sampler suspends threads ~1,000 times a second: never judge pacing with it on; GOW3_SKIP_TOOL_INFO and GOW3_STDOUT_FILE do nothing unset."
 area: tooling
 status: diagnostic
 platforms: windows

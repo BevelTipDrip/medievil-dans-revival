@@ -1,6 +1,7 @@
 ---
 id: launcher-graphics-page
 title: "Launcher > Performance: the 13 graphics settings above Frame rate; frame rate on the Display page; new default patches start on"
+digest: GRAPHICS_OPTIONS must match UE4LiveOptions entry for entry (a test checks); a new default patch needs PATCHES_AFTER_SEEN_LIST or old installs keep it off.
 area: launcher
 status: active
 platforms: all

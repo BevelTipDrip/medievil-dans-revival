@@ -1,6 +1,7 @@
 ---
 id: mutex-holders
 title: "GOW3_MUTEX_HOLDERS / GOW3_SAMPLE_THREADS: who holds a guest mutex a thread waits on, and sampled stacks of holders and named threads"
+digest: "Dev build, GOW3_MUTEX_HOLDERS=1 with GOW3_WAIT_TRACE: frame times mean nothing while on; the sampler must take no lock between SuspendThread and ResumeThread."
 area: tooling
 status: diagnostic
 platforms: windows

@@ -1,6 +1,7 @@
 ---
 id: host-map-stats
 title: "GOW3_HOST_MAP_STATS: host mapping counts, table edits (bytes moved, time), lock hold time, pool commit / decommit time"
+digest: "GOW3_HOST_MAP_STATS=1 (Windows dev build): 5 s and slow-call lines print on the calling thread, maybe under the table lock: not for pacing; off is one load."
 area: tooling
 status: diagnostic
 platforms: windows

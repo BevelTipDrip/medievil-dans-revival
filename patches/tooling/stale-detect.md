@@ -1,6 +1,7 @@
 ---
 id: stale-detect
 title: "GOW3_STALE_DETECT: how many frames the game is ahead of stage B for every recorded frame (frames shown out of order, issue #5)"
+digest: "Dev build, GOW3_STALE_DETECT=1 (=2 without thumbnails, for timing); its flip-trace rows hold values, not times: frame tools must skip rhi_frame and lag rows."
 area: tooling
 status: diagnostic
 platforms: all

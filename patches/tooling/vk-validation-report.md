@@ -1,6 +1,7 @@
 ---
 id: vk-validation-report
 title: "Vulkan validation report: every distinct message once with object names, the layer's duplicate limit off under synchronization validation"
+digest: "GOW3_VK_VALIDATION=1 (and _SYNC=1): each distinct message once, objects named in dev builds only; slideshow speed, exit can hang: never a performance run."
 area: tooling
 status: diagnostic
 platforms: all

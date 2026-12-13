@@ -1,6 +1,7 @@
 ---
 id: port-identity
 title: "Fork identity: version 2.0.0, update check and links on BevelTipDrip, new port icon, Start menu shortcut"
+digest: The fork's version must stay above upstream's 1.3.x and RELEASES_API must name the fork, or a frozen build installs upstream's zip over it (tested).
 area: launcher
 status: active
 platforms: all

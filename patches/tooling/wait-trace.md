@@ -1,6 +1,7 @@
 ---
 id: wait-trace
 title: "GOW3_WAIT_TRACE: every guest wait over a threshold as one CSV row (thread, site, requested, actual), lined up with the flip trace"
+digest: "GOW3_WAIT_TRACE=file: waits over GOW3_WAIT_TRACE_MIN_US (500) as CSV, ~8,600 rows a second under one mutex: part of the timing; raise the threshold for stalls."
 area: tooling
 status: diagnostic
 platforms: all

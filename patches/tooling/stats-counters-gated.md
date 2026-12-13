@@ -1,6 +1,7 @@
 ---
 id: stats-counters-gated
 title: Stats counters, packet timing and their switches cost nothing without GOW3_FRAME_STATS=1 (no locked adds per draw or per guest memcpy / lock; switches on cache lines of their own)
+digest: Counters stay behind Gow3Stats::enabled or the runtime flag (each on its own 64-byte line); nothing depends on them; compare lows within one GOW3_FRAME_STATS.
 area: tooling
 status: active
 platforms: all

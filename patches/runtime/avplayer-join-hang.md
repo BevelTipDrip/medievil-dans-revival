@@ -1,6 +1,7 @@
 ---
 id: avplayer-join-hang
 title: "Fix the game hanging after the first movie (AvPlayer thread joins, upstream PR #68)"
+digest: Join reads the atomic id before taking join_mutex (under the lock it deadlocks) and only ~Thread may detach; verified on Windows (T-UP1), not run on the Deck.
 area: runtime
 status: active
 platforms: all

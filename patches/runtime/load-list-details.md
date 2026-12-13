@@ -1,6 +1,7 @@
 ---
 id: load-list-details
 title: "Load list: per-save details, level picture and level list (Square), in the game's Options menu look"
+digest: "The overlay parses the text runtime_saveinfo_text writes (name line, Label: value lines, level list): changing either side's format breaks the other."
 area: runtime
 status: active
 platforms: all

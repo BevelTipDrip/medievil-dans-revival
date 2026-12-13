@@ -1,6 +1,7 @@
 ---
 id: upstream-launcher-features
 title: Upstream EU version, languages, voice language, AA option (ue4_aa), 60 FPS default, portable mode
+digest: Never bring back upstream's one-time engine_fps reset to 60; ue4_aa applies only at 100% render scale or above; voice_language must patch exactly 138 bytes.
 area: launcher
 status: active
 platforms: all

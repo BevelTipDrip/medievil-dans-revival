@@ -1,6 +1,7 @@
 ---
 id: bug-report
 title: "Launcher Submit Bug Report: a filled-in GitHub issue form and a redacted zip of logs and settings; issues into the work queue"
+digest: Nothing leaves the machine until the player submits on GitHub; all outgoing text goes through redact; issue_url fields must be the form's ids (a test checks).
 area: launcher
 status: active
 platforms: all

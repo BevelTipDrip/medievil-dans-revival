@@ -1,6 +1,7 @@
 ---
 id: thinlto
 title: ThinLTO on by default (GOW3_LTO=ON in build.sh), plus toggle A/B and per-draw tools
+digest: Host code only; compare per-draw numbers only between LTO builds, same spot and toggles (N-29 noise is a few percent); check_ipo_supported failing only warns.
 area: launcher
 status: active
 platforms: all

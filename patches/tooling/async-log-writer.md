@@ -1,6 +1,7 @@
 ---
 id: async-log-writer
 title: Slow-frame lines and the perf-diag report formatted on a background log writer, not ~30 printf on the flip path
+digest: No switch; flip-path and stage B diagnostics use Append + Write, not printf; queued lines may reorder against printf or be lost at exit; unbounded queue.
 area: tooling
 status: diagnostic
 platforms: all

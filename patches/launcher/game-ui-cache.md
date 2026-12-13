@@ -1,6 +1,7 @@
 ---
 id: game-ui-cache
 title: "Game UI cache: level names, loading screens, menu frame, button prompts and fonts from the player's paks"
+digest: Bump VERSION when the cache contents change or old caches stay; decode only the listed texture formats, never guess; any failure must still start the game.
 area: launcher
 status: active
 platforms: all

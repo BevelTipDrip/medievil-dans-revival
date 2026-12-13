@@ -1,6 +1,7 @@
 ---
 id: stdio-one-write-per-line
 title: "Windows: formatted stdout / stderr lines in one write each (link-wrapped printf families; streams stay unbuffered)"
+digest: The printf wrappers must never call a __real_ function (under LTO it resolved back into the wrapper and crashed on file writes); check the disassembly.
 area: runtime
 status: active
 platforms: windows

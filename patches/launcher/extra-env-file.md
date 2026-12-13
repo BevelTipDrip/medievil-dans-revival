@@ -1,6 +1,7 @@
 ---
 id: extra-env-file
 title: "run.py: extra-env.txt in the data folder sets test environment variables on every start"
+digest: Applied first and overwrites, so its keys beat medievil.ini and the launcher; a key left in it silently changes later runs' baseline (check deck.sh status).
 area: launcher
 status: active
 platforms: all

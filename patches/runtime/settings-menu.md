@@ -1,6 +1,7 @@
 ---
 id: settings-menu
 title: Settings menu in the game's Options menu look, usable with a pad alone (focus rows, L1 / R1 tabs, GOW3_MENU_PAD)
+digest: "One input path: menu_buttons merges binds, fallback keys and stick; keep ImGui keyboard and gamepad navigation off (double presses); one NavRow per drawn row."
 area: runtime
 status: active
 platforms: all

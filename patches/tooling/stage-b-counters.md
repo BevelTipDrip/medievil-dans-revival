@@ -1,6 +1,7 @@
 ---
 id: stage-b-counters
 title: "Stage B counters: texture sets not kept and why, descriptor writes, FindImage time, sleep ms by site, ordered tasks by kind"
+digest: Counts under GOW3_FRAME_STATS / GOW3_SECTIONS; the sets-not-kept line spans 262,144 render-state calls, not 5 s; summing nested task sections double counts.
 area: tooling
 status: diagnostic
 platforms: all

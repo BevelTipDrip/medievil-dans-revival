@@ -1,6 +1,7 @@
 ---
 id: save-trace
 title: "\"Save trace:\" log lines for every save call (search, mount, file writes, set param, dialogs) with the guest caller"
+digest: "Always on, no switch: Save trace lines for each search, mount, file write and dialog, a few dozen a session; a per-frame save search would flood the log."
 area: runtime
 status: diagnostic
 platforms: all
