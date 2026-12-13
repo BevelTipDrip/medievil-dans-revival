@@ -156,7 +156,18 @@ void NoteMipTarget(const ImageInfo& target, const ImageInfo& parent, s32 mip, s3
 // gow3: a volume the guest renders slice by slice and samples as 3D: a 2D render target with
 // one layer per depth slice at the address of a 3D image of the same size. 3D images are
 // created 2D-array compatible, so it renders through a 2D array view of the volume.
-// gow3: GOW3_TEXCACHE_STATS: identifies an image across a free and a later re-creation.
+// gow3: GOW3_TEXCACHE_STATS / GOW3_FRAME_STATS / GOW3_FRAME_ROWS: images freed by a guest unmap
+// and created again (same key) within RecreateWindowS seconds.
+bool TrackRecreates() {
+    return CacheStatsEnabled() || Gow3Stats::enabled;
+}
+constexpr u64 RecreateWindowS = 30;
+u64 SteadySeconds() {
+    return u64(std::chrono::duration_cast<std::chrono::seconds>(
+                   std::chrono::steady_clock::now().time_since_epoch())
+                   .count());
+}
+// Identifies an image across a free and a later re-creation.
 u64 RecreateKey(const ImageInfo& info) {
     u64 key = info.guest_address ^ u64(info.guest_size) << 20 ^ u64(info.pixel_format) << 44 ^
               u64(info.size.width) << 8 ^ u64(info.size.height) << 30;
@@ -1210,11 +1221,17 @@ void TextureCache::UnmapMemory(VAddr cpu_addr, size_t size) {
             unmapped_addresses.clear();
         }
         unmapped_addresses.insert(slot_images[id].info.guest_address);
-        if (CacheStatsEnabled()) {
+        if (TrackRecreates()) {
             const ImageInfo& info = slot_images[id].info;
             CACHE_STAT(unmap_frees, 1);
             CACHE_STAT(unmap_free_bytes, info.guest_size);
-            unmapped_recently[RecreateKey(info)] = stats_reports;
+            Gow3Stats::Add(Gow3Stats::images_unmap_freed, 1);
+            const u64 now_s = SteadySeconds();
+            if (unmapped_recently.size() > 8192) {
+                std::erase_if(unmapped_recently,
+                              [&](const auto& entry) { return now_s - entry.second > RecreateWindowS; });
+            }
+            unmapped_recently[RecreateKey(info)] = now_s;
         }
         if (Watched(slot_images[id].info)) {
             WatchNote(slot_images[id], "unmapped",
@@ -1845,14 +1862,20 @@ ImageId TextureCache::FindImage(ImageDesc& desc, bool exact_fmt) {
     }
     // Create and register a new image
     if (!image_id) {
-        if (CacheStatsEnabled()) {
-            // Which images are created, and how many were freed by a guest unmap shortly before
-            // (MediEvil: hundreds per frame while panning, T-M1b).
+        if (TrackRecreates()) {
+            // How many new images were freed by a guest unmap shortly before (MediEvil: hundreds
+            // per frame while panning, T-M1b).
             if (const auto it = unmapped_recently.find(RecreateKey(info)); it != unmapped_recently.end()) {
-                CACHE_STAT(recreated, 1);
-                CACHE_STAT(recreated_bytes, info.guest_size);
+                if (SteadySeconds() - it->second <= RecreateWindowS) {
+                    CACHE_STAT(recreated, 1);
+                    CACHE_STAT(recreated_bytes, info.guest_size);
+                    Gow3Stats::Add(Gow3Stats::images_recreated, 1);
+                }
                 unmapped_recently.erase(it);
             }
+        }
+        if (CacheStatsEnabled()) {
+            // Which images are created.
             static constexpr const char* bindings[] = {"texture", "storage", "render target",
                                                        "depth target", "video out"};
             char key[160];
@@ -2656,7 +2679,7 @@ void TextureCache::GarbageCollectImages() {
         lru_cache.ForEachItemBelow(gc_tick - ticks_to_destroy, clean_up);
     }
     // gow3: evictions under memory pressure, at most every 5 s (GOW3_FRAME_STATS or not).
-    static const bool frame_stats = Gow3Stats::enabled; // =1 only, like every other stats site;
+    static const bool frame_stats = Gow3Stats::reports; // not with GOW3_FRAME_ROWS
     if (pressured || gc_downloads != 0 || (frame_stats && gc_evictions != 0)) {
         const auto now = std::chrono::steady_clock::now();
         if (now - gc_report_time >= std::chrono::seconds(5)) {
@@ -2812,8 +2835,9 @@ void TextureCache::RunGarbageCollector() {
                 }
                 refresh_sites.clear();
             }
-            ++stats_reports;
-            std::erase_if(unmapped_recently, [&](const auto& entry) { return stats_reports - entry.second > 6; });
+            const u64 now_s = SteadySeconds();
+            std::erase_if(unmapped_recently,
+                          [&](const auto& entry) { return now_s - entry.second > RecreateWindowS; });
         }
     }
 }

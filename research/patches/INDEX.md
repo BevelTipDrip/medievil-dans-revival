@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-259 cards.
+260 cards.
 
 ## memory
 
@@ -307,6 +307,7 @@ _diagnostics, tracing, capture, stats, research tools (no gameplay effect)_
 | [draw-classes](tooling/draw-classes.md) | diagnostic | off / off | deck-lab | GOW3_FRAME_STATS | N0: recorded draws per frame by class; particle sim on the previous run's target |
 | [fence-stats](tooling/fence-stats.md) | diagnostic | off / off | deck-lab | GOW3_FRAME_STATS | Deck gate 2 stats: guest fence waits, submission lock, cache actions, faults by PS4 type, fence lag, invalidations |
 | [flip-trace](tooling/flip-trace.md) | diagnostic | off / off | lab | GOW3_FLIP_TRACE, GOW3_FLIP_TRACE_GPU_READY, present_frame_trace | GOW3_FLIP_TRACE: per-flip timestamps from submit to the game's flip event, gpu_ready, present_start, WPR clock origin |
+| [frame-rows](tooling/frame-rows.md) | diagnostic | off / off | - | GOW3_FRAME_ROWS, GOW3_FRAME_STATS | Frame rows: the frame-stats counters as one row per flip, kept in memory and written at exit (no log lines while the game runs) |
 | [frame-stats-lines](tooling/frame-stats-lines.md) | diagnostic | off / off | lab | GOW3_FRAME_STATS | GOW3_FRAME_STATS lines: upload rates, WriteData targets, fault handler time, frame pacing lows |
 | [gpu-profiler-fixes](tooling/gpu-profiler-fixes.md) | diagnostic | off / off | lab | GOW3_GPU_PROFILE, GOW3_GPU_PROFILE_SLOW | GOW3_GPU_PROFILE fixes: frames end at the display pass, one frame per display pass, timestamps read without waiting, slow passes by growth |
 | [host-map-stats](tooling/host-map-stats.md) | diagnostic | off / n/a | lab | GOW3_HOST_MAP_STATS | GOW3_HOST_MAP_STATS: host mapping counts, table edits (bytes moved, time), lock hold time, pool commit / decommit time |

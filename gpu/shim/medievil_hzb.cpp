@@ -20,6 +20,7 @@
 #include <utility>
 #include <vector>
 #include "core/memory.h"
+#include "gow3_frame_rows.h"
 #include "gow3_toggles.h"
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
 
@@ -86,6 +87,9 @@ struct Stats {
     std::uint64_t hidden_min = ~std::uint64_t{0}, hidden_max = 0; // per map
     double us_total = 0, us_max = 0;
     std::uint64_t testers_reused = 0;
+    /// The last remap's copy numbers (GOW3_FRAME_ROWS): the latest Submit's copy, copies queued
+    /// for the GPU (pushed) and finished (published).
+    std::uint64_t last_seq = 0, last_pushed = 0, last_published = 0;
 };
 
 using MapResultsFn = void(__attribute__((sysv_abi))*)(void*, void*);
@@ -157,7 +161,7 @@ bool CollectKeys(const std::uint8_t* view_state, std::uint32_t frame, std::vecto
 }
 
 void Report(std::chrono::steady_clock::time_point now) {
-    if (!Gow3Stats::enabled || now - report_time < std::chrono::seconds(5)) return;
+    if (!Gow3Stats::reports || now - report_time < std::chrono::seconds(5)) return;
     const auto& s = stats;
     if (auto* rasterizer = Core::Memory::Instance()->GetRasterizer()) {
         // P2 fix: where the results copies went (shadow / guest memory) and slot reuse.
@@ -251,6 +255,9 @@ void Map(std::uint8_t* tester, void* command_list, std::chrono::steady_clock::ti
         ServeVisible(tester, *state);
         return;
     }
+    stats.last_seq = seq;
+    stats.last_pushed = snap.pushed;
+    stats.last_published = snap.published;
     if (snap.pushed > seq || seq - snap.pushed > 64) {
         // More copies than Submits (an extra download) or copies stopped: resynchronise.
         ++stats.drift;
@@ -328,18 +335,72 @@ extern "C" void medievil_hzb_init(std::uintptr_t map_results_address, std::uintp
     first_frame_buffer = no_results;
 }
 
+namespace {
+/// gow3 GOW3_FRAME_ROWS (dev): one row per map, in <frame rows file>-hzb.csv (written at exit).
+/// outcome: 0 remapped, 1 invalid (no results this frame), 2 sync (served visible), 3 unavailable
+/// (game's own map, or served visible), 4 drift (served visible), 5 nothing to read (previous
+/// results kept). age: frames between the copy served and this one (-1 none: all read visible).
+/// age = not_queued (Submits whose results copy stage B has not queued yet) + in_flight (copies
+/// queued, the GPU not done or not yet retired); -1 where no snapshot was taken.
+Gow3FrameRows::Table* MapRows() {
+    static Gow3FrameRows::Table* table = [] {
+        if (!Gow3Stats::FrameRowsWanted()) return static_cast<Gow3FrameRows::Table*>(nullptr);
+        return Gow3FrameRows::CreateCompanion(
+            "hzb", {"time_ns", "tester", "outcome", "age", "not_queued", "in_flight", "keys", "hidden",
+                    "read_visible", "hides", "unhides", "us"});
+    }();
+    return table;
+}
+
+void RecordMapRow(Gow3FrameRows::Table* table, const Stats& before, std::uintptr_t tester,
+                  std::chrono::steady_clock::duration took) {
+    std::int64_t outcome = 5;
+    if (stats.remapped != before.remapped) outcome = 0;
+    else if (stats.invalid != before.invalid) outcome = 1;
+    else if (stats.syncs != before.syncs) outcome = 2;
+    else if (stats.unavailable != before.unavailable) outcome = 3;
+    else if (stats.drift != before.drift) outcome = 4;
+    std::int64_t age = -2; // no age counted (not remapped)
+    for (std::size_t i = 0; i < stats.age.size(); ++i) {
+        if (stats.age[i] != before.age[i]) age = i == 6 ? -1 : std::int64_t(i);
+    }
+    const auto slot = std::ranges::find(testers, tester, &Tester::tester);
+    const bool numbered = outcome == 0 || outcome == 5;
+    const std::int64_t row[] = {
+        Gow3FrameRows::NowNs(),
+        slot == testers.end() ? -1 : std::int64_t(slot - testers.begin()),
+        outcome,
+        age,
+        numbered ? std::int64_t(stats.last_seq - stats.last_pushed) : -1,
+        numbered ? std::int64_t(stats.last_pushed - stats.last_published) : -1,
+        std::int64_t(stats.keys - before.keys),
+        std::int64_t(stats.hidden - before.hidden),
+        std::int64_t(stats.unmatched - before.unmatched),
+        std::int64_t(stats.hides - before.hides),
+        std::int64_t(stats.unhides - before.unhides),
+        std::chrono::duration_cast<std::chrono::microseconds>(took).count(),
+    };
+    table->Add(row);
+}
+} // namespace
+
 /// In place of FHZBOcclusionTester::MapResults (src/hzb_hook.h).
 extern "C" void __attribute__((sysv_abi)) medievil_hzb_map(void* tester, void* command_list) {
     const auto start = std::chrono::steady_clock::now();
     std::scoped_lock lock{mutex};
     ++stats.calls;
     const auto remapped = stats.remapped;
+    Gow3FrameRows::Table* rows = MapRows();
+    const Stats before = rows ? stats : Stats{};
     Map(static_cast<std::uint8_t*>(tester), command_list, start);
     const auto now = std::chrono::steady_clock::now();
     if (stats.remapped != remapped) {
         const double us = std::chrono::duration<double, std::micro>(now - start).count();
         stats.us_total += us;
         stats.us_max = std::max(stats.us_max, us);
+    }
+    if (rows) {
+        RecordMapRow(rows, before, reinterpret_cast<std::uintptr_t>(tester), now - start);
     }
     Report(now);
 }

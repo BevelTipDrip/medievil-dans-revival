@@ -36,6 +36,7 @@ extern "C" void runtime_memory_fault_report(char* out, size_t size, unsigned fra
 extern "C" void runtime_memory_lock_report(char* out, size_t size, unsigned frames);
 #include "gow3_sections.h"
 #include "gow3_flip_trace.h"
+#include "gow3_frame_rows.h"
 #include <x86intrin.h>
 #include "gow3_settings.h"
 #include "gow3_graphics.h"
@@ -375,6 +376,141 @@ int VideoOutDriver::ChangeBufferAttribute(VideoOutPort* port, s32 attributeIndex
 // gow3: when the game last flipped. The menu's idle redraws count from it, so they only fill gaps
 // of 16 ms without a game frame (else a game running under the open menu got ~60 extra
 // presents a second on top of its own, and its frame pacing suffered).
+// gow3 GOW3_FRAME_ROWS=<file> (dev build): the frame-stats counters as one row per flip, kept in
+// memory and written at exit (gow3_frame_rows.h). Nothing is printed while the game runs: the 5 s
+// reports and the slow-frame lines made frames of their own. Each row holds what changed since the
+// previous flip, across all threads (stage B runs a frame or two behind: line rows up by time with
+// the flip trace's rows of the same run). A counter something resets gives the count since the
+// reset in that row. GOW3_FRAME_STATS=1 prints nothing while these rows are on.
+namespace {
+enum class RowUnit : u8 { Count, Us, KiB, CyclesUs };
+struct RowSource {
+    const char* column;
+    u64 (*read)();
+    RowUnit unit;
+};
+#define GOW3_ROW(name, expr, unit) RowSource{name, [] { return u64(expr); }, RowUnit::unit}
+const RowSource kRowSources[] = {
+    GOW3_ROW("draws", Gow3Stats::draws.load(), Count),
+    GOW3_ROW("dispatches", Gow3Stats::dispatches.load(), Count),
+    GOW3_ROW("submits", Gow3Stats::submissions.load(), Count),
+    GOW3_ROW("occlusion_dumps", Gow3Stats::occlusion_dumps.load(), Count),
+    GOW3_ROW("pass_ends", Gow3Stats::render_pass_ends.load(), Count),
+    GOW3_ROW("stage_b_busy_us", Gow3Stats::stage_b_busy_cycles.load(), CyclesUs),
+    GOW3_ROW("stage_a_drain_us", Gow3Stats::stage_a_drain_cycles.load(), CyclesUs),
+    GOW3_ROW("idle_for_submits_us", Gow3Stats::gpu_idle_total_ns.load(), Us),
+    GOW3_ROW("wait_readback_us", Gow3Stats::t_readback_wait.load(), Us),
+    GOW3_ROW("wait_gpu_ticks_us", Gow3Stats::tick_wait_ns.load(), Us),
+    GOW3_ROW("wait_recorder_us", Gow3Stats::sync_recording_ns.load(), Us),
+    GOW3_ROW("wait_host_copies_us", Gow3Stats::host_copies_wait_ns.load(), Us),
+    GOW3_ROW("compiles", Vulkan::g_gow3_compiles.load(), Count),
+    GOW3_ROW("compile_us", Vulkan::g_gow3_compile_ns.load(), Us),
+    GOW3_ROW("gc_us", Gow3Stats::t_gc.load(), Us),
+    GOW3_ROW("images_registered", Gow3Stats::images_registered.load(), Count),
+    GOW3_ROW("images_unmap_freed", Gow3Stats::images_unmap_freed.load(), Count),
+    GOW3_ROW("images_recreated", Gow3Stats::images_recreated.load(), Count),
+    GOW3_ROW("image_upload_kib", Gow3Stats::image_upload_bytes.load(), KiB),
+    GOW3_ROW("buffer_upload_kib", Gow3Stats::buffer_upload_bytes.load(), KiB),
+    GOW3_ROW("resident_us", Gow3Stats::t_resident.load(), Us),
+    GOW3_ROW("protect_us", Gow3Stats::t_protect.load(), Us),
+    GOW3_ROW("image_create_us", Gow3Stats::t_image_create.load(), Us),
+    GOW3_ROW("image_refresh_us", Gow3Stats::t_refresh.load(), Us),
+    GOW3_ROW("staging_us", Gow3Stats::t_staging.load(), Us),
+    GOW3_ROW("host_wait_us", Gow3Stats::t_host_wait.load(), Us),
+    GOW3_ROW("protect_calls", Gow3Stats::protect_calls.load(), Count),
+    GOW3_ROW("protect_pages", Gow3Stats::protect_pages.load(), Count),
+    GOW3_ROW("revoke_calls", Gow3Stats::protect_revoke_calls.load(), Count),
+    GOW3_ROW("revoke_pages", Gow3Stats::protect_revoke_pages.load(), Count),
+    GOW3_ROW("signal_faults", Gow3Stats::gpu_signal_faults.load(), Count),
+    GOW3_ROW("tracker_faults", Gow3Stats::tracker_faults.load(), Count),
+    GOW3_ROW("read_faults", Gow3Stats::read_faults.load(), Count),
+    GOW3_ROW("read_fault_us", Gow3Stats::t_read_faults.load(), Us),
+    GOW3_ROW("write_fault_us", Gow3Stats::t_write_faults.load(), Us),
+    GOW3_ROW("downloads",
+             Gow3Stats::download_count[0].load() + Gow3Stats::download_count[1].load() +
+                 Gow3Stats::download_count[2].load() + Gow3Stats::download_count[3].load(),
+             Count),
+    GOW3_ROW("download_us",
+             Gow3Stats::download_ns[0].load() + Gow3Stats::download_ns[1].load() +
+                 Gow3Stats::download_ns[2].load() + Gow3Stats::download_ns[3].load(),
+             Us),
+    GOW3_ROW("descriptor_pools", Gow3Stats::descriptor_pools_created.load(), Count),
+    GOW3_ROW("texset_misses", Gow3Stats::texset_misses.load(), Count),
+    GOW3_ROW("render_state_misses", Gow3Stats::render_memo_misses.load(), Count),
+    GOW3_ROW("unprepared_draws", Gow3Stats::unprepared_draws.load(), Count),
+    GOW3_ROW("image_slow_lookups", Gow3Stats::image_slow_lookups.load(), Count),
+    GOW3_ROW("image_generation_misses", Gow3Stats::image_generation_misses.load(), Count),
+};
+#undef GOW3_ROW
+constexpr std::size_t kRowSourceCount = std::size(kRowSources);
+
+Gow3FrameRows::Table* FrameRowsTable() {
+    static Gow3FrameRows::Table* table = [] {
+        if (!GOW3_DEV_TOOLS || !Gow3Stats::FrameRowsWanted()) {
+            return static_cast<Gow3FrameRows::Table*>(nullptr);
+        }
+        std::vector<std::string> columns{"time_ns", "flip_arg", "frame_us"};
+        for (const RowSource& source : kRowSources) {
+            columns.emplace_back(source.column);
+        }
+        if (Gow3Sections::Enabled()) { // GOW3_SECTIONS=1: stage B's time by part
+            for (u32 i = 0; i < Gow3Sections::Count; ++i) {
+                columns.push_back(std::string("b_") + Gow3Sections::Names[i] + "_us");
+            }
+        }
+        return Gow3FrameRows::Create(std::getenv("GOW3_FRAME_ROWS"), std::move(columns));
+    }();
+    return table;
+}
+
+void RecordFrameRow(Gow3FrameRows::Table* table, s64 flip_arg) {
+    static std::array<u64, kRowSourceCount> last{};
+    static std::array<u64, Gow3Sections::Count> last_sections{};
+    static s64 last_ns = 0;
+    static u64 last_tsc = 0;
+    const s64 now_ns = Gow3FrameRows::NowNs();
+    const u64 tsc = __rdtsc();
+    static std::vector<s64> row;
+    row.assign(table->Width(), 0);
+    row[0] = now_ns;
+    row[1] = flip_arg;
+    row[2] = last_ns ? (now_ns - last_ns) / 1000 : 0;
+    const double us_per_cycle =
+        last_tsc && tsc > last_tsc ? double(now_ns - last_ns) / 1000.0 / double(tsc - last_tsc) : 0.0;
+    for (std::size_t i = 0; i < kRowSourceCount; ++i) {
+        const u64 value = kRowSources[i].read();
+        const u64 delta = value >= last[i] ? value - last[i] : value; // reset by a 5 s report
+        last[i] = value;
+        switch (kRowSources[i].unit) {
+        case RowUnit::Count:
+            row[3 + i] = s64(delta);
+            break;
+        case RowUnit::Us:
+            row[3 + i] = s64(delta / 1000);
+            break;
+        case RowUnit::KiB:
+            row[3 + i] = s64(delta >> 10);
+            break;
+        case RowUnit::CyclesUs:
+            row[3 + i] = s64(double(delta) * us_per_cycle);
+            break;
+        }
+    }
+    if (table->Width() > 3 + kRowSourceCount) {
+        for (u32 i = 0; i < Gow3Sections::Count; ++i) {
+            const u64 cycles = Gow3Sections::cycles[i].load(std::memory_order_relaxed);
+            row[3 + kRowSourceCount + i] = s64(double(cycles - last_sections[i]) * us_per_cycle);
+            last_sections[i] = cycles;
+        }
+    }
+    last_ns = now_ns;
+    last_tsc = tsc;
+    if (row[2] != 0) { // the first flip has no previous one to measure from
+        table->Add(row.data());
+    }
+}
+} // namespace
+
 static std::atomic<std::chrono::steady_clock::rep> last_game_flip{0};
 static std::chrono::steady_clock::time_point LastGameFlip() {
     return std::chrono::steady_clock::time_point{
@@ -404,10 +540,16 @@ void VideoOutDriver::Flip(const Request& req) {
     Vulkan::FrameCapture::OnFlip(req.index >= 0 ? req.port->buffer_slots[req.index].address_left
                                                 : 0);
 
+    // gow3 GOW3_FRAME_ROWS=<file>: the counters below as one row per flip, written at exit.
+    if (Gow3FrameRows::Table* rows = FrameRowsTable()) {
+        RecordFrameRow(rows, req.flip_arg);
+    }
     // gow3: GOW3_FRAME_STATS=1 prints flip rate and frame time spread every 5 seconds (with
-    // GOW3_SLOW_FRAMES). P5: dev build only; release folds the whole block away.
-    static const bool frame_stats =
-        GOW3_DEV_TOOLS && EmulatorSettingsImpl::Flag("GOW3_FRAME_STATS", false);
+    // GOW3_SLOW_FRAMES). P5: dev build only; release folds the whole block away. Not with
+    // GOW3_FRAME_ROWS: those rows replace the prints.
+    static const bool frame_stats = GOW3_DEV_TOOLS &&
+                                    EmulatorSettingsImpl::Flag("GOW3_FRAME_STATS", false) &&
+                                    !Gow3Stats::FrameRowsWanted();
     if (frame_stats) {
         using Clock = std::chrono::steady_clock;
         static Clock::time_point window_start = Clock::now(), last = window_start;

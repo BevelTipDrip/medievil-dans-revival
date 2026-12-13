@@ -6,6 +6,7 @@
 #include "gow3_copy.h"
 #include "gow3_dev_tools.h"
 #include "gow3_flip_trace.h"
+#include "gow3_frame_rows.h"
 #include "gow3_stale_detect.h"
 #ifndef _WIN32
 #include <sys/resource.h>
@@ -342,6 +343,7 @@ extern "C" void runtime_physx_queries_tick(void);  // its CPU-per-thread sample,
 extern "C" void runtime_dt_bank_report(void); // src/runtime_dt_bank.c: GOW3_DT_BANK summary, once (both builds)
 extern "C" void gow3gpu_flip_trace_write(void) {
     Gow3FlipTrace::Write();
+    Gow3FrameRows::WriteAll(); // GOW3_FRAME_ROWS
 }
 
 extern "C" int gow3gpu_init(const Gow3GpuConfig* config) {
@@ -376,6 +378,7 @@ extern "C" int gow3gpu_init(const Gow3GpuConfig* config) {
         }
         LOG_INFO(Frontend, "Window closed by user");
         Gow3FlipTrace::Write(); // _Exit skips atexit
+        Gow3FrameRows::WriteAll(); // GOW3_FRAME_ROWS (_Exit skips atexit)
         Gow3StaleDetect::Report(); // GOW3_STALE_DETECT (likewise)
         runtime_dt_bank_report();  // GOW3_DT_BANK (likewise; nothing when off)
 #if GOW3_DEV_TOOLS

@@ -2606,7 +2606,7 @@ class Launcher:
         why = ttk.Label(body, text='', style='Muted.TLabel', wraplength=self.px(640), justify='left')
         why.grid(row=self.next_row(body), column=0, columnspan=2, sticky='w', pady=(2, 0))
         dev_boxes = [
-            self.check(body, 'frame_stats', 'app', _('Frame statistics in the log (every 5 s)', 'Статистика кадров в журнале (раз в 5 с)')),
+            self.check(body, 'frame_stats', 'app', _('Frame statistics (every frame, written at exit)', 'Статистика кадров (каждый кадр, запись при выходе)')),
             self.check(body, 'gpu_profile', 'app', _('GPU time per pass in the log', 'Профиль GPU в журнале')),
             self.check(body, 'perf_diag', 'app', _('GPU wait and readback report in the log (every 5 s)'),
                        _('Shows where the frame waits for the GPU and which reads cause it. For performance tests.')),

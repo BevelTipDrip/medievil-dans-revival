@@ -660,16 +660,28 @@ def flip_trace_path(logs, now=None, keep=FLIP_TRACES_KEPT):
     """A new frame timing trace file for this start (2026-11-25: one per session, never overwritten):
     <logs>/flip-traces/flip-trace-<yyyymmdd-hhmmss>.csv (-2, -3 ... if taken). The oldest files beyond `keep`
     are deleted. The game writes the file at exit; the run log names it ("Flip trace: N rows written to ...")."""
+    return session_file_path(logs, 'flip-traces', 'flip-trace', now, keep)
+
+
+def frame_rows_path(logs, now=None, keep=FLIP_TRACES_KEPT):
+    """A new frame statistics file for this start (GOW3_FRAME_ROWS, 2026-12-12: one row per frame, written by
+    the game at exit): <logs>/frame-stats/frame-stats-<yyyymmdd-hhmmss>.csv, the newest `keep` kept."""
+    return session_file_path(logs, 'frame-stats', 'frame-stats', now, keep)
+
+
+def session_file_path(logs, folder_name, prefix, now=None, keep=FLIP_TRACES_KEPT):
+    """<logs>/<folder_name>/<prefix>-<yyyymmdd-hhmmss>.csv (-2, -3 ... if taken); the oldest files beyond `keep`
+    are deleted."""
     import datetime
-    folder = Path(logs) / 'flip-traces'
+    folder = Path(logs) / folder_name
     stamp = (now or datetime.datetime.now()).strftime('%Y%m%d-%H%M%S')
-    path = folder / f'flip-trace-{stamp}.csv'
+    path = folder / f'{prefix}-{stamp}.csv'
     n = 2
     while path.exists():
-        path = folder / f'flip-trace-{stamp}-{n}.csv'
+        path = folder / f'{prefix}-{stamp}-{n}.csv'
         n += 1
     if folder.is_dir():
-        old = sorted(folder.glob('flip-trace-*.csv'), key=lambda p: p.stat().st_mtime)
+        old = sorted(folder.glob(f'{prefix}-*.csv'), key=lambda p: p.stat().st_mtime)
         for stale in old[:max(0, len(old) - (keep - 1))]:
             try:
                 stale.unlink()

@@ -15,6 +15,9 @@
 #include "gow3_gpu_fences.h"
 #include "gow3_sections.h"
 #include "gow3_toggles.h"
+#include "gow3_frame_rows.h"
+#include "gow3_draw_classes.h"
+#include <x86intrin.h>
 #include "gow3_stage_a.h"
 #include <cstdio>
 #include <cstring>
@@ -615,8 +618,91 @@ void RunDmaData(Vulkan::Rasterizer& rasterizer, const u8* data) {
     }
 }
 
+// gow3 GOW3_FRAME_ROWS (dev): one row per game frame where the recording thread reaches its flip,
+// in <frame rows file>-stageb.csv (written at exit): what that frame's commands did, in order with
+// them (the frame-stats rows are cut at the present and mix two game frames).
+namespace {
+struct StageBFrameSource {
+    const char* column;
+    std::atomic<u64>* counter;
+    u32 shift; ///< 10: bytes as KiB
+};
+const StageBFrameSource kStageBFrameSources[] = {
+    {"draws", &Gow3Stats::draws, 0},
+    {"dispatches", &Gow3Stats::dispatches, 0},
+    {"occlusion_dumps", &Gow3Stats::occlusion_dumps, 0},
+    {"pass_ends", &Gow3Stats::render_pass_ends, 0},
+    {"render_state_misses", &Gow3Stats::render_memo_misses, 0},
+    {"texset_misses", &Gow3Stats::texset_misses, 0},
+    {"unprepared_draws", &Gow3Stats::unprepared_draws, 0},
+    {"buffer_upload_kib", &Gow3Stats::buffer_upload_bytes, 10},
+    {"image_upload_kib", &Gow3Stats::image_upload_bytes, 10},
+    {"images_registered", &Gow3Stats::images_registered, 0},
+};
+constexpr std::size_t kStageBFrameCount = std::size(kStageBFrameSources);
+
+Gow3FrameRows::Table* StageBFrameRows() {
+    static Gow3FrameRows::Table* table = [] {
+        if (!Gow3Stats::FrameRowsWanted()) return static_cast<Gow3FrameRows::Table*>(nullptr);
+        std::vector<std::string> columns{"time_ns", "frame_us", "stage_b_busy_us"};
+        for (const auto& source : kStageBFrameSources) columns.emplace_back(source.column);
+        // Draws and stage B time by render-target class (gow3_draw_classes.h: shadow depth,
+        // base pass, ...), to tell which passes a frame's extra draws belong to.
+        const auto name = [](const char* prefix, const char* cls) {
+            std::string s = prefix;
+            for (const char* c = cls; *c; ++c) s += (*c == ' ' || *c == '/') ? '_' : *c;
+            return s;
+        };
+        for (const char* cls : Gow3DrawClasses::Names) columns.push_back(name("d_", cls));
+        for (const char* cls : Gow3DrawClasses::Names) columns.push_back(name("us_", cls));
+        return Gow3FrameRows::CreateCompanion("stageb", std::move(columns));
+    }();
+    return table;
+}
+
+void RecordStageBFrame(Gow3FrameRows::Table* table) {
+    static std::array<u64, kStageBFrameCount> last{};
+    static u64 last_busy = 0, last_tsc = 0;
+    static s64 last_ns = 0;
+    const s64 now_ns = Gow3FrameRows::NowNs();
+    const u64 tsc = __rdtsc();
+    const u64 busy = Gow3Stats::stage_b_busy_cycles.load(std::memory_order_relaxed);
+    constexpr std::size_t classes = Gow3DrawClasses::Count;
+    static std::array<u64, classes> last_draws{}, last_cycles{};
+    std::array<s64, 3 + kStageBFrameCount + 2 * classes> row{};
+    row[0] = now_ns;
+    row[1] = last_ns ? (now_ns - last_ns) / 1000 : 0;
+    row[2] = last_tsc && tsc > last_tsc
+                 ? s64(double(busy - last_busy) * double(now_ns - last_ns) / 1000.0 / double(tsc - last_tsc))
+                 : 0;
+    for (std::size_t i = 0; i < kStageBFrameCount; ++i) {
+        const u64 value = kStageBFrameSources[i].counter->load(std::memory_order_relaxed);
+        row[3 + i] = s64((value >= last[i] ? value - last[i] : value) >> kStageBFrameSources[i].shift);
+        last[i] = value;
+    }
+    const double us_per_cycle =
+        last_tsc && tsc > last_tsc ? double(now_ns - last_ns) / 1000.0 / double(tsc - last_tsc) : 0.0;
+    for (std::size_t c = 0; c < classes; ++c) {
+        const u64 n = Gow3DrawClasses::draws[c].load(std::memory_order_relaxed);
+        const u64 cyc = Gow3DrawClasses::cycles[c].load(std::memory_order_relaxed);
+        row[3 + kStageBFrameCount + c] = s64(n >= last_draws[c] ? n - last_draws[c] : n);
+        row[3 + kStageBFrameCount + classes + c] =
+            s64(double(cyc >= last_cycles[c] ? cyc - last_cycles[c] : cyc) * us_per_cycle);
+        last_draws[c] = n;
+        last_cycles[c] = cyc;
+    }
+    last_busy = busy;
+    last_tsc = tsc;
+    if (last_ns) table->Add(row.data());
+    last_ns = now_ns;
+}
+} // namespace
+
 void SignalFlip(Vulkan::Rasterizer& rasterizer, const u8*) {
     GOW3_SECTION(TaskFlip);
+    if (Gow3FrameRows::Table* rows = StageBFrameRows()) {
+        RecordStageBFrame(rows);
+    }
     // gow3 GOW3_GPU_FENCES: the flip stays at recording time (as in Bloodborne 0.7); counted when
     // GPU-ordered labels before it are still pending (it reaches the guest first).
     if (Gow3GpuFences::Enabled() && rasterizer.HasPendingSignals()) {
@@ -650,6 +736,7 @@ void SignalFlip(Vulkan::Rasterizer& rasterizer, const u8*) {
 /// gow3 GOW3_FRAME_STATS (T-S1c: RunWriteData ~260 us twice a frame on stage B, waiting for the
 /// deferred fences): what the WRITE_DATA packets write, and how long each target waited.
 static void NoteWriteData(VAddr address, u32 bytes, const u32* data, u64 wait_ns) {
+    if (!Gow3Stats::reports) return; // a 5 s report: not with GOW3_FRAME_ROWS
     struct Target {
         VAddr address = 0;
         u32 bytes = 0, first = 0, count = 0;

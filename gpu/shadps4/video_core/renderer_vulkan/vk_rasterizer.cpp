@@ -524,7 +524,7 @@ void Rasterizer::DrainDrawPipe(u32 reason, u32 line, const char* function) {
     if (!draw_pipe || !OnStageA()) {
         return;
     }
-    static const bool stats = Gow3Stats::enabled; // =1 only, like every other stats site;
+    static const bool stats = Gow3Stats::reports; // periodic report: not with GOW3_FRAME_ROWS
     if (!stats) {
         draw_pipe->Drain(reason);
         return;
@@ -1182,7 +1182,7 @@ void Rasterizer::RunDrawPacket(void* context, const u8* data, u32 size) {
 }
 
 void Rasterizer::PrintPipeStats() {
-    static const bool stats = Gow3Stats::enabled; // =1 only, like every other stats site;
+    static const bool stats = Gow3Stats::reports; // periodic report: not with GOW3_FRAME_ROWS
     if (!stats || (draw_pipe->packets & 1023) != 0) {
         return;
     }
@@ -2110,7 +2110,7 @@ bool Rasterizer::BindResources(const Pipeline* pipeline) {
 
     bool uses_dma = false;
 
-    static const bool stats = Gow3Stats::enabled; // =1 only, like every other stats site;
+    static const bool stats = Gow3Stats::reports; // periodic report: not with GOW3_FRAME_ROWS
     if (stats && ((helper_full + helper_partial + helper_serial) & 1023) == 0) {
         static auto window = std::chrono::steady_clock::now();
         const auto now = std::chrono::steady_clock::now();
@@ -3942,7 +3942,7 @@ RenderState Rasterizer::BeginRendering(const GraphicsPipeline* pipeline) {
     GOW3_SECTION(BeginRendering);
     // gow3: RenderStateMemo (see BeginMemo).
     const bool memo_on = !Gow3Toggle::Disabled(Gow3Toggle::RenderStateMemo) && !FrameCapture::Active();
-    if (Gow3Stats::enabled && ((begin_memo_hits + begin_memo_misses) & 0x3FFFF) == 0x3FFFF) {
+    if (Gow3Stats::reports && ((begin_memo_hits + begin_memo_misses) & 0x3FFFF) == 0x3FFFF) {
         std::printf("Render state memo: %llu hits, %llu misses; texture sets: %llu hits, %llu "
                     "misses\n",
                     static_cast<unsigned long long>(begin_memo_hits),

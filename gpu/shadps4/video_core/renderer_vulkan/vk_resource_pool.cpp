@@ -5,6 +5,7 @@
 #include <optional>
 
 #include "common/assert.h"
+#include "gow3_toggles.h"
 #include "video_core/renderer_vulkan/vk_instance.h"
 #include "video_core/renderer_vulkan/vk_resource_pool.h"
 #include "video_core/renderer_vulkan/vk_semaphore.h"
@@ -162,6 +163,7 @@ vk::DescriptorSet DescriptorHeap::Commit(vk::DescriptorSetLayout set_layout) {
                    "Unexpected error resetting descriptor pool: {}", vk::to_string(reset_result));
     } else {
         CreateDescriptorPool();
+        Gow3Stats::Add(Gow3Stats::descriptor_pools_created, 1); // every older pool still in use
     }
 
     // Attempt to allocate again with fresh pool.

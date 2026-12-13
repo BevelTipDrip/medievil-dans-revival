@@ -795,8 +795,7 @@ private:
     ImageId TakeParkedImage(const ImageInfo& info);
     void EvictParkedImages(bool over_budget_only);
     std::mutex refresh_sites_mutex;
-    std::unordered_map<u64, u64> unmapped_recently;
-    u64 stats_reports = 0;
+    std::unordered_map<u64, u64> unmapped_recently; ///< recreate key -> unmap time (steady s)
     std::mutex samplers_mutex;
     std::mutex download_images_mutex;
     struct MetaDataInfo {

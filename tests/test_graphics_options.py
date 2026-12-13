@@ -256,6 +256,19 @@ class FlipTracePathTest(unittest.TestCase):
             self.assertEqual(len(list(first.parent.glob('flip-trace-*.csv'))), 2)
             self.assertTrue(first.exists())  # the newest survives
 
+    def test_frame_rows_file_of_its_own(self):
+        """GOW3_FRAME_ROWS files (2026-12-12): their own folder, pruned apart from the flip traces."""
+        import datetime
+        with tempfile.TemporaryDirectory() as tmp:
+            now = datetime.datetime(2026, 12, 12, 9, 5, 1)
+            path = g.frame_rows_path(tmp, now)
+            self.assertEqual((path.parent.name, path.name), ('frame-stats', 'frame-stats-20261212-090501.csv'))
+            flip = g.flip_trace_path(tmp, now)
+            flip.parent.mkdir(parents=True)
+            flip.write_text('x')
+            g.frame_rows_path(tmp, now, keep=1)
+            self.assertTrue(flip.exists())
+
     def test_only_when_the_trace_is_on(self):
         self.assertNotIn('GOW3_FLIP_TRACE', g.present_environment({'present_frame_trace': '0'}, 'x.csv'))
         self.assertEqual(g.present_environment({'present_frame_trace': '1'}, 'x.csv')['GOW3_FLIP_TRACE'], 'x.csv')

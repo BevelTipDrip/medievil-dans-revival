@@ -255,7 +255,7 @@ void OcclusionQueries::CompletionLoop(std::stop_token stop) {
 }
 
 void OcclusionQueries::Report() {
-    static const bool stats = Gow3Stats::enabled; // =1 only, like every other stats site;
+    static const bool stats = Gow3Stats::reports; // periodic report: not with GOW3_FRAME_ROWS
     const auto now = std::chrono::steady_clock::now();
     if (!stats || now - last_report < std::chrono::seconds(5)) {
         return;

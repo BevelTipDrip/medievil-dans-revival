@@ -173,6 +173,13 @@ def main():
     if 'GOW3_FLIP_TRACE' in derived:
         Path(env['GOW3_FLIP_TRACE']).parent.mkdir(parents=True, exist_ok=True)
         print(f"Flip trace: this run's file is {env['GOW3_FLIP_TRACE']}", flush=True)
+    # Frame statistics (launcher > Diagnostics, GOW3_FRAME_STATS=1, development build): one row per frame kept
+    # in memory and written at exit to a new file each start (GOW3_FRAME_ROWS, 2026-12-12), instead of the 5 s
+    # reports in the log, which made frames of their own. GOW3_FRAME_ROWS=0: the 5 s reports again.
+    if env.get('GOW3_FRAME_STATS') == '1' and 'GOW3_FRAME_ROWS' not in env:
+        env['GOW3_FRAME_ROWS'] = str(graphics_options.frame_rows_path(PORT / 'user' / 'logs'))
+        Path(env['GOW3_FRAME_ROWS']).parent.mkdir(parents=True, exist_ok=True)
+        print(f"Frame stats: this run's file is {env['GOW3_FRAME_ROWS']}", flush=True)
     if not env.get('GOW3_FSR411_DIR') and not (PORT / 'fsr4_411').is_dir() and (data / 'fsr4_411').is_dir():
         env['GOW3_FSR411_DIR'] = str(data / 'fsr4_411')
     # FSR 4's v07 model files (tools/fetch_fsr4_assets.sh): beside the port, else in the data directory

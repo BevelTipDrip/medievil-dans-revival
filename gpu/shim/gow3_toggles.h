@@ -283,6 +283,11 @@ inline std::atomic<std::uint64_t> draws{0}, dispatches{0}, submissions{0};
 inline std::atomic<std::uint64_t> occlusion_dumps{0}, render_pass_ends{0}, stage_b_busy_cycles{0};
 /// Submissions made early for occlusion queries (O3).
 inline std::atomic<std::uint64_t> occlusion_submits{0};
+/// Texture cache images freed by a guest unmap, and images created again (same address, size,
+/// format) within 30 s of such a free (UE4 streaming groups in and out while panning); descriptor
+/// pools created because every older pool was still in use by the GPU (DescriptorHeap::Commit).
+inline std::atomic<std::uint64_t> images_unmap_freed{0}, images_recreated{0},
+    descriptor_pools_created{0};
 /// Synchronous GPU -> CPU buffer downloads (BufferCache::DownloadMemory, a full GPU wait each),
 /// by what asked for them: 0 guest read fault, 1 guest write fault, 2 invalidation (runtime hook,
 /// player frames), 3 guest unmap; and unmaps that dropped the data instead (UnmapDiscard).
@@ -323,14 +328,30 @@ struct alignas(64) Switch {
     constexpr operator bool() const { return on; }
 };
 #if GOW3_DEV_TOOLS
-/// Diagnostics are collected only with GOW3_FRAME_STATS=1.
+/// GOW3_FRAME_ROWS=<file>: the counters as one row per frame, kept in memory and written at exit
+/// (gow3_frame_rows.h, driver.cpp); "0" or empty: off.
+inline bool FrameRowsWanted() {
+    const char* env = std::getenv("GOW3_FRAME_ROWS");
+    return env && env[0] && !(env[0] == '0' && env[1] == 0);
+}
+/// Diagnostics are collected only with GOW3_FRAME_STATS=1 or GOW3_FRAME_ROWS.
 inline const Switch enabled{[] {
     const char* env = std::getenv("GOW3_FRAME_STATS");
-    return env && env[0] == '1';
+    return (env && env[0] == '1') || FrameRowsWanted();
+}()};
+/// Periodic report lines (5 s blocks, every N draws or frames): GOW3_FRAME_STATS=1 without
+/// GOW3_FRAME_ROWS. The rows replace them: a synchronous printf on stage A / B makes slow frames.
+inline const Switch reports{[] {
+    const char* env = std::getenv("GOW3_FRAME_STATS");
+    return env && env[0] == '1' && !FrameRowsWanted();
 }()};
 #else
 /// Release build: no frame stats; every test of `enabled` folds away.
+inline constexpr bool FrameRowsWanted() {
+    return false;
+}
 inline constexpr Switch enabled{false};
+inline constexpr Switch reports{false};
 #endif
 /// Adds to / subtracts from a counter only with GOW3_FRAME_STATS=1. Until 2026-11-16 most counters
 /// were bumped whatever the switch: locked adds per draw on stage A and B, some on the cache line
