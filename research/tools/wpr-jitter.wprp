@@ -66,6 +66,20 @@
         <Stack Value="SampledProfile" />
       </Stacks>
     </SystemProvider>
+    <!-- JitterPmc (2026-12-13, graveyard-static-jitter): the CPU's counters read at every context switch, so each
+         thread's cycles, instructions, cache misses per frame are exact (effective clock = cycles / run time,
+         IPC = instructions / cycles). Sources from `wpr -pmcsources` on the 7800X3D (at most 6). -->
+    <HardwareCounter Id="HC_Pmc">
+      <Counters>
+        <Counter Value="TotalCycles" />
+        <Counter Value="InstructionRetired" />
+        <Counter Value="CacheMisses" />
+        <Counter Value="DcacheMisses" />
+      </Counters>
+      <Events>
+        <Event Value="CSwitch" />
+      </Events>
+    </HardwareCounter>
     <!-- As WPR's built-in GPU profile (wpr -exportprofile GPU.light), without its stacks. NonPagedMemory is required:
          a first version without it recorded no DxgKrnl event at all (kernel-mode events at raised IRQL are dropped
          into pageable buffers). CaptureStateOnStart: the adapters / devices that exist when recording starts. -->
@@ -98,6 +112,20 @@
       <Collectors>
         <SystemCollectorId Value="SC_Jitter">
           <SystemProviderId Value="SP_JitterGpu" />
+        </SystemCollectorId>
+        <EventCollectorId Value="EC_JitterGpu">
+          <EventProviders>
+            <EventProviderId Value="EP_DxgKrnl" />
+          </EventProviders>
+        </EventCollectorId>
+      </Collectors>
+    </Profile>
+
+    <Profile Id="JitterPmc.Verbose.Memory" Name="JitterPmc" Description="JitterGpu plus CPU counters (cycles, instructions, cache misses) at every context switch" LoggingMode="Memory" DetailLevel="Verbose">
+      <Collectors>
+        <SystemCollectorId Value="SC_Jitter">
+          <SystemProviderId Value="SP_JitterGpu" />
+          <HardwareCounterId Value="HC_Pmc" />
         </SystemCollectorId>
         <EventCollectorId Value="EC_JitterGpu">
           <EventProviders>

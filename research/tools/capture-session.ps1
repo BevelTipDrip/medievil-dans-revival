@@ -5,6 +5,8 @@
 #   ... -Tag sv-fight        the name's start (default 'session'); the date and time follow it
 #   ... -PmSeconds 120       PresentMon recording length (default 60; 0 = until F6 again)
 #   ... -Gpu                 WPR's JitterGpu profile (GPU queue packets); default Jitter
+#   ... -Pmc                 WPR's JitterPmc profile: JitterGpu plus CPU counters (cycles, instructions, cache misses)
+#                            at every context switch (per-thread effective clock and IPC per frame)
 #   ... -NoWpr               PresentMon only (no WPR ring running at all)
 #   ... -PmKey F6 -WprKey F8 the keys (not F7, F9, F10, F11: the game and the runtime use them)
 # Keys, in the game:
@@ -17,12 +19,13 @@
 # The frame-jitter-capture skill's rules hold: ~60 s with no WPR first (run with -NoWpr, or start this script only
 # after that stretch), wait ~1 min after alt-tab, never overwrite a capture (every name is new). Ctrl+C ends it.
 param([string]$Tag = 'session', [string]$PmKey = 'F6', [int]$PmSeconds = 60, [string]$WprKey = 'F8',
-      [switch]$Gpu, [switch]$NoWpr, [string]$Process = 'medievil-runtime.exe', [int]$MinFreeGB = 10)
+      [switch]$Gpu, [switch]$Pmc, [switch]$NoWpr, [string]$Process = 'medievil-runtime.exe', [int]$MinFreeGB = 10)
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     $argList = "-NoExit -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Tag `"$Tag`" -PmKey $PmKey " +
                "-PmSeconds $PmSeconds -WprKey $WprKey -Process `"$Process`" -MinFreeGB $MinFreeGB" +
-               $(if ($Gpu) { ' -Gpu' } else { '' }) + $(if ($NoWpr) { ' -NoWpr' } else { '' })
+               $(if ($Gpu) { ' -Gpu' } else { '' }) + $(if ($Pmc) { ' -Pmc' } else { '' }) +
+               $(if ($NoWpr) { ' -NoWpr' } else { '' })
     Start-Process powershell -Verb RunAs -ArgumentList $argList
     return
 }
@@ -36,7 +39,8 @@ $PmDir = 'C:\Users\Ty\MediEvil\research-data\pm'
 New-Item -ItemType Directory -Force $PmDir -ErrorAction Stop | Out-Null
 $PmDir = Get-RealPath $PmDir
 $PmSession = 'MediEvilPM'
-$wprProfile = (Join-Path $PSScriptRoot 'wpr-jitter.wprp') + $(if ($Gpu) { '!JitterGpu' } else { '!Jitter' })
+$wprProfile = (Join-Path $PSScriptRoot 'wpr-jitter.wprp') +
+              $(if ($Pmc) { '!JitterPmc' } elseif ($Gpu) { '!JitterGpu' } else { '!Jitter' })
 
 Add-Type -TypeDefinition @'
 using System;

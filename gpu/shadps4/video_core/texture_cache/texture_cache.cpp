@@ -12,6 +12,7 @@
 #include <xxhash.h>
 #include "video_core/amdgpu/liverpool.h"
 
+#include "gow3_fault_rows.h"
 #include "gow3_sections.h"
 #include "gow3_toggles.h"
 #include "common/assert.h"
@@ -2406,6 +2407,10 @@ void TextureCache::RegisterImage(ImageId image_id) {
     Gow3Stats::Add(Gow3Stats::images_registered, 1);
     CACHE_STAT(registered, 1);
     Image& image = slot_images[image_id];
+    Gow3FaultRows::NoteImage(true, image.info.guest_address, image.info.guest_size, image.info.size.width,
+                             image.info.size.height, image.info.size.depth, image.info.resources.levels,
+                             image.info.resources.layers, u32(image.info.pixel_format),
+                             image.info.props.is_tiled); // dev build, frame rows on
     if (image_stats) {
         NoteImageChurn(true, 0, image.info);
     }
@@ -2450,6 +2455,10 @@ void TextureCache::RegisterImage(ImageId image_id) {
 void TextureCache::UnregisterImage(ImageId image_id) {
     CACHE_STAT(unregistered, 1);
     Image& image = slot_images[image_id];
+    Gow3FaultRows::NoteImage(false, image.info.guest_address, image.info.guest_size, image.info.size.width,
+                             image.info.size.height, image.info.size.depth, image.info.resources.levels,
+                             image.info.resources.layers, u32(image.info.pixel_format),
+                             image.info.props.is_tiled); // dev build, frame rows on
     ASSERT_MSG(True(image.flags & ImageFlagBits::Registered),
                "Trying to unregister an already unregistered image");
     image.flags &= ~ImageFlagBits::Registered;

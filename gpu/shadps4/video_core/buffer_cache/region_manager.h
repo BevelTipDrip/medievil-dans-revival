@@ -8,6 +8,7 @@
 #include <cstdlib>
 
 #include "gow3_toggles.h"
+#include "gow3_fault_rows.h"
 #include "common/div_ceil.h"
 #include "common/logging/log.h"
 #include "core/emulator_settings.h"
@@ -243,6 +244,7 @@ private:
                 continue; // not protected: no fault
             }
             Gow3Stats::Add(Gow3Stats::tracker_faults, 1);
+            Gow3FaultRows::NoteFault(cpu_addr + page * TRACKER_BYTES_PER_PAGE); // dev build, frame rows on
             if (!hot_enabled) {
                 continue;
             }
