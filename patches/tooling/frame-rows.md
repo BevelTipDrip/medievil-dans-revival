@@ -1,0 +1,73 @@
+---
+id: frame-rows
+title: Frame rows: the frame-stats counters as one row per flip, kept in memory and written at exit (no log lines while the game runs)
+area: tooling
+status: diagnostic
+platforms: all
+default_windows: off
+default_deck: off
+origin: ours
+class: D
+commits:
+files: gpu/shim/gow3_frame_rows.h, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_occlusion.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_object_motion.cpp, gpu/shim/medievil_hzb.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shim/gow3_toggles.h, gpu/shim/gow3gpu.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, gpu/shadps4/video_core/renderer_vulkan/vk_resource_pool.cpp, run.py, scripts/graphics_options.py, launcher/medievil_launcher.py, launcher/lang.py, research/tools/frame_rows.py
+symbols: Gow3FrameRows, FrameRowsTable, RecordFrameRow, kRowSources, FrameRowsWanted, TrackRecreates, images_unmap_freed, images_recreated, descriptor_pools_created, frame_rows_path
+switches: GOW3_FRAME_ROWS, GOW3_FRAME_STATS
+tests: tests/test_graphics_options.py
+docs: plan-gpu-profiling.md
+related: flip-trace, perf-diag, writedata-probe
+checked:
+---
+## What it does
+
+`GOW3_FRAME_ROWS=<file>` (dev builds; compiled out of release) turns the frame-stats counters on (as
+`GOW3_FRAME_STATS=1` does) and records, at every flip, one row of what changed since the previous flip: time (ns
+since the flip trace's start), flip_arg, frame time, draws, stage B busy time, waits (readback, GPU ticks, recorder,
+host copies), compiles, images registered / freed by guest unmaps / created again within 30 s of such a free,
+image and buffer upload KiB, time in residency, protection, image creation, refresh, staging, protection calls and
+pages, faults, synchronous downloads, descriptor pools created, cache misses (`kRowSources` in driver.cpp), and with
+`GOW3_SECTIONS=1` stage B's time by part. Rows stay in memory (`gow3_frame_rows.h`, the flip trace's method) and the
+CSV is written once at exit: the window-close exit, atexit and the crash handler.
+
+While it is on, the driver's 5 s "Frame stats" block and the "Stall:" lines print nothing. The launcher's
+Diagnostics checkbox "Frame statistics" (development build) now sets `GOW3_FRAME_STATS=1`, and run.py adds
+`GOW3_FRAME_ROWS=user/logs/frame-stats/frame-stats-<date-time>.csv` (newest 60 kept). `GOW3_FRAME_ROWS=0` in the
+extra variables brings the 5 s reports back.
+
+Companion tables beside it (`Gow3FrameRows::CreateCompanion`, same start and exit write): `-stageb.csv`, one
+row per game frame where stage B reaches the flip (`SignalFlip`, liverpool.cpp: draws, dispatches, occlusion dumps,
+pass ends, state / texture-set misses, uploads, stage B busy); `-hzb.csv`, one row per HZB results map
+(`medievil_hzb_map`: outcome, age of the served copy, keys tested, hidden, read visible, flips, us). The frame-stats
+rows are cut at the present and can hold zero or two game frames; per-frame questions use the stage B table.
+
+Read it with `py -3.14 research/tools/frame_rows.py <file> [--by stage_b_busy_us] [--from S --to S]`: the slowest
+frames beside the medians, only the columns that grew.
+
+## Why
+
+The 5 s reports and per-slow-frame lines made frames of their own (perf-diag's report: a 7-9 ms frame every 5 s,
+2026-12-12), so a diagnostic run could not show the stalls it was looking for. The flip trace stopped costing
+anything measurable once it kept its rows in memory (2026-11-15); the user asked for the same method for the other
+per-frame diagnostics. First use: the Sleeping Village panning clusters (stage B 8-18 ms per frame for a few frames:
+UE4 streaming groups re-created, buffer invalidations, or descriptor pools).
+
+## Invariants
+
+- Nothing is written while the game runs; one row (8 bytes x ~50 columns) per flip in memory: ~100 MB an hour at
+  240 FPS.
+- The counters themselves cost what `GOW3_FRAME_STATS=1` costs (atomics and clock reads on hot paths): a dev
+  diagnostic, not a performance measurement of its own. Judge FPS with the release build.
+- Off (no variable): one static pointer test per flip; release: folded away.
+- Every periodic report line keyed on the stats switch tests `Gow3Stats::reports` (GOW3_FRAME_STATS=1 without
+  GOW3_FRAME_ROWS): the driver's 5 s block, PrintPipeStats (stage A), render state memo, texture helper, draw
+  preparation, occlusion queries, object motion, HZB shadow / remap, the texture cache's collecting line. The
+  first rows run (2026-12-12 04:55) still printed four of them (~1 line a second on stage A): a new periodic
+  report must test `reports`, counting tests `enabled`.
+- The recreate tracking (`unmapped_recently`) now expires by time (30 s) instead of by 5 s report count, also for
+  `GOW3_TEXCACHE_STATS=1`.
+- Rows are written by the flip's thread; stage B runs a frame or two behind, so line rows up by time with the flip
+  trace / WPR rather than by flip_arg alone.
+
+## Next
+
+- Move the other periodic reports (perf-diag's 5 s report, `GOW3_SLOW_FRAMES`, texture cache stats) to tables of
+  their own.
