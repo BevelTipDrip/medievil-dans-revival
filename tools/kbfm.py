@@ -4,6 +4,7 @@ The stored form is the one Obsidian writes itself, so an edit in its Properties 
 its own line: flat YAML, lists one item per line (`key:` then `  - item`), an empty list as `[]`, scalars quoted when
 YAML would misread them (a `: ` or ` #` inside, a leading indicator character, a number-looking value), links to
 other records as quoted wikilinks (`- "[[id]]"`). `on` / `off` stay plain (strings in YAML 1.2 / Obsidian).
+Integer keys (`INT_KEYS`: an issue record's `order`) are written bare and read back as int.
 
 `parse` also reads the old form (lists as `a, b, c` on one line) so tools keep working during a conversion; link
 brackets are stripped, so callers always see plain ids.
@@ -13,6 +14,7 @@ import re
 LIST_KEYS = ('commits', 'files', 'symbols', 'switches', 'tests', 'docs', 'depends_on', 'conflicts_with',
              'supersedes', 'related', 'cards', 'aliases', 'issues')
 LINK_KEYS = ('depends_on', 'conflicts_with', 'supersedes', 'related', 'superseded_by', 'cards', 'issues')
+INT_KEYS = ('order',)  # issue records: plain integers (an Obsidian number property), read back as int
 YAML_WORDS = {'true', 'false', 'yes', 'no', 'null', '~', 'y', 'n'}
 FM_RE = re.compile(r'^---\r?\n(.*?)\r?\n---\r?\n(.*)$', re.S)
 LINK_RE = re.compile(r'^\[\[(.*?)(\|.*)?\]\]$')
@@ -73,6 +75,8 @@ def parse(text):
                 meta[key] = _flow_items(v)
             elif v == '':
                 meta[key] = None  # a block list or an empty value follows
+            elif key in INT_KEYS and re.match(r'^-?\d+$', v):
+                meta[key] = int(v)
             else:
                 meta[key] = _unquote(v)
         elif line.lstrip().startswith('- ') or line.strip() == '-':
@@ -133,6 +137,8 @@ def dump(meta, order=None):
                 continue
             out.append('%s: []' % k if not items else '%s:' % k)
             out += ['  - "[[%s]]"' % x for x in items]
+        elif isinstance(v, int) and not isinstance(v, bool):
+            out.append('%s: %d' % (k, v))
         elif isinstance(v, list) or k in LIST_KEYS:
             items = v if isinstance(v, list) else ([v] if v else [])
             out.append('%s: []' % k if not items else '%s:' % k)

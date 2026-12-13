@@ -1,5 +1,6 @@
 """Tests for the knowledge-base tools (2026-12-13): kbfm, kbindex (function indexer, notes), patchmap.py at / why /
-drift on a temporary card set and code repo, the commit-msg check and installer, and kb_hook.py's JSON output.
+drift / queue and the issue record check on a temporary card set and code repo, the commit-msg check and
+installer, and kb_hook.py's JSON output.
 
     py -3.14 C:/Users/Ty/MediEvil/kb/tools/test_kbtools.py [-v]
 
@@ -193,6 +194,18 @@ class KbfmTest(unittest.TestCase):
         self.assertTrue(any('not "key: value"' in e for e in errors))
         self.assertIsNone(kbfm.parse('no front matter')[0])
 
+    def test_integer_order(self):
+        """An issue record's `order` is a bare integer (an Obsidian number) and survives a round trip."""
+        text = '---\nid: x\nkind: issue\nstate: open\norder: 0\nopened: 2026-12-13\ncards: []\n---\n## Now\n'
+        meta, body, errors, order = kbfm.parse(text)
+        self.assertEqual(errors, [])
+        self.assertIs(type(meta['order']), int)
+        self.assertEqual(meta['order'], 0)
+        self.assertEqual(kbfm.write(body, meta, order), text)
+        meta['order'] = 12
+        self.assertIn('\norder: 12\n', kbfm.write(body, meta, order))
+        self.assertEqual(kbfm.parse('---\nid: y\norder: "3"\n---\n')[0]['order'], '3')  # quoted: text, kept
+
 
 # ---------------------------------------------------------------- function indexer
 
@@ -328,6 +341,89 @@ class HookTest(WorldTest):
         self.assertIsNone(missing)
         self.env['KB_HOOK_OFF'] = '1'
         self.assertIsNone(self.hook('SessionStart'))
+
+
+# ---------------------------------------------------------------- issue records: check, queue
+
+ISSUE = '''\
+---
+id: {id}
+kind: issue
+title: "{title}"
+state: {state}
+{extra}opened: 2026-12-01
+updated: {updated}
+aliases:
+  - alias-{id}
+cards:
+{cards}
+{docs}---
+## Now ({updated})
+
+Text.
+
+## Timeline
+
+- 2026-12-01: found.
+'''
+
+
+def make_issue(kb, iid, state, updated='2026-12-05', extra='', cards=('draw-guard',), docs=(), fname=None):
+    write(os.path.join(kb, 'issues', (fname or iid) + '.md'), ISSUE.format(
+        id=iid, title='Issue %s' % iid, state=state, extra=extra, updated=updated,
+        cards='\n'.join('  - "[[%s]]"' % c for c in cards) or '  []',
+        docs=('docs:\n' + ''.join('  - %s\n' % d for d in docs)) if docs else ''))
+
+
+class IssuesTest(WorldTest):
+    def test_queue_groups_and_order(self):
+        make_issue(self.kb, 'a-first', 'open', '2026-12-02', extra='order: 1\n')
+        make_issue(self.kb, 'b-zero', 'in progress', '2026-12-01', extra='priority: high\norder: 0\n')
+        make_issue(self.kb, 'c-new', 'open', '2026-12-10')
+        make_issue(self.kb, 'd-old', 'open', '2026-12-11', extra='priority: low\n')
+        make_issue(self.kb, 'e-mid', 'open', '2026-12-03', extra='priority: high\n')
+        make_issue(self.kb, 'f-done', 'done')
+        make_issue(self.kb, 'g-park', 'parked')
+        rc, out, err = self.run_tool(os.path.join(TOOLS, 'patchmap.py'), 'queue')
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(self.kb, 'docs', 'queue.md'), encoding='utf-8') as f:
+            text = f.read()
+        self.assertIn('do not edit', text.splitlines()[0])
+        self.assertIn('7 issue records: 1 in progress, 4 open, 0 queued, 1 parked (1 done, 0 dropped: not listed).',
+                      text)
+        heads = [l for l in text.splitlines() if l.startswith('## ')]
+        self.assertEqual(heads, ['## In progress (1)', '## Open (4)', '## Parked (1)'])
+        ids = [l.split(']')[0][3:] for l in text.splitlines() if l.startswith('- [')]
+        # order first, then priority (high, none, low), then the newest update
+        self.assertEqual(ids, ['b-zero', 'a-first', 'e-mid', 'c-new', 'd-old', 'g-park'])
+        self.assertNotIn('f-done', text)
+        line = next(l for l in text.splitlines() if l.startswith('- [b-zero]'))
+        self.assertEqual(line, '- [b-zero](../issues/b-zero.md) [order 0, high]: Issue b-zero (in progress, updated '
+                               '2026-12-01; aliases: alias-b-zero)')
+
+    def test_check_issues(self):
+        pm = load_tool('pm_issues', 'patchmap.py')
+        write(os.path.join(self.kb, 'docs', 'plan-ok.md'), '# Plan\n')
+        make_issue(self.kb, 'good-one', 'queued', extra='order: 2\n', docs=('plan-ok.md#plan',))
+        make_issue(self.kb, 'other-id', 'open', fname='file-name')
+        make_issue(self.kb, 'bad-state', 'wip', extra='priority: urgent\norder: soon\n')
+        make_issue(self.kb, 'bad-links', 'open', cards=('draw-guard', 'nope-card'), docs=('plan-missing.md',))
+        make_issue(self.kb, 'draw-skip', 'open')  # an issue may not reuse a card's id
+        write(os.path.join(self.kb, 'issues', 'broken.md'), 'no front matter\n')
+        found = pm.check_issues({'draw-guard', 'draw-skip', 'pool-keep'}, os.path.join(self.kb, 'issues'),
+                                os.path.join(self.kb, 'docs'))
+        msgs = {}
+        for rel, msg in found:
+            msgs.setdefault(rel, []).append(msg)
+        self.assertNotIn('issues/good-one.md', msgs)
+        self.assertEqual(msgs['issues/file-name.md'], ['id other-id is not the file name (file-name.md)'])
+        self.assertEqual(msgs['issues/bad-state.md'], [
+            "state 'wip' is not one of in progress / open / queued / parked / done / dropped",
+            "priority 'urgent' is not one of high / medium / low", "order 'soon' is not an integer"])
+        self.assertEqual(msgs['issues/bad-links.md'], ['cards: unknown card nope-card',
+                                                      'docs: plan-missing.md not found under docs/'])
+        self.assertEqual(msgs['issues/draw-skip.md'], ['id draw-skip is also a card id'])
+        self.assertEqual(msgs['issues/broken.md'], ['front matter: no front matter'])
 
 
 # ---------------------------------------------------------------- why, drift (temporary git repos)

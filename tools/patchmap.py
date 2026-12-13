@@ -4,7 +4,9 @@ lookups that need no reading of the big docs, and a check that keeps the cards t
 
   py -3.14 tools/patchmap.py facts            recompute patches/_facts/ (git, code, docs)
   py -3.14 tools/patchmap.py index            rebuild patches/INDEX.md and TESTS.md
-  py -3.14 tools/patchmap.py check [--list]   validate cards against the code (branch-aware); coverage gaps
+  py -3.14 tools/patchmap.py check [--list]   validate cards against the code (branch-aware); coverage gaps; the
+                                              issue records (issues/*.md: front matter, id, state, cards, docs)
+  py -3.14 tools/patchmap.py queue            write docs/queue.md from the issue records (generated, by state)
   py -3.14 tools/patchmap.py file <path>      patches touching a file (with their invariants)
   py -3.14 tools/patchmap.py switch <name>    a GOW3_* / perf_* / toggle: patch and code sites
   py -3.14 tools/patchmap.py commit <hash>    the patch a commit belongs to (commits: lists, Card: trailer)
@@ -444,6 +446,116 @@ def write(path, lines):
         f.write('\n'.join(lines).rstrip() + '\n')
 
 
+# ---------------------------------------------------------------- issues (issue records, the generated queue)
+
+ISSUES = os.path.join(KB, 'issues')
+# Issue record states (2026-12-13): the first four are live and listed by `queue`, in this order.
+ISSUE_STATES = ('in progress', 'open', 'queued', 'parked', 'done', 'dropped')
+LIVE_STATES = ISSUE_STATES[:4]
+PRIORITIES = ('high', 'medium', 'low')
+DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+
+
+def issues(folder=None):
+    """[(meta or None, body, errors, rel)] for issues/*.md, by file name; rel is 'issues/<name>.md'."""
+    folder = folder or ISSUES
+    out = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name.endswith('.md'):
+            with open(os.path.join(folder, name), encoding='utf-8') as f:
+                meta, body, errors, _ = kbfm.parse(f.read())
+            out.append((meta, body, errors, 'issues/' + name))
+    return out
+
+
+def check_issues(card_ids, folder=None, docs=None):
+    """[(rel, message)] for the issue records: the front matter parses, kind is issue, id = file name and no card
+    has it, a known state (and priority), an integer order, YYYY-MM-DD dates, cards: name existing cards, docs:
+    exist under docs/."""
+    docs = docs or DOCS
+    lower = {c.lower() for c in card_ids}
+    out = []
+    for meta, body, errors, rel in issues(folder):
+        e = lambda msg, rel=rel: out.append((rel, msg))  # noqa: E731
+        for x in errors:
+            e('front matter: %s' % x)
+        if meta is None:
+            continue
+        stem = rel[len('issues/'):-len('.md')]
+        iid = meta.get('id', '')
+        if not iid:
+            e('missing id')
+        elif iid != stem:
+            e('id %s is not the file name (%s.md)' % (iid, stem))
+        elif not ID_RE.match(iid):
+            e('bad id %r' % iid)
+        elif iid.lower() in lower:
+            e('id %s is also a card id' % iid)
+        if meta.get('kind') != 'issue':
+            e('kind must be issue')
+        if not meta.get('title'):
+            e('missing title')
+        if meta.get('state') not in ISSUE_STATES:
+            e('state %r is not one of %s' % (meta.get('state'), ' / '.join(ISSUE_STATES)))
+        if meta.get('priority') and meta['priority'] not in PRIORITIES:
+            e('priority %r is not one of %s' % (meta['priority'], ' / '.join(PRIORITIES)))
+        if 'order' in meta and not isinstance(meta['order'], int):
+            e('order %r is not an integer' % (meta['order'],))
+        for k in ('opened', 'updated'):
+            if not DATE_RE.match(meta.get(k) or ''):
+                e('%s %r is not a YYYY-MM-DD date' % (k, meta.get(k, '')))
+        for c in meta.get('cards', []):
+            if c not in card_ids:
+                e('cards: unknown card %s' % c)
+        for d in meta.get('docs', []):
+            if not os.path.exists(os.path.join(docs, d.partition('#')[0])):
+                e('docs: %s not found under docs/' % d)
+    return out
+
+
+def _issue_key(meta):
+    """The queue order: `order` (records without one after), then priority (high, medium, none, low), then the
+    newest `updated` first."""
+    o = meta.get('order')
+    rank = {'high': 0, 'medium': 1, 'low': 3}.get(meta.get('priority'), 2)
+    upd = meta.get('updated') or ''
+    newest = -int(upd.replace('-', '')) if DATE_RE.match(upd) else 0
+    return (0, o) if isinstance(o, int) else (1, 0), rank, newest, meta.get('id', '')
+
+
+def cmd_queue(folder=None, out_path=None):
+    """Write docs/queue.md: the live issue records by state, one line each."""
+    rows = [m for m, _, _, _ in issues(folder) if m and m.get('id')]
+    by_state = defaultdict(list)
+    for m in rows:
+        by_state[m.get('state') if m.get('state') in ISSUE_STATES else '?'].append(m)
+    counts = ', '.join('%d %s' % (len(by_state[s]), s) for s in LIVE_STATES)
+    lines = ['# Work queue (generated by `tools/patchmap.py queue`; do not edit)', '',
+             'The live items, one issue record each (`issues/<id>.md`: Now, Ruled out, Evidence, Timeline). Order:',
+             'the user\'s current order (`order`), then priority, then the newest update. Change a record, then run',
+             '`py -3.14 tools/patchmap.py queue`. The queue before 2026-12-13: [plan-work-queue.md](plan-work-queue.md).',
+             '', '%d issue records: %s (%d done, %d dropped: not listed).' % (
+                 len(rows), counts, len(by_state['done']), len(by_state['dropped'])), '']
+    for state in list(LIVE_STATES) + ['?']:
+        group = sorted(by_state.get(state, []), key=_issue_key)
+        if not group:
+            continue
+        lines += ['## %s (%d)' % ('Unknown state (patchmap.py check)' if state == '?' else state.capitalize(),
+                                  len(group)), '']
+        for m in group:
+            tags = ([('order %d' % m['order'])] if isinstance(m.get('order'), int) else []) + \
+                ([m['priority']] if m.get('priority') else [])
+            aliases = ', '.join(m.get('aliases', []))
+            lines.append('- [%s](../issues/%s.md)%s: %s (%s, updated %s%s)' % (
+                m['id'], m['id'], ' [%s]' % ', '.join(tags) if tags else '', m.get('title', ''),
+                m.get('state', '?'), m.get('updated', '?'), '; aliases: ' + aliases if aliases else ''))
+        lines.append('')
+    out_path = out_path or os.path.join(DOCS, 'queue.md')
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    write(out_path, lines)
+    print('queue: %d issue records (%s) -> %s' % (len(rows), counts, out_path))
+
+
 # ---------------------------------------------------------------- check
 
 def _ere(name):
@@ -627,6 +739,11 @@ def check(list_all=False, only_area=None):
     for cid, rels in ids.items():
         if len(rels) > 1:
             errs[''].append('id %s used by %s' % (cid, ', '.join(rels)))
+    # Issue records (issues/*.md, 2026-12-13): checked with the whole set, not with one area.
+    n_issues = 0 if only_area else len(issues())
+    if not only_area:
+        for rel, msg in check_issues(known):
+            errs[rel].append(msg)
 
     # Items missing on the checkout's branch: a note when another local branch has them, else an error.
     other = OtherBranches()
@@ -684,7 +801,7 @@ def check(list_all=False, only_area=None):
     unsw = [n for n, r in switches.items() if r[1] in ('ours', 'toggle', 'ini') and n not in covered_sw]
 
     n_err = sum(len(v) for v in errs.values())
-    order = [''] + [m['_rel'] for m, _, _ in cs]
+    order = [''] + [m['_rel'] for m, _, _ in cs] + sorted(r for r in errs if r.startswith('issues/'))
     for rel in order:
         for msg in errs.get(rel, []):
             print('ERROR', '%s: %s' % (rel, msg) if rel else msg)
@@ -705,8 +822,8 @@ def check(list_all=False, only_area=None):
     if no_digest:
         print('WARN %d active / diagnostic / rejected cards have no digest%s' % (
             len(no_digest), ': ' + ', '.join(no_digest) if list_all else ' (check --list names them)'))
-    print('\n%d cards, %d errors, %d notes (only on another branch than %s), %d warnings' % (
-        len(cs), n_err, n_notes, other.current or 'the detached HEAD', len(warns) + bool(no_digest)))
+    print('\n%d cards, %d issue records, %d errors, %d notes (only on another branch than %s), %d warnings' % (
+        len(cs), n_issues, n_err, n_notes, other.current or 'the detached HEAD', len(warns) + bool(no_digest)))
     print('code commits on the local branches (all but %s, worktree-*) without a card: %d of %d '
           '(carded: %d by commits:, %d by a Card: line; %d say Card: none)' % (
               ', '.join(NOT_COUNTED), len(uncommitted), len(code_rows),
@@ -1167,6 +1284,8 @@ def main(argv):
         return check('--list' in rest, area)
     elif cmd == 'drift':
         cmd_drift(rest)
+    elif cmd == 'queue':
+        cmd_queue()
     elif cmd in ('at', 'why') and rest:
         # `at <file>:<spot>`, also `at <file> <spot>`
         arg = rest[0] if len(rest) == 1 else '%s:%s' % (rest[0], rest[1])

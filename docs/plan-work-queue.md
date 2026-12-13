@@ -1,5 +1,8 @@
 # Work queue: what is next, in order
 
+> **Since 2026-12-13 the live items are issue records ([issues/](../issues/)) and the generated
+> [docs/queue.md](queue.md); this file stays as the history of the queue.**
+
 Status: started 2026-10-30 (the user's list after N-26). Parent: [START-HERE.md](START-HERE.md). The single to-do list:
 update an item's state here when it moves; details live in the linked plan or study. States: `open` / `in progress` /
 `done` (with commit) / `dropped` (with why). **Release queues:** [plan-queue-v2.4.2.md](plan-queue-v2.4.2.md) (started

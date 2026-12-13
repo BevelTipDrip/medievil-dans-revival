@@ -4,6 +4,7 @@ kind: issue
 title: "Persistent frame-time jitter in views that were flat (static Graveyard view: 0.1% lows ~230 -> ~180-195)"
 state: open
 priority: high
+order: 0
 opened: 2026-12-12
 updated: 2026-12-13
 aliases:
