@@ -65,6 +65,12 @@ because it is a Python-only key. Unset, the launcher's Patches page decides (`is
   and the launcher's row; `REMOVED_PATCHES` (patches.py) drops the name from saved selections, which would
   otherwise stop the start (`compile_patches` raises on an unknown name).
 
+- **Returned 2026-12-12 (the user): the wedge is back on the map screen** with the current builds (release exe
+  built 2026-12-11 22:27, source faa5eb8 plus later uncommitted dev tooling), with this patch absent from every run's
+  patch list since 07038ba and `perf_particle_single_pass=1` (FixDeltaSeconds 0). At the same time a persistent
+  frame-time jitter appeared in areas that were flat; the 2.5.0 release in three runs had neither. So the patch
+  was one way to produce the wedge, not the only one; the cause of the return is open (found: not this patch).
+
 - Built from the hypothesis that the crypt ember was `PS_air_sparkles` (flag 8) losing its 1/30 s steps. The
   ember turned out to be the same lost update as the torch, a flip without a simulation.
 - Dropped because it costs the flag-8 emitters their look-ahead step (they move in 1/30 s steps, a possible judder

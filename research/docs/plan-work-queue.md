@@ -41,6 +41,13 @@ update an item's state here when it moves; details live in the linked plan or st
    - With P8 (game writes needing no GPU work still drain the draw pipe), P9 (dynamic read-only buffers > 16 KB:
      a ring path) and P14 below.
 
+3. **UE4 garbage collection every 61 s (queued 2026-12-12, later if needed).** Sleeping Village frame rows (runs
+   2026-12-12 04:55 and 05:20, `frame-stats-*.csv`): bursts of 20-37 frames at ~5.5 ms (cap 4.17) at 124, 185 and
+   246 s in both runs, the GPU thread idle 3-5 ms a frame waiting for the game's submits, draws and stage B normal.
+   61.1 s is UE4's `gc.TimeBetweenPurgingPendingKillObjects` default (in this eboot). Not yet observed directly: the
+   WPR session `village-check-20261212-045754.etl` covers the 124.4 s burst (game thread samples: GC or not, and
+   whether page faults / locks of ours inflate it). Options after that: a port-side cost, or the cvar (fewer purges).
+
 ## The user's quality-of-life list (2026-11-03, after the v2.0.0 release)
 
 Not in any order (the user's numbering kept). The performance items below stay open alongside. Also: the user will run
