@@ -19,6 +19,7 @@
 
 #include "core/emulator_settings.h"
 #include "gow3_copy.h"
+#include "gow3_flip_trace.h"
 #include "gow3_sampler.h"
 #include "gow3_stage_b_wait.h"
 #include "video_core/renderer_vulkan/vk_gpu_profiler.h"
@@ -1053,6 +1054,11 @@ void Scheduler::AllocateWorkerCommandBuffers() {
 }
 
 void Scheduler::SubmitExecution(SubmitInfo& info) {
+    const bool marks = flush_mark && Gow3FlipTrace::SubmitMarks(); // dev build only
+    if (marks) {
+        // Negative flip_arg: never a frame tag (the frame tools join stages by it).
+        Gow3FlipTrace::Note(flush_mark, -static_cast<std::int64_t>(CurrentTick()));
+    }
     std::scoped_lock lk{submit_mutex};
     const u64 signal_value = work_semaphore.NextTick();
 
@@ -1118,6 +1124,9 @@ void Scheduler::SubmitExecution(SubmitInfo& info) {
 
     ImGui::Core::TextureManager::Submit();
     auto submit_result = instance.GetGraphicsQueue().submit(submit_info, info.fence);
+    if (marks) {
+        Gow3FlipTrace::Note(submit_mark, -static_cast<std::int64_t>(signal_value));
+    }
     {
         auto& entry = submit_times[signal_value % submit_times.size()];
         entry.ns.store(std::chrono::duration_cast<std::chrono::nanoseconds>(

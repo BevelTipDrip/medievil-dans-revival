@@ -1039,6 +1039,13 @@ public:
         host_access_barrier = enabled;
     }
 
+    /// gow3 GOW3_FLIP_TRACE_SUBMITS (dev build, Gow3FlipTrace::SubmitMarks): flip-trace stage names
+    /// (string literals) for this scheduler's flush start and vkQueueSubmit return. Set once at start.
+    void SetSubmitMarks(const char* flush, const char* submit) noexcept {
+        flush_mark = flush;
+        submit_mark = submit;
+    }
+
     /// Defers an operation until the gpu has reached the current cpu tick.
     /// Will be run when submitting or calling PopPendingOperations.
     void DeferOperation(Common::UniqueFunction<void>&& func) {
@@ -1219,6 +1226,8 @@ private:
     bool recording_threaded{false};
     bool count_submits{false}; ///< see CountSubmits()
     bool host_access_barrier{false}; ///< see SetHostAccessBarrier()
+    const char* flush_mark{};        ///< see SetSubmitMarks()
+    const char* submit_mark{};       ///< see SetSubmitMarks()
     std::jthread recorder_thread;
     tracy::VkCtxScope* profiler_scope{};
 };

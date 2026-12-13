@@ -148,6 +148,10 @@ Presenter::Presenter(Frontend::WindowSDL& window_, AmdGpu::Liverpool* liverpool_
       swapchain{instance, window}, runtime{instance, draw_scheduler},
       rasterizer{std::make_unique<Rasterizer>(instance, draw_scheduler, runtime, liverpool)},
       texture_cache{rasterizer->GetTextureCache()} {
+    // gow3 GOW3_FLIP_TRACE_SUBMITS (dev build): which scheduler a submission row belongs to.
+    draw_scheduler.SetSubmitMarks("draw_flush", "draw_submit");
+    flip_scheduler.SetSubmitMarks("flip_flush", "flip_submit");
+    present_scheduler.SetSubmitMarks("present_flush", "present_submit");
     const u32 num_images = swapchain.GetImageCount();
     const vk::Device device = instance.GetDevice();
 
@@ -1305,6 +1309,9 @@ Frame* Presenter::GetRenderFrame() {
         frame = free_queue.front();
         free_queue.pop();
     }
+    if (Gow3FlipTrace::SubmitMarks()) { // dev build: GOW3_FLIP_TRACE_SUBMITS
+        Gow3FlipTrace::Note("prep_free", -static_cast<std::int64_t>(frame->id) - 1); // never a frame tag
+    }
 
     const vk::Device device = instance.GetDevice();
     vk::Result result{};
@@ -1327,6 +1334,9 @@ Frame* Presenter::GetRenderFrame() {
                 continue;
             }
         }
+    }
+    if (Gow3FlipTrace::SubmitMarks()) {
+        Gow3FlipTrace::Note("prep_fence", -static_cast<std::int64_t>(frame->id) - 1);
     }
 
     if (frame->width != expected_frame_width || frame->height != expected_frame_height ||

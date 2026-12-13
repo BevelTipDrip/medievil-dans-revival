@@ -28,6 +28,8 @@
 #include <thread>
 #include <vector>
 
+#include "gow3_dev_tools.h"
+
 namespace Gow3FlipTrace {
 inline std::chrono::steady_clock::time_point Start() {
     static const auto start = std::chrono::steady_clock::now();
@@ -85,6 +87,25 @@ inline bool GpuReadyEnabled() {
         return Enabled() && value && value[0] && value[0] != '0';
     }();
     return on;
+}
+// GOW3_FLIP_TRACE_SUBMITS=1 (dev build, with the trace; 2026-12-13, graveyard-static-jitter): a row
+// per queue submission, `<scheduler>_flush` when SubmitExecution is entered (before the submit lock;
+// flip_arg = minus the scheduler's current tick) and `<scheduler>_submit` when vkQueueSubmit returned
+// (flip_arg = minus the submission's timeline tick), schedulers draw / flip / present; and the present
+// preparation's waits in GetRenderFrame, `prep_free` (a free present frame taken) and `prep_fence`
+// (its present-done fence passed), flip_arg = minus (the frame's pool index + 1). Negative: never a
+// frame tag, so the frame tools (which join stages by flip_arg) skip them. ~40 submissions a frame:
+// ~10,000 rows a second at 237 FPS. Release builds: compiled out.
+inline bool SubmitMarks() {
+    if constexpr (!GOW3_DEV_TOOLS) {
+        return false;
+    } else {
+        static const bool on = [] {
+            const char* value = std::getenv("GOW3_FLIP_TRACE_SUBMITS");
+            return Enabled() && value && value[0] && value[0] != '0';
+        }();
+        return on;
+    }
 }
 inline void Note(const char* stage, std::int64_t flip_arg) {
     Trace* trace = Get();
