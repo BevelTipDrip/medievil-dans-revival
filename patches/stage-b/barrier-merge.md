@@ -1,6 +1,7 @@
 ---
 id: barrier-merge
 title: Upstream opt-in layer-range barrier merging (GOW3_BARRIER_MERGE)
+digest: "off upstream: with pipeline warm-up it broke glow (red gargoyle outlines); the 128 split already covers the AMD crash; retry only after finding the cause"
 area: stage-b
 status: rejected
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: texset-region-stamps
 title: Texture-set memo valid by 4 MiB region stamps, checked only after a registry change, two slots per key
+digest: Every image (un)registration must BumpRegions, then raise RegistryGeneration (c44a640 order), and region counters only grow, or a stale set binds a freed image
 area: stage-b
 status: active
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: S3-split-descriptors
 title: "S3 split descriptor sets: images + samplers in a cached set per memo entry, only buffers pushed (not built)"
+digest: "not built: needs a two-set layout in the shader recompiler; bulk-descriptor-copy took the cheap part; retry on the Deck behind a toggle with a one-set fallback"
 area: stage-b
 status: rejected
 platforms: all

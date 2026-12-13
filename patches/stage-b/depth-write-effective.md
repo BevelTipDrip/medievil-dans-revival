@@ -1,6 +1,7 @@
 ---
 id: depth-write-effective
 title: A depth target counts as written only with the depth test on or a pending clear (N-6)
+digest: Keep the written rule identical to the pipeline's depth write (test on and write bit), or a read-only layout gets depth writes; HTILE clears stay writable
 area: stage-b
 status: active
 platforms: all

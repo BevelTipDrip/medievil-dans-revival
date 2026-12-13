@@ -1,6 +1,7 @@
 ---
 id: texset-compact
 title: Texture-set memo in a compact layout (64-byte index per slot, images apart)
+digest: Both layouts must make identical slot, fill and stamp decisions (shared template, texset-table-test); never flip bit 2048 while measuring (52 MB table stall)
 area: stage-b
 status: active
 platforms: all

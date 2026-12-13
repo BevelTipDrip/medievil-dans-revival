@@ -1,6 +1,7 @@
 ---
 id: eager-reads
 title: Images a draw inside a pass reads are made readable at the pass switch after their write (no pass ended and reopened for the barrier)
+digest: "Fix built, not run: transitions fire only at a target switch, never ending a continuing pass; flag only reads in draws continuing the open pass"
 area: stage-b
 status: active
 platforms: all

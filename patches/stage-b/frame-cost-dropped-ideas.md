@@ -1,6 +1,7 @@
 ---
 id: frame-cost-dropped-ideas
 title: "Dropped on analysis (study-frame-cost section 4): mid-frame split submits, idle flush, recorder spin cut, shadow-map rename, shadow flush barrier"
+digest: dropped on analysis, none built (split submits, idle flush, spin cut, shadow-map rename, flush barrier); re-propose only with a measurement against its premise
 area: stage-b
 status: rejected
 platforms: all

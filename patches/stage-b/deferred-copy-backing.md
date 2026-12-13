@@ -1,6 +1,7 @@
 ---
 id: deferred-copy-backing
 title: "Windows: deferred guest copies (recorder, copy threads) read the backing view, never the guest mapping (200% deadlock)"
+digest: "Copies off stage A / B must never read the guest mapping: a fault there waits on stage A, which waits on the recorder (deadlock); fall back to the locked read"
 area: stage-b
 status: active
 platforms: windows

@@ -1,6 +1,7 @@
 ---
 id: lineage-recorder-fences
 title: "Recorder fences: end-of-pipe labels written by the Vulkan recording thread after queued copies (inherited)"
+digest: A label lands only after the copies and labels before it; every synchronous guest-visible write must WaitDeferredSignals first, or it overtakes a label
 area: stage-b
 status: active
 platforms: all

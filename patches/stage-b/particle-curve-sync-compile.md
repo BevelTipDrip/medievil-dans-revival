@@ -1,6 +1,7 @@
 ---
 id: particle-curve-sync-compile
 title: "Compile once-drawn programs synchronously: UE4 particle curve injection (torch flames, fork port #52), HDR UI composite LUT"
+digest: Once-drawn programs (particle curve injection, HDR UI LUT) must be in MustCompileSync, or async compiles drop their draw for good; hashes fit this game build
 area: stage-b
 status: active
 platforms: all

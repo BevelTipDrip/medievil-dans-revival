@@ -1,6 +1,7 @@
 ---
 id: decode-pacing
 title: "Decode pacing under the copy model: GPU idle in stream order, frame lead cap (GOW3_DECODE_PACING)"
+digest: "Retired must mean every earlier label is written: new label paths go in SignalAfterHostCopies order or the guest heap free list corrupts; lead clamped 1..2"
 area: stage-a
 status: active
 platforms: all

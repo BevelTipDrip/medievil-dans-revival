@@ -1,6 +1,7 @@
 ---
 id: recorder-lean
 title: "Recorder lean mode on <= 8 threads: no spin, polled labels do not wake it"
+digest: Each wait that needs a deferred signal must force a wake (KickRecording(true)) or it stalls to the backstop; only labels the game never blocks on may be lazy
 area: stage-b
 status: active
 platforms: all

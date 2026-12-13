@@ -1,6 +1,7 @@
 ---
 id: lineage-draw-preparation
 title: Draw preparation workers and scanner (pipelines, sharps, vertex inputs prepared ahead of stage B)
+digest: "A prepared draw is only a hint: a new prepared field must join TryPreparedPipeline's checks, and the keepalive must hold until stage B passes the submission"
 area: stage-b
 status: active
 platforms: all

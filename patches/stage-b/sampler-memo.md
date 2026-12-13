@@ -1,6 +1,7 @@
 ---
 id: sampler-memo
 title: "Sampler handle memo: per-thread direct-mapped memo reuses GetSampler handles within a GC period"
+digest: A handle is reused only within its GC period; a GC that frees samplers touched this period, or a live sampler input missing from the key, binds a dead handle
 area: stage-b
 status: active
 platforms: all

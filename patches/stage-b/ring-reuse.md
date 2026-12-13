@@ -1,6 +1,7 @@
 ---
 id: ring-reuse
 title: Constant-ring reuse within one guest command buffer; ring 96 MiB; stamp fix; live switch
+digest: Any packet that can change memory mid-command-buffer must call CloseRingReuse first or reuse binds stale constants; a hit is valid only while its region is held
 area: stage-b
 status: active
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: record-skip-identical
 title: Skip identical setVertexInputEXT / pushConstants records; one ChunkGuard per block (not built)
+digest: "not built: too small on the PC; worth a toggle A/B on the Deck, but last-recorded state must reset at every new command buffer and the ~12 host-pass sites"
 area: stage-b
 status: rejected
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: lineage-constant-ring
 title: Constant ring for small constant buffers (inherited)
+digest: Never copy written, GPU-modified or pending-write ranges into the ring at decode (stale constants); a full ring must still publish its last stamp (N-16)
 area: stage-b
 status: active
 platforms: all

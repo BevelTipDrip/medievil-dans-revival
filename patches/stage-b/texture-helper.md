@@ -1,6 +1,7 @@
 ---
 id: texture-helper
 title: "Texture binding helper: stage B forks texture binding to a spinning helper (GOW3_TEXTURE_HELPER)"
+digest: "dropped: per-draw fork and join over ~7 us of cache-bound work does not pay, and helper binds skip the memo; never run with the draw pipe (race risk)"
 area: stage-b
 status: rejected
 platforms: all

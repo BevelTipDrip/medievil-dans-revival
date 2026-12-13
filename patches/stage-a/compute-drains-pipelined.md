@@ -1,6 +1,7 @@
 ---
 id: compute-drains-pipelined
 title: Compute-queue drains pipelined (spacepepperoni d82d86c); stage B drain bubbles (not ported)
+digest: "not ported: PC drain bubbles were not recoverable; on the Deck count compute drains by opcode first, and a port must snapshot CS registers per dispatch"
 area: stage-a
 status: rejected
 platforms: all

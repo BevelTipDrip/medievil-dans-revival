@@ -1,6 +1,7 @@
 ---
 id: bulk-descriptor-copy
 title: "Bulk descriptor copy per push: writes and info arrays copied into the chunk once, pointers rebased"
+digest: Bulk path only when every write points into the image_infos / buffer_infos spans it rebases from, no texel views; any other push must take the per-write loop
 area: stage-b
 status: active
 platforms: all

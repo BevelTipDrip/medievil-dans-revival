@@ -1,6 +1,7 @@
 ---
 id: upstream-safe-gpu-mode
 title: Upstream safe GPU mode for older AMD drivers; GPU / driver log line; crash reports list the barrier batch
+digest: "Off by default: each extension it removes needs a working fallback and its feature struct unlinked; never run on our hardware; on, it drops the binary cache"
 area: stage-b
 status: active
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: drain-hybrid
 title: "Stage A hybrid drain wait: short pause, then a futex sleep stage B ends two packets early"
+digest: Keep the seq_cst order of drain_wake, drain_target and consumed or stage A sleeps with stage B idle (hang); the early wake is only a hint, never a return
 area: stage-a
 status: active
 platforms: all

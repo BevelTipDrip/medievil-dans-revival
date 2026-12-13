@@ -1,6 +1,7 @@
 ---
 id: drain-sleep
 title: Stage A sleeps on stage B's progress instead of yield-spinning (GOW3_DRAIN_SLEEP, spacepepperoni 6ef7566)
+digest: "dropped: a futex wake per packet on stage B cost more than it saved (60.7 vs 64.0 FPS, Deck); drain-hybrid replaced it, re-test only to compare against it"
 area: stage-a
 status: rejected
 platforms: all

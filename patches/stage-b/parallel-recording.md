@@ -1,6 +1,7 @@
 ---
 id: parallel-recording
 title: Parallel Vulkan recording (several recorder threads, Bloodborne 0.3-0.4; not built)
+digest: "not built: no idle core on the Deck (rescore <= 0) and the PC limit is stage B; retry only with a saturated recorder and spare cores, after cheaper cuts"
 area: stage-b
 status: rejected
 platforms: all

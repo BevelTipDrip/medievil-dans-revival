@@ -1,6 +1,7 @@
 ---
 id: S1-delta-draw
 title: "S1 delta-draw fast path: a draw equal to the previous reuses descriptors, render state, dynamic state, vertex input (not built)"
+digest: "not built: gated on a repeat-predicate counter nobody built, unlikely to move PC lows; retry on the Deck with that counter first, reusing the memo invalidation"
 area: stage-b
 status: rejected
 platforms: all

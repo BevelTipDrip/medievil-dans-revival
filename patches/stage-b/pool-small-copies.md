@@ -1,6 +1,7 @@
 ---
 id: pool-small-copies
 title: Small host copies off the recorder to the copy threads in batches (toggle bit 19 PoolSmallCopies)
+digest: "bit 19 stays off: copy threads moved the queueing into the draw (1.61 vs ~1.5 us, panning slightly worse, T-S2); retry only as a live Deck A/B judged on lows"
 area: stage-b
 status: rejected
 platforms: all

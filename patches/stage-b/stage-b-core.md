@@ -1,6 +1,7 @@
 ---
 id: stage-b-core
 title: Stage B on a dedicated core (SMT sibling kept free), Windows and Linux
+digest: "dropped: worse stutters and lows on the PC (T-HZ4h), no FPS gain on the power-capped Deck; retry only if stage B loses time to its SMT sibling with headroom"
 area: stage-b
 status: rejected
 platforms: all

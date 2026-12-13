@@ -1,6 +1,7 @@
 ---
 id: C1-semaphore-poll
 title: Stage B polls the GPU's timeline semaphore at most every 100 us for end-of-pipe readback retirement
+digest: Only now-or-later polls may use IsFreePolled; any wait that needs the work done must keep IsFree / Refresh, or it spins or acts on stale data
 area: stage-b
 status: active
 platforms: all

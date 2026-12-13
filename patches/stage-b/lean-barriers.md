@@ -1,6 +1,7 @@
 ---
 id: lean-barriers
 title: "Fewer render pass breaks: skip read-after-read barriers, sample depth in place, re-bind stencil without a barrier"
+digest: Read-after-read skips must merge access and stages into the state (never replace) and keep ReadCovered, or later writes and compute reads run unordered
 area: stage-b
 status: active
 platforms: all

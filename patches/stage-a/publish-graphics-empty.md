@@ -1,6 +1,7 @@
 ---
 id: publish-graphics-empty
 title: PublishGraphics returns at once when no pipeline compilation is pending
+digest: "The empty() early return is safe only while the loop is the whole function: code that must run on every call goes before the check"
 area: stage-a
 status: active
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: disjoint-uploads
 title: No barrier between UE4's HZB occlusion bound uploads that write disjoint blocks of the same texture
+digest: "Fix built, not run: only the HZB rect-copy shader's disjoint blocks skip the barrier; blocks come from its ring constants, any other write resets tracking"
 area: stage-b
 status: active
 platforms: all

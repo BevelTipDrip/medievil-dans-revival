@@ -1,6 +1,7 @@
 ---
 id: drain-wake-ahead-6
 title: Drain wake-ahead count 6 instead of 2 (live A/B bit)
+digest: "dropped: waking 6 packets ahead was neutral (equal lows); stage A's per-draw cost sets the wait, retry only if stage B runs dry right after each sleeping drain"
 area: stage-a
 status: rejected
 platforms: all

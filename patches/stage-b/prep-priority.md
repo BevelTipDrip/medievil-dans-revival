@@ -1,6 +1,7 @@
 ---
 id: prep-priority
 title: "GOW3_PREP_PRIORITY=below: draw-preparation scanner and workers below normal instead of idle (Windows)"
+digest: "opt-in, never A/B'd: prep threads must stay below stage A/B, recorder and copy threads (starved workers only cost speed); read the unprepared cause split first"
 area: stage-b
 status: active
 platforms: windows

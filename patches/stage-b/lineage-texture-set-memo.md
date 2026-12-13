@@ -1,6 +1,7 @@
 ---
 id: lineage-texture-set-memo
 title: Texture-set and render-state memos (inherited), keyed per draw
+digest: "A hit is valid only if nothing it resolved changed (stamps, backing, rebind, target, up to date); a stale hit binds freed views: wrong textures or device loss"
 area: stage-b
 status: active
 platforms: all

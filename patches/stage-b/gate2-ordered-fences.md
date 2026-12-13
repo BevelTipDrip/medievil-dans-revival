@@ -1,6 +1,7 @@
 ---
 id: gate2-ordered-fences
 title: "GOW3_GPU_ORDERED_FENCES: EOP / EOS reach the guest only once the GPU finished (reverted)"
+digest: "reverted: no submitter for the waited tick gave a boot black screen, and GPU idle fired before delayed labels; never retry the naive form, see U5-2"
 area: stage-b
 status: reverted
 platforms: all

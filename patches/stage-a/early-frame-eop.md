@@ -1,6 +1,7 @@
 ---
 id: early-frame-eop
 title: Signal the per-frame EOP label at decode, capped at 2 frames of lead (GOW3_EARLY_FRAME_EOP)
+digest: Only IRQ + Data64 frame EOPs may go early (wider lets the game rewind tables stage B still reads); the lead has no upper clamp, keep it at 2 or below
 area: stage-a
 status: active
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: signal-sleep
 title: Recorder waits (deferred signals, host copies) as a short spin then a futex sleep
+digest: "dropped: one global Notify woke each slept wait ~12 times; no watts saved at the 60 cap, slightly worse uncapped (Launch 15); retry only with targeted wakes"
 area: stage-b
 status: rejected
 platforms: all

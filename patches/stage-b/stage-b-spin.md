@@ -1,6 +1,7 @@
 ---
 id: stage-b-spin
 title: "Deck #4: stage B spins up to GOW3_STAGE_B_SPIN_US before it blocks"
+digest: "dropped: neutral on the Deck (77.1 vs 77.1 FPS); stage B already ran ~2.98 GHz, not the assumed 2.4 GHz plateau; retry only if stage B clocks down after sleeps"
 area: stage-b
 status: rejected
 platforms: all

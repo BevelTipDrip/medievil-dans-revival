@@ -1,6 +1,7 @@
 ---
 id: upstream-record-data-fix
 title: "Upstream SyncWithDrawRecorder: stage A waits for stage B before recording; RecordData waits before copying"
+digest: RecordData output must land in the chunk of the command that reads it (wait before the copy), and no caller may wait here holding a lock stage B takes
 area: stage-b
 status: active
 platforms: all

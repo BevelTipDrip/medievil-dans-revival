@@ -1,6 +1,7 @@
 ---
 id: async-fences
 title: "Async end-of-pipe fences: EOP label written once the copy threads finish (GOW3_ASYNC_FENCES)"
+digest: "do not set: the EOP label can reach the guest before recorder small copies and E1 / W3 labels (LANDMINES 13); with both gaps closed it equals the default"
 area: stage-b
 status: rejected
 platforms: all

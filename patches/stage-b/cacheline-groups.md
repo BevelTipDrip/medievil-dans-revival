@@ -1,6 +1,7 @@
 ---
 id: cacheline-groups
 title: "Deck #6: cache-line groups for draw pipe / scheduler fields written and read by different threads"
+digest: A new hot field goes in its writer thread's group, and GOW3_CACHELINE_PADDING must match in every translation unit (ODR); not measured, kept as layout only
 area: stage-b
 status: active
 platforms: all

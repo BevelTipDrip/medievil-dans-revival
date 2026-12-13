@@ -1,6 +1,7 @@
 ---
 id: narrow-image-stages
 title: Image transitions wait for the reading shader stages instead of eAllCommands (N-4)
+digest: Stored stages must cover every shader stage that read the image (ReadCovered, keep_stages) or the next write races a reader; bit 31 also flips M1 on Windows
 area: stage-b
 status: active
 platforms: all

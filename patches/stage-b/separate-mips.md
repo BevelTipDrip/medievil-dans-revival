@@ -1,6 +1,7 @@
 ---
 id: separate-mips
 title: "A target sampled only in other mips is not a feedback loop (UE4's HZB build): one barrier batch a mip instead of two"
+digest: The plain path needs every read of the image in the draw to pass the separate-mips test; another bind path, mip overlap or layer split keeps the feedback loop
 area: stage-b
 status: active
 platforms: all

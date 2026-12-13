@@ -1,6 +1,7 @@
 ---
 id: own-target-texsets
 title: Texture sets that contain the draw's own target made memoizable (study item 4, not built)
+digest: "not built: own-target sets cost ~0.1-0.18 ms (PC) and ~9 a frame on the Deck, no effect on lows; retry at >= ~50 a frame, relaxing keep and hit checks together"
 area: stage-b
 status: rejected
 platforms: all

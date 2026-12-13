@@ -1,6 +1,7 @@
 ---
 id: upstream-barrier-batch-limit
 title: "Upstream: at most 128 image barriers per call"
+digest: "MediEvil hits 3,696+ barriers every run: never raise the 128 limit without an AMD Windows test; the memory barrier goes with the first call only"
 area: stage-b
 status: active
 platforms: all

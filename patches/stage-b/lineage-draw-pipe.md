@@ -1,6 +1,7 @@
 ---
 id: lineage-draw-pipe
 title: "Two-stage draw pipeline: stage A (PM4 decode) and stage B (draw recording), recorder thread"
+digest: "While packets are in flight stage B owns the caches and scheduler: other stage A actions on them must DrainDrawPipe first, or they race (bad textures, crashes)"
 area: stage-b
 status: active
 platforms: all

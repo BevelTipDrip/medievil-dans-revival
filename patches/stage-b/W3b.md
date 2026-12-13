@@ -1,6 +1,7 @@
 ---
 id: W3b
 title: "Flip interrupt raised after the deferred fences, not waited for (do not use: boot deadlock)"
+digest: "never set: the flip interrupt on the recorder deadlocks at boot (its handler presents and waits for itself, T-W3c); no deferred signal may run guest code"
 area: stage-b
 status: rejected
 platforms: all

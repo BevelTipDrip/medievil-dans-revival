@@ -1,6 +1,7 @@
 ---
 id: lineage-dropped-stage-b
 title: "Lineage stage B ideas built and dropped: batched small copies, no barrier tracking for read-only ranges, futex Commit, shader specialization memo"
+digest: dropped in the lineage on Bloodborne numbers; only B1 batching stays open (measure pool-small-copies first); keep Commit's seq_cst store or wakes get lost
 area: stage-b
 status: rejected
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: E1-deck-drains
 title: "Stage A's last two drains off the frame path: met display-label waits without a drain, OnSubmit on stage B"
+digest: The met-label fast path needs NotePendingWrite on every pipelined WRITE_DATA (flip in-use write too), or the game renders into a display buffer not yet shown
 area: stage-a
 status: active
 platforms: all

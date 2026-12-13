@@ -1,6 +1,7 @@
 ---
 id: lds-barriers-non64
 title: "Shared-memory barriers for 64-thread compute shaders on every GPU without 64-wide subgroups (Intel Arc bands on Dan, issue #10)"
+digest: Never turn the barrier pass off where it runs today (PS4 shaders rely on it); the flag is in Shader::Profile, so a change clears and rebuilds the pipeline cache
 area: stage-b
 status: active
 platforms: all
