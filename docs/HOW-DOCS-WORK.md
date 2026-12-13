@@ -67,18 +67,23 @@ commit -> card -> its history), `show <id>`, `find <text>` (card titles and bodi
 since the card), `check` (validate cards against the code on every local branch). Tool list: `tools/README.md`; the
 code repo's analysis tools: [tools-catalog.md](tools-catalog.md).
 
-## Known problems (audit 2026-12-12) and the plan
+## State of the system (2026-12-13) and what is left
 
-Known: docs and cards differ per git branch; `patchmap.py check` only checks `lab` / `deck-lab` commits and is never
-clean (31 errors, some false); most commits since late November have no card; several docs are too large for one
-read (plan-frame-pacing, plan-linux-deck, plan-work-queue); START-HERE and some memory files are stale; the map fog
-wedge ("exploded vertex") history is split over five places.
+Done 2026-12-13 (the user's plan): the knowledge base on its own branch `kb` with full history; hooks surface cards
+on reads and edits; every card in Obsidian's front matter form with a `digest:`; `check` is branch-aware and clean
+(0 errors; notes for code that exists only on another branch); 37 contradictions between or inside cards settled
+from code, git history and run logs; the 17 largest docs split into dated sections (`docs/<stem>/`), START-HERE
+rewritten (old index in [docs-index.md](docs-index.md)); the live work-queue items are issue records with a
+generated [queue.md](queue.md); `at` / `why` / `drift`; the `Card:` commit trailer with a warning hook; project
+memory keeps rules and preferences; a GPU-profiling skill and a [tools catalog](tools-catalog.md).
 
-Plan (proposal accepted 2026-12-13): 0 pilot hooks (done) -> 1 the knowledge base on its own branch `kb` (done
-2026-12-13; origin as its own branch, each push with the user's go) -> 2 a `kb` tool
-(build, branch-aware check, `at <file:line>`, `why <file:line>`, drift; a `Card: <id>` commit trailer) -> 3 a card
-pass (one-line `digest:` per card, invariants tagged with the functions they guard, dated history) -> 4 one issue
-record per investigation (`issues/<id>.md`: Now / Ruled out / Timeline; the work queue generated from them) -> 5
-large docs split into dated sections, START-HERE rewritten -> 6 memory keeps rules only. UI (the user, 2026-12-13):
-Obsidian on this folder, after the cards' front matter is converted to Obsidian's YAML form (file name = id, links as
-`"[[id]]"`) and an acceptance test on a copy (an edit changes only its line in `git diff`).
+Left:
+- Obsidian: install it, open this folder as a vault (settings in `.obsidian/`), then the acceptance test on a copy
+  (an edit in Properties or a Bases view changes only its line in `git diff`; a rename updates links; `check` passes)
+  before real use; table / board views (Bases) after that.
+- Coverage: 145 of 510 code commits on the local branches have no card (`check --list`); new commits carry `Card:`.
+- Five doc sections are still over 40 KB (an H3 split): plan-frame-pacing 02 / 05 / 06, plan-stage-b-split 21,
+  study-hdr 06.
+- Issue records the issue agent flagged for the user to close or confirm (S1 boot crash, Grain Grinder obstacle,
+  intro pan, old-hdr-branch rows, and others): see the 2026-12-13 session's list.
+- The perf-diag report is silent while frame rows are on (card frame-rows): move it to rows.

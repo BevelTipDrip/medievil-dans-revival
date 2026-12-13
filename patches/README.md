@@ -6,13 +6,19 @@ Rejected and reverted attempts have cards too, so nobody tries them again withou
 
 ## Use it before touching code
 
+Run from the knowledge base (`C:\Users\Ty\MediEvil\kb`; from a code checkout, `research/tools/patchmap.py` runs it
+against that checkout). The hooks show the same notes automatically when code is read or edited
+(docs/HOW-DOCS-WORK.md).
+
 ```
-python research/tools/patchmap.py file src/runtime_memory.c     # every patch in a file, with its invariants
-python research/tools/patchmap.py switch GOW3_POOL_KEEP_PAGES   # its patch, default and code sites
-python research/tools/patchmap.py commit 7246f88                # the patch a commit belongs to
-python research/tools/patchmap.py test T-F6                     # where a test run is written up
-python research/tools/patchmap.py find "kept views"             # search the cards
-python research/tools/patchmap.py doc plan-linux-deck.md        # a doc's outline with anchors
+py -3.14 tools/patchmap.py at src/runtime_memory.c:1234  # the notes for that spot (what the edit hook shows)
+py -3.14 tools/patchmap.py why src/runtime_memory.c:1234 # blame -> commit -> card -> its history
+py -3.14 tools/patchmap.py file src/runtime_memory.c     # every patch in a file, with its invariants
+py -3.14 tools/patchmap.py switch GOW3_POOL_KEEP_PAGES   # its patch, default and code sites
+py -3.14 tools/patchmap.py commit 7246f88                # the patch a commit belongs to
+py -3.14 tools/patchmap.py test T-F6                     # where a test run is written up
+py -3.14 tools/patchmap.py find "kept views"             # search the cards
+py -3.14 tools/patchmap.py doc plan-linux-deck.md        # a doc's outline with anchors
 ```
 
 [INDEX.md](INDEX.md) lists every card on one line; [TESTS.md](TESTS.md) every test ID and its write-up. Both are
@@ -23,13 +29,19 @@ generated (`patchmap.py index`), so do not edit them.
 After a session that changes code: write or update the card (same commit as the code, or right after), then
 
 ```
-python research/tools/patchmap.py facts    # recompute _facts/ from git, the code and the docs
-python research/tools/patchmap.py check    # errors, plus code commits and switches no card covers
-python research/tools/patchmap.py index    # rebuild INDEX.md and TESTS.md
+py -3.14 tools/patchmap.py facts    # recompute _facts/ from git, the code and the docs
+py -3.14 tools/patchmap.py check    # errors, plus code commits and switches no card covers
+py -3.14 tools/patchmap.py index    # rebuild INDEX.md and TESTS.md
+py -3.14 tools/patchmap.py queue    # rebuild docs/queue.md from the issue records
 ```
 
-`check` fails on a card naming a file, symbol, switch, commit, doc or anchor that does not exist, or a card
-referring to an unknown card. `check --list` prints the uncovered commits and switches.
+Code commits end with a `Card: <id>` trailer (or `Card: none (<reason>)`); the code repo's commit-msg hook warns
+when it is missing (`tools/install-git-hooks.py`).
+
+`check` fails on a card naming a file, symbol, switch, commit, doc or anchor that does not exist on any local
+branch (code only on another branch is a note), a card referring to an unknown card, front matter that does not
+parse, an `id` that differs from the file name, or a `digest` over 160 characters; it also checks the issue
+records. `check --list` prints the uncovered commits and switches.
 `_facts/` is generated: `commits.tsv` (every commit since `upstream/main` on the local branches, its kind,
 branch and files), `switches.tsv` (every `"GOW3_*"` string in the code, ours or upstream's, the toggle bits of
 `gpu/shim/gow3_toggles.h` and the `perf_*` / `present_*` ini keys), `headings.tsv` (every doc heading and
@@ -37,12 +49,16 @@ its anchor).
 
 ## Card format
 
-`research/patches/<area>/<id-in-lower-case>.md`. Front matter is `key: value`, lists comma-separated:
+`patches/<area>/<id>.md` (file name = id exactly, case included). Front matter is flat YAML in the form Obsidian
+writes (`tools/kbfm.py` reads and writes it): `key: value`, lists one item per line (`key:` then `  - item`, empty
+`[]`), values quoted where YAML would misread them, links to cards and issues as quoted wikilinks (`- "[[id]]"`).
+Edit front matter through `kbfm` (or Obsidian), not by hand, so the form stays canonical:
 
 | Key | Value |
 |---|---|
 | `id` | short and unique, the name the docs use where there is one (`M1`, `D2`, `T2`, `pool-kept-pages`) |
 | `title` | one line |
+| `digest` | one line, at most 160 characters: the single thing to know before touching this card's code (active: the invariant most likely to break; rejected / reverted: why and what not to retry; diagnostic: what it shows and its cost) |
 | `area` | the folder: `memory`, `runtime`, `stage-a`, `stage-b`, `caches`, `present`, `ue4`, `deck`, `launcher`, `tooling` |
 | `status` | `active`, `rejected` (measured, not kept; code may stay behind an off switch), `reverted` (code gone), `superseded` (+ `superseded_by: <id>`), `diagnostic`, `chore` (refactors, build fixes, comments) |
 | `platforms` | `all`, `windows`, `linux` |
@@ -54,7 +70,8 @@ its anchor).
 | `symbols` | functions, types or variables it adds or changes (each must occur in one of `files`) |
 | `switches` | `GOW3_*` variables, ini keys (`perf_*`, `present_*`), toggle bits as `toggle:Name` / `toggle2:Name` |
 | `tests` | test IDs (`T-F6`, `N-30`, `Launch 15`) |
-| `docs` | `file.md#anchor` under `research/docs/` (anchors: `patchmap.py doc <file>`) |
+| `docs` | `file.md#anchor` under `docs/`; a split doc's section is `<stem>/<stem>-NN-<slug>.md#anchor` (anchors: `patchmap.py doc <file>`) |
+| `issues` | issue records this card belongs to (`issues/<id>.md`), as wikilinks |
 | `depends_on`, `conflicts_with`, `supersedes`, `related` | card IDs; the reason goes under Interactions |
 | `checked` | date a separate agent or session last compared the card with the code and the docs (`2026-11-07`). Not "verified": that word is the user's (below) |
 
@@ -65,7 +82,8 @@ Body, in this order (all required except for `chore` cards):
   checkable in the code. The part to read before changing anything nearby.
 - `## Interactions`: other patches it needs, conflicts with, masks or is masked by, with the reason.
 - `## Evidence`: test IDs with the numbers, and what the user confirmed in game (quoted).
-- `## History and pitfalls`: what went wrong, what was tried and dropped, which bug it caused or fixed.
+- `## History and pitfalls`: what went wrong, what was tried and dropped, which bug it caused or fixed. Dated
+  entries; a statement a later result overturns stays, marked `(overturned <date>: <where>)`.
 
 Keep a card under about 60 lines. Its detail lives in the docs it links.
 
