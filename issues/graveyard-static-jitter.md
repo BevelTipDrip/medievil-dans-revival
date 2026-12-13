@@ -49,9 +49,23 @@ frame, the GPU idles until the next submission (gaps end ~20 us after it): those
 2.5.2 pre-release shows the jitter too (the user, 12:45 run), although the user knows of testing with it and later
 builds in this area without it: what tipped the balance (CPU side slower, GPU side faster, or the system) is open.
 
-Next: decide between a test of the mechanism (frames_queued 2, an existing setting: a frame more latency, rejected
-as a default before, card frames-queued-2) and a code change that submits part of the frame earlier. Old flip traces
-and run logs are not used for conclusions: they lack the spot and what the user was testing (the user, 2026-12-13).
+Found (2026-12-13 17:45-18:12 runs, Evidence): what pushes the frame over budget is a write-fault storm. During a
+jitter phase the game rewrites ~3.4 MB a frame (~850 page marks, ~2.7x the flat rate) of memory that had just held
+2048x2048 D16 shadow maps (registered / unregistered by our texture cache moments before); the writes start when the
+shadow-map image is unregistered and stop ~20 s later, and the jitter with them. The writer is game code at guest
+0x23c21b6-0x23c2263: a loop writing two 80-byte vertices per step (U advancing, V 0 / 1), the layout of UE4's
+FParticleBeamTrailVertex: a beam / trail / ribbon particle effect filling its vertex buffer, which UE4's pool placed
+in that memory (identified by layout, not by symbol). The buffer cache write-protects every page the GPU reads as
+buffer data after each upload, to see the next CPU write (RegionManager; the shadow-map history is incidental), so
+a buffer the CPU rewrites every frame faults page by page every frame (~685 page marks a frame already when flat): faults on the game thread (19x the fault time), unprotect / re-upload / re-protect on stage B (+0.5 ms),
+staged copies and barriers on the GPU (+0.57 ms busy, +25 % PCIe), late submissions (GPU idle gaps). CPU clocks,
+IPC of the work itself and QoS are unchanged (JitterPmc); paging, disk, memory compression, VRAM placement, PCIe link,
+other processes and the system's fault / protect cost (benchmark: 2.2 us a fault, no cross-core effect) ruled out.
+
+Next: a fix proposal (no fault per page and frame for buffer memory the CPU rewrites every frame; card hot-pages was
+the rejected first try), and the earlier-submission design (the lockstep makes any overload
+swing). Old flip traces and run logs are not used for conclusions: they lack the spot and what the user was testing
+(the user, 2026-12-13).
 
 ## Ruled out (and how far)
 
@@ -122,6 +136,23 @@ and run logs are not used for conclusions: they lack the spot and what the user 
   after the previous draw submission. Present preparation: free-frame wait 1 us, fence wait 2 us, then 456 us
   (p90 857, p99 1,076) until `queued`: `CommandBuffer()` waits for the VkRecorder thread (`SyncRecording`), then
   the present copy is recorded.
+- 2026-12-13 17:01 counters run (typeperf 1 Hz + nvidia-smi 4 Hz, `D:\MediEvil-archive\research-data\counters\
+  gy-counters-20261213-170140-*`): jitter and flat phases alike: PCIe Gen 4 x16, VRAM 5.8-6.2 GB of 24, the game's
+  non-local GPU memory 440 MB constant, GPU clock 2.9 GHz, no memory-compression CPU, no disk reads, game page faults
+  tens to hundreds a second.
+- 2026-12-13 17:45 run, WPR JitterPmc (`gy-pmc-20261213-174845.etl`, 12 s, nothing moved, no load inside: jitter
+  194-197 s, flat 198-205 s; `etw_pmc_frames.py`, session scratchpad): per frame, stage B 31.4 vs 30.3 M
+  instructions at IPC 1.61 vs 1.72 (cache misses 7.96 vs 7.06 per 1k), recorder IPC 0.92 vs 1.00, one game thread
+  12.0 vs 8.8 M instructions; clocks 4.70-4.75 GHz and QoS Important in both. That game thread's kernel time 10 % vs
+  2.3 % of wall time (KiPageFault 4.87 vs 0.26 %), its faulting code at guest 0x23c21b6-0x23c2249 (189 samples vs 0).
+- 2026-12-13 18:11 dev run with the fault / image tables (afafb06; `frame-stats-20261213-181152-{faults,images}.csv`,
+  `fault_regions.py`, `fault_diff.py`, session scratchpad): Graveyard 250-272 s 970-1,100 page marks a frame with
+  9-18 % frames over 4.6 ms, 274-320 s ~685 mostly flat; the extra in 0x2068000000-0x2070000000 (730-890 a frame,
+  then ~4 from 284 s); 2048x2048 D16 images registered / unregistered there (e.g. 0x206c800000: unregistered
+  252.0 s, marks 252.0-272.7 s).
+- 2026-12-13 fault benchmark (`faultbench.c`, session scratchpad; section view, VEH, VirtualProtect as the runtime):
+  VirtualProtect 0.37 us a 1-page call (0.02-0.04 us a page in larger ranges), write-fault round trip 2.2 us, a
+  448k faults/s storm left another thread's memory streaming unchanged (+0.1 %).
 
 ## Timeline
 
@@ -148,3 +179,8 @@ and run logs are not used for conclusions: they lack the spot and what the user 
   gaps at the frame boundary; nothing else on the CPU or the GPU interrupts the game.
 - 2026-12-13 15:31 521fd14: submission marks (`GOW3_FLIP_TRACE_SUBMITS`, dev build); 15:35 run: the gaps are the GPU
   waiting for stage B's whole-frame submission at the flip.
+- 2026-12-13 15:55 run with the High performance power plan: jitter still there (the user). Windows updates
+  KB5135565 / KB5137299 (12-11 reboot) and KB5143899 (12-12 reboot) are the system changes since the flat 12-06
+  session; the user does not want them rolled back.
+- 2026-12-13 17:01-18:12: counters run, JitterPmc run, fault / image tables (afafb06): the jitter phases are a
+  write-fault storm from a beam / trail vertex fill into memory that held shadow maps.
