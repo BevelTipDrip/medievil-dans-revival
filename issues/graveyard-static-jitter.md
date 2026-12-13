@@ -26,7 +26,11 @@ cards:
 The static Graveyard view the user tests most (4K, DLSS 75%, 237 FPS cap, RTX 4090, GPU at ~100%) held 0.1% lows
 near 230 until about 2026-12-11; since then a persistent jitter of frames just over the cap (RTSS 2026-12-13 08:32:
 234 cur, 221.9 avg, 1% low 202.5, 0.1% low 192.6; the frame-time graph a dense row of small spikes). It is on every
-map, in places that were flat. Present with the release exes of faa5eb8 (built 2026-12-11 22:27) and 07038ba
+map, in places that were flat. It is a transient (the user, 2026-12-13): walking to the heavy view and facing it brings the jitter for ~10 s,
+then the line goes flat apart from an occasional blip; slow camera moves that keep the view bring it back at lower
+amplitude; the user suspects asset loading. The 11:12 flip trace agrees: after a load at 44 s, 2 s windows with
+8-30 % of frames over 4.6 ms for ~20 s, again after the next load until ~98 s, then flat at 4.22 ms. Present with the
+release exes of faa5eb8 (built 2026-12-11 22:27) and 07038ba
 (2026-12-11 02:49); not with the 2.5.0 release (the user, three runs). Cause open. The user's lead: a change in the
 render pipeline (barriers, drains, transfers, shader cache warm-up / streaming, readbacks, occlusion) making a part of
 rendering slower than before. A second lead (the user, 2026-12-13): the DeltaTime bank
@@ -44,7 +48,11 @@ window).
 - Driver and OS: NVIDIA 616.92 and Windows 10.0.26300 unchanged since 2026-11-27 (run logs).
 - In the 2026-12-12 07:53 WPR capture (4 s, 07038ba exe): no GPU idle waiting for our submissions or for semaphores,
   no video memory paging, the three other GPU queues of ours unchanged between normal and slow frames.
-- **Not tested yet:** putting back the 1/30 particle fixed-step patch (removed by 07038ba). It was in every run from
+- The 1/30 particle fixed-step patch (removed by 07038ba): put back for the 2026-12-13 11:12 run (62 writes,
+  `GOW3_PARTICLE_SINGLE_FIXED=1`, current release exe): jitter still there (the user). Ruled out.
+- Reflex vs precise limiter, VSync on / off, pipeline binary cache off, "prepare saved shaders" off (the user,
+  2026-12-13): jitter in every combination.
+- (earlier note) **Not tested yet:** putting back the 1/30 particle fixed-step patch (removed by 07038ba). It was in every run from
   2026-12-06 to 2026-12-11 02:41 (62 patch writes) and in none since (57). The 2026-12-13 08:32 test run did not have
   it (57 writes: the launcher's saved selection lacked it), so it says nothing about the patch.
 
@@ -75,3 +83,6 @@ window).
 - 2026-12-12 the map fog wedge is back as well, without the patch (card particle-single-fixed).
 - 2026-12-13 08:32 run (07038ba exe still in place; restored to the faa5eb8 exe afterwards): jitter present; the
   particle patch was not applied (57 writes), so not a test of it.
+- 2026-12-13 11:12 run: particle patch back (62 writes): jitter still there; the user describes it as a transient
+  after facing the heavy view (~10 s), back at lower amplitude with slow camera moves; settings A/Bs (Reflex / precise,
+  VSync, binary cache, warm-up) change nothing.
