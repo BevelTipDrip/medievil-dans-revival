@@ -1,0 +1,11 @@
+{
+  "userIgnoreFilters": [
+    "docs/data/",
+    "patches/_facts/",
+    "tools/"
+  ],
+  "useMarkdownLinks": false,
+  "newLinkFormat": "shortest",
+  "alwaysUpdateLinks": true,
+  "showFrontmatter": false
+}
