@@ -1,6 +1,7 @@
 ---
 id: R4a
 title: r.NumBufferedOcclusionQueries=2 (rejected)
+digest: "Rejected: r.NumBufferedOcclusionQueries=2 cut the query spin but FPS fell 94 to 75 on a harder sync stall; no retry without a new reason (HZB uses 3)."
 area: ue4
 status: rejected
 platforms: all

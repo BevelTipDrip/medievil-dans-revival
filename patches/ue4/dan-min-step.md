@@ -1,6 +1,7 @@
 ---
 id: dan-min-step
 title: "Dan's 30 FPS minimum steps (GOW3_DAN_MIN_STEP, fix (b), P19): above ~31 FPS a step-up the game rejects is retried with a 2 / 4 / 8 / 15 cm probe (b1), the stand-off after a blocked sweep (b2) and the first move from rest (b3) are at least their 30 FPS sizes, Dan only"
+digest: "b1 only retries: never lengthen a step-up the game takes or repay a debt (T10 stair judder); installed last over the shipped vtable; inert at 30 FPS and below."
 area: ue4
 status: active
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: no-decal-prepass
 title: "r.DBuffer=0 + r.EarlyZPass=1: no forced full depth prepass for invisible DBuffer decals"
+digest: "Write r.DBuffer=0 with r.EarlyZPass=1: EarlyZPass=0 loses early depth, EarlyZPass=1 alone keeps the full prepass; restart only; assumes no visible decals."
 area: ue4
 status: active
 platforms: all

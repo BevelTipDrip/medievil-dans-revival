@@ -1,6 +1,7 @@
 ---
 id: menu-idle-redraw
 title: "VideoOut: the in-game menu's idle redraws count from the game's last flip"
+digest: last_game_flip is written only by Flip, never by DrawLastFrame or DrawBlankFrame, and both duplicated redraw sites must test max(last_redraw, LastGameFlip()).
 area: present
 status: active
 platforms: all

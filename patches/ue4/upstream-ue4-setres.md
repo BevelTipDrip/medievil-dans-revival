@@ -1,6 +1,7 @@
 ---
 id: upstream-ue4-setres
 title: Upstream live r.SetRes for native output (1.3.0; per-eboot slot 1ae17cd), kept as the fallback
+digest: "Fallback only: a live r.SetRes leaves the menus' hit-test area at 1080p (I1 boots at size instead); keep the SetBy flags, take the slot only from setres_slot."
 area: ue4
 status: active
 platforms: all

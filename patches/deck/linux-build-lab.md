@@ -1,6 +1,7 @@
 ---
 id: linux-build-lab
 title: "Linux build: lab compiles natively again; AppImage uses the host's libwayland and libgbm"
+digest: Never bundle libwayland or libgbm in the AppImage (the host's Mesa drivers then fail to load); new calls into the Windows host-mapping block need a Linux stub.
 area: deck
 status: active
 platforms: linux

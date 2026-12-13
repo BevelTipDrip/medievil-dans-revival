@@ -1,6 +1,7 @@
 ---
 id: particle-single-fixed
 title: GPU particle fixed step in the single pass (eboot patch, GOW3_PARTICLE_SINGLE_FIXED)
+digest: "Removed eboot patch keeping 1/30 s steps in the single pass, not single-particle-pass: it caused a map fog wedge, the flip guard suffices; retry on flag-8 bugs."
 area: ue4
 status: reverted
 platforms: all

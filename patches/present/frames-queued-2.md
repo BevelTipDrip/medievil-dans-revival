@@ -1,6 +1,7 @@
 ---
 id: frames-queued-2
 title: "Frames queued 2: stage B's flip stops waiting for the GPU to finish the previous frame"
+digest: "Rejected as default: 2 adds a frame of latency and hurt lows in PC A/Bs (1 keeps tests honest); never 0; unsafe with in-place read work; untested on the Deck."
 area: present
 status: rejected
 platforms: all

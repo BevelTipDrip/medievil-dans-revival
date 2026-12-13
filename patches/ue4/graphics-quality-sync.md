@@ -1,6 +1,7 @@
 ---
 id: graphics-quality-sync
 title: Graphics quality and its 18 settings in sync; Console is the PS4's exactly (shadows included)
+digest: GRAPHICS_SETTINGS is the one table (the game's is generated); no cvar may come from a level alone; load_ini must not fill graphics keys from INI_DEFAULTS.
 area: ue4
 status: active
 platforms: all

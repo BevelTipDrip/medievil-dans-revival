@@ -1,6 +1,7 @@
 ---
 id: camera-moves
 title: The free camera's automatic moves, each switchable live (menu Controls tab, medievil.ini camera_*)
+digest: Same-size live bytecode edits, each found once per class, originals kept for restore; no override-pak camera edits (they hide the original bytes from the hook).
 area: ue4
 status: active
 platforms: all

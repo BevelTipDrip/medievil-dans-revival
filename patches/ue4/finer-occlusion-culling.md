@@ -1,6 +1,7 @@
 ---
 id: finer-occlusion-culling
 title: "Finer occlusion culling: HZB at the scene's size (eboot patch), default for scenes up to 1280x800"
+digest: The auto rule adds the patch for startup scenes up to 1280x800 even unticked or with HZB occlusion off; only GOW3_HZB_FULL_SIZE=0 keeps it off; keep that limit.
 area: ue4
 status: active
 platforms: all

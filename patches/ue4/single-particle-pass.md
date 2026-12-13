@@ -1,6 +1,7 @@
 ---
 id: single-particle-pass
 title: "Single GPU particle pass (r.GPUParticle.FixDeltaSeconds=0): on by default with the flip guard, live switch"
+digest: "Active single GPU particle pass (FixDeltaSeconds 0), not the removed 1/30 s step eboot patch: default on only while the flip guard is; off value is 0.033333335."
 area: ue4
 status: active
 platforms: all

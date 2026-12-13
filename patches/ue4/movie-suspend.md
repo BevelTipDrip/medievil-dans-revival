@@ -1,6 +1,7 @@
 ---
 id: movie-suspend
 title: Intro movie still playing at a level change is paused (OpenLevel hook, AvPlayer pause)
+digest: "Suspend only pauses the source: no SetState, event or Stop (Stop frees a buffer the render thread may read); the stub keeps six argument registers, rsp aligned."
 area: ue4
 status: active
 platforms: all

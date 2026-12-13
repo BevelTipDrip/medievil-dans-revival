@@ -1,6 +1,7 @@
 ---
 id: upstream-0102-eu-support
 title: "Upstream 01.02 / EU support: per-version patch profiles, NpToolkit2 no-ops, r.SetRes slot per eboot"
+digest: Patch only an eboot whose sha256 is in its version's GAMES entry (GOW3_FORCE_PATCHES writes blind); keep the pak name lowercase or Linux never mounts it.
 area: ue4
 status: active
 platforms: all

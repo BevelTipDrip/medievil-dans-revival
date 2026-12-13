@@ -1,6 +1,7 @@
 ---
 id: dt-bank
 title: "DeltaTime bank (GOW3_DT_BANK, issue #5 fix B): the game's time step in whole paced periods (=1, fixed refresh) or smoothed at the rate the game runs (=2, VRR), the remainder carried"
+digest: The wrapper runs the game's tick first and only replaces FApp::DeltaTime; needs a pace P (raw dt uncapped); 01.02 only; default on (=2 with VRR, =1 without).
 area: ue4
 status: active
 platforms: all

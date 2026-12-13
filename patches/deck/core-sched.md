@@ -1,6 +1,7 @@
 ---
 id: core-sched
 title: "Deck #7: core scheduling cookie on stage B (GOW3_STAGE_B_CORE_SCHED)"
+digest: "Rejected after one Deck launch: 66.4 FPS against 77-80, worst frames doubled (stage A lost stage B's sibling); retry only if far fewer than 7 threads are busy."
 area: deck
 status: rejected
 platforms: linux

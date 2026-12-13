@@ -1,6 +1,7 @@
 ---
 id: hdr-output
 title: "HDR10 output through the game's own UE4 path (route A): log lines, GOW3_HDR_GAME reports an HDR display and sets the pak cvars, a 10-bit frame image, the UI composite LUT compiled on the spot, the overlay in HDR, UI brightness and colour grading in the menu"
+digest: SDR stays the baseline (new HDR state at the ends, behind hdr_active); never let the boot UI LUT draw drop (black UI); grading keys on two LUT builder hashes.
 area: present
 status: active
 platforms: all

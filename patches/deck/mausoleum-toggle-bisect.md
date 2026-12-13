@@ -1,6 +1,7 @@
 ---
 id: mausoleum-toggle-bisect
 title: "Hilltop Mausoleum lighting: suspects ruled out by toggle bisects (A2, Deck switches, culling, particles, 4K memory, undefined uploads, zerovram)"
+digest: "Rejected method: toggle bisects never found the Mausoleum lighting bug (a Linux pool page leak); start lighting bisects with kept pages on; trace varying bugs."
 area: deck
 status: rejected
 platforms: linux

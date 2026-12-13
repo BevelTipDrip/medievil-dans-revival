@@ -1,6 +1,7 @@
 ---
 id: particle-identity-skip
 title: Skip identity GPU-particle sim draws (dt = 0, output equals input; not built)
+digest: "Rejected, never built: dt sits in constants stage B cannot read, so a false dt = 0 freezes particles; the single pass leaves little to save."
 area: ue4
 status: rejected
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: preshadows-live
 title: Preshadows (r.Shadow.Preshadows) as a live switch through the game's console variable
+digest: Only the game thread's pad poll calls Set (from 600 reads, the cvar's own SetBy); the menu only queues; a new ue4_cvars row needs both builds' object and site.
 area: ue4
 status: active
 platforms: all

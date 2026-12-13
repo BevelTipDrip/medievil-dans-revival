@@ -1,6 +1,7 @@
 ---
 id: display-lock
 title: "Display lock: frames released a lead before a chosen vblank of the display's fitted refresh grid (GOW3_DISPLAY_LOCK)"
+digest: "Off by default, Windows only: release a lead before a vblank of the fitted grid, not a rounded period apart; the vblank thread and limiter share steady_clock."
 area: present
 status: active
 platforms: windows

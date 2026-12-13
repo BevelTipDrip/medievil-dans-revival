@@ -1,6 +1,7 @@
 ---
 id: game-update-0102
 title: "MediEvil 01.02 (US update): every 01.00-only hook mapped by masked instruction search; t.MaxFPS 30/60 lifted"
+digest: "01.02 offsets are not uniform (HZB +0x2c80, code +0x2dc0 / +0x2dd0, data +0 to +0x40): map each site by masked search; every new hook needs a row per build."
 area: ue4
 status: active
 platforms: all

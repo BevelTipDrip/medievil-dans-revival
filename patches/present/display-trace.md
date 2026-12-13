@@ -1,6 +1,7 @@
 ---
 id: display-trace
 title: Display times through VK_KHR_present_wait (GOW3_DISPLAY_TRACE)
+digest: "Rejected: NVIDIA's present wait returns at the present, so displayed times say nothing (use PresentMon); present ids are shared with Reflex, keep the add order."
 area: present
 status: rejected
 platforms: all

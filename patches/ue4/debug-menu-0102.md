@@ -1,6 +1,7 @@
 ---
 id: debug-menu-0102
 title: "Debug menu on 01.02: L1 + R1 + R3 (the game's own combo); no input edit; GetAllowDebugMenu trace probe"
+digest: "01.02 opens the debug menu with L1 + R1 + R3 from Dan's Blueprint, in a level only; no input edit needed (two blind edits failed): trace the native call first."
 area: ue4
 status: active
 platforms: all

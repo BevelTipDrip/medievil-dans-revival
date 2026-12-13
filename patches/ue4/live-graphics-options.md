@@ -1,6 +1,7 @@
 ---
 id: live-graphics-options
 title: "Live graphics options: the settings switched in the game through their console variables (Preset removed 2026-11-08)"
+digest: Generated from graphics_options.py (Preset gone since 2026-11-08); values over 15 characters are dropped silently; each cvar needs a checked site per build.
 area: ue4
 status: active
 platforms: all

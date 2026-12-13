@@ -1,6 +1,7 @@
 ---
 id: inline-present
 title: Present on the vblank thread instead of a swap thread (default)
+digest: Anything blocking in Present blocks the vblank thread and guest vblank events; inline has no if_idle skip; with newest-frame two threads could enter Present.
 area: present
 status: active
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: prep-workers-2
 title: Two draw-preparation helpers instead of four on the Deck (GOW3_PREP_WORKERS=2)
+digest: "Rejected: 2 draw-preparation workers instead of 4 stayed in launch noise on the Deck; the switch stays; retry only as a same-launch A/B at a 60 cap."
 area: deck
 status: rejected
 platforms: all

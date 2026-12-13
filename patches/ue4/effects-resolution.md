@@ -1,6 +1,7 @@
 ---
 id: effects-resolution
 title: "Effects resolution: r.SeparateTranslucencyScreenPercentage 100 / 75 / 50, live, 75% default"
+digest: Live cvar sets run only on the game thread's pad poll (the menu only queues) and keep the cvar's SetBy; 100% is never written or requested; default 75%.
 area: ue4
 status: active
 platforms: all

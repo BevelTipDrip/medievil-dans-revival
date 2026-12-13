@@ -1,6 +1,7 @@
 ---
 id: ue4-fsr
 title: AMD FSR 3.1 in place of UE4's TAA - native AA at render scale 100, upscaling below it; an Ue4Upscaler backend
+digest: FSR 3.1 replaces UE4's TAA / TAAU (ue4_upscaler=fsr, F9; GOW3_FSR=0 removes it); off by default; presenter RCAS off while it runs; reactive mask ini only.
 area: ue4
 status: diagnostic
 platforms: all

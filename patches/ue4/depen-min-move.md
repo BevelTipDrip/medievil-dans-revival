@@ -1,6 +1,7 @@
 ---
 id: depen-min-move
 title: "Depenetration minimum move (GOW3_DEPEN_MIN_MOVE, fix B, P19): ResolvePenetrationImpl's last fallback (iv) moves at least one 30 FPS frame of the velocity (Velocity / 30, at most 50 cm)"
+digest: Off by default; the helper must keep rbx, rbp, r12-r15 and the stack slots the game reads, and install_depen_min_move must run before install_dan_trace.
 area: ue4
 status: active
 platforms: all

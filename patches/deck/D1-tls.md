@@ -1,6 +1,7 @@
 ---
 id: D1-tls
 title: "Linux: initial-exec TLS model for libgow3gpu.so (Deck D1)"
+digest: Initial-exec TLS for libgow3gpu.so holds only while it loads at start, never dlopen'ed; with static-gpu-lib (the default) it matters only for a shared build.
 area: deck
 status: active
 platforms: linux

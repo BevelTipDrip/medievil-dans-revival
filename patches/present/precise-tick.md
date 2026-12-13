@@ -1,6 +1,7 @@
 ---
 id: precise-tick
 title: Precise vblank tick on a fixed grid (timer + spin), tick rate as a launcher setting (tick = cap rule)
+digest: A limit applies only below the tick (tick = cap, or a high tick plus an exact limiter); with a cap or Reflex its wait never spins; uncapped ~2/3 of a core.
 area: present
 status: active
 platforms: all

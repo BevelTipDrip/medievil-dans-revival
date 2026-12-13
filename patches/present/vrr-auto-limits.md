@@ -1,6 +1,7 @@
 ---
 id: vrr-auto-limits
 title: "Auto frame limits for VRR: below refresh (Reflex rule) and below half refresh; refresh / refresh/2 without VRR"
+digest: fps_labels and FpsLimits keep one order and length (menu maps by index); refresh is the primary display's, read once; with VRR no cap at exactly half refresh.
 area: present
 status: active
 platforms: all

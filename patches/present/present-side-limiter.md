@@ -1,6 +1,7 @@
 ---
 id: present-side-limiter
 title: Limiter wait right before / inside / after vkQueuePresentKHR (RTSS-style), spin holding submit_mutex
+digest: "Rejected (T-F10 to T-F12): exact present starts kept the flicker, which came from the half-refresh cap; never hold submit_mutex long; Linux waits by pure spin."
 area: present
 status: rejected
 platforms: all

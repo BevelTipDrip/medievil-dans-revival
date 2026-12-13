@@ -1,6 +1,7 @@
 ---
 id: precise-limiter
 title: "Precise frame limiter: high-resolution timer + 0.7 ms spin, frames released only at their slot; hold; present priority"
+digest: Capped frames leave only at their slot (a tick release is a tick late); the slot spin must outlast the ~0.5 ms timer wake grid; costs a 0.7 ms spin a frame.
 area: present
 status: active
 platforms: all

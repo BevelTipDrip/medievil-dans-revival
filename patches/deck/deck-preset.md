@@ -1,6 +1,7 @@
 ---
 id: deck-preset
 title: Launcher Deck Optimized preset (the user's flat 60) with its Steam Deck performance switches and Deck detection
+digest: fps_limit 60 must stay the only clock (engine unbounded, tick above 60, VSync off, Standard limiter); keep DECK_SWITCH_ITEMS, DeckSwitches, DECK_PRESET in step.
 area: deck
 status: active
 platforms: all

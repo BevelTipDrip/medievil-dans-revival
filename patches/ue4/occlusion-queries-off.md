@@ -1,6 +1,7 @@
 ---
 id: occlusion-queries-off
 title: Occlusion queries off where the HZB remap cannot run (the port answers queries "visible")
+digest: "Fallback only: one culling route per launch, both chosen by GOW3_HZB_REMAP; right only while the port answers every query visible (real results would cull)."
 area: ue4
 status: active
 platforms: all

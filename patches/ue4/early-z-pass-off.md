@@ -1,6 +1,7 @@
 ---
 id: early-z-pass-off
 title: r.EarlyZPass=0 alone (PS4 depth prepass off)
+digest: "Superseded by no-decal-prepass: the full prepass came from DBuffer decals, not r.EarlyZPass; retry only with r.DBuffer=0 where the partial prepass costs more."
 area: ue4
 status: superseded
 superseded_by: "[[no-decal-prepass]]"

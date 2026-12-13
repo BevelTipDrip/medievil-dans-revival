@@ -1,6 +1,7 @@
 ---
 id: D2-gettid
 title: "Linux: scePthreadGetthreadid caches the thread id (Deck D2)"
+digest: "Caches each thread's gettid on Linux: assumes no fork (a child keeps the parent's cached id) and that a real tid is never 0; always on in Linux builds."
 area: deck
 status: active
 platforms: linux

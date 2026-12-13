@@ -1,6 +1,7 @@
 ---
 id: 4k-memory
 title: "4K memory sizes: 7,104 MB guest memory and the 512 MB framebuffer pool above 1080p (perf_4k_memory)"
+digest: "Acts only above 1080p: output_environment's GOW3_DMEM_MB=7104 setdefault must run before patch_requirements; the pak memory cvars are inert, never re-add them."
 area: ue4
 status: active
 platforms: all

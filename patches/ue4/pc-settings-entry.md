@@ -1,6 +1,7 @@
 ---
 id: pc-settings-entry
 title: PC Settings in the game's pause menu (its hidden Button_Controls), opening the port's settings menu (medievil.ini pc_settings_entry)
+digest: Each PauseMenu edit must match exactly once and keep its size (new keys as long as the old), else the row is dropped; a partial edit would switch the controls.
 area: ue4
 status: active
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: particle-bounds
 title: "GPU particle bounds: a 40 m box for GPU emitters without fixed bounds (eboot patch)"
+digest: "No Original bytes: only the sha256 gate guards the two rel32 loads (GOW3_FORCE_PATCHES skips it); a new build needs a new entry; keep the shared -1/1 constants."
 area: ue4
 status: active
 platforms: all

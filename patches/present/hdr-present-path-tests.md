@@ -1,6 +1,7 @@
 ---
 id: hdr-present-path-tests
 title: "Diagnostics: exclusive fullscreen (GOW3_FULLSCREEN_EXCLUSIVE) and an scRGB HDR swapchain (GOW3_HDR_SWAPCHAIN=scrgb), to keep HDR off NVIDIA's DXGI layer (P20)"
+digest: "P20 tests (GOW3_FULLSCREEN_EXCLUSIVE, GOW3_HDR_SWAPCHAIN=scrgb): HDR still went through NVIDIA's DXGI layer; unset, no change; scrgb looks dim and wrong."
 area: present
 status: diagnostic
 platforms: windows

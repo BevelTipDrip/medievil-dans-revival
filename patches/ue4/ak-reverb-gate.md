@@ -1,6 +1,7 @@
 ---
 id: ak-reverb-gate
 title: "Wwise reverb gate (GOW3_AK_REVERB_GATE, R1): the per-transform reverb-volume lookup skipped for tick-disabled AkComponents (1), and at most once per 1/60 s for ticking ones (2)"
+digest: The stub must keep rdi and the FVector (xmm0, xmm1), rsp 16-aligned, and skip only at tick state 0; any byte check failing for a build patches nothing.
 area: ue4
 status: active
 platforms: all

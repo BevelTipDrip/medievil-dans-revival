@@ -1,6 +1,7 @@
 ---
 id: rhi-pending-deletes-nofence
 title: RHI pending-delete check without the two mfences per NumRefs read (FRHIResource::FlushPendingDeletes)
+digest: Only the three sites followed by the MarkedForDelete store (the 9 bytes occur elsewhere); the resurrect branch keeps its full barrier; default on, restart only.
 area: ue4
 status: active
 platforms: all

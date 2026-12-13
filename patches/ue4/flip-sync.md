@@ -1,6 +1,7 @@
 ---
 id: flip-sync
 title: "Flip sync (GOW3_FLIP_SYNC): UE4's r.GTSyncType=2 keyed to the frames the runtime shows, at the paced period instead of a fixed 1/60 s"
+digest: Off by default, not run, 01.02 only, needs r.GTSyncType=2; the wrapper runs the game's flip wait first and moves the 1/60 readers, never writing game text.
 area: ue4
 status: active
 platforms: all

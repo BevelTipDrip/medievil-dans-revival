@@ -1,6 +1,7 @@
 ---
 id: particle-flip-guard
 title: "GPU particle flip guard: one state flip per main-phase simulation (fixes the single pass's torch / crypt floor bug)"
+digest: "One flip per simulation: simulated is cleared only by a flip that happens; default on only via run.py, so a start without run.py runs the single pass unguarded."
 area: ue4
 status: active
 platforms: all

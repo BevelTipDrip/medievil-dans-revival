@@ -1,6 +1,7 @@
 ---
 id: vblank-sync
 title: Vblank tick locked to the display's vblank (GOW3_VBLANK_SYNC)
+digest: "Rejected: under G-Sync the tick ties to its own presents (menu 1% low 1.7 FPS); at 60 Hz FIFO's queue still braked in its own phase; never use with one-clock."
 area: present
 status: rejected
 platforms: windows

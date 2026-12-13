@@ -1,6 +1,7 @@
 ---
 id: vsync-pace
 title: "With VSync on, the limiter keeps the display's exact refresh period when the refresh caps the game (GOW3_VSYNC_PACE, issue #5)"
+digest: "Under VSync never pace by a whole-FPS limit (issue #3 drift): use the exact ResolveFpsPeriodNs(-4) period, also as Reflex's interval; GOW3_VSYNC_PACE=0 for A/B."
 area: present
 status: active
 platforms: all

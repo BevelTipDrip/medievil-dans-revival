@@ -1,6 +1,7 @@
 ---
 id: queue-priority
 title: The graphics queue below the default GPU priority on Windows + NVIDIA, so NVIDIA's DXGI present layer runs first (present_low_priority, GOW3_QUEUE_PRIORITY)
+digest: Never raise the graphics queue above default (it must yield to the DXGI layer's copy); set at device creation; other apps' GPU work now goes first.
 area: present
 status: active
 platforms: windows

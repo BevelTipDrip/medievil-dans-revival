@@ -1,6 +1,7 @@
 ---
 id: upstream-vsync-limit-rule
 title: "Upstream VSync frame-limit rule: VSync on and limit >= refresh - 1 leaves the cap to VSync"
+digest: Keep it before the Reflex branch in current_limit, never returning early, or Reflex keeps its old cap under VSync; reads the vsync setting, not the mode.
 area: present
 status: active
 platforms: all

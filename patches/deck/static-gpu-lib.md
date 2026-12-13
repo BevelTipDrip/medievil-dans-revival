@@ -1,6 +1,7 @@
 ---
 id: static-gpu-lib
 title: "Linux: the GPU library linked statically into medievil-runtime (GOW3_STATIC_GPU, default ON)"
+digest: medievil-runtime keeps -no-pie (brk heap below 1 TiB) and -rdynamic; keep its flags in step with build.sh's shared path; new runtime globals need test stubs.
 area: deck
 status: active
 platforms: linux

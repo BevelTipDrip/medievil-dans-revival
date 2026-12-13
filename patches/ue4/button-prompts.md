@@ -1,6 +1,7 @@
 ---
 id: button-prompts
 title: "Button prompts: the game's PS4 prompt textures re-drawn in the override pak (medievil.ini button_prompts)"
+digest: "Only payload bytes change: keep each texture's size and format so the .uasset header stays the game's; DEFAULT_KEYS and DEFAULT_PAD must match the launcher."
 area: ue4
 status: active
 platforms: all

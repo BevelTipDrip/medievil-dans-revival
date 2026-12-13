@@ -1,6 +1,7 @@
 ---
 id: task-queue-fences
 title: "Task queue reads without extra fences: UE4's lock-free FIFO Pop / Push keep one mfence per pass"
+digest: Keep the first mfence of each Pop and Push pass (it orders the caller's earlier stores); patch only these exact loops, never the ~3,300 other fence groups.
 area: ue4
 status: active
 platforms: all

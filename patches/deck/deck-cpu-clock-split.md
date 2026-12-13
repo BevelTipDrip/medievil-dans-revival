@@ -1,6 +1,7 @@
 ---
 id: deck-cpu-clock-split
 title: Boost stage B's core, cap the other cores (Deck)
+digest: "Rejected: boosting stage B's core and capping the rest gave ~66 FPS against 74 (stage A starved, GPU clock fell); capped cores save little power on this APU."
 area: deck
 status: rejected
 platforms: linux

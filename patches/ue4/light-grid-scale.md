@@ -1,6 +1,7 @@
 ---
 id: light-grid-scale
 title: UE4 forward light grid lookup scaled in separate translucency below 100% (Dan's Crypt water)
+digest: Reject a prepared draw whose recorded light-grid scene differs from the current one; the scene is recorded in GetGraphicsPipeline before the prepared check.
 area: ue4
 status: active
 platforms: all

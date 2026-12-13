@@ -1,6 +1,7 @@
 ---
 id: reflex
 title: NVIDIA Reflex frame limiter through VK_NV_low_latency2, sleep right before vkQueuePresentKHR, falls back to Precise
+digest: While Reflex paces, current_limit returns 0 and any new limiter must step aside too; keep LatencySleep outside submit_mutex; reapply the interval per swapchain.
 area: present
 status: active
 platforms: all

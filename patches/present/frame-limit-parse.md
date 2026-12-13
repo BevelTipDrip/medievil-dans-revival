@@ -1,6 +1,7 @@
 ---
 id: frame-limit-parse
 title: Any frame limit 20-1000 accepted (an unlisted value such as 119 had become unlimited); 119 / 200 / 237 in the menus
+digest: "Values outside FpsLimits and 20-1000 silently mean unlimited: add a new negative auto code to FpsLimits and ResolveFpsLimit together; check the frame limit log."
 area: present
 status: active
 platforms: all

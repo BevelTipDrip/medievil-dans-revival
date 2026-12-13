@@ -1,6 +1,7 @@
 ---
 id: nav-purge-nofence
 title: Navigation path purge without the two mfences per refcount read (GOW3_NAV_PURGE_NOFENCE)
+digest: Only this one site is safe without fences (aligned load, a count never rising from 0); never generalise to the other mfence-wrapped reads; default on.
 area: ue4
 status: active
 platforms: all

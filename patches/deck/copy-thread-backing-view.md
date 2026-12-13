@@ -1,6 +1,7 @@
 ---
 id: copy-thread-backing-view
 title: "Linux: copy threads read guest memory through the backing view (crash in CopySparseMemory)"
+digest: "On Linux no copy may read guest memory through its guest address (a decommit can unmap it): use runtime_memory_read_backing; keep D4's commit / decommit order."
 area: deck
 status: active
 platforms: linux

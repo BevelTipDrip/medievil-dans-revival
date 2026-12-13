@@ -1,6 +1,7 @@
 ---
 id: S1-v3-build
 title: "S1: opt-in x86-64-v3 Linux build flavour (GOW3_CPU_LEVEL=v3) and its AppRun CPU check"
+digest: Keep -ffp-contract=off (FMA changes host float results); a default build must delete out/cpu-level or a baseline binary ships as v3; opt-in, no A/B recorded.
 area: deck
 status: active
 platforms: linux

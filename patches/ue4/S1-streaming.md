@@ -1,6 +1,7 @@
 ---
 id: S1-streaming
 title: r.Streaming.AmortizeCPUToGPUCopy to split the panning bursts (streaming test S1)
+digest: "Rejected: amortized streaming copies did not split the 4K pan bursts (whole asset groups from region streaming); never re-add the cvars as a stall fix."
 area: ue4
 status: rejected
 platforms: all

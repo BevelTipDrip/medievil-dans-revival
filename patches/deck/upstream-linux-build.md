@@ -1,6 +1,7 @@
 ---
 id: upstream-linux-build
 title: Upstream Linux build and AppImage script
+digest: "One Vulkan loader, the host's: keep DynamicLoader on libvulkan.so.1, and keep libvulkan, the GPU stack and libraries the host driver links out of the bundle."
 area: deck
 status: active
 platforms: linux

@@ -1,6 +1,7 @@
 ---
 id: gs-nan-position
 title: Geometry shader vertices with a NaN position go outside the view volume (the map screen's fog wedge, "exploded vertex")
+digest: "Reverted: a capture replay drew no wedge, so NaN geometry-shader vertices are harmless here; the map fog wedge is back since 2026-12-12, cause open"
 area: ue4
 status: reverted
 platforms: all

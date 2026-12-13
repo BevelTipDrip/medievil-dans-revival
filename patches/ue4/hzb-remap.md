@@ -1,6 +1,7 @@
 ---
 id: hzb-remap
 title: "HZB occlusion through a remap hook: serve the newest finished HZB readback by (PrimitiveId, CustomIndex)"
+digest: Decide the remap hooks and the pak's HZB cvars together (HZB without the remap culls wrongly); without GOW3_DEFERRED_READBACK=1 it falls back every frame.
 area: ue4
 status: active
 platforms: all

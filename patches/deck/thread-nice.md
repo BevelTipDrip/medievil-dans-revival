@@ -1,6 +1,7 @@
 ---
 id: thread-nice
 title: "Deck #8: nice -10 for stage B and the vblank thread (setpriority or rtkit), live off bit"
+digest: Never realtime or root; live off resets only the two recorded threads' nice (not the timer slack), and a bit set before stage B starts leaves stage B at -10.
 area: deck
 status: active
 platforms: linux

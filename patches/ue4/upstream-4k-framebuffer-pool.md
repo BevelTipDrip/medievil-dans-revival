@@ -1,6 +1,7 @@
 ---
 id: upstream-4k-framebuffer-pool
 title: Upstream "Native 4K framebuffer pool (512 MB)" eboot patch with more direct memory (4K crash fix)
+digest: "All 11 writes go together (the free paths must see all 512 MB as framebuffer memory or a resolution change crashes); no Original bytes: only the sha256 gate."
 area: ue4
 status: active
 platforms: all

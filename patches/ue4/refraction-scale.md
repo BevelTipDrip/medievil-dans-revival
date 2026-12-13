@@ -1,6 +1,7 @@
 ---
 id: refraction-scale
 title: UE4 distortion (refraction) shift scaled to the PS4's 1080p share of the screen (Sleeping Village water)
+digest: Depth test and stored shift must use the same scaled constant (limiting only the apply pass put a second Dan in the water); prepared draws recheck the setting.
 area: ue4
 status: active
 platforms: all

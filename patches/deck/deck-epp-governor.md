@@ -1,6 +1,7 @@
 ---
 id: deck-epp-governor
 title: EPP performance on every CPU (Deck; proposed via steamosctl, run via deck-cpu-clocks.sh perf)
+digest: "Rejected: EPP performance on every CPU gave no gain (stage B already ran ~2.98 GHz; at the 15 W cap CPU clock takes power from the GPU); retry only above 15 W."
 area: deck
 status: rejected
 platforms: linux

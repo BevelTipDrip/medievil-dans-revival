@@ -1,6 +1,7 @@
 ---
 id: dan-unstick
 title: "Dan unstick safety net (GOW3_DAN_UNSTICK, fix D, P19): after 0.5 s stuck (every move blocked at t = 0, or walking with no floor) Dan is moved to a free spot found with the game's OverlapTest"
+digest: Move Dan only with his component's own MoveComponentImpl, never the CMC's MoveUpdatedComponent (it drops his non-sweep moves); a push into a wall must not fire.
 area: ue4
 status: active
 platforms: all

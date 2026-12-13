@@ -1,6 +1,7 @@
 ---
 id: present-mode-select
 title: GOW3_PRESENT_MODE read by Swapchain::FindPresentMode; a forced Immediate the surface lacks falls back to Mailbox
+digest: Only lower-case mode names count (others force Fifo, capped at refresh); a forced mode ignores the in-game VSync switch; no Immediate falls back to Mailbox.
 area: present
 status: active
 platforms: all

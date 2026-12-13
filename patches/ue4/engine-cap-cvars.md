@@ -1,6 +1,7 @@
 ---
 id: engine-cap-cvars
 title: rhi.SyncInterval=0; t.MaxFPS / the engine frame-rate range as a cap (no effect in this build)
+digest: "Rejected: rhi.SyncInterval=0, a config t.MaxFPS and the engine frame-rate range never capped above 60 in this build; caps belong to the port's present limiter."
 area: ue4
 status: rejected
 platforms: all

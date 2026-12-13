@@ -1,6 +1,7 @@
 ---
 id: one-clock
 title: "One-clock limiter: the tick derived from the frame limit, frames released on ticks only (v1, v2 fixed grid)"
+digest: "Rejected (T-F14, T-F15: worse lows, 7 / 9-tick gaps from a late tick thread); never with GOW3_VBLANK_SYNC (no frame ever flips) or newest-frame (two clocks)."
 area: present
 status: rejected
 platforms: all

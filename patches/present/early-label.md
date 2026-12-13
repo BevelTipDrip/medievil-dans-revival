@@ -1,6 +1,7 @@
 ---
 id: early-label
 title: Display buffer freed when the next flip is released, not after its present (GOW3_EARLY_LABEL, P20)
+digest: "Rejected: freeing the display buffer at release worsened lows and pan judder at every cap (a frame more ahead); with it on, CompleteFlip must not reset labels."
 area: present
 status: rejected
 platforms: all

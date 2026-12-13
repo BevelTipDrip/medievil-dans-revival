@@ -1,6 +1,7 @@
 ---
 id: ue4-motion-vectors
 title: "UE4 motion vectors (U2): the game's velocity, else camera motion from depth and ClipToPrevClip, with a debug view (F10)"
+digest: "Motion-vector debug view (GOW3_UE4_MOTION_VIEW 0-4, F10 cycles); unset: no pass, no cost; set: one compute pass a frame, recorded before TAA binds resources."
 area: ue4
 status: diagnostic
 platforms: all

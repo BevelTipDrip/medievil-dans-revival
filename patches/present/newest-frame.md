@@ -1,6 +1,7 @@
 ---
 id: newest-frame
 title: "Newest-frame mode: show the newest finished frame at each cap slot from a dedicated pacer thread"
+digest: "Rejected: presents kept the wobble and content timing got worse; inline, two threads could enter Presenter::Present; retry only once presents are exact."
 area: present
 status: rejected
 platforms: all

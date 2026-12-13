@@ -1,6 +1,7 @@
 ---
 id: ue4-dlaa
 title: DLSS in place of UE4's TAA - DLAA at render scale 100 (U3), upscaling at the TAAU dispatch below it (U4); F9 switches live
+digest: DLSS replaces UE4's TAA / TAAU (ue4_upscaler=dlss, F9; off, hooks idle); DLAA ~0.85 ms at 4K; FindRenderTarget / FindTexture before DLSS writes a target.
 area: ue4
 status: diagnostic
 platforms: windows
