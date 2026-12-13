@@ -1,6 +1,6 @@
 ---
 id: dev-tools-build
-title: Release and dev builds (GOW3_DEV_TOOLS): the release build has the diagnostics compiled out; the launcher runs it unless Development build is ticked
+title: "Release and dev builds (GOW3_DEV_TOOLS): the release build has the diagnostics compiled out; the launcher runs it unless Development build is ticked"
 area: tooling
 status: active
 platforms: all
@@ -8,14 +8,97 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 21886b6, a1bb455, 7d7b848, 110be1b, 21f7fe2, 00358ca
-files: gpu/CMakeLists.txt, build.sh, gpu/shim/common/logging/log.h, gpu/shim/core/emulator_settings.h, packaging/linux/appimage.sh, tests/test_launcher_controls.py, gpu/shim/gow3_dev_tools.h, gpu/shim/gow3_toggles.h, gpu/shim/gow3_sections.h, gpu/shim/gow3_draw_classes.h, gpu/shim/gow3_overlay.cpp, gpu/shim/gow3_overlay.h, gpu/shim/gow3_copy.cpp, gpu/shim/gow3_copy.h, gpu/shim/gow3_write_log.cpp, gpu/shadps4/common/logging/log.h, gpu/shadps4/video_core/renderer_vulkan/vk_platform.h, gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.h, gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.h, gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_wait_diagnostics.h, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_upscaler.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.cpp, src/runtime.h, src/runtime_memory.c, src/runtime_waitsites.c, src/probe.c, launcher/medievil_launcher.py
-symbols: runtime_toggle2, LOG_GENERIC_OFF, DEV_DIAGNOSTICS, dev_diagnostics_off_reason, dev_build_missing, GOW3_DEV_TOOLS, Gow3Stats::enabled, Gow3Toggle::Disabled, Gow3Toggle2::Disabled, Gow3Sections::Enabled, WaitDiagnostics::Enabled, CacheStatsEnabled, Ue4Upscaler::StatsOn, GpuProfiler::Get, FrameCapture::Active, FrameCapture::OnFlip, Gow3Overlay::TakeFrameDumpRequest, Gow3Overlay::FpsLogOn, SetObjectName, LOG_DEBUG, runtime_fault_stats_enabled, runtime_wait_sites_enabled, RUNTIME_WAIT_BEGIN, dev_executable, runtime_executable
-switches: GOW3_DEV_TOOLS, GOW3_BUILD, GOW3_APPIMAGE_DEV, GOW3_FPS_LOG, GOW3_COPY_FAULT_LOG, GOW3_FRAME_DUMP_TRIGGER, dev_build
-tests: launcher-controls
-docs: study-tooling-off-cost.md, plan-work-queue.md
-depends_on: stats-counters-gated
-related: flip-trace, sections, wait-sites, wait-trace, perf-diag, renderdoc-capture, mausoleum-diagnostics, lineage-toggle-file, stage-b-counters
+commits:
+  - 21886b6
+  - a1bb455
+  - 7d7b848
+  - 110be1b
+  - 21f7fe2
+  - 00358ca
+files:
+  - gpu/CMakeLists.txt
+  - build.sh
+  - gpu/shim/common/logging/log.h
+  - gpu/shim/core/emulator_settings.h
+  - packaging/linux/appimage.sh
+  - tests/test_launcher_controls.py
+  - gpu/shim/gow3_dev_tools.h
+  - gpu/shim/gow3_toggles.h
+  - gpu/shim/gow3_sections.h
+  - gpu/shim/gow3_draw_classes.h
+  - gpu/shim/gow3_overlay.cpp
+  - gpu/shim/gow3_overlay.h
+  - gpu/shim/gow3_copy.cpp
+  - gpu/shim/gow3_copy.h
+  - gpu/shim/gow3_write_log.cpp
+  - gpu/shadps4/common/logging/log.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_platform.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_wait_diagnostics.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_upscaler.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - src/runtime.h
+  - src/runtime_memory.c
+  - src/runtime_waitsites.c
+  - src/probe.c
+  - launcher/medievil_launcher.py
+symbols:
+  - runtime_toggle2
+  - LOG_GENERIC_OFF
+  - DEV_DIAGNOSTICS
+  - dev_diagnostics_off_reason
+  - dev_build_missing
+  - GOW3_DEV_TOOLS
+  - Gow3Stats::enabled
+  - Gow3Toggle::Disabled
+  - Gow3Toggle2::Disabled
+  - Gow3Sections::Enabled
+  - WaitDiagnostics::Enabled
+  - CacheStatsEnabled
+  - Ue4Upscaler::StatsOn
+  - GpuProfiler::Get
+  - FrameCapture::Active
+  - FrameCapture::OnFlip
+  - Gow3Overlay::TakeFrameDumpRequest
+  - Gow3Overlay::FpsLogOn
+  - SetObjectName
+  - LOG_DEBUG
+  - runtime_fault_stats_enabled
+  - runtime_wait_sites_enabled
+  - RUNTIME_WAIT_BEGIN
+  - dev_executable
+  - runtime_executable
+switches:
+  - GOW3_DEV_TOOLS
+  - GOW3_BUILD
+  - GOW3_APPIMAGE_DEV
+  - GOW3_FPS_LOG
+  - GOW3_COPY_FAULT_LOG
+  - GOW3_FRAME_DUMP_TRIGGER
+  - dev_build
+tests:
+  - launcher-controls
+docs:
+  - study-tooling-off-cost.md
+  - plan-work-queue.md
+depends_on:
+  - "[[stats-counters-gated]]"
+related:
+  - "[[flip-trace]]"
+  - "[[sections]]"
+  - "[[wait-sites]]"
+  - "[[wait-trace]]"
+  - "[[perf-diag]]"
+  - "[[renderdoc-capture]]"
+  - "[[mausoleum-diagnostics]]"
+  - "[[lineage-toggle-file]]"
+  - "[[stage-b-counters]]"
 checked: 2026-11-24
 ---
 ## What it does

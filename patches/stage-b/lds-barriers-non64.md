@@ -1,6 +1,6 @@
 ---
 id: lds-barriers-non64
-title: Shared-memory barriers for 64-thread compute shaders on every GPU without 64-wide subgroups (Intel Arc bands on Dan, issue #10)
+title: "Shared-memory barriers for 64-thread compute shaders on every GPU without 64-wide subgroups (Intel Arc bands on Dan, issue #10)"
 area: stage-b
 status: active
 platforms: all
@@ -8,14 +8,21 @@ default_windows: on
 default_deck: off
 origin: ours
 class: G
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp
-symbols: needs_lds_barriers, IsSubgroupSize64Supported
-switches: GOW3_LDS_BARRIERS
-tests: issue #10
-docs: plan-work-queue.md
-depends_on:
-related: hdr-output
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp
+symbols:
+  - needs_lds_barriers
+  - IsSubgroupSize64Supported
+switches:
+  - GOW3_LDS_BARRIERS
+tests:
+  - "issue #10"
+docs:
+  - plan-work-queue.md
+depends_on: []
+related:
+  - "[[hdr-output]]"
 checked: 2026-11-30
 ---
 ## What it does

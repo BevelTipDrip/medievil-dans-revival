@@ -1,6 +1,6 @@
 ---
 id: memory-chore
-title: Memory area: tests and test build fixes with no behaviour of their own
+title: "Memory area: tests and test build fixes with no behaviour of their own"
 area: memory
 status: chore
 platforms: linux
@@ -8,16 +8,26 @@ default_windows: n/a
 default_deck: n/a
 origin: ours
 class: G
-commits: bfbd4957e2, c7a6a405e8
-files: tests/test_runtime.c, tests/test_sema.c
-symbols: pool_pages, runtime_image_base, runtime_image_size
-switches:
-tests:
-docs:
-depends_on:
-conflicts_with:
-supersedes:
-related: pool-kept-pages, game-update-0102, M1
+commits:
+  - bfbd4957e2
+  - c7a6a405e8
+files:
+  - tests/test_runtime.c
+  - tests/test_sema.c
+symbols:
+  - pool_pages
+  - runtime_image_base
+  - runtime_image_size
+switches: []
+tests: []
+docs: []
+depends_on: []
+conflicts_with: []
+supersedes: []
+related:
+  - "[[pool-kept-pages]]"
+  - "[[game-update-0102]]"
+  - "[[M1]]"
 checked: 2026-11-07
 ---
 ## What it does

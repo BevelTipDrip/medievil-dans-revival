@@ -8,14 +8,58 @@ default_windows: mixed
 default_deck: on
 origin: upstream 1.3.2
 class: C
-commits: 7c1db31, cc3563a, 8600b28
-files: gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, gpu/shim/core/emulator_settings.h, scripts/graphics_options.py, launcher/medievil_launcher.py, run.py
-symbols: TextureCache::ProcessDownloadImages, TextureCache::ResolveReadbacks, TextureCache::RetireReadbacks, WatchReadback, UnwatchReadback, RecordImageDownload, SnapshotReadback, ReleaseOutside, deferred_readbacks, stale_readbacks, readback_linear_images, GetReadbacksMode, IsReadbackLinearImagesEnabled, INI_DEFAULTS, DECK_PRESET
-switches: GOW3_DEFERRED_READBACK, GOW3_STALE_READBACK, GOW3_READBACK_LINEAR, GOW3_READBACKS
-tests:
-docs: plan-frame-pacing.md#the-launchers-gpu-data-settings-read-2026-10-18-the-user-asked, plan-frame-pacing.md#p0-results-2026-10-18-1122-1138-launched-by-claude-with-the-users-go, plan-linux-deck.md#proton-runs-3-4-2026-11-03-settings-changed-by-the-user-while-exploring
-depends_on:
-related: W2, P2, R1-stale-eop, R1-readback, C1-semaphore-poll, C5, hzb-remap, tiny-target-readback, readback-first-wait, gpu-write-subresources, upstream-texture-gc, D3, uffd
+commits:
+  - 7c1db31
+  - cc3563a
+  - 8600b28
+files:
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+  - gpu/shim/core/emulator_settings.h
+  - scripts/graphics_options.py
+  - launcher/medievil_launcher.py
+  - run.py
+symbols:
+  - TextureCache::ProcessDownloadImages
+  - TextureCache::ResolveReadbacks
+  - TextureCache::RetireReadbacks
+  - WatchReadback
+  - UnwatchReadback
+  - RecordImageDownload
+  - SnapshotReadback
+  - ReleaseOutside
+  - deferred_readbacks
+  - stale_readbacks
+  - readback_linear_images
+  - GetReadbacksMode
+  - IsReadbackLinearImagesEnabled
+  - INI_DEFAULTS
+  - DECK_PRESET
+switches:
+  - GOW3_DEFERRED_READBACK
+  - GOW3_STALE_READBACK
+  - GOW3_READBACK_LINEAR
+  - GOW3_READBACKS
+tests: []
+docs:
+  - plan-frame-pacing.md#the-launchers-gpu-data-settings-read-2026-10-18-the-user-asked
+  - plan-frame-pacing.md#p0-results-2026-10-18-1122-1138-launched-by-claude-with-the-users-go
+  - plan-linux-deck.md#proton-runs-3-4-2026-11-03-settings-changed-by-the-user-while-exploring
+depends_on: []
+related:
+  - "[[W2]]"
+  - "[[P2]]"
+  - "[[R1-stale-eop]]"
+  - "[[R1-readback]]"
+  - "[[C1-semaphore-poll]]"
+  - "[[C5]]"
+  - "[[hzb-remap]]"
+  - "[[tiny-target-readback]]"
+  - "[[readback-first-wait]]"
+  - "[[gpu-write-subresources]]"
+  - "[[upstream-texture-gc]]"
+  - "[[D3]]"
+  - "[[uffd]]"
 checked: 2026-11-13
 ---
 ## What it does

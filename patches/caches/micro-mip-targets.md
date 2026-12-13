@@ -1,6 +1,6 @@
 ---
 id: micro-mip-targets
-title: HZB small mips rendered: a 1D-thin render target for a micro-tiled mip is a view of the parent (N-22)
+title: "HZB small mips rendered: a 1D-thin render target for a micro-tiled mip is a view of the parent (N-22)"
 area: caches
 status: active
 platforms: all
@@ -8,13 +8,31 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 464d9258d6
-files: gpu/shadps4/video_core/texture_cache/image_info.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.cpp
-symbols: ImageInfo::MipOf, micro_mip_of_macro, GetMacroTileExtents, NoteMipTarget, TextureCache::ResolveOverlap
-switches: GOW3_MICRO_MIP_TARGETS
-tests: N-22, N-23
-docs: fix-inventory.md#5-correctness-and-stability, plan-frame-pacing.md#n-22-the-hzbs-small-mips-were-never-rendered-2026-10-30-launched-by-claude-with-the-users-go-t-hzb1-mip-targetslog-t-hzb2-micro-mipslog
-related: hzb-remap, finer-occlusion-culling, park-unmapped, texcache-stats, perf-diag
+commits:
+  - 464d9258d6
+files:
+  - gpu/shadps4/video_core/texture_cache/image_info.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+symbols:
+  - ImageInfo::MipOf
+  - micro_mip_of_macro
+  - GetMacroTileExtents
+  - NoteMipTarget
+  - TextureCache::ResolveOverlap
+switches:
+  - GOW3_MICRO_MIP_TARGETS
+tests:
+  - N-22
+  - N-23
+docs:
+  - fix-inventory.md#5-correctness-and-stability
+  - plan-frame-pacing.md#n-22-the-hzbs-small-mips-were-never-rendered-2026-10-30-launched-by-claude-with-the-users-go-t-hzb1-mip-targetslog-t-hzb2-micro-mipslog
+related:
+  - "[[hzb-remap]]"
+  - "[[finer-occlusion-culling]]"
+  - "[[park-unmapped]]"
+  - "[[texcache-stats]]"
+  - "[[perf-diag]]"
 checked: 2026-11-07
 ---
 ## What it does

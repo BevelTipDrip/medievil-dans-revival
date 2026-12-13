@@ -1,18 +1,57 @@
 ---
 id: lineage-draw-pipe
-title: Two-stage draw pipeline: stage A (PM4 decode) and stage B (draw recording), recorder thread
+title: "Two-stage draw pipeline: stage A (PM4 decode) and stage B (draw recording), recorder thread"
 area: stage-b
 status: active
 platforms: all
 default_windows: on
 default_deck: on
-origin: upstream (inherited lineage: shadPS4 -> Bloodborne -> God of War III -> MediEvil)
+origin: "upstream (inherited lineage: shadPS4 -> Bloodborne -> God of War III -> MediEvil)"
 class: G
-files: gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shadps4/video_core/amdgpu/liverpool.cpp
-symbols: DrawPipe, Drain, Commit, OnStageB, Backlog, DrawPipeWanted, UseDrawPipe, PostDraw, RunDrawPacket, DrainDrawPipe, OnStageA, RecorderThread, KickRecording, Regs
-switches: GOW3_DRAW_PIPE, GOW3_PIPE_SPIN_US, GOW3_VK_RECORD_THREAD, toggle:DrawPipeline
-docs: gpu-threading-reference.md#2-invariants-must-hold-after-every-change, START-HERE.md#knobs-and-triggers, study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil, docs/parallel_gpu.md
-related: L5, drain-hybrid, E1-deck-drains, decode-pacing, lineage-recorder-fences, lineage-constant-ring, lineage-draw-preparation, upstream-record-data-fix, recorder-lean, stage-b-spin, cacheline-groups, parallel-recording
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+symbols:
+  - DrawPipe
+  - Drain
+  - Commit
+  - OnStageB
+  - Backlog
+  - DrawPipeWanted
+  - UseDrawPipe
+  - PostDraw
+  - RunDrawPacket
+  - DrainDrawPipe
+  - OnStageA
+  - RecorderThread
+  - KickRecording
+  - Regs
+switches:
+  - GOW3_DRAW_PIPE
+  - GOW3_PIPE_SPIN_US
+  - GOW3_VK_RECORD_THREAD
+  - toggle:DrawPipeline
+docs:
+  - gpu-threading-reference.md#2-invariants-must-hold-after-every-change
+  - START-HERE.md#knobs-and-triggers
+  - study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil
+  - docs/parallel_gpu.md
+related:
+  - "[[L5]]"
+  - "[[drain-hybrid]]"
+  - "[[E1-deck-drains]]"
+  - "[[decode-pacing]]"
+  - "[[lineage-recorder-fences]]"
+  - "[[lineage-constant-ring]]"
+  - "[[lineage-draw-preparation]]"
+  - "[[upstream-record-data-fix]]"
+  - "[[recorder-lean]]"
+  - "[[stage-b-spin]]"
+  - "[[cacheline-groups]]"
+  - "[[parallel-recording]]"
 checked: 2026-11-07
 ---
 ## What it does

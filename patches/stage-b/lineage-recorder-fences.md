@@ -1,6 +1,6 @@
 ---
 id: lineage-recorder-fences
-title: Recorder fences: end-of-pipe labels written by the Vulkan recording thread after queued copies (inherited)
+title: "Recorder fences: end-of-pipe labels written by the Vulkan recording thread after queued copies (inherited)"
 area: stage-b
 status: active
 platforms: all
@@ -8,12 +8,42 @@ default_windows: on
 default_deck: on
 origin: upstream (inherited lineage, docs/parallel_gpu.md)
 class: G
-files: gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
-symbols: RunEventWriteEop, SignalEop, SignalAfterHostCopies, WaitDeferredSignals, deferred_signals_issued, deferred_signals_done, AfterCopies, WaitHostCopies, IsRecordingDeferred
-switches: toggle:RecorderFences
-docs: fix-inventory.md#1-gpu-sync-barriers-and-render-pass-breaks, gpu-threading-reference.md#2-invariants-must-hold-after-every-change, study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil, docs/parallel_gpu.md
-depends_on: lineage-draw-pipe
-related: E1, W3, W3b, async-fences, gate2-ordered-fences, U5-2, early-frame-eop, decode-pacing, recorder-lean, signal-sleep, W2, B1
+files:
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
+symbols:
+  - RunEventWriteEop
+  - SignalEop
+  - SignalAfterHostCopies
+  - WaitDeferredSignals
+  - deferred_signals_issued
+  - deferred_signals_done
+  - AfterCopies
+  - WaitHostCopies
+  - IsRecordingDeferred
+switches:
+  - toggle:RecorderFences
+docs:
+  - fix-inventory.md#1-gpu-sync-barriers-and-render-pass-breaks
+  - gpu-threading-reference.md#2-invariants-must-hold-after-every-change
+  - study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil
+  - docs/parallel_gpu.md
+depends_on:
+  - "[[lineage-draw-pipe]]"
+related:
+  - "[[E1]]"
+  - "[[W3]]"
+  - "[[W3b]]"
+  - "[[async-fences]]"
+  - "[[gate2-ordered-fences]]"
+  - "[[U5-2]]"
+  - "[[early-frame-eop]]"
+  - "[[decode-pacing]]"
+  - "[[recorder-lean]]"
+  - "[[signal-sleep]]"
+  - "[[W2]]"
+  - "[[B1]]"
 checked: 2026-11-07
 ---
 ## What it does

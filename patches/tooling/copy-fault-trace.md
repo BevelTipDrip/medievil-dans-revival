@@ -1,6 +1,6 @@
 ---
 id: copy-fault-trace
-title: GOW3_COPY_FAULT_LOG: a guest fault inside a host copy logged before and after it is handled (thread, copy, protection, age); dev build only
+title: "GOW3_COPY_FAULT_LOG: a guest fault inside a host copy logged before and after it is handled (thread, copy, protection, age); dev build only"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,39 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 3a84125, 21f7fe2
-files: gpu/shadps4/video_core/page_manager.cpp, gpu/shim/gow3_copy.h, gpu/shim/gow3_copy.cpp, gpu/shim/gow3gpu.cpp, gpu/shim/gow3_decode_pacing.h, gpu/shim/gow3_decode_pacing.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
-symbols: CopyFaultTrace, ReadingGuest, ReadingGuestScope, QueuedFrameScope, reading_guest, fault_log_enabled, MayHaveReadback, FramesEnded, FramesRetired, GuestFaultSignalHandler
-switches: GOW3_COPY_FAULT_LOG
-tests:
-docs: plan-work-queue.md
-depends_on:
-related: deferred-copy-backing, decode-pacing, wait-sites
+commits:
+  - 3a84125
+  - 21f7fe2
+files:
+  - gpu/shadps4/video_core/page_manager.cpp
+  - gpu/shim/gow3_copy.h
+  - gpu/shim/gow3_copy.cpp
+  - gpu/shim/gow3gpu.cpp
+  - gpu/shim/gow3_decode_pacing.h
+  - gpu/shim/gow3_decode_pacing.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
+symbols:
+  - CopyFaultTrace
+  - ReadingGuest
+  - ReadingGuestScope
+  - QueuedFrameScope
+  - reading_guest
+  - fault_log_enabled
+  - MayHaveReadback
+  - FramesEnded
+  - FramesRetired
+  - GuestFaultSignalHandler
+switches:
+  - GOW3_COPY_FAULT_LOG
+tests: []
+docs:
+  - plan-work-queue.md
+depends_on: []
+related:
+  - "[[deferred-copy-backing]]"
+  - "[[decode-pacing]]"
+  - "[[wait-sites]]"
 checked:
 ---
 ## What it does

@@ -8,14 +8,27 @@ default_windows: on
 default_deck: on
 origin: bloodborne 4d4d208
 class: G
-commits: 4bb55651ac, 638b6a0786
-files: gpu/shim/window.cpp, gpu/shim/sdl_window.h, gpu/shim/gow3_overlay.cpp
-symbols: UpdateCursor, last_mouse_motion_ms, cursor_hidden, CapturesInput, PollEvents, SetOpen
-switches:
-tests:
-docs: plan-work-queue.md#the-users-quality-of-life-list-2026-11-03-after-the-v200-release
-depends_on:
-related: port-identity
+commits:
+  - 4bb55651ac
+  - 638b6a0786
+files:
+  - gpu/shim/window.cpp
+  - gpu/shim/sdl_window.h
+  - gpu/shim/gow3_overlay.cpp
+symbols:
+  - UpdateCursor
+  - last_mouse_motion_ms
+  - cursor_hidden
+  - CapturesInput
+  - PollEvents
+  - SetOpen
+switches: []
+tests: []
+docs:
+  - plan-work-queue.md#the-users-quality-of-life-list-2026-11-03-after-the-v200-release
+depends_on: []
+related:
+  - "[[port-identity]]"
 checked: 2026-11-07
 ---
 ## What it does

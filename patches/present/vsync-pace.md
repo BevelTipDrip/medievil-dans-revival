@@ -1,6 +1,6 @@
 ---
 id: vsync-pace
-title: With VSync on, the limiter keeps the display's exact refresh period when the refresh caps the game (GOW3_VSYNC_PACE, issue #5)
+title: "With VSync on, the limiter keeps the display's exact refresh period when the refresh caps the game (GOW3_VSYNC_PACE, issue #5)"
 area: present
 status: active
 platforms: all
@@ -8,14 +8,27 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits:
-files: gpu/shim/gow3_graphics.h, gpu/shadps4/core/libraries/videoout/driver.cpp, tests/test_graphics_settings.cpp
-symbols: VsyncPacePeriodNs, current_limit
-switches: GOW3_VSYNC_PACE
-tests: graphics-settings-test
-docs: design-stale-read-detector.md, plan-work-queue.md
-depends_on: frame-limit-parse
-related: precise-limiter, vblank-sync, stale-detect
+commits: []
+files:
+  - gpu/shim/gow3_graphics.h
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - tests/test_graphics_settings.cpp
+symbols:
+  - VsyncPacePeriodNs
+  - current_limit
+switches:
+  - GOW3_VSYNC_PACE
+tests:
+  - graphics-settings-test
+docs:
+  - design-stale-read-detector.md
+  - plan-work-queue.md
+depends_on:
+  - "[[frame-limit-parse]]"
+related:
+  - "[[precise-limiter]]"
+  - "[[vblank-sync]]"
+  - "[[stale-detect]]"
 checked: 2026-12-01
 ---
 ## What it does

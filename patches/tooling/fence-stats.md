@@ -1,6 +1,6 @@
 ---
 id: fence-stats
-title: Deck gate 2 stats: guest fence waits, submission lock, cache actions, faults by PS4 type, fence lag, invalidations
+title: "Deck gate 2 stats: guest fence waits, submission lock, cache actions, faults by PS4 type, fence lag, invalidations"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,59 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 3efee7ab94, 579c9d297c, aec1592c24, 7d7b848
-files: gpu/shim/gow3_fence_stats.h, gpu/shadps4/core/libraries/kernel/equeue.cpp, gpu/shadps4/core/libraries/gnmdriver/gnmdriver.cpp, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, src/runtime_memory.c, gpu/shadps4/core/libraries/videoout/driver.cpp
-symbols: Gow3FenceStats, NoteEqueueWait, NoteInvalidate, NoteAcquireMem, FenceProbeLoop, SetGpuWaiter, BeginFence, FenceRecorded, FenceSignaled, pending_fence_kind, lock_armed_at, Report, SignalAfterHostCopies, runtime_fault_stats_enabled, runtime_memory_note_gpu_fault, runtime_memory_fault_report
-switches: GOW3_FRAME_STATS
-tests: Native run 7, Native run 8, Native run 9
-docs: study-fence-waits.md#5-instrumentation-plan-stats-only, plan-linux-deck.md#native-run-7-gate-2-stats-2026-11-03-appimage-3efee7a-gow3_frame_stats1-by-file-log-datadeck-native-7-crashlog, plan-linux-deck.md#native-run-8-gate-2-in-the-graveyard-2026-11-03-appimage-aec1592-67-log-datadeck-native-8log, plan-linux-deck.md#native-run-9-fence-lag-2026-11-03-appimage-579c9d2-67-log-datadeck-native-9log
-depends_on: frame-stats-lines
-related: U5, U5-2, gate2-ordered-fences, wait-sites, early-frame-eop, uffd, copy-thread-backing-view, E1
+commits:
+  - 3efee7ab94
+  - 579c9d297c
+  - aec1592c24
+  - 7d7b848
+files:
+  - gpu/shim/gow3_fence_stats.h
+  - gpu/shadps4/core/libraries/kernel/equeue.cpp
+  - gpu/shadps4/core/libraries/gnmdriver/gnmdriver.cpp
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - src/runtime_memory.c
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+symbols:
+  - Gow3FenceStats
+  - NoteEqueueWait
+  - NoteInvalidate
+  - NoteAcquireMem
+  - FenceProbeLoop
+  - SetGpuWaiter
+  - BeginFence
+  - FenceRecorded
+  - FenceSignaled
+  - pending_fence_kind
+  - lock_armed_at
+  - Report
+  - SignalAfterHostCopies
+  - runtime_fault_stats_enabled
+  - runtime_memory_note_gpu_fault
+  - runtime_memory_fault_report
+switches:
+  - GOW3_FRAME_STATS
+tests:
+  - Native run 7
+  - Native run 8
+  - Native run 9
+docs:
+  - study-fence-waits.md#5-instrumentation-plan-stats-only
+  - plan-linux-deck.md#native-run-7-gate-2-stats-2026-11-03-appimage-3efee7a-gow3_frame_stats1-by-file-log-datadeck-native-7-crashlog
+  - plan-linux-deck.md#native-run-8-gate-2-in-the-graveyard-2026-11-03-appimage-aec1592-67-log-datadeck-native-8log
+  - plan-linux-deck.md#native-run-9-fence-lag-2026-11-03-appimage-579c9d2-67-log-datadeck-native-9log
+depends_on:
+  - "[[frame-stats-lines]]"
+related:
+  - "[[U5]]"
+  - "[[U5-2]]"
+  - "[[gate2-ordered-fences]]"
+  - "[[wait-sites]]"
+  - "[[early-frame-eop]]"
+  - "[[uffd]]"
+  - "[[copy-thread-backing-view]]"
+  - "[[E1]]"
 checked: 2026-11-07
 ---
 ## What it does

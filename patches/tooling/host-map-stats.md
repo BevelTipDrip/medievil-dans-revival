@@ -1,6 +1,6 @@
 ---
 id: host-map-stats
-title: GOW3_HOST_MAP_STATS: host mapping counts, table edits (bytes moved, time), lock hold time, pool commit / decommit time
+title: "GOW3_HOST_MAP_STATS: host mapping counts, table edits (bytes moved, time), lock hold time, pool commit / decommit time"
 area: tooling
 status: diagnostic
 platforms: windows
@@ -8,14 +8,37 @@ default_windows: off
 default_deck: n/a
 origin: ours
 class: G
-commits: 2618b9c79c, c7e128e58b, 00358ca
-files: src/runtime_memory.c, research/tools/etw_waits.py
-symbols: host_stats, host_stats_enabled, host_stats_record, host_stats_take, host_now_ns, HOST_STAT_ADD, write_lock_held_ns, write_lock_acquires
-switches: GOW3_HOST_MAP_STATS
-tests: T-H1, T-M1, T-M2
-docs: plan-frame-pacing.md#t-h1-result-2026-10-18-1750-1800-launched-by-claude-with-the-users-go-build-2618b9c-log-datat-h1-hostmaplog--times, plan-stage-b-split.md#t-m1-table-stats-what-the-region-table-costs-2026-10-21-2125-launched-by-claude-with-the-users-go-build-c7e128e--nostats-50-gow3_host_map_stats1-log-datat-m1-table-statslog
-depends_on:
-related: M1, decommit-keep-access, lockfree-region-reads, linux-build-lab
+commits:
+  - 2618b9c79c
+  - c7e128e58b
+  - 00358ca
+files:
+  - src/runtime_memory.c
+  - research/tools/etw_waits.py
+symbols:
+  - host_stats
+  - host_stats_enabled
+  - host_stats_record
+  - host_stats_take
+  - host_now_ns
+  - HOST_STAT_ADD
+  - write_lock_held_ns
+  - write_lock_acquires
+switches:
+  - GOW3_HOST_MAP_STATS
+tests:
+  - T-H1
+  - T-M1
+  - T-M2
+docs:
+  - plan-frame-pacing.md#t-h1-result-2026-10-18-1750-1800-launched-by-claude-with-the-users-go-build-2618b9c-log-datat-h1-hostmaplog--times
+  - plan-stage-b-split.md#t-m1-table-stats-what-the-region-table-costs-2026-10-21-2125-launched-by-claude-with-the-users-go-build-c7e128e--nostats-50-gow3_host_map_stats1-log-datat-m1-table-statslog
+depends_on: []
+related:
+  - "[[M1]]"
+  - "[[decommit-keep-access]]"
+  - "[[lockfree-region-reads]]"
+  - "[[linux-build-lab]]"
 checked: 2026-11-07
 ---
 ## What it does

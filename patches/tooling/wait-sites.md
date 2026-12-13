@@ -1,6 +1,6 @@
 ---
 id: wait-sites
-title: GOW3_WAIT_SITES: every guest wait by call site, requested and actual time (pthread exports, event queues)
+title: "GOW3_WAIT_SITES: every guest wait by call site, requested and actual time (pthread exports, event queues)"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,47 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 9f088f144a, 9380965734, a2cb3a324c, ff78bdf92a
-files: src/runtime_waitsites.c, src/runtime.h, src/runtime_mutex.c, src/runtime_kernel.c, src/runtime_sema.c, src/runtime_extra.c, src/runtime_thread.c, gpu/shadps4/core/libraries/kernel/equeue.cpp
-symbols: runtime_wait_site, runtime_wait_sites_enabled, runtime_wait_now, RUNTIME_WAIT_BEGIN, RUNTIME_WAIT_END, kind_names, mutex_lock_impl, sceKernelWaitEqueue
-switches: GOW3_WAIT_SITES
-tests: T-W1, T-W2, T-W3
-docs: plan-frame-pacing.md#wait-sites-2026-10-18-1340-gow3_wait_sites1-lab-diagnostic-9f088f1-run-wait-sites, plan-frame-pacing.md#the-panning-stall-is-a-wait-chain-not-work-2026-10-19-pan-1etl--ghidra-no-launch, plan-linux-deck.md#wait-sites-and-per-thread-cpu-2026-11-04-appimage-0771a23-fences-off-auto-clocks-except-the-last-30-s-log-datadeck-waitsites-1log
-depends_on:
-related: fence-stats, early-frame-eop, drain-sleep, hzb-remap, occlusion-queries-off, U5
+commits:
+  - 9f088f144a
+  - "9380965734"
+  - a2cb3a324c
+  - ff78bdf92a
+files:
+  - src/runtime_waitsites.c
+  - src/runtime.h
+  - src/runtime_mutex.c
+  - src/runtime_kernel.c
+  - src/runtime_sema.c
+  - src/runtime_extra.c
+  - src/runtime_thread.c
+  - gpu/shadps4/core/libraries/kernel/equeue.cpp
+symbols:
+  - runtime_wait_site
+  - runtime_wait_sites_enabled
+  - runtime_wait_now
+  - RUNTIME_WAIT_BEGIN
+  - RUNTIME_WAIT_END
+  - kind_names
+  - mutex_lock_impl
+  - sceKernelWaitEqueue
+switches:
+  - GOW3_WAIT_SITES
+tests:
+  - T-W1
+  - T-W2
+  - T-W3
+docs:
+  - plan-frame-pacing.md#wait-sites-2026-10-18-1340-gow3_wait_sites1-lab-diagnostic-9f088f1-run-wait-sites
+  - plan-frame-pacing.md#the-panning-stall-is-a-wait-chain-not-work-2026-10-19-pan-1etl--ghidra-no-launch
+  - plan-linux-deck.md#wait-sites-and-per-thread-cpu-2026-11-04-appimage-0771a23-fences-off-auto-clocks-except-the-last-30-s-log-datadeck-waitsites-1log
+depends_on: []
+related:
+  - "[[fence-stats]]"
+  - "[[early-frame-eop]]"
+  - "[[drain-sleep]]"
+  - "[[hzb-remap]]"
+  - "[[occlusion-queries-off]]"
+  - "[[U5]]"
 checked: 2026-11-07
 ---
 ## What it does

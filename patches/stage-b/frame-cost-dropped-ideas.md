@@ -1,6 +1,6 @@
 ---
 id: frame-cost-dropped-ideas
-title: Dropped on analysis (study-frame-cost section 4): mid-frame split submits, idle flush, recorder spin cut, shadow-map rename, shadow flush barrier
+title: "Dropped on analysis (study-frame-cost section 4): mid-frame split submits, idle flush, recorder spin cut, shadow-map rename, shadow flush barrier"
 area: stage-b
 status: rejected
 platforms: all
@@ -8,14 +8,25 @@ default_windows: n/a
 default_deck: n/a
 origin: ours
 class: G
-commits:
-files:
-symbols:
-switches:
-tests:
-docs: study-frame-cost-2026-10-29.md#4-dropped-ideas-do-not-re-propose, study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built, study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build, fix-inventory.md#10-tried-and-dropped
-depends_on:
-related: frames-queued-2, recorder-lean, compute-drains-pipelined, obtainbuffer-memo, narrow-image-stages, effects-resolution, ring-reuse
+commits: []
+files: []
+symbols: []
+switches: []
+tests: []
+docs:
+  - study-frame-cost-2026-10-29.md#4-dropped-ideas-do-not-re-propose
+  - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
+  - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
+  - fix-inventory.md#10-tried-and-dropped
+depends_on: []
+related:
+  - "[[frames-queued-2]]"
+  - "[[recorder-lean]]"
+  - "[[compute-drains-pipelined]]"
+  - "[[obtainbuffer-memo]]"
+  - "[[narrow-image-stages]]"
+  - "[[effects-resolution]]"
+  - "[[ring-reuse]]"
 checked: 2026-11-07
 ---
 ## What it does

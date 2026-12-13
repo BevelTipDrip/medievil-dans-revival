@@ -6,7 +6,7 @@ what they could cost: wrong past conclusions first, then latent bugs, then traps
 
 ## Past measurements that may be wrong
 
-1. **A3 flipped live disables draw preparation for the rest of the launch** ([A3](stage-a/a3.md)). Stage A's and
+1. **A3 flipped live disables draw preparation for the rest of the launch** ([A3](stage-a/A3.md)). Stage A's and
    the prep workers' register checksums never match again after a live flip of second-word bit 4194304. The workers
    are reseeded only at the first submission or a rebase. In `data/deck-stagea-1.log` "prepared pipelines used" drops
    from ~90% to 0 at line 2646 and stays there. `deck-launch15.log` does the same from lines 9198 and 20691. So round
@@ -20,7 +20,7 @@ what they could cost: wrong past conclusions first, then latent bugs, then traps
    `toggle-ab.ps1` / `toggle-groups.ps1` only reach games started by `run-game.ps1`. In a launcher-started game a
    "no difference" A/B can mean nothing changed. **Checked 2026-11-07: no past result affected** (T-0102-2 logged
    every mask it got; N-30 to N-32 show per-state differences). A trap for future runs only.
-3. **Toggle bit 31 is two switches on Windows** ([narrow-image-stages](stage-b/narrow-image-stages.md), [M1](memory/m1.md)):
+3. **Toggle bit 31 is two switches on Windows** ([narrow-image-stages](stage-b/narrow-image-stages.md), [M1](memory/M1.md)):
    narrow image stages and M1's kept pool views. Every Windows bit-31 A/B (N-5 included) also flipped M1. On Linux
    it is only narrow image stages. **Confirmed in code** (`POOL_KEEP_VIEWS` = `0x80000000`). Effect on past results
    small: N-4 / N-5 judged GPU time (and N-16 already corrected it to -0.8%); narrow stages stays on either way.
@@ -42,7 +42,7 @@ what they could cost: wrong past conclusions first, then latent bugs, then traps
    `UnmapMemory` -> `InvalidateMemory` (not the "unmap discard" path, 0/s on the Deck), file reads and other
    invalidations. Which dominates is unmeasured; a per-cause counter would tell, if the number matters again.
 7. **E1's evidence is W2's**: "T-E1 ordered tasks 0.52 -> 0.23" in fix-inventory.md is E1+W2 against T-S3; T-E1
-   toggled only W2. No E1-only number exists ([E1](stage-b/e1.md)). **Checked 2026-11-07:** right, but E1 is what
+   toggled only W2. No E1-only number exists ([E1](stage-b/E1.md)). **Checked 2026-11-07:** right, but E1 is what
    lets W2 pay off (without E1, W2 moved the wait into the end-of-shader fence, T-W2); the gain belongs to the pair.
    fix-inventory.md's row reworded; keeping both stands.
 8. **The rescore's 63% recorder busy on the Deck** predates recorder lean; the A2 / C13 estimates built on it are
@@ -70,7 +70,7 @@ what they could cost: wrong past conclusions first, then latent bugs, then traps
 
 ## Latent bugs (code reading)
 
-9. **Windows half of the pool leak** ([pool-kept-pages](memory/pool-kept-pages.md), [M1](memory/m1.md)):
+9. **Windows half of the pool leak** ([pool-kept-pages](memory/pool-kept-pages.md), [M1](memory/M1.md)):
    `pool_take_locked`'s second loop and `pool_take_at_locked` on a stale kept view hand kept pages to another address
    un-zeroed. With decommit-keep-access the old view also stays writable onto pages someone else now owns. Fix
    (zero there) belongs on `lab` with its regression pass.
@@ -169,11 +169,11 @@ what they could cost: wrong past conclusions first, then latent bugs, then traps
     run.py), so the pass runs unguarded there.
 22. Finer occlusion culling's auto rule (scene up to 1280x800) adds the patch even when unticked and with
     `perf_hzb_occlusion=0`; only `GOW3_HZB_FULL_SIZE=0` keeps it off ([finer-occlusion-culling](ue4/finer-occlusion-culling.md)).
-23. U2's cost stays with the live bit off; only `GOW3_ARENA_HOST_VISIBLE=0` at start removes it ([U2](caches/u2.md)).
+23. U2's cost stays with the live bit off; only `GOW3_ARENA_HOST_VISIBLE=0` at start removes it ([U2](caches/U2.md)).
 24. Windows' unlocked GPU copies rely on decommit-keep-access, not M1: with `perf_cheap_frees=0` a racing copy faults
     as before M1 ([decommit-keep-access](memory/decommit-keep-access.md)).
 25. Linux `host_map` never bumps the L2 buckets; any new Linux mmap-over-a-mapping path must call `region_changed`
-    first, or L2, R1 and A1 break ([L2](memory/l2.md)).
+    first, or L2, R1 and A1 break ([L2](memory/L2.md)).
 26. `GOW3_FRAME_STATS` is parsed three ways: `=0` turns on the stage A/B printf lines, `=y` opens the driver block
     with counters reading 0.
 27. Async compilation drops a draw whose pipeline is not built yet (`GetGraphicsPipeline` returns null, nothing logs

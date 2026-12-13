@@ -8,16 +8,40 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: e46dede0e5, 8bb92e4560
-files: gpu/shim/gow3_threads.h, gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h, launcher/medievil_launcher.py
-symbols: DedicateCore, Run, stage_b_core, prep_workers, PREP_WORKERS
-switches: GOW3_STAGE_B_CORE
-tests: T-HZ4h
-docs: plan-stage-b-split.md#t-hz4f--t-hz4g--t-hz4h-where-the-remaining-spikes-come-from-2026-10-20-2157-2225-launched-by-claude-with-the-users-go, fix-inventory.md#10-tried-and-dropped, study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build, plan-linux-deck.md#cpu-clocks-and-the-power-cap-2026-11-0405-log-datadeck-epp-perf-1log-datadeck-dedicated-1log
-depends_on: lineage-draw-pipe
-conflicts_with:
-supersedes:
-related: core-sched, thread-nice, prep-workers-2, prep-priority, deck-cpu-clock-split, stage-b-spin, recorder-lean
+commits:
+  - e46dede0e5
+  - 8bb92e4560
+files:
+  - gpu/shim/gow3_threads.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
+  - launcher/medievil_launcher.py
+symbols:
+  - DedicateCore
+  - Run
+  - stage_b_core
+  - prep_workers
+  - PREP_WORKERS
+switches:
+  - GOW3_STAGE_B_CORE
+tests:
+  - T-HZ4h
+docs:
+  - plan-stage-b-split.md#t-hz4f--t-hz4g--t-hz4h-where-the-remaining-spikes-come-from-2026-10-20-2157-2225-launched-by-claude-with-the-users-go
+  - fix-inventory.md#10-tried-and-dropped
+  - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
+  - plan-linux-deck.md#cpu-clocks-and-the-power-cap-2026-11-0405-log-datadeck-epp-perf-1log-datadeck-dedicated-1log
+depends_on:
+  - "[[lineage-draw-pipe]]"
+conflicts_with: []
+supersedes: []
+related:
+  - "[[core-sched]]"
+  - "[[thread-nice]]"
+  - "[[prep-workers-2]]"
+  - "[[prep-priority]]"
+  - "[[deck-cpu-clock-split]]"
+  - "[[stage-b-spin]]"
+  - "[[recorder-lean]]"
 checked: 2026-11-07
 ---
 ## What it does

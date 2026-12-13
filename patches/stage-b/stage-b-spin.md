@@ -1,6 +1,6 @@
 ---
 id: stage-b-spin
-title: Deck #4: stage B spins up to GOW3_STAGE_B_SPIN_US before it blocks
+title: "Deck #4: stage B spins up to GOW3_STAGE_B_SPIN_US before it blocks"
 area: stage-b
 status: rejected
 platforms: all
@@ -8,16 +8,48 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 4158db0eff
-files: gpu/shim/gow3_stage_b_wait.h, gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shadps4/video_core/renderer_vulkan/vk_semaphore.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shim/gow3_toggles.h
-symbols: Gow3StageBWait, Spin, SleepTimer, Enabled, SpinNs, OnStageB, PacketRing, recorder_running, queued_chunks, StageBSpin
-switches: GOW3_STAGE_B_SPIN, GOW3_STAGE_B_SPIN_US, toggle2:StageBSpin
-tests:
-docs: impl-stage-b-bundle-2.md#4-stage-b-never-blocks-for-a-short-wait-opt-in, plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04, plan-linux-deck.md#cpu-clocks-and-the-power-cap-2026-11-0405-log-datadeck-epp-perf-1log-datadeck-dedicated-1log
-depends_on: lineage-draw-pipe
-conflicts_with:
-supersedes:
-related: deck-epp-governor, signal-sleep, stage-b-core, thread-nice, deck-preset, stage-b-counters, C1-semaphore-poll
+commits:
+  - 4158db0eff
+files:
+  - gpu/shim/gow3_stage_b_wait.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_semaphore.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shim/gow3_toggles.h
+symbols:
+  - Gow3StageBWait
+  - Spin
+  - SleepTimer
+  - Enabled
+  - SpinNs
+  - OnStageB
+  - PacketRing
+  - recorder_running
+  - queued_chunks
+  - StageBSpin
+switches:
+  - GOW3_STAGE_B_SPIN
+  - GOW3_STAGE_B_SPIN_US
+  - toggle2:StageBSpin
+tests: []
+docs:
+  - impl-stage-b-bundle-2.md#4-stage-b-never-blocks-for-a-short-wait-opt-in
+  - plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04
+  - plan-linux-deck.md#cpu-clocks-and-the-power-cap-2026-11-0405-log-datadeck-epp-perf-1log-datadeck-dedicated-1log
+depends_on:
+  - "[[lineage-draw-pipe]]"
+conflicts_with: []
+supersedes: []
+related:
+  - "[[deck-epp-governor]]"
+  - "[[signal-sleep]]"
+  - "[[stage-b-core]]"
+  - "[[thread-nice]]"
+  - "[[deck-preset]]"
+  - "[[stage-b-counters]]"
+  - "[[C1-semaphore-poll]]"
 checked: 2026-11-07
 ---
 ## What it does

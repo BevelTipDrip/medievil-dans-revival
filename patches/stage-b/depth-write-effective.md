@@ -8,14 +8,28 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: d6a1285
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
-symbols: BeginRenderingFull, effective_writes, depth_written, is_depth_clear
-switches: GOW3_DEPTH_WRITE_EFFECTIVE
-tests: N-5, N-6
-docs: fix-inventory.md#1-gpu-sync-barriers-and-render-pass-breaks, plan-frame-pacing.md#n-6-depth-writes-only-with-the-depth-test-on-2026-10-28
-depends_on:
-related: lean-barriers, narrow-image-stages, V4
+commits:
+  - d6a1285
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+symbols:
+  - BeginRenderingFull
+  - effective_writes
+  - depth_written
+  - is_depth_clear
+switches:
+  - GOW3_DEPTH_WRITE_EFFECTIVE
+tests:
+  - N-5
+  - N-6
+docs:
+  - fix-inventory.md#1-gpu-sync-barriers-and-render-pass-breaks
+  - plan-frame-pacing.md#n-6-depth-writes-only-with-the-depth-test-on-2026-10-28
+depends_on: []
+related:
+  - "[[lean-barriers]]"
+  - "[[narrow-image-stages]]"
+  - "[[V4]]"
 checked: 2026-11-07
 ---
 ## What it does

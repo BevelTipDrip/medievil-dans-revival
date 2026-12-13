@@ -1,6 +1,6 @@
 ---
 id: stage-b-counters
-title: Stage B counters: texture sets not kept and why, descriptor writes, FindImage time, sleep ms by site, ordered tasks by kind
+title: "Stage B counters: texture sets not kept and why, descriptor writes, FindImage time, sleep ms by site, ordered tasks by kind"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,66 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: ae09fcc08b, 513ca7f1f4, 320af9b534
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_common.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shim/gow3_sections.h, gpu/shim/gow3_toggles.h, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_gpu_signals.cpp, research/tools/sections_frames.py
-symbols: texture_set_unkept, image_generation_misses, descriptor_pushes, descriptor_writes, RsTarget, FindImage, CacheLock, TaskEop, TaskEos, TaskWriteData, WriteDataWait, TaskDma, TaskFlip, TaskSubmit, SubmitFlush, TaskRetire, TaskSignals, TaskOcclusion, sleep_ns, site_ns, BeginRendering
-switches: GOW3_FRAME_STATS, GOW3_SECTIONS
-tests: N-28
-docs: plan-frame-pacing.md#n-28-stage-b-counters-the-studys-step-0-2026-10-30-launched-by-claude-with-the-users-go-t-sb0-counterslog-build-ae09fcc-gow3_sections1, impl-texset-index.md#1-instrumentation, plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04, study-deck-rescore-rejected.md
-depends_on: sections, frame-stats-lines
-related: own-target-texsets, findimage-generation-misses, bulk-descriptor-copy, sampler-memo, W3, W3b, stage-b-spin, lineage-texture-set-memo, crash-dump
+commits:
+  - ae09fcc08b
+  - 513ca7f1f4
+  - 320af9b534
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_common.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shim/gow3_sections.h
+  - gpu/shim/gow3_toggles.h
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_gpu_signals.cpp
+  - research/tools/sections_frames.py
+symbols:
+  - texture_set_unkept
+  - image_generation_misses
+  - descriptor_pushes
+  - descriptor_writes
+  - RsTarget
+  - FindImage
+  - CacheLock
+  - TaskEop
+  - TaskEos
+  - TaskWriteData
+  - WriteDataWait
+  - TaskDma
+  - TaskFlip
+  - TaskSubmit
+  - SubmitFlush
+  - TaskRetire
+  - TaskSignals
+  - TaskOcclusion
+  - sleep_ns
+  - site_ns
+  - BeginRendering
+switches:
+  - GOW3_FRAME_STATS
+  - GOW3_SECTIONS
+tests:
+  - N-28
+docs:
+  - plan-frame-pacing.md#n-28-stage-b-counters-the-studys-step-0-2026-10-30-launched-by-claude-with-the-users-go-t-sb0-counterslog-build-ae09fcc-gow3_sections1
+  - impl-texset-index.md#1-instrumentation
+  - plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04
+  - study-deck-rescore-rejected.md
+depends_on:
+  - "[[sections]]"
+  - "[[frame-stats-lines]]"
+related:
+  - "[[own-target-texsets]]"
+  - "[[findimage-generation-misses]]"
+  - "[[bulk-descriptor-copy]]"
+  - "[[sampler-memo]]"
+  - "[[W3]]"
+  - "[[W3b]]"
+  - "[[stage-b-spin]]"
+  - "[[lineage-texture-set-memo]]"
+  - "[[crash-dump]]"
 checked: 2026-11-07
 ---
 ## What it does

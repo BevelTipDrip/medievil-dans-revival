@@ -8,14 +8,27 @@ default_windows: n/a
 default_deck: n/a
 origin: ours
 class: G
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/motion_history.h
-symbols: Rasterizer::ResolveVertexBuffers, BindVertexBuffers, ranges_merged, ObtainBuffer, IndexRangeCache
-switches:
-tests:
-docs: study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built, docs/parallel_gpu.md
-depends_on:
-related: obtainbuffer-memo, lineage-draw-preparation, S2, hot-pages
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/motion_history.h
+symbols:
+  - Rasterizer::ResolveVertexBuffers
+  - BindVertexBuffers
+  - ranges_merged
+  - ObtainBuffer
+  - IndexRangeCache
+switches: []
+tests: []
+docs:
+  - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
+  - docs/parallel_gpu.md
+depends_on: []
+related:
+  - "[[obtainbuffer-memo]]"
+  - "[[lineage-draw-preparation]]"
+  - "[[S2]]"
+  - "[[hot-pages]]"
 checked: 2026-11-07
 ---
 ## What it does

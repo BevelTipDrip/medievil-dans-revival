@@ -1,6 +1,6 @@
 ---
 id: wpr-capture
-title: WPR capture scripts: hotkey ring buffer and timed capture, junction-safe trace folder, failed stops reported, a light jitter profile
+title: "WPR capture scripts: hotkey ring buffer and timed capture, junction-safe trace folder, failed stops reported, a light jitter profile"
 area: tooling
 status: diagnostic
 platforms: windows
@@ -8,14 +8,37 @@ default_windows: off
 default_deck: n/a
 origin: ours
 class: G
-commits: 2ff26df, e4b9ccb, 1562f4a
-files: research/tools/wpr-hotkey.ps1, research/tools/wpr-capture.ps1, research/tools/wpr-common.ps1, research/tools/wpr-jitter.wprp, research/tools/etw_common.py, research/tools/etw_export.py, research/tools/etw_frame_threads.py, research/tools/etw_thread_profile.py, research/tools/etw_long_waits.py, research/tools/flip_plot.py
-symbols: Get-RealPath, Get-TraceFreeGB, Start-Ring, flip_to_etw, runtime_base, etl_span
-switches:
-tests:
-docs: plan-work-queue.md
-depends_on:
-related: flip-trace, profiler-support, slow-frames
+commits:
+  - 2ff26df
+  - e4b9ccb
+  - 1562f4a
+files:
+  - research/tools/wpr-hotkey.ps1
+  - research/tools/wpr-capture.ps1
+  - research/tools/wpr-common.ps1
+  - research/tools/wpr-jitter.wprp
+  - research/tools/etw_common.py
+  - research/tools/etw_export.py
+  - research/tools/etw_frame_threads.py
+  - research/tools/etw_thread_profile.py
+  - research/tools/etw_long_waits.py
+  - research/tools/flip_plot.py
+symbols:
+  - Get-RealPath
+  - Get-TraceFreeGB
+  - Start-Ring
+  - flip_to_etw
+  - runtime_base
+  - etl_span
+switches: []
+tests: []
+docs:
+  - plan-work-queue.md
+depends_on: []
+related:
+  - "[[flip-trace]]"
+  - "[[profiler-support]]"
+  - "[[slow-frames]]"
 checked:
 ---
 ## What it does

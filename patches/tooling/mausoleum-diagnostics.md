@@ -1,6 +1,6 @@
 ---
 id: mausoleum-diagnostics
-title: Image watch and readback logs: every event that can set or lose a watched image's contents, skipped targets, first copies
+title: "Image watch and readback logs: every event that can set or lose a watched image's contents, skipped targets, first copies"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,57 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: e383f7ec49, be8ee73696, 892a801ef4, 3d4afb280f, 110be1b
-files: gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp
-symbols: ImageWatchSpec, ImageWatch, TextureCache::Watched, TextureCache::WatchNote, SkippedTargetLog, LogSkippedTarget, HalfToFloat, NonZeroTexels, readback_log, readback_published, RecordImageDownload, RetireReadbacks, FindRenderTarget, FindTexture, RefreshImage, FrameCapture::Buffer
-switches: GOW3_IMAGE_WATCH, GOW3_IMAGE_WATCH_ADDR, GOW3_IMAGE_WATCH_LINES, GOW3_DROP_LOG, GOW3_READBACK_LOG, GOW3_SKIPPED_TARGET_LOG, GOW3_CAPTURE_BUFFER_BYTES
-tests:
-docs: plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
-depends_on:
-related: pool-kept-pages, readback-first-wait, R1-readback, tiny-target-readback, gpu-write-subresources, renderdoc-capture, mausoleum-toggle-bisect, texcache-stats, lineage-deferred-readbacks, new-images-undefined, upstream-frame-analyzer-fix
+commits:
+  - e383f7ec49
+  - be8ee73696
+  - 892a801ef4
+  - 3d4afb280f
+  - 110be1b
+files:
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp
+symbols:
+  - ImageWatchSpec
+  - ImageWatch
+  - TextureCache::Watched
+  - TextureCache::WatchNote
+  - SkippedTargetLog
+  - LogSkippedTarget
+  - HalfToFloat
+  - NonZeroTexels
+  - readback_log
+  - readback_published
+  - RecordImageDownload
+  - RetireReadbacks
+  - FindRenderTarget
+  - FindTexture
+  - RefreshImage
+  - FrameCapture::Buffer
+switches:
+  - GOW3_IMAGE_WATCH
+  - GOW3_IMAGE_WATCH_ADDR
+  - GOW3_IMAGE_WATCH_LINES
+  - GOW3_DROP_LOG
+  - GOW3_READBACK_LOG
+  - GOW3_SKIPPED_TARGET_LOG
+  - GOW3_CAPTURE_BUFFER_BYTES
+tests: []
+docs:
+  - plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
+depends_on: []
+related:
+  - "[[pool-kept-pages]]"
+  - "[[readback-first-wait]]"
+  - "[[R1-readback]]"
+  - "[[tiny-target-readback]]"
+  - "[[gpu-write-subresources]]"
+  - "[[renderdoc-capture]]"
+  - "[[mausoleum-toggle-bisect]]"
+  - "[[texcache-stats]]"
+  - "[[lineage-deferred-readbacks]]"
+  - "[[new-images-undefined]]"
+  - "[[upstream-frame-analyzer-fix]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -1,6 +1,6 @@
 ---
 id: display-lock
-title: Display lock: frames released a lead before a chosen vblank of the display's fitted refresh grid (GOW3_DISPLAY_LOCK)
+title: "Display lock: frames released a lead before a chosen vblank of the display's fitted refresh grid (GOW3_DISPLAY_LOCK)"
 area: present
 status: active
 platforms: windows
@@ -8,14 +8,34 @@ default_windows: off
 default_deck: n/a
 origin: ours
 class: G
-commits:
-files: gpu/shim/gow3_display_grid.h, gpu/shadps4/core/libraries/videoout/driver.cpp, tests/test_graphics_settings.cpp, research/tools/lock_phase.py
-symbols: Gow3DisplayGrid, Fit, VblankAtOrAfter, VblankClock, PrimaryOutput, advance_slot, lock_target_ns
-switches: GOW3_DISPLAY_LOCK, GOW3_DISPLAY_LOCK_LEAD_US
-tests: graphics-settings-test
-docs: design-display-lock.md
-depends_on: vsync-pace, precise-limiter
-related: vblank-sync, frame-limit-parse, reflex
+commits: []
+files:
+  - gpu/shim/gow3_display_grid.h
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - tests/test_graphics_settings.cpp
+  - research/tools/lock_phase.py
+symbols:
+  - Gow3DisplayGrid
+  - Fit
+  - VblankAtOrAfter
+  - VblankClock
+  - PrimaryOutput
+  - advance_slot
+  - lock_target_ns
+switches:
+  - GOW3_DISPLAY_LOCK
+  - GOW3_DISPLAY_LOCK_LEAD_US
+tests:
+  - graphics-settings-test
+docs:
+  - design-display-lock.md
+depends_on:
+  - "[[vsync-pace]]"
+  - "[[precise-limiter]]"
+related:
+  - "[[vblank-sync]]"
+  - "[[frame-limit-parse]]"
+  - "[[reflex]]"
 checked: 2026-12-02
 ---
 ## What it does

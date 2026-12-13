@@ -8,13 +8,31 @@ default_windows: on
 default_deck: on
 origin: ours
 class: C
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, gpu/shadps4/video_core/texture_cache/image.h, gpu/shadps4/video_core/texture_cache/texture_cache.h
-symbols: EagerReads, NoteEagerWrite, UpdateEagerReads, DrawTargets, ContinuesOpenPass, eager_draw_targets, eager_pending, eager_last_targets, eager_read, IsLive
-switches: GOW3_EAGER_READS
-tests:
-docs: plan-gpu-profiling.md
-related: perf-diag, separate-mips
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - gpu/shadps4/video_core/texture_cache/image.h
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+symbols:
+  - EagerReads
+  - NoteEagerWrite
+  - UpdateEagerReads
+  - DrawTargets
+  - ContinuesOpenPass
+  - eager_draw_targets
+  - eager_pending
+  - eager_last_targets
+  - eager_read
+  - IsLive
+switches:
+  - GOW3_EAGER_READS
+tests: []
+docs:
+  - plan-gpu-profiling.md
+related:
+  - "[[perf-diag]]"
+  - "[[separate-mips]]"
 checked:
 ---
 ## What it does

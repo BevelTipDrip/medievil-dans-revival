@@ -8,14 +8,31 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits:
-files: build.sh, gpu/CMakeLists.txt, gpu/shim/gow3gpu.cpp
-symbols: GOW3_PGO, GOW3_PGO_DIR, GOW3_PGO_GENERATE, __gcov_dump, GOW3_CPU_LEVEL
-switches:
-tests: N-29
-docs: study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built, study-deck-build-optimization.md#answer, study-deck-build-optimization.md#33-expected-gain-and-staleness, study-deck-build-optimization.md#7-bolt, study-deck-build-optimization.md#2-flags-one-by-one-for-a-branchy-pointer-chasing-thread-on-zen-2
-depends_on:
-related: thinlto, S1-v3-build, static-gpu-lib
+commits: []
+files:
+  - build.sh
+  - gpu/CMakeLists.txt
+  - gpu/shim/gow3gpu.cpp
+symbols:
+  - GOW3_PGO
+  - GOW3_PGO_DIR
+  - GOW3_PGO_GENERATE
+  - __gcov_dump
+  - GOW3_CPU_LEVEL
+switches: []
+tests:
+  - N-29
+docs:
+  - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
+  - study-deck-build-optimization.md#answer
+  - study-deck-build-optimization.md#33-expected-gain-and-staleness
+  - study-deck-build-optimization.md#7-bolt
+  - study-deck-build-optimization.md#2-flags-one-by-one-for-a-branchy-pointer-chasing-thread-on-zen-2
+depends_on: []
+related:
+  - "[[thinlto]]"
+  - "[[S1-v3-build]]"
+  - "[[static-gpu-lib]]"
 checked: 2026-11-07
 ---
 ## What it does

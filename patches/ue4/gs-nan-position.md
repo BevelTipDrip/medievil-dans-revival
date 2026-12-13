@@ -8,13 +8,19 @@ default_windows: off
 default_deck: off
 origin: ours
 class: C
-commits: 6190293
-files: gpu/shadps4/shader_recompiler/backend/spirv/emit_spirv_special.cpp
-symbols: DropNanPosition, EmitEmitVertex
-switches:
-tests:
-docs: plan-gpu-profiling.md
-related: pipeline-warmup
+commits:
+  - "6190293"
+files:
+  - gpu/shadps4/shader_recompiler/backend/spirv/emit_spirv_special.cpp
+symbols:
+  - DropNanPosition
+  - EmitEmitVertex
+switches: []
+tests: []
+docs:
+  - plan-gpu-profiling.md
+related:
+  - "[[pipeline-warmup]]"
 checked:
 ---
 ## What it does

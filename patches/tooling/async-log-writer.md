@@ -8,14 +8,33 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: de30a399f6
-files: gpu/shim/gow3_async_log.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_wait_diagnostics.h
-symbols: Gow3AsyncLog, Queue, Get, Write, Append
-switches:
-tests: N-8
-docs: plan-frame-pacing.md#n-8-panning-hitches-the-stream-class-table-and-logging-cost-2026-10-28-launched-by-the-user, fix-inventory.md#9-diagnostics-worth-taking
-depends_on:
-related: slow-frames, perf-diag, stream-class-table, sections, frame-stats-lines, flip-trace, ring-reuse
+commits:
+  - de30a399f6
+files:
+  - gpu/shim/gow3_async_log.h
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_wait_diagnostics.h
+symbols:
+  - Gow3AsyncLog
+  - Queue
+  - Get
+  - Write
+  - Append
+switches: []
+tests:
+  - N-8
+docs:
+  - plan-frame-pacing.md#n-8-panning-hitches-the-stream-class-table-and-logging-cost-2026-10-28-launched-by-the-user
+  - fix-inventory.md#9-diagnostics-worth-taking
+depends_on: []
+related:
+  - "[[slow-frames]]"
+  - "[[perf-diag]]"
+  - "[[stream-class-table]]"
+  - "[[sections]]"
+  - "[[frame-stats-lines]]"
+  - "[[flip-trace]]"
+  - "[[ring-reuse]]"
 checked: 2026-11-07
 ---
 ## What it does

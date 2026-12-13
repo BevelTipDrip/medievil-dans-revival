@@ -8,14 +8,42 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 1e4ca3d, 366d634
-files: gpu/shim/gow3_texset_table.h, gpu/shim/gow3_texset_table.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, gpu/shim/gow3_toggles.h, tests/test_texset_table.cpp
-symbols: TextureSetHead, TextureSetHotRow, TextureSetColdRow, CompactTextureSets, LegacyTextureSets, BindTexturesFromSetIn, KeepTextureSet, TextureSetStamp, Choose, WaysOf, TableMemory, HugePageMode, TextureSetLegacy
-switches: toggle2:TextureSetLegacy
-tests:
-docs: impl-texset-index.md#2-the-compact-texture-set-memo, plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04, study-deck-patch-audit.md#2-scores
-depends_on: lineage-texture-set-memo, texset-region-stamps
-related: T2
+commits:
+  - 1e4ca3d
+  - 366d634
+files:
+  - gpu/shim/gow3_texset_table.h
+  - gpu/shim/gow3_texset_table.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - gpu/shim/gow3_toggles.h
+  - tests/test_texset_table.cpp
+symbols:
+  - TextureSetHead
+  - TextureSetHotRow
+  - TextureSetColdRow
+  - CompactTextureSets
+  - LegacyTextureSets
+  - BindTexturesFromSetIn
+  - KeepTextureSet
+  - TextureSetStamp
+  - Choose
+  - WaysOf
+  - TableMemory
+  - HugePageMode
+  - TextureSetLegacy
+switches:
+  - toggle2:TextureSetLegacy
+tests: []
+docs:
+  - impl-texset-index.md#2-the-compact-texture-set-memo
+  - plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04
+  - study-deck-patch-audit.md#2-scores
+depends_on:
+  - "[[lineage-texture-set-memo]]"
+  - "[[texset-region-stamps]]"
+related:
+  - "[[T2]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -8,14 +8,29 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 856169cfd4
-files: gpu/shadps4/video_core/texture_cache/texture_cache.cpp
-symbols: TextureCache::InvalidateMemoryFromGPU, ForEachImageInRegion, InvalidateAlias, WatchNote, Watched
-switches: GOW3_GPU_WRITE_SUBRESOURCES
-tests:
-docs: plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
-depends_on:
-related: pool-kept-pages, mausoleum-diagnostics, mausoleum-toggle-bisect, tiny-target-readback, readback-first-wait, lineage-deferred-readbacks
+commits:
+  - 856169cfd4
+files:
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+symbols:
+  - TextureCache::InvalidateMemoryFromGPU
+  - ForEachImageInRegion
+  - InvalidateAlias
+  - WatchNote
+  - Watched
+switches:
+  - GOW3_GPU_WRITE_SUBRESOURCES
+tests: []
+docs:
+  - plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
+depends_on: []
+related:
+  - "[[pool-kept-pages]]"
+  - "[[mausoleum-diagnostics]]"
+  - "[[mausoleum-toggle-bisect]]"
+  - "[[tiny-target-readback]]"
+  - "[[readback-first-wait]]"
+  - "[[lineage-deferred-readbacks]]"
 checked: 2026-11-07
 ---
 ## What it does

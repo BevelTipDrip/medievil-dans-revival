@@ -1,6 +1,6 @@
 ---
 id: bulk-descriptor-copy
-title: Bulk descriptor copy per push: writes and info arrays copied into the chunk once, pointers rebased
+title: "Bulk descriptor copy per push: writes and info arrays copied into the chunk once, pointers rebased"
 area: stage-b
 status: active
 platforms: all
@@ -8,16 +8,43 @@ default_windows: on
 default_deck: on
 origin: bloodborne 4d4d208
 class: G
-commits: e0c756610b, ffd5d90fbc
-files: gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_common.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_common.h, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shim/gow3_toggles.h, gpu/shim/gow3_settings.h, src/runtime_memory.c, scripts/graphics_options.py
-symbols: BindResources, ReserveRecordData, RecordData, BulkDescriptorCopy, PerfLeanBinding, runtime_disabled_optimizations2
-switches: GOW3_LEAN_BINDING, perf_lean_binding, toggle2:BulkDescriptorCopy
-tests: N-30
-docs: fix-inventory.md#2-draw-translation-cost-stage-b-per-draw, plan-frame-pacing.md#n-30-bulk-descriptor-copy-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-bulk-1log-build-ca5636f-lto
-depends_on: lineage-draw-pipe, upstream-record-data-fix
-conflicts_with:
-supersedes:
-related: sampler-memo, record-skip-identical, perf-patches-ini, lineage-toggle-file
+commits:
+  - e0c756610b
+  - ffd5d90fbc
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_common.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_common.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shim/gow3_toggles.h
+  - gpu/shim/gow3_settings.h
+  - src/runtime_memory.c
+  - scripts/graphics_options.py
+symbols:
+  - BindResources
+  - ReserveRecordData
+  - RecordData
+  - BulkDescriptorCopy
+  - PerfLeanBinding
+  - runtime_disabled_optimizations2
+switches:
+  - GOW3_LEAN_BINDING
+  - perf_lean_binding
+  - toggle2:BulkDescriptorCopy
+tests:
+  - N-30
+docs:
+  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
+  - plan-frame-pacing.md#n-30-bulk-descriptor-copy-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-bulk-1log-build-ca5636f-lto
+depends_on:
+  - "[[lineage-draw-pipe]]"
+  - "[[upstream-record-data-fix]]"
+conflicts_with: []
+supersedes: []
+related:
+  - "[[sampler-memo]]"
+  - "[[record-skip-identical]]"
+  - "[[perf-patches-ini]]"
+  - "[[lineage-toggle-file]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -8,14 +8,22 @@ default_windows: n/a
 default_deck: n/a
 origin: ours
 class: M
-commits:
-files: gpu/shim/gow3_toggles.h
-symbols:
-switches:
-tests:
-docs: impl-draw-reduction.md#3-gpu-particle-dt0-copy-skip-not-built, study-frame-cost-2026-10-29.md#8-skip-identity-gpu-particle-sim-draws-dt0-for-2-frames--goal-3, study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built, study-heavy-frame-map.md#2-h3-gpu-particle-double-run
-depends_on:
-related: single-particle-pass, particle-flip-guard, draw-classes
+commits: []
+files:
+  - gpu/shim/gow3_toggles.h
+symbols: []
+switches: []
+tests: []
+docs:
+  - impl-draw-reduction.md#3-gpu-particle-dt0-copy-skip-not-built
+  - study-frame-cost-2026-10-29.md#8-skip-identity-gpu-particle-sim-draws-dt0-for-2-frames--goal-3
+  - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
+  - study-heavy-frame-map.md#2-h3-gpu-particle-double-run
+depends_on: []
+related:
+  - "[[single-particle-pass]]"
+  - "[[particle-flip-guard]]"
+  - "[[draw-classes]]"
 checked: 2026-11-07
 ---
 ## What it does

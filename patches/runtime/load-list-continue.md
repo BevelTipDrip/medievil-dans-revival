@@ -1,6 +1,6 @@
 ---
 id: load-list-continue
-title: Load list: "Continue" (the newest save) in place of the dead "New save" entry; "Slot N" on every save
+title: "Load list: \"Continue\" (the newest save) in place of the dead \"New save\" entry; \"Slot N\" on every save"
 area: runtime
 status: active
 platforms: all
@@ -8,14 +8,28 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: 3c7271aba8
-files: src/runtime_services.c, src/runtime_savedata.c
-symbols: save_open, save_status, save_label, slot_name, save_time, runtime_savedata_icon
-switches:
-tests: T-SV1, T-SV4
-docs: study-save-slots.md#t-sv4-continue-and-slot-numbers-in-the-load-list-2026-11-10-launched-by-claude-with-the-users-go-log-datasave-continue-1-0102log
-depends_on: save-date-last-write
-related: save-trace
+commits:
+  - 3c7271aba8
+files:
+  - src/runtime_services.c
+  - src/runtime_savedata.c
+symbols:
+  - save_open
+  - save_status
+  - save_label
+  - slot_name
+  - save_time
+  - runtime_savedata_icon
+switches: []
+tests:
+  - T-SV1
+  - T-SV4
+docs:
+  - study-save-slots.md#t-sv4-continue-and-slot-numbers-in-the-load-list-2026-11-10-launched-by-claude-with-the-users-go-log-datasave-continue-1-0102log
+depends_on:
+  - "[[save-date-last-write]]"
+related:
+  - "[[save-trace]]"
 checked:
 ---
 ## What it does

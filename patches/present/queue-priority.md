@@ -8,14 +8,31 @@ default_windows: on
 default_deck: off
 origin: ours
 class: G
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, scripts/graphics_options.py, launcher/medievil_launcher.py, tests/test_graphics_options.py
-symbols: global_priority, use_global_priority, PRESENT_FLAGS, present_environment
-switches: GOW3_QUEUE_PRIORITY, present_low_priority
-tests: P20
-docs: study-p20-60fps-pacing.md, research-dxgi-layer-2026-11-29.md
-depends_on:
-related: hdr-present-path-tests, reflex, inline-present, hdr-output
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp
+  - scripts/graphics_options.py
+  - launcher/medievil_launcher.py
+  - tests/test_graphics_options.py
+symbols:
+  - global_priority
+  - use_global_priority
+  - PRESENT_FLAGS
+  - present_environment
+switches:
+  - GOW3_QUEUE_PRIORITY
+  - present_low_priority
+tests:
+  - P20
+docs:
+  - study-p20-60fps-pacing.md
+  - research-dxgi-layer-2026-11-29.md
+depends_on: []
+related:
+  - "[[hdr-present-path-tests]]"
+  - "[[reflex]]"
+  - "[[inline-present]]"
+  - "[[hdr-output]]"
 checked: 2026-11-29
 ---
 ## What it does

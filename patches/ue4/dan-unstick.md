@@ -1,6 +1,6 @@
 ---
 id: dan-unstick
-title: Dan unstick safety net (GOW3_DAN_UNSTICK, fix D, P19): after 0.5 s stuck (every move blocked at t = 0, or walking with no floor) Dan is moved to a free spot found with the game's OverlapTest
+title: "Dan unstick safety net (GOW3_DAN_UNSTICK, fix D, P19): after 0.5 s stuck (every move blocked at t = 0, or walking with no floor) Dan is moved to a free spot found with the game's OverlapTest"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,52 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: 5bafe27, 16b1d36
-files: src/dan_unstick_hook.h, src/dan_unstick_logic.h, src/runtime_dan_unstick.c, src/runtime_dan_unstick.h, src/probe.c, gpu/shim/gow3_levels.cpp, gpu/CMakeLists.txt, tests/test_dan_unstick.c
-symbols: medievil_dus_builds, medievil_dus_check, medievil_dus_find, dus_note_move, dus_tick, dus_fired, dus_find_spot, dus_path_down, dus_find_down, install_dan_unstick, runtime_dan_unstick_start, runtime_dan_unstick_wrap, gow3_fname_equals, last_safe, occupied, prepare, act
-switches: GOW3_DAN_UNSTICK
-tests: dan-unstick-test
-docs: study-dan-stuck-p19.md#9-the-2026-11-26-dumps-the-in-mesh-wedge-and-fix-d-fix-built-5bafe27, study-dan-stuck-p19.md#10-runs-t7--t8-2026-11-27, study-dan-stuck-p19.md#113-fix-d-changes-in-the-same-commit-section-10s-gap, study-dan-stuck-p19.md#92-what-the-games-stuck-path-does-confirmed-in-code-the-i-effect-found-in-the-dumps, study-dan-stuck-p19.md#94-fix-d-gow3_dan_unstick-fix-built-5bafe27
-depends_on:
-related: dan-trace, depen-min-move, dan-min-step, game-update-0102
+commits:
+  - 5bafe27
+  - 16b1d36
+files:
+  - src/dan_unstick_hook.h
+  - src/dan_unstick_logic.h
+  - src/runtime_dan_unstick.c
+  - src/runtime_dan_unstick.h
+  - src/probe.c
+  - gpu/shim/gow3_levels.cpp
+  - gpu/CMakeLists.txt
+  - tests/test_dan_unstick.c
+symbols:
+  - medievil_dus_builds
+  - medievil_dus_check
+  - medievil_dus_find
+  - dus_note_move
+  - dus_tick
+  - dus_fired
+  - dus_find_spot
+  - dus_path_down
+  - dus_find_down
+  - install_dan_unstick
+  - runtime_dan_unstick_start
+  - runtime_dan_unstick_wrap
+  - gow3_fname_equals
+  - last_safe
+  - occupied
+  - prepare
+  - act
+switches:
+  - GOW3_DAN_UNSTICK
+tests:
+  - dan-unstick-test
+docs:
+  - study-dan-stuck-p19.md#9-the-2026-11-26-dumps-the-in-mesh-wedge-and-fix-d-fix-built-5bafe27
+  - study-dan-stuck-p19.md#10-runs-t7--t8-2026-11-27
+  - study-dan-stuck-p19.md#113-fix-d-changes-in-the-same-commit-section-10s-gap
+  - study-dan-stuck-p19.md#92-what-the-games-stuck-path-does-confirmed-in-code-the-i-effect-found-in-the-dumps
+  - study-dan-stuck-p19.md#94-fix-d-gow3_dan_unstick-fix-built-5bafe27
+depends_on: []
+related:
+  - "[[dan-trace]]"
+  - "[[depen-min-move]]"
+  - "[[dan-min-step]]"
+  - "[[game-update-0102]]"
 checked:
 ---
 ## What it does

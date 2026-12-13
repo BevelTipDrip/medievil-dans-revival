@@ -1,6 +1,6 @@
 ---
 id: test-patterns
-title: Test patterns for a colorimeter: a local socket asks for raw patches (written before presentation) or game patches (a scene value through the game's grading over the tonemapper's output); a meter script
+title: "Test patterns for a colorimeter: a local socket asks for raw patches (written before presentation) or game patches (a scene value through the game's grading over the tonemapper's output); a meter script"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,34 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits:
-files: gpu/shim/gow3_patterns.h, gpu/shim/gow3_patterns.cpp, gpu/shim/gow3gpu.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_hdr.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_hdr.h, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, gpu/shadps4/video_core/host_shaders/ue4_pattern.frag, research/tools/meter/measure_patches.py
-symbols: Gow3Patterns, RecordRawPatch, RunPatch, PatternAfterTonemap
-switches: GOW3_PATTERN_SERVER, GOW3_PATTERN_PORT
-tests:
-docs: plan-meter-measurement.md, plan-hdr-sdr-match.md, study-hdr.md
-depends_on: hdr-output
-related:
+commits: []
+files:
+  - gpu/shim/gow3_patterns.h
+  - gpu/shim/gow3_patterns.cpp
+  - gpu/shim/gow3gpu.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_hdr.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_hdr.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - gpu/shadps4/video_core/host_shaders/ue4_pattern.frag
+  - research/tools/meter/measure_patches.py
+symbols:
+  - Gow3Patterns
+  - RecordRawPatch
+  - RunPatch
+  - PatternAfterTonemap
+switches:
+  - GOW3_PATTERN_SERVER
+  - GOW3_PATTERN_PORT
+tests: []
+docs:
+  - plan-meter-measurement.md
+  - plan-hdr-sdr-match.md
+  - study-hdr.md
+depends_on:
+  - "[[hdr-output]]"
+related: []
 ---
 ## What it does
 

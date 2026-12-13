@@ -8,14 +8,24 @@ default_windows: on
 default_deck: on
 origin: ours
 class: C
-commits: e7694d9
-files: gpu/shadps4/core/libraries/avplayer/avplayer_state.cpp
-symbols: UpdateEndOfFileState, EmitEvent, ORBIS_AVPLAYER_ERROR_WAR_LOOPING_BACK
-switches: GOW3_MOVIE_END_EVENT
-tests:
-docs: plan-work-queue.md
-depends_on:
-related: avplayer-trace, movie-suspend, avplayer-join-hang
+commits:
+  - e7694d9
+files:
+  - gpu/shadps4/core/libraries/avplayer/avplayer_state.cpp
+symbols:
+  - UpdateEndOfFileState
+  - EmitEvent
+  - ORBIS_AVPLAYER_ERROR_WAR_LOOPING_BACK
+switches:
+  - GOW3_MOVIE_END_EVENT
+tests: []
+docs:
+  - plan-work-queue.md
+depends_on: []
+related:
+  - "[[avplayer-trace]]"
+  - "[[movie-suspend]]"
+  - "[[avplayer-join-hang]]"
 checked:
 ---
 ## What it does

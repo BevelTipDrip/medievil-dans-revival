@@ -8,14 +8,25 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: d2f145f
-files: gpu/shim/gow3_drain_wait.h, gpu/shim/gow3_toggles.h
-symbols: WakeAhead, DrainWakeAheadDefault
-switches: GOW3_DRAIN_WAKE_AHEAD, toggle2:DrainWakeAheadDefault
-tests:
-docs: plan-linux-deck.md#drain-wake-ahead-6-vs-2-live-2026-11-06-build-d2f145f-lows-log-datadeck-wakeahead-1log, impl-stage-a-decode.md#2-why-stage-b-waits-1-ms-a-frame-on-stage-a
-depends_on: drain-hybrid
-related: deck-preset
+commits:
+  - d2f145f
+files:
+  - gpu/shim/gow3_drain_wait.h
+  - gpu/shim/gow3_toggles.h
+symbols:
+  - WakeAhead
+  - DrainWakeAheadDefault
+switches:
+  - GOW3_DRAIN_WAKE_AHEAD
+  - toggle2:DrainWakeAheadDefault
+tests: []
+docs:
+  - plan-linux-deck.md#drain-wake-ahead-6-vs-2-live-2026-11-06-build-d2f145f-lows-log-datadeck-wakeahead-1log
+  - impl-stage-a-decode.md#2-why-stage-b-waits-1-ms-a-frame-on-stage-a
+depends_on:
+  - "[[drain-hybrid]]"
+related:
+  - "[[deck-preset]]"
 checked: 2026-11-07
 ---
 ## What it does

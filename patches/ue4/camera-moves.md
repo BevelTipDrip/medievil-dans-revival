@@ -8,14 +8,44 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: e1a220b, 36deef0, 10beddc, c81de2c, 7449317, 64da6dd, d76d3d0
-files: src/camera_hook.h, src/probe.c, gpu/shim/gow3_settings.h, gpu/shim/gow3_settings.cpp, gpu/shim/gow3_overlay.cpp
-symbols: medievil_camera_edits, medievil_camera_input_rotation, medievil_camera_find, camera_search, camera_update, camera_simple, install_camera_moves, gow3_camera_off_mask, gow3_camera_status, ControlsTab, CameraMoveKeys
-switches:
-tests: T-CM1, T-CM2, T-MS8, T-MS9, T-MS10
-docs: study-camera-moves.md
-depends_on:
-related: mouse-input
+commits:
+  - e1a220b
+  - 36deef0
+  - 10beddc
+  - c81de2c
+  - "7449317"
+  - 64da6dd
+  - d76d3d0
+files:
+  - src/camera_hook.h
+  - src/probe.c
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_settings.cpp
+  - gpu/shim/gow3_overlay.cpp
+symbols:
+  - medievil_camera_edits
+  - medievil_camera_input_rotation
+  - medievil_camera_find
+  - camera_search
+  - camera_update
+  - camera_simple
+  - install_camera_moves
+  - gow3_camera_off_mask
+  - gow3_camera_status
+  - ControlsTab
+  - CameraMoveKeys
+switches: []
+tests:
+  - T-CM1
+  - T-CM2
+  - T-MS8
+  - T-MS9
+  - T-MS10
+docs:
+  - study-camera-moves.md
+depends_on: []
+related:
+  - "[[mouse-input]]"
 checked:
 ---
 ## What it does

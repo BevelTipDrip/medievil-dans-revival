@@ -8,14 +8,30 @@ default_windows: on
 default_deck: on
 origin: ours
 class: C
-commits: 40a7825
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h
-symbols: clear_skips_upload, DiscardClearedContents, IsMetaCleared, gpu_freed_addresses, FreeImage
-switches: GOW3_CLEAR_SKIPS_UPLOAD, GOW3_UNDEFINED_GPU_FREED
-tests: N-11
-docs: fix-inventory.md#10-tried-and-dropped, plan-frame-pacing.md#n-11-render-targets-uploaded-before-being-rendered-into-the-map-oscillations-writer-2026-10-28-launched-by-the-user
-depends_on:
-related: new-images-undefined, C3
+commits:
+  - 40a7825
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+symbols:
+  - clear_skips_upload
+  - DiscardClearedContents
+  - IsMetaCleared
+  - gpu_freed_addresses
+  - FreeImage
+switches:
+  - GOW3_CLEAR_SKIPS_UPLOAD
+  - GOW3_UNDEFINED_GPU_FREED
+tests:
+  - N-11
+docs:
+  - fix-inventory.md#10-tried-and-dropped
+  - plan-frame-pacing.md#n-11-render-targets-uploaded-before-being-rendered-into-the-map-oscillations-writer-2026-10-28-launched-by-the-user
+depends_on: []
+related:
+  - "[[new-images-undefined]]"
+  - "[[C3]]"
 checked: 2026-11-07
 ---
 ## What it does

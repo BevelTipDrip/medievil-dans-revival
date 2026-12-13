@@ -1,6 +1,6 @@
 ---
 id: 4k-memory
-title: 4K memory sizes: 7,104 MB guest memory and the 512 MB framebuffer pool above 1080p (perf_4k_memory)
+title: "4K memory sizes: 7,104 MB guest memory and the 512 MB framebuffer pool above 1080p (perf_4k_memory)"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,45 @@ default_windows: on
 default_deck: off
 origin: ours
 class: M
-commits: c8615eaab3, 1e657ca5ef, 601aec623b, cbb3e91d24, 9753e2f70d, c1db412306
-files: scripts/graphics_options.py, scripts/ue4_override.py, scripts/patches.py, run.py, src/runtime_memory.c, launcher/medievil_launcher.py
-symbols: output_environment, POOL_PATCH, PERF_SWITCHES, patch_requirements, pool_size_bytes
-switches: perf_4k_memory, GOW3_PS4_MEMORY, GOW3_DMEM_MB
-tests: T-R3
-docs: fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks, fix-inventory.md#caveats-in-the-evidence, plan-frame-pacing.md#panning-stall-anatomy-2026-10-19-pan-1etl-no-launch, study-live-switches.md#found-on-the-way
-depends_on: upstream-4k-framebuffer-pool
-related: I1, pool-kept-pages, perf-patches-ini, mausoleum-toggle-bisect, deck-preset
+commits:
+  - c8615eaab3
+  - 1e657ca5ef
+  - 601aec623b
+  - cbb3e91d24
+  - 9753e2f70d
+  - c1db412306
+files:
+  - scripts/graphics_options.py
+  - scripts/ue4_override.py
+  - scripts/patches.py
+  - run.py
+  - src/runtime_memory.c
+  - launcher/medievil_launcher.py
+symbols:
+  - output_environment
+  - POOL_PATCH
+  - PERF_SWITCHES
+  - patch_requirements
+  - pool_size_bytes
+switches:
+  - perf_4k_memory
+  - GOW3_PS4_MEMORY
+  - GOW3_DMEM_MB
+tests:
+  - T-R3
+docs:
+  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+  - fix-inventory.md#caveats-in-the-evidence
+  - plan-frame-pacing.md#panning-stall-anatomy-2026-10-19-pan-1etl-no-launch
+  - study-live-switches.md#found-on-the-way
+depends_on:
+  - "[[upstream-4k-framebuffer-pool]]"
+related:
+  - "[[I1]]"
+  - "[[pool-kept-pages]]"
+  - "[[perf-patches-ini]]"
+  - "[[mausoleum-toggle-bisect]]"
+  - "[[deck-preset]]"
 checked: 2026-11-07
 ---
 ## What it does

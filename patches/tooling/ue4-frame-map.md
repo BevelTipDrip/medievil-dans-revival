@@ -1,6 +1,6 @@
 ---
 id: ue4-frame-map
-title: UE4 frame map (U1): logs the velocity pass, TAA (draws or compute), the View buffer, tonemap and first UI draw each frame
+title: "UE4 frame map (U1): logs the velocity pass, TAA (draws or compute), the View buffer, tonemap and first UI draw each frame"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,30 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: ba013b4, d61dd6c
-files: gpu/shadps4/video_core/renderer_vulkan/vk_ue4_frame_map.h, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_frame_map.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, tests/test_ue4_frame_map.cpp, gpu/CMakeLists.txt
-symbols: Ue4FrameMap, ObserveFrameMap, frame_map
-switches: GOW3_UE4_FRAME_MAP, GOW3_UE4_FRAME_MAP_SHADERS
-tests: u1-frame-map
-docs: plan-ue4-motion-vectors.md#u1-run-time-frame-map-log-only, study-taau-frame-map.md#5-shader-identity-the-port-can-match-at-run-time
-depends_on:
-related:
+commits:
+  - ba013b4
+  - d61dd6c
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_frame_map.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_frame_map.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - tests/test_ue4_frame_map.cpp
+  - gpu/CMakeLists.txt
+symbols:
+  - Ue4FrameMap
+  - ObserveFrameMap
+  - frame_map
+switches:
+  - GOW3_UE4_FRAME_MAP
+  - GOW3_UE4_FRAME_MAP_SHADERS
+tests:
+  - u1-frame-map
+docs:
+  - plan-ue4-motion-vectors.md#u1-run-time-frame-map-log-only
+  - study-taau-frame-map.md#5-shader-identity-the-port-can-match-at-run-time
+depends_on: []
+related: []
 ---
 ## What it does
 

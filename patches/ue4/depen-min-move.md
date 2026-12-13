@@ -1,6 +1,6 @@
 ---
 id: depen-min-move
-title: Depenetration minimum move (GOW3_DEPEN_MIN_MOVE, fix B, P19): ResolvePenetrationImpl's last fallback (iv) moves at least one 30 FPS frame of the velocity (Velocity / 30, at most 50 cm)
+title: "Depenetration minimum move (GOW3_DEPEN_MIN_MOVE, fix B, P19): ResolvePenetrationImpl's last fallback (iv) moves at least one 30 FPS frame of the velocity (Velocity / 30, at most 50 cm)"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,38 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: f87f511
-files: src/depen_min_move_hook.h, src/runtime_depen_min_move.c, src/runtime_depen_min_move.h, src/probe.c, gpu/CMakeLists.txt, tests/test_depen_min_move.c
-symbols: medievil_dmm_builds, medievil_dmm_check, medievil_dmm_find, medievil_dmm_build_stub, medievil_dmm_site_bytes, install_depen_min_move, runtime_depen_min_move, runtime_depen_min_move_rule, runtime_depen_min_move_start
-switches: GOW3_DEPEN_MIN_MOVE
-tests: depen-min-move-test
-docs: study-dan-stuck-p19.md#2-penetration-resolution-in-this-build-confirmed, study-dan-stuck-p19.md#4-fixes, study-dan-stuck-p19.md#8-fix-b-and-the-dan-trace-s1-fix-built-2026-11-26
-depends_on:
-related: dan-trace, game-update-0102, dev-tools-build
+commits:
+  - f87f511
+files:
+  - src/depen_min_move_hook.h
+  - src/runtime_depen_min_move.c
+  - src/runtime_depen_min_move.h
+  - src/probe.c
+  - gpu/CMakeLists.txt
+  - tests/test_depen_min_move.c
+symbols:
+  - medievil_dmm_builds
+  - medievil_dmm_check
+  - medievil_dmm_find
+  - medievil_dmm_build_stub
+  - medievil_dmm_site_bytes
+  - install_depen_min_move
+  - runtime_depen_min_move
+  - runtime_depen_min_move_rule
+  - runtime_depen_min_move_start
+switches:
+  - GOW3_DEPEN_MIN_MOVE
+tests:
+  - depen-min-move-test
+docs:
+  - study-dan-stuck-p19.md#2-penetration-resolution-in-this-build-confirmed
+  - study-dan-stuck-p19.md#4-fixes
+  - study-dan-stuck-p19.md#8-fix-b-and-the-dan-trace-s1-fix-built-2026-11-26
+depends_on: []
+related:
+  - "[[dan-trace]]"
+  - "[[game-update-0102]]"
+  - "[[dev-tools-build]]"
 checked:
 ---
 ## What it does

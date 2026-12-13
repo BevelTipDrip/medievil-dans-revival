@@ -8,14 +8,37 @@ default_windows: n/a
 default_deck: n/a
 origin: ours
 class: G
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_common.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shadps4/video_core/renderer_vulkan/host_passes/fsr_pass.cpp, gpu/shadps4/video_core/renderer_vulkan/host_passes/pp_pass.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_camera_motion.cpp, gpu/shadps4/video_core/buffer_cache/fault_manager.cpp
-symbols: pushConstants, setVertexInputEXT, EmitVertexBuffers, ChunkGuard, RecordData
-switches:
-tests: T-S3, N-30
-docs: study-frame-cost-2026-10-29.md#2-bulk-descriptor-copy-per-push-bloodborne-03-port-plus-a-single-guard--goal-3, study-stage-b-per-draw.md#4-ranked-cuts, study-stage-b-native.md#2-hot-patterns-and-redundancy-measured, study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
-depends_on: bulk-descriptor-copy
-related: S1-delta-draw, recorder-lean, parallel-recording, upstream-record-data-fix
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_common.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
+  - gpu/shadps4/video_core/renderer_vulkan/host_passes/fsr_pass.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/host_passes/pp_pass.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_camera_motion.cpp
+  - gpu/shadps4/video_core/buffer_cache/fault_manager.cpp
+symbols:
+  - pushConstants
+  - setVertexInputEXT
+  - EmitVertexBuffers
+  - ChunkGuard
+  - RecordData
+switches: []
+tests:
+  - T-S3
+  - N-30
+docs:
+  - study-frame-cost-2026-10-29.md#2-bulk-descriptor-copy-per-push-bloodborne-03-port-plus-a-single-guard--goal-3
+  - study-stage-b-per-draw.md#4-ranked-cuts
+  - study-stage-b-native.md#2-hot-patterns-and-redundancy-measured
+  - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
+depends_on:
+  - "[[bulk-descriptor-copy]]"
+related:
+  - "[[S1-delta-draw]]"
+  - "[[recorder-lean]]"
+  - "[[parallel-recording]]"
+  - "[[upstream-record-data-fix]]"
 checked: 2026-11-07
 ---
 ## What it does

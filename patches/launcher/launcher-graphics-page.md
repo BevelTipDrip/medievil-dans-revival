@@ -1,6 +1,6 @@
 ---
 id: launcher-graphics-page
-title: Launcher > Performance: the 13 graphics settings above Frame rate; frame rate on the Display page; new default patches start on
+title: "Launcher > Performance: the 13 graphics settings above Frame rate; frame rate on the Display page; new default patches start on"
 area: launcher
 status: active
 platforms: all
@@ -8,14 +8,42 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 3cea271054, bc93780e3c
-files: launcher/medievil_launcher.py, tests/test_launcher_controls.py, gpu/shim/gow3_settings.h, gpu/shim/gow3_settings.cpp
-symbols: GRAPHICS_OPTIONS, build_performance, build_display, FRAME_TRACE, game_patch_selection, chosen_by_run_py, PATCHES_AFTER_SEEN_LIST, store_game_patches, game_patches_seen, UE4LiveOptions, RequestUE4Live
-switches: present_frame_trace
-tests: T-0102-6
-docs: plan-live-switches.md#done, plan-0102.md#t-0102-6-2026-11-01-2338-2352-launched-by-claude-with-the-users-go-build-548db4c-log-datat-0102-6log
-depends_on: live-graphics-options
-related: particle-bounds, vsync-control, presentation-settings, perf-patches-ini, deck-preset, flip-trace
+commits:
+  - 3cea271054
+  - bc93780e3c
+files:
+  - launcher/medievil_launcher.py
+  - tests/test_launcher_controls.py
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_settings.cpp
+symbols:
+  - GRAPHICS_OPTIONS
+  - build_performance
+  - build_display
+  - FRAME_TRACE
+  - game_patch_selection
+  - chosen_by_run_py
+  - PATCHES_AFTER_SEEN_LIST
+  - store_game_patches
+  - game_patches_seen
+  - UE4LiveOptions
+  - RequestUE4Live
+switches:
+  - present_frame_trace
+tests:
+  - T-0102-6
+docs:
+  - plan-live-switches.md#done
+  - plan-0102.md#t-0102-6-2026-11-01-2338-2352-launched-by-claude-with-the-users-go-build-548db4c-log-datat-0102-6log
+depends_on:
+  - "[[live-graphics-options]]"
+related:
+  - "[[particle-bounds]]"
+  - "[[vsync-control]]"
+  - "[[presentation-settings]]"
+  - "[[perf-patches-ini]]"
+  - "[[deck-preset]]"
+  - "[[flip-trace]]"
 checked: 2026-11-07
 ---
 ## What it does

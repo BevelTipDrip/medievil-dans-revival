@@ -8,14 +8,42 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 44994b9bff, 0c357bc1cb
-files: gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/core/libraries/videoout/driver.h, scripts/graphics_options.py, launcher/medievil_launcher.py
-symbols: separate_swap, RunPresenter, SwapThread, swap_thread, PRESENT_FLAGS
-switches: present_inline, GOW3_PRESENT_THREAD
-tests: T-N120, T-V120h, T-P120
-docs: fix-inventory.md#6-frame-pacing-and-present, plan-stage-b-split.md#t-p120-the-configuration-that-holds-the-cap-2026-10-23-0300-the-user-launcher-settings, plan-stage-b-split.md#ablation-of-the-t-p120-settings-2026-10-23-evening-traces-research-dataflip-trace-18csv-to--24csv
-depends_on:
-related: precise-tick, reflex, precise-limiter, menu-idle-redraw, newest-frame, one-clock, present-mode-select, presentation-settings, deck-preset
+commits:
+  - 44994b9bff
+  - 0c357bc1cb
+files:
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shadps4/core/libraries/videoout/driver.h
+  - scripts/graphics_options.py
+  - launcher/medievil_launcher.py
+symbols:
+  - separate_swap
+  - RunPresenter
+  - SwapThread
+  - swap_thread
+  - PRESENT_FLAGS
+switches:
+  - present_inline
+  - GOW3_PRESENT_THREAD
+tests:
+  - T-N120
+  - T-V120h
+  - T-P120
+docs:
+  - fix-inventory.md#6-frame-pacing-and-present
+  - plan-stage-b-split.md#t-p120-the-configuration-that-holds-the-cap-2026-10-23-0300-the-user-launcher-settings
+  - plan-stage-b-split.md#ablation-of-the-t-p120-settings-2026-10-23-evening-traces-research-dataflip-trace-18csv-to--24csv
+depends_on: []
+related:
+  - "[[precise-tick]]"
+  - "[[reflex]]"
+  - "[[precise-limiter]]"
+  - "[[menu-idle-redraw]]"
+  - "[[newest-frame]]"
+  - "[[one-clock]]"
+  - "[[present-mode-select]]"
+  - "[[presentation-settings]]"
+  - "[[deck-preset]]"
 checked: 2026-11-07
 ---
 ## What it does

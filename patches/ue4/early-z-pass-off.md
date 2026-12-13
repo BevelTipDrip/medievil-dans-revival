@@ -3,20 +3,29 @@ id: early-z-pass-off
 title: r.EarlyZPass=0 alone (PS4 depth prepass off)
 area: ue4
 status: superseded
-superseded_by: no-decal-prepass
+superseded_by: "[[no-decal-prepass]]"
 platforms: all
 default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: fca0d8534a
-files: scripts/ue4_override.py
-symbols: apply
-switches:
-tests: T-Z1
-docs: plan-stage-b-split.md#t-z1-depth-prepass-off-2026-10-21-0058-0122-launched-by-claude-with-the-users-go-build-8acd280-logs-datat-z1-earlyz-offlog-datat-z1-baselinelog, plan-stage-b-split.md#t-z2-t-z4b-dbuffer-decals-and-the-forced-prepass-2026-10-21-0200-0314-launched-by-claude-with-the-users-go, fix-inventory.md#10-tried-and-dropped
-depends_on:
-related: no-decal-prepass, ue4-cvars-tool
+commits:
+  - fca0d8534a
+files:
+  - scripts/ue4_override.py
+symbols:
+  - apply
+switches: []
+tests:
+  - T-Z1
+docs:
+  - plan-stage-b-split.md#t-z1-depth-prepass-off-2026-10-21-0058-0122-launched-by-claude-with-the-users-go-build-8acd280-logs-datat-z1-earlyz-offlog-datat-z1-baselinelog
+  - plan-stage-b-split.md#t-z2-t-z4b-dbuffer-decals-and-the-forced-prepass-2026-10-21-0200-0314-launched-by-claude-with-the-users-go
+  - fix-inventory.md#10-tried-and-dropped
+depends_on: []
+related:
+  - "[[no-decal-prepass]]"
+  - "[[ue4-cvars-tool]]"
 checked: 2026-11-07
 ---
 ## What it does

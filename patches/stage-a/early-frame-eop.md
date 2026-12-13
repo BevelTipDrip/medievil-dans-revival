@@ -8,14 +8,40 @@ default_windows: off
 default_deck: on
 origin: ours
 class: M
-commits: 8600b80
-files: gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shim/gow3_fence_stats.h
-symbols: EarlyFrameEop, EarlyFrameEopLead, IsFrameEop, frame_eops_decoded, frame_eops_recorded, RunEarlyEopTail, RunEventWriteEop, SignalEop, early_eops, early_fallbacks, early_max_lead
-switches: GOW3_EARLY_FRAME_EOP, GOW3_EARLY_FRAME_EOP_LEAD
-tests:
-docs: plan-linux-deck.md#u2-ab-early-frame-eop-and-the-submission-gates-2026-11-04, impl-decode-pacing.md#3-with-gow3_early_frame_eop, study-eop-wait-site.md#answer, study-eop-wait-site.md#33-flush-then-rewind-intra-frame-reuse
-depends_on: lineage-draw-pipe
-related: decode-pacing, E1-deck-drains, U5, U5-2, deck-preset
+commits:
+  - 8600b80
+files:
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shim/gow3_fence_stats.h
+symbols:
+  - EarlyFrameEop
+  - EarlyFrameEopLead
+  - IsFrameEop
+  - frame_eops_decoded
+  - frame_eops_recorded
+  - RunEarlyEopTail
+  - RunEventWriteEop
+  - SignalEop
+  - early_eops
+  - early_fallbacks
+  - early_max_lead
+switches:
+  - GOW3_EARLY_FRAME_EOP
+  - GOW3_EARLY_FRAME_EOP_LEAD
+tests: []
+docs:
+  - plan-linux-deck.md#u2-ab-early-frame-eop-and-the-submission-gates-2026-11-04
+  - impl-decode-pacing.md#3-with-gow3_early_frame_eop
+  - study-eop-wait-site.md#answer
+  - study-eop-wait-site.md#33-flush-then-rewind-intra-frame-reuse
+depends_on:
+  - "[[lineage-draw-pipe]]"
+related:
+  - "[[decode-pacing]]"
+  - "[[E1-deck-drains]]"
+  - "[[U5]]"
+  - "[[U5-2]]"
+  - "[[deck-preset]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -8,14 +8,31 @@ default_windows: on
 default_deck: on
 origin: upstream 1.3.3
 class: G
-commits: 8a70032
-files: gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shim/gow3_overlay.cpp, launcher/medievil_launcher.py
-symbols: SaveScreenshot, DumpRaw, screenshot_requested, TakeScreenshotRequest, screenshots_dir
-switches: GOW3_SCREENSHOT_DIR, GOW3_FRAME_DUMP_TRIGGER, GOW3_FRAME_DUMP_COUNT, GOW3_DUMP_DIR
-tests:
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
-depends_on:
-related: renderdoc-capture, upstream-frame-analyzer-fix, upstream-launcher-features
+commits:
+  - 8a70032
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shim/gow3_overlay.cpp
+  - launcher/medievil_launcher.py
+symbols:
+  - SaveScreenshot
+  - DumpRaw
+  - screenshot_requested
+  - TakeScreenshotRequest
+  - screenshots_dir
+switches:
+  - GOW3_SCREENSHOT_DIR
+  - GOW3_FRAME_DUMP_TRIGGER
+  - GOW3_FRAME_DUMP_COUNT
+  - GOW3_DUMP_DIR
+tests: []
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+depends_on: []
+related:
+  - "[[renderdoc-capture]]"
+  - "[[upstream-frame-analyzer-fix]]"
+  - "[[upstream-launcher-features]]"
 checked: 2026-11-07
 ---
 ## What it does

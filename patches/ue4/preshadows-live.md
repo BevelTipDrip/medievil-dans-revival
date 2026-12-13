@@ -8,14 +8,41 @@ default_windows: off
 default_deck: on
 origin: ours
 class: M
-commits: fdd12e8269
-files: src/runtime_extra.c, src/runtime.h, gpu/shim/gow3_settings.cpp, gpu/shim/gow3_settings.h, gpu/shim/gow3_overlay.cpp, launcher/medievil_launcher.py
-symbols: runtime_ue4_request_cvar, ue4_cvars, ue4_set_cvar, Ue4CvarSite, runtime_ue4_setres_poll, preshadows, INI_OPTIONAL_KEYS
-switches:
-tests: N-18, N-25
-docs: plan-frame-pacing.md#n-18-preshadows-off-2026-10-29-launched-by-claude-with-the-users-go-t-pre1-preshadows-offlog-research-datasmi-pre1csv, plan-frame-pacing.md#n-25-preshadows-as-a-live-switch-2026-10-30-launched-by-claude-with-the-users-go-t-park3-clean-preshadows-offlog-t-pre2-live-switchlog, plan-live-switches.md#mechanism-built, fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
-depends_on:
-related: live-graphics-options, effects-resolution, park-unmapped, deck-preset, upstream-ue4-setres, single-particle-pass, live-render-scale
+commits:
+  - fdd12e8269
+files:
+  - src/runtime_extra.c
+  - src/runtime.h
+  - gpu/shim/gow3_settings.cpp
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_overlay.cpp
+  - launcher/medievil_launcher.py
+symbols:
+  - runtime_ue4_request_cvar
+  - ue4_cvars
+  - ue4_set_cvar
+  - Ue4CvarSite
+  - runtime_ue4_setres_poll
+  - preshadows
+  - INI_OPTIONAL_KEYS
+switches: []
+tests:
+  - N-18
+  - N-25
+docs:
+  - plan-frame-pacing.md#n-18-preshadows-off-2026-10-29-launched-by-claude-with-the-users-go-t-pre1-preshadows-offlog-research-datasmi-pre1csv
+  - plan-frame-pacing.md#n-25-preshadows-as-a-live-switch-2026-10-30-launched-by-claude-with-the-users-go-t-park3-clean-preshadows-offlog-t-pre2-live-switchlog
+  - plan-live-switches.md#mechanism-built
+  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+depends_on: []
+related:
+  - "[[live-graphics-options]]"
+  - "[[effects-resolution]]"
+  - "[[park-unmapped]]"
+  - "[[deck-preset]]"
+  - "[[upstream-ue4-setres]]"
+  - "[[single-particle-pass]]"
+  - "[[live-render-scale]]"
 checked: 2026-11-07
 ---
 ## What it does

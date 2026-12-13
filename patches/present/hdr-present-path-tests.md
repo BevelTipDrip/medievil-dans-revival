@@ -1,6 +1,6 @@
 ---
 id: hdr-present-path-tests
-title: Diagnostics: exclusive fullscreen (GOW3_FULLSCREEN_EXCLUSIVE) and an scRGB HDR swapchain (GOW3_HDR_SWAPCHAIN=scrgb), to keep HDR off NVIDIA's DXGI layer (P20)
+title: "Diagnostics: exclusive fullscreen (GOW3_FULLSCREEN_EXCLUSIVE) and an scRGB HDR swapchain (GOW3_HDR_SWAPCHAIN=scrgb), to keep HDR off NVIDIA's DXGI layer (P20)"
 area: present
 status: diagnostic
 platforms: windows
@@ -8,14 +8,34 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_platform.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_platform.h, gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_instance.h, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.h, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
-symbols: FullScreenExclusiveMode, FullScreenExclusiveNext, AcquireFullScreenExclusive, IsFullScreenExclusiveEnabled, ScrgbTest, HdrSurfaceFormat
-switches: GOW3_FULLSCREEN_EXCLUSIVE, GOW3_HDR_SWAPCHAIN
-tests: P20
-docs: study-p20-60fps-pacing.md
-depends_on:
-related: hdr-output, reflex, inline-present
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_platform.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_platform.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+symbols:
+  - FullScreenExclusiveMode
+  - FullScreenExclusiveNext
+  - AcquireFullScreenExclusive
+  - IsFullScreenExclusiveEnabled
+  - ScrgbTest
+  - HdrSurfaceFormat
+switches:
+  - GOW3_FULLSCREEN_EXCLUSIVE
+  - GOW3_HDR_SWAPCHAIN
+tests:
+  - P20
+docs:
+  - study-p20-60fps-pacing.md
+depends_on: []
+related:
+  - "[[hdr-output]]"
+  - "[[reflex]]"
+  - "[[inline-present]]"
 checked: 2026-11-28
 ---
 ## What it does

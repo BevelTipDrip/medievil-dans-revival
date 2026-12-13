@@ -1,6 +1,6 @@
 ---
 id: precise-limiter
-title: Precise frame limiter: high-resolution timer + 0.7 ms spin, frames released only at their slot; hold; present priority
+title: "Precise frame limiter: high-resolution timer + 0.7 ms spin, frames released only at their slot; hold; present priority"
 area: present
 status: active
 platforms: all
@@ -8,14 +8,62 @@ default_windows: mixed
 default_deck: off
 origin: ours
 class: G
-commits: 52319839bf, c552021880, c67b7e1585, 5ecf53bec9, 6353aaa180, 6e957349cf, 0c357bc1cb
-files: gpu/shadps4/core/libraries/videoout/driver.cpp, scripts/graphics_options.py
-symbols: PreciseWait, BoostPresentingThread, precise_limit, precise_capped, limit_hold, slot_spin, slot_slack, next_flip, wait_slot, PRESENT_LIMITERS
-switches: GOW3_PRECISE_LIMIT, GOW3_LIMIT_HOLD, GOW3_PRESENT_PRIORITY, GOW3_PACER_SPIN_US, present_limiter
-tests: T-L1b, T-L2, T-L3, T-L4, T-F7, T-F8, T-F9, T-F15, T-F16
-docs: fix-inventory.md#6-frame-pacing-and-present, plan-stage-b-split.md#t-l1b-precise-frame-limiter-at-233-2026-10-21-0140-launched-by-claude-with-the-users-go-build-a297c6b-log-datat-l1b-precise-233log, plan-stage-b-split.md#t-l3--t-l4-precise-limiter-2026-10-22-launched-by-claude-with-the-users-go--nostats-gow3_precise_limit1-traces-flip-trace-2csv-flip-trace-3csv, plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33, study-deck-patch-audit.md#16-presentation-and-pacing
-depends_on:
-related: reflex, precise-tick, inline-present, newest-frame, present-side-limiter, one-clock, lean-barriers, thread-nice, deck-preset, menu-idle-redraw
+commits:
+  - 52319839bf
+  - c552021880
+  - c67b7e1585
+  - 5ecf53bec9
+  - 6353aaa180
+  - 6e957349cf
+  - 0c357bc1cb
+files:
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - scripts/graphics_options.py
+symbols:
+  - PreciseWait
+  - BoostPresentingThread
+  - precise_limit
+  - precise_capped
+  - limit_hold
+  - slot_spin
+  - slot_slack
+  - next_flip
+  - wait_slot
+  - PRESENT_LIMITERS
+switches:
+  - GOW3_PRECISE_LIMIT
+  - GOW3_LIMIT_HOLD
+  - GOW3_PRESENT_PRIORITY
+  - GOW3_PACER_SPIN_US
+  - present_limiter
+tests:
+  - T-L1b
+  - T-L2
+  - T-L3
+  - T-L4
+  - T-F7
+  - T-F8
+  - T-F9
+  - T-F15
+  - T-F16
+docs:
+  - fix-inventory.md#6-frame-pacing-and-present
+  - plan-stage-b-split.md#t-l1b-precise-frame-limiter-at-233-2026-10-21-0140-launched-by-claude-with-the-users-go-build-a297c6b-log-datat-l1b-precise-233log
+  - plan-stage-b-split.md#t-l3--t-l4-precise-limiter-2026-10-22-launched-by-claude-with-the-users-go--nostats-gow3_precise_limit1-traces-flip-trace-2csv-flip-trace-3csv
+  - plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
+  - study-deck-patch-audit.md#16-presentation-and-pacing
+depends_on: []
+related:
+  - "[[reflex]]"
+  - "[[precise-tick]]"
+  - "[[inline-present]]"
+  - "[[newest-frame]]"
+  - "[[present-side-limiter]]"
+  - "[[one-clock]]"
+  - "[[lean-barriers]]"
+  - "[[thread-nice]]"
+  - "[[deck-preset]]"
+  - "[[menu-idle-redraw]]"
 checked: 2026-11-07
 ---
 ## What it does

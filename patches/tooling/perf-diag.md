@@ -1,6 +1,6 @@
 ---
 id: perf-diag
-title: GOW3_PERF_DIAG additions: write-fault downloads by guest instruction and owner, host copy waits and pass ends by caller, pass-break barriers, long waits
+title: "GOW3_PERF_DIAG additions: write-fault downloads by guest instruction and owner, host copy waits and pass ends by caller, pass-break barriers, long waits"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,76 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 537d86e965, 057afc64a0, fde36243a2, 338e0a0353, 2155ba72f9, 450df36a32, 214a52eefb, d6a12857a9, 464d9258d6, 110be1b
-files: gpu/shadps4/video_core/renderer_vulkan/vk_wait_diagnostics.h, gpu/shadps4/video_core/renderer_vulkan/vk_runtime.h, gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp, gpu/shadps4/video_core/buffer_cache/buffer_cache.h, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp
-symbols: WaitDiagnostics, NoteEndDetail, last_end_detail, HostCopies, RenderPassEnds, PassSwitches, BarrierBreaks, PassReopens, FastClears, clear_watch, ReportDownloadSites, NoteGpuWriterShader, download_sites, gpu_writers, SwitchReason, InternKey, LongWaits
-switches: GOW3_PERF_DIAG, GOW3_LONG_WAITS, GOW3_FRAME_STATS
-tests: T-D1b, N-3, N-11, N-12, T-F1, T-F2, N-23
-docs: fix-inventory.md#9-diagnostics-worth-taking, plan-frame-pacing.md#t-d1b-the-downloads-are-guest-write-faults-2026-10-19-1749-1753-launched-by-claude-with-the-users-go-build-057afc6-log-datat-d1b-unmap-discardlog, plan-frame-pacing.md#n-3-where-the-drains-come-from-by-code-site-2026-10-27-launched-by-the-user-gow3_perf_diag1-log-datat-b1-barrier-siteslog, plan-frame-pacing.md#n-12-why-the-maps-bone-page-counts-as-gpu-written-2026-10-28-launched-by-the-user-t-map1-gpu-writerlog-gow3_perf_diag1, plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
-depends_on:
-related: D1, B1, W2, lean-barriers, narrow-image-stages, fault-page-download, gpu-write-twins, park-unmapped, async-log-writer, micro-mip-targets, ring-reuse, depth-write-effective, texcache-stats
+commits:
+  - 537d86e965
+  - 057afc64a0
+  - fde36243a2
+  - 338e0a0353
+  - 2155ba72f9
+  - 450df36a32
+  - 214a52eefb
+  - d6a12857a9
+  - 464d9258d6
+  - 110be1b
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_wait_diagnostics.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_runtime.h
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+symbols:
+  - WaitDiagnostics
+  - NoteEndDetail
+  - last_end_detail
+  - HostCopies
+  - RenderPassEnds
+  - PassSwitches
+  - BarrierBreaks
+  - PassReopens
+  - FastClears
+  - clear_watch
+  - ReportDownloadSites
+  - NoteGpuWriterShader
+  - download_sites
+  - gpu_writers
+  - SwitchReason
+  - InternKey
+  - LongWaits
+switches:
+  - GOW3_PERF_DIAG
+  - GOW3_LONG_WAITS
+  - GOW3_FRAME_STATS
+tests:
+  - T-D1b
+  - N-3
+  - N-11
+  - N-12
+  - T-F1
+  - T-F2
+  - N-23
+docs:
+  - fix-inventory.md#9-diagnostics-worth-taking
+  - plan-frame-pacing.md#t-d1b-the-downloads-are-guest-write-faults-2026-10-19-1749-1753-launched-by-claude-with-the-users-go-build-057afc6-log-datat-d1b-unmap-discardlog
+  - plan-frame-pacing.md#n-3-where-the-drains-come-from-by-code-site-2026-10-27-launched-by-the-user-gow3_perf_diag1-log-datat-b1-barrier-siteslog
+  - plan-frame-pacing.md#n-12-why-the-maps-bone-page-counts-as-gpu-written-2026-10-28-launched-by-the-user-t-map1-gpu-writerlog-gow3_perf_diag1
+  - plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
+depends_on: []
+related:
+  - "[[D1]]"
+  - "[[B1]]"
+  - "[[W2]]"
+  - "[[lean-barriers]]"
+  - "[[narrow-image-stages]]"
+  - "[[fault-page-download]]"
+  - "[[gpu-write-twins]]"
+  - "[[park-unmapped]]"
+  - "[[async-log-writer]]"
+  - "[[micro-mip-targets]]"
+  - "[[ring-reuse]]"
+  - "[[depth-write-effective]]"
+  - "[[texcache-stats]]"
 checked: 2026-11-07
 ---
 ## What it does

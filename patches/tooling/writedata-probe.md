@@ -1,6 +1,6 @@
 ---
 id: writedata-probe
-title: WRITE_DATA wait probe: a stage B wait over 2 ms logged with which wait held it, what was pending and the thread that ended it
+title: "WRITE_DATA wait probe: a stage B wait over 2 ms logged with which wait held it, what was pending and the thread that ended it"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,13 +8,25 @@ default_windows: off
 default_deck: off
 origin: ours
 class: D
-commits:
-files: gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
-symbols: WriteDataProbe, LastSignalThread, PendingCopiesAndSignals, probe_last_signal_thread
-switches: GOW3_WRITEDATA_PROBE
-tests:
-docs: plan-gpu-profiling.md
-related: perf-diag, vk-validation-report
+commits: []
+files:
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+symbols:
+  - WriteDataProbe
+  - LastSignalThread
+  - PendingCopiesAndSignals
+  - probe_last_signal_thread
+switches:
+  - GOW3_WRITEDATA_PROBE
+tests: []
+docs:
+  - plan-gpu-profiling.md
+related:
+  - "[[perf-diag]]"
+  - "[[vk-validation-report]]"
 checked:
 ---
 ## What it does

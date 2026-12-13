@@ -1,6 +1,6 @@
 ---
 id: pool-prefill
-title: Deck memory #1: guest pool prefill at boot and populate per pool commit (Linux, opt-in)
+title: "Deck memory #1: guest pool prefill at boot and populate per pool commit (Linux, opt-in)"
 area: memory
 status: rejected
 platforms: linux
@@ -8,14 +8,35 @@ default_windows: n/a
 default_deck: off
 origin: ours
 class: G
-commits: a863482
-files: src/runtime_memory.c
-symbols: pool_prefill_start, pool_prefill_thread, pool_prefill_init, pool_prefill_left, pool_prefilled_bytes, pool_populate, pool_populate_init, pool_populate_on, pool_populates, runtime_memory_lock_report
-switches: GOW3_POOL_PREFILL_MB, GOW3_POOL_POPULATE
-tests:
-docs: impl-deck-build-sched-pool.md#pool-prefill-and-populate-gow3_pool_prefill_mb-gow3_pool_populate, study-deck-memory-budget.md#25-guest-memory-first-touches-and-recommits-the-ram-item-that-pays-code-log, plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
-depends_on:
-related: R3, D4, pool-kept-pages, A1
+commits:
+  - a863482
+files:
+  - src/runtime_memory.c
+symbols:
+  - pool_prefill_start
+  - pool_prefill_thread
+  - pool_prefill_init
+  - pool_prefill_left
+  - pool_prefilled_bytes
+  - pool_populate
+  - pool_populate_init
+  - pool_populate_on
+  - pool_populates
+  - runtime_memory_lock_report
+switches:
+  - GOW3_POOL_PREFILL_MB
+  - GOW3_POOL_POPULATE
+tests: []
+docs:
+  - impl-deck-build-sched-pool.md#pool-prefill-and-populate-gow3_pool_prefill_mb-gow3_pool_populate
+  - study-deck-memory-budget.md#25-guest-memory-first-touches-and-recommits-the-ram-item-that-pays-code-log
+  - plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
+depends_on: []
+related:
+  - "[[R3]]"
+  - "[[D4]]"
+  - "[[pool-kept-pages]]"
+  - "[[A1]]"
 checked: 2026-11-07
 ---
 ## What it does

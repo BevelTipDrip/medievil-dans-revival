@@ -1,6 +1,6 @@
 ---
 id: upstream-barrier-batch-limit
-title: Upstream: at most 128 image barriers per call
+title: "Upstream: at most 128 image barriers per call"
 area: stage-b
 status: active
 platforms: all
@@ -8,12 +8,26 @@ default_windows: on
 default_deck: on
 origin: upstream 1.3.8
 class: G
-files: gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp
-symbols: FlushBarriers, MaxImageBarriers, recording_barriers, largest_batch
-tests: N-27
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab, study-deck-patch-audit.md#13-barriers-sync-and-readbacks
-depends_on: upstream-record-data-fix
-related: barrier-merge, upstream-safe-gpu-mode, lean-barriers, narrow-image-stages, upstream-hitch-work
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp
+symbols:
+  - FlushBarriers
+  - MaxImageBarriers
+  - recording_barriers
+  - largest_batch
+tests:
+  - N-27
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - study-deck-patch-audit.md#13-barriers-sync-and-readbacks
+depends_on:
+  - "[[upstream-record-data-fix]]"
+related:
+  - "[[barrier-merge]]"
+  - "[[upstream-safe-gpu-mode]]"
+  - "[[lean-barriers]]"
+  - "[[narrow-image-stages]]"
+  - "[[upstream-hitch-work]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -1,6 +1,6 @@
 ---
 id: pool-kept-pages
-title: Kept pool pages on Linux: a recommit gets its own bytes back (Hilltop Mausoleum lighting fix)
+title: "Kept pool pages on Linux: a recommit gets its own bytes back (Hilltop Mausoleum lighting fix)"
 area: memory
 status: active
 platforms: linux
@@ -8,14 +8,31 @@ default_windows: n/a
 default_deck: on
 origin: ours
 class: G
-commits: b42c0a8, 7246f88, f74e1a1
-files: src/runtime_memory.c, tests/test_runtime.c
-symbols: pool_keep_pages, pool_keep_locked, pool_take_kept_locked, pool_zero_foreign_locked, kept_table, pool_owner, pool_pages
-switches: GOW3_POOL_KEEP_PAGES, GOW3_POOL_ZERO_DECOMMIT
-tests: Launch 15
-docs: plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
-depends_on:
-related: M1
+commits:
+  - b42c0a8
+  - 7246f88
+  - f74e1a1
+files:
+  - src/runtime_memory.c
+  - tests/test_runtime.c
+symbols:
+  - pool_keep_pages
+  - pool_keep_locked
+  - pool_take_kept_locked
+  - pool_zero_foreign_locked
+  - kept_table
+  - pool_owner
+  - pool_pages
+switches:
+  - GOW3_POOL_KEEP_PAGES
+  - GOW3_POOL_ZERO_DECOMMIT
+tests:
+  - Launch 15
+docs:
+  - plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
+depends_on: []
+related:
+  - "[[M1]]"
 checked: 2026-11-07
 ---
 ## What it does

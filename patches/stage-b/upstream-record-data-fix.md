@@ -1,6 +1,6 @@
 ---
 id: upstream-record-data-fix
-title: Upstream SyncWithDrawRecorder: stage A waits for stage B before recording; RecordData waits before copying
+title: "Upstream SyncWithDrawRecorder: stage A waits for stage B before recording; RecordData waits before copying"
 area: stage-b
 status: active
 platforms: all
@@ -8,13 +8,39 @@ default_windows: on
 default_deck: on
 origin: upstream 1.3.4 / 1.3.5
 class: G
-files: gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.cpp
-symbols: SyncWithDrawRecorder, SetDrawPipeSync, RecordDataFix, RecordData, ReserveRecordData, ReportInterleave, ReportStaleRecordData, record_data_chunk, EndRendering, CommandBuffer
-switches: GOW3_RECORD_DATA_FIX
-tests: N-27
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab, plan-upstream-merge.md#1-where-upstream-and-lab-overlap, plan-upstream-merge.md#2-the-five-conflicts-and-how-to-resolve-them, plan-work-queue.md#pending-fixes-research-2026-10-29-ranked-there-state-now
-depends_on: lineage-draw-pipe
-related: L5, upstream-barrier-batch-limit, bulk-descriptor-copy, U2, D2
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+symbols:
+  - SyncWithDrawRecorder
+  - SetDrawPipeSync
+  - RecordDataFix
+  - RecordData
+  - ReserveRecordData
+  - ReportInterleave
+  - ReportStaleRecordData
+  - record_data_chunk
+  - EndRendering
+  - CommandBuffer
+switches:
+  - GOW3_RECORD_DATA_FIX
+tests:
+  - N-27
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - plan-upstream-merge.md#1-where-upstream-and-lab-overlap
+  - plan-upstream-merge.md#2-the-five-conflicts-and-how-to-resolve-them
+  - plan-work-queue.md#pending-fixes-research-2026-10-29-ranked-there-state-now
+depends_on:
+  - "[[lineage-draw-pipe]]"
+related:
+  - "[[L5]]"
+  - "[[upstream-barrier-batch-limit]]"
+  - "[[bulk-descriptor-copy]]"
+  - "[[U2]]"
+  - "[[D2]]"
 checked: 2026-11-07
 ---
 ## What it does

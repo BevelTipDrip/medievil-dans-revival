@@ -8,14 +8,42 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 2defb00d22, 8f6718072c, 6658f4f733
-files: gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/core/libraries/videoout/driver.h, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h
-symbols: limit_in_present, flip_deadline, SetPresentDeadline, present_deadline, after_present, wait_until, submit_mutex
-switches: GOW3_LIMIT_IN_PRESENT, GOW3_LIMIT_AFTER_PRESENT
-tests: T-F9, T-F10, T-F11, T-F12
-docs: plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33, fix-inventory.md#10-tried-and-dropped
-depends_on: precise-limiter
-related: reflex, inline-present, one-clock, flip-trace, lean-barriers
+commits:
+  - 2defb00d22
+  - 8f6718072c
+  - 6658f4f733
+files:
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shadps4/core/libraries/videoout/driver.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h
+symbols:
+  - limit_in_present
+  - flip_deadline
+  - SetPresentDeadline
+  - present_deadline
+  - after_present
+  - wait_until
+  - submit_mutex
+switches:
+  - GOW3_LIMIT_IN_PRESENT
+  - GOW3_LIMIT_AFTER_PRESENT
+tests:
+  - T-F9
+  - T-F10
+  - T-F11
+  - T-F12
+docs:
+  - plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
+  - fix-inventory.md#10-tried-and-dropped
+depends_on:
+  - "[[precise-limiter]]"
+related:
+  - "[[reflex]]"
+  - "[[inline-present]]"
+  - "[[one-clock]]"
+  - "[[flip-trace]]"
+  - "[[lean-barriers]]"
 checked: 2026-11-07
 ---
 ## What it does

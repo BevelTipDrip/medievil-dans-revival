@@ -1,6 +1,6 @@
 ---
 id: menu-idle-redraw
-title: VideoOut: the in-game menu's idle redraws count from the game's last flip
+title: "VideoOut: the in-game menu's idle redraws count from the game's last flip"
 area: present
 status: active
 platforms: all
@@ -8,14 +8,29 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: b838a236ad
-files: gpu/shadps4/core/libraries/videoout/driver.cpp
-symbols: last_game_flip, LastGameFlip, DrawLastFrame, redraw_idle, CapturesInput
-switches:
-tests: N-25
-docs: plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04, plan-work-queue.md#found-on-the-way-2026-10-30, plan-frame-pacing.md#n-25-preshadows-as-a-live-switch-2026-10-30-launched-by-claude-with-the-users-go-t-park3-clean-preshadows-offlog-t-pre2-live-switchlog
-depends_on:
-related: inline-present, reflex, precise-limiter, one-clock
+commits:
+  - b838a236ad
+files:
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+symbols:
+  - last_game_flip
+  - LastGameFlip
+  - DrawLastFrame
+  - redraw_idle
+  - CapturesInput
+switches: []
+tests:
+  - N-25
+docs:
+  - plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04
+  - plan-work-queue.md#found-on-the-way-2026-10-30
+  - plan-frame-pacing.md#n-25-preshadows-as-a-live-switch-2026-10-30-launched-by-claude-with-the-users-go-t-park3-clean-preshadows-offlog-t-pre2-live-switchlog
+depends_on: []
+related:
+  - "[[inline-present]]"
+  - "[[reflex]]"
+  - "[[precise-limiter]]"
+  - "[[one-clock]]"
 checked: 2026-11-07
 ---
 ## What it does

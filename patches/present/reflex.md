@@ -8,14 +8,62 @@ default_windows: mixed
 default_deck: off
 origin: ours
 class: G
-commits: 966d23d173, 8858c4f208, 047cb7b6f2, 0c357bc1cb
-files: gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h, scripts/graphics_options.py
-symbols: ReflexEnabled, ReflexSleepBeforePresent, LatencySleep, SetLatencyInterval, ApplyLatencyMode, LatencyMarker, IsLowLatency2Enabled, reflex_interval, immediate_flips, PRESENT_LIMITERS
-switches: GOW3_REFLEX, GOW3_REFLEX_SLEEP_BEFORE_PRESENT, present_limiter
-tests: T-F16, T-F17, T-F18, T-F19, T-F23, T-F24, T-F25, T-F26, T-F27
-docs: fix-inventory.md#6-frame-pacing-and-present, plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33, plan-stage-b-split.md#t-f27-the-capped-mode-that-works-and-the-launcher-consolidation-2026-10-25, study-deck-patch-audit.md#16-presentation-and-pacing
-depends_on:
-related: precise-limiter, precise-tick, inline-present, vrr-auto-limits, frame-limit-parse, upstream-vsync-limit-rule, present-side-limiter, one-clock, menu-idle-redraw, display-trace, vsync-control, deck-preset
+commits:
+  - 966d23d173
+  - 8858c4f208
+  - 047cb7b6f2
+  - 0c357bc1cb
+files:
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h
+  - scripts/graphics_options.py
+symbols:
+  - ReflexEnabled
+  - ReflexSleepBeforePresent
+  - LatencySleep
+  - SetLatencyInterval
+  - ApplyLatencyMode
+  - LatencyMarker
+  - IsLowLatency2Enabled
+  - reflex_interval
+  - immediate_flips
+  - PRESENT_LIMITERS
+switches:
+  - GOW3_REFLEX
+  - GOW3_REFLEX_SLEEP_BEFORE_PRESENT
+  - present_limiter
+tests:
+  - T-F16
+  - T-F17
+  - T-F18
+  - T-F19
+  - T-F23
+  - T-F24
+  - T-F25
+  - T-F26
+  - T-F27
+docs:
+  - fix-inventory.md#6-frame-pacing-and-present
+  - plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
+  - plan-stage-b-split.md#t-f27-the-capped-mode-that-works-and-the-launcher-consolidation-2026-10-25
+  - study-deck-patch-audit.md#16-presentation-and-pacing
+depends_on: []
+related:
+  - "[[precise-limiter]]"
+  - "[[precise-tick]]"
+  - "[[inline-present]]"
+  - "[[vrr-auto-limits]]"
+  - "[[frame-limit-parse]]"
+  - "[[upstream-vsync-limit-rule]]"
+  - "[[present-side-limiter]]"
+  - "[[one-clock]]"
+  - "[[menu-idle-redraw]]"
+  - "[[display-trace]]"
+  - "[[vsync-control]]"
+  - "[[deck-preset]]"
 checked: 2026-11-07
 ---
 ## What it does

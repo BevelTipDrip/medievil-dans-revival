@@ -1,6 +1,6 @@
 ---
 id: game-ui-cache
-title: Game UI cache: level names, loading screens, menu frame, button prompts and fonts from the player's paks
+title: "Game UI cache: level names, loading screens, menu frame, button prompts and fonts from the player's paks"
 area: launcher
 status: active
 platforms: all
@@ -8,14 +8,24 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: 50a5bef491
-files: scripts/game_ui_assets.py, run.py
-symbols: build, decode, levels, Paks
-switches:
-tests: T-SV5
-docs: study-save-slots.md#t-sv5-details-level-pictures-and-the-games-menu-look-2026-11-10-launched-by-claude-with-the-users-go-logs-dataload-details-1-0102log-dataload-style-1-0102log-dataload-style-2-0102log
-depends_on:
-related: load-list-details
+commits:
+  - 50a5bef491
+files:
+  - scripts/game_ui_assets.py
+  - run.py
+symbols:
+  - build
+  - decode
+  - levels
+  - Paks
+switches: []
+tests:
+  - T-SV5
+docs:
+  - study-save-slots.md#t-sv5-details-level-pictures-and-the-games-menu-look-2026-11-10-launched-by-claude-with-the-users-go-logs-dataload-details-1-0102log-dataload-style-1-0102log-dataload-style-2-0102log
+depends_on: []
+related:
+  - "[[load-list-details]]"
 checked:
 ---
 ## What it does

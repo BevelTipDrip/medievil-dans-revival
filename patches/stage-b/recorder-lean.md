@@ -1,6 +1,6 @@
 ---
 id: recorder-lean
-title: Recorder lean mode on <= 8 threads: no spin, polled labels do not wake it
+title: "Recorder lean mode on <= 8 threads: no spin, polled labels do not wake it"
 area: stage-b
 status: active
 platforms: all
@@ -8,16 +8,51 @@ default_windows: mixed
 default_deck: on
 origin: ours
 class: C
-commits: ff5442892a
-files: gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shim/gow3_toggles.h
-symbols: RecorderLeanWanted, RecorderLean, RecorderWakeDelayNs, HandoffBytes, RecorderSpin, RecorderBackstop, Kick, KickKind, wake_deadline_ns, WakeDeferredRecorder, WakeDeferredRecorderSlow, SignalAfterHostCopies, recorder_lazy_kicks
-switches: GOW3_RECORDER_LEAN, GOW3_RECORDER_WAKE_US, GOW3_RECORDER_HANDOFF_KB, GOW3_RECORDER_SPIN_US, toggle2:RecorderLean
-tests:
-docs: impl-deck-cpu-bundle.md#r-recorder-lean-mode, study-deck-other-threads.md#31-gow3vkrecorder-63-73k-switchess-code--log, plan-linux-deck.md#baseline-1-and-live-abs-2026-11-04-appimage-a863482-67-helpers-auto-no-dedicated-core-auto-clocks-mailbox-log-datadeck-baseline-1-ablog
-depends_on: lineage-recorder-fences, lineage-draw-pipe
-conflicts_with:
-supersedes:
-related: signal-sleep, E1, U5-2, C1-semaphore-poll, cacheline-groups, stage-b-core
+commits:
+  - ff5442892a
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shim/gow3_toggles.h
+symbols:
+  - RecorderLeanWanted
+  - RecorderLean
+  - RecorderWakeDelayNs
+  - HandoffBytes
+  - RecorderSpin
+  - RecorderBackstop
+  - Kick
+  - KickKind
+  - wake_deadline_ns
+  - WakeDeferredRecorder
+  - WakeDeferredRecorderSlow
+  - SignalAfterHostCopies
+  - recorder_lazy_kicks
+switches:
+  - GOW3_RECORDER_LEAN
+  - GOW3_RECORDER_WAKE_US
+  - GOW3_RECORDER_HANDOFF_KB
+  - GOW3_RECORDER_SPIN_US
+  - toggle2:RecorderLean
+tests: []
+docs:
+  - impl-deck-cpu-bundle.md#r-recorder-lean-mode
+  - study-deck-other-threads.md#31-gow3vkrecorder-63-73k-switchess-code--log
+  - plan-linux-deck.md#baseline-1-and-live-abs-2026-11-04-appimage-a863482-67-helpers-auto-no-dedicated-core-auto-clocks-mailbox-log-datadeck-baseline-1-ablog
+depends_on:
+  - "[[lineage-recorder-fences]]"
+  - "[[lineage-draw-pipe]]"
+conflicts_with: []
+supersedes: []
+related:
+  - "[[signal-sleep]]"
+  - "[[E1]]"
+  - "[[U5-2]]"
+  - "[[C1-semaphore-poll]]"
+  - "[[cacheline-groups]]"
+  - "[[stage-b-core]]"
 checked: 2026-11-07
 ---
 ## What it does

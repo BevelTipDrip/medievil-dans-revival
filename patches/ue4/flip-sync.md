@@ -1,6 +1,6 @@
 ---
 id: flip-sync
-title: Flip sync (GOW3_FLIP_SYNC): UE4's r.GTSyncType=2 keyed to the frames the runtime shows, at the paced period instead of a fixed 1/60 s
+title: "Flip sync (GOW3_FLIP_SYNC): UE4's r.GTSyncType=2 keyed to the frames the runtime shows, at the paced period instead of a fixed 1/60 s"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,45 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits:
-files: src/flip_sync_hook.h, src/runtime_flip_sync.c, src/runtime_flip_sync.h, src/probe.c, gpu/gow3gpu.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/CMakeLists.txt, tests/test_flip_sync.c
-symbols: medievil_flip_sync_builds, medievil_flip_sync_check, medievil_flip_sync_find, medievil_flip_sync_disp, medievil_flip_sync_build_stub, medievil_flip_sync_period, medievil_flip_sync_note, medievil_flip_sync_apply, install_flip_sync, runtime_flip_sync_wait, runtime_flip_sync_start, gow3gpu_last_shown, NoteShown, FlipSyncOn
-switches: GOW3_FLIP_SYNC
-tests: flip-sync-test
-docs: design-gtsync2-flip-sync.md, study-ue4-frame-sync-cvars.md
-depends_on: display-lock, dt-bank
-related: reflex, vsync-pace, precise-limiter
+commits: []
+files:
+  - src/flip_sync_hook.h
+  - src/runtime_flip_sync.c
+  - src/runtime_flip_sync.h
+  - src/probe.c
+  - gpu/gow3gpu.h
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/CMakeLists.txt
+  - tests/test_flip_sync.c
+symbols:
+  - medievil_flip_sync_builds
+  - medievil_flip_sync_check
+  - medievil_flip_sync_find
+  - medievil_flip_sync_disp
+  - medievil_flip_sync_build_stub
+  - medievil_flip_sync_period
+  - medievil_flip_sync_note
+  - medievil_flip_sync_apply
+  - install_flip_sync
+  - runtime_flip_sync_wait
+  - runtime_flip_sync_start
+  - gow3gpu_last_shown
+  - NoteShown
+  - FlipSyncOn
+switches:
+  - GOW3_FLIP_SYNC
+tests:
+  - flip-sync-test
+docs:
+  - design-gtsync2-flip-sync.md
+  - study-ue4-frame-sync-cvars.md
+depends_on:
+  - "[[display-lock]]"
+  - "[[dt-bank]]"
+related:
+  - "[[reflex]]"
+  - "[[vsync-pace]]"
+  - "[[precise-limiter]]"
 checked:
 ---
 ## What it does

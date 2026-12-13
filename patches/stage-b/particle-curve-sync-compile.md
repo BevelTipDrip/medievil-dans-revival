@@ -1,18 +1,35 @@
 ---
 id: particle-curve-sync-compile
-title: Compile once-drawn programs synchronously: UE4 particle curve injection (torch flames, fork port #52), HDR UI composite LUT
+title: "Compile once-drawn programs synchronously: UE4 particle curve injection (torch flames, fork port #52), HDR UI composite LUT"
 area: stage-b
 status: active
 platforms: all
 default_windows: n/a
 default_deck: n/a
-origin: upstream PR #52 (Porticus 40d105e)
+origin: "upstream PR #52 (Porticus 40d105e)"
 class: M
-commits: f130b8de78, dd14bd3
-files: gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp
-symbols: GetGraphicsPipeline, GetProgram, AsyncCompilation, TryPreparedPipeline, MustCompileSync, RefreshGraphicsStages, PipelineSelection::sync_all
-docs: study-forks-survey.md#9-worth-porting-shortlist, study-forks-survey.md#unverified--open
-related: lineage-draw-preparation, particle-bounds, particle-flip-guard, single-particle-pass, publish-graphics-empty
+commits:
+  - f130b8de78
+  - dd14bd3
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp
+symbols:
+  - GetGraphicsPipeline
+  - GetProgram
+  - AsyncCompilation
+  - TryPreparedPipeline
+  - MustCompileSync
+  - RefreshGraphicsStages
+  - PipelineSelection::sync_all
+docs:
+  - study-forks-survey.md#9-worth-porting-shortlist
+  - study-forks-survey.md#unverified--open
+related:
+  - "[[lineage-draw-preparation]]"
+  - "[[particle-bounds]]"
+  - "[[particle-flip-guard]]"
+  - "[[single-particle-pass]]"
+  - "[[publish-graphics-empty]]"
 checked: 2026-11-17
 ---
 ## What it does

@@ -8,14 +8,54 @@ default_windows: on
 default_deck: off
 origin: ours
 class: C
-commits: 181c4c169c, 44994b9bff, 0c357bc1cb
-files: gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shim/core/emulator_settings.h, scripts/graphics_options.py, launcher/medievil_launcher.py
-symbols: precise_tick, tick_spin, next_tick, PreciseWait, GetVblankFrequency, present_environment, PRESENT_DEFAULTS, PRESENT_FLAGS
-switches: GOW3_PRECISE_TICK, GOW3_TICK_SPIN_US, present_precise_tick, present_tick_hz, GOW3_VBLANK_HZ
-tests: T-V120, T-V120p, T-N120, T-P120, T-P960
-docs: fix-inventory.md#6-frame-pacing-and-present, plan-stage-b-split.md#t-v120-120-hz-tick-vsync-fifo-no-limiter-50-ue4_upscaleperformance-2026-10-23-launched-by-claude-with-the-users-go-f4ffc01-gow3_vblank_hz120-trace-flip-trace-8csv, plan-stage-b-split.md#t-p120-the-configuration-that-holds-the-cap-2026-10-23-0300-the-user-launcher-settings, plan-stage-b-split.md#ablation-of-the-t-p120-settings-2026-10-23-evening-traces-research-dataflip-trace-18csv-to--24csv, plan-stage-b-split.md#t-p960-high-tick--limiter-on-top-of-the-t-p120-settings-2026-10-23-trace-flip-trace-25csv, plan-linux-deck.md#proton-runs-3-4-2026-11-03-settings-changed-by-the-user-while-exploring, study-deck-patch-audit.md#short-answer
-depends_on:
-related: inline-present, precise-limiter, reflex, one-clock, vblank-sync, presentation-settings, deck-preset, thread-nice
+commits:
+  - 181c4c169c
+  - 44994b9bff
+  - 0c357bc1cb
+files:
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shim/core/emulator_settings.h
+  - scripts/graphics_options.py
+  - launcher/medievil_launcher.py
+symbols:
+  - precise_tick
+  - tick_spin
+  - next_tick
+  - PreciseWait
+  - GetVblankFrequency
+  - present_environment
+  - PRESENT_DEFAULTS
+  - PRESENT_FLAGS
+switches:
+  - GOW3_PRECISE_TICK
+  - GOW3_TICK_SPIN_US
+  - present_precise_tick
+  - present_tick_hz
+  - GOW3_VBLANK_HZ
+tests:
+  - T-V120
+  - T-V120p
+  - T-N120
+  - T-P120
+  - T-P960
+docs:
+  - fix-inventory.md#6-frame-pacing-and-present
+  - plan-stage-b-split.md#t-v120-120-hz-tick-vsync-fifo-no-limiter-50-ue4_upscaleperformance-2026-10-23-launched-by-claude-with-the-users-go-f4ffc01-gow3_vblank_hz120-trace-flip-trace-8csv
+  - plan-stage-b-split.md#t-p120-the-configuration-that-holds-the-cap-2026-10-23-0300-the-user-launcher-settings
+  - plan-stage-b-split.md#ablation-of-the-t-p120-settings-2026-10-23-evening-traces-research-dataflip-trace-18csv-to--24csv
+  - plan-stage-b-split.md#t-p960-high-tick--limiter-on-top-of-the-t-p120-settings-2026-10-23-trace-flip-trace-25csv
+  - plan-linux-deck.md#proton-runs-3-4-2026-11-03-settings-changed-by-the-user-while-exploring
+  - study-deck-patch-audit.md#short-answer
+depends_on: []
+related:
+  - "[[inline-present]]"
+  - "[[precise-limiter]]"
+  - "[[reflex]]"
+  - "[[one-clock]]"
+  - "[[vblank-sync]]"
+  - "[[presentation-settings]]"
+  - "[[deck-preset]]"
+  - "[[thread-nice]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -1,6 +1,6 @@
 ---
 id: stale-detect
-title: GOW3_STALE_DETECT: how many frames the game is ahead of stage B for every recorded frame (frames shown out of order, issue #5)
+title: "GOW3_STALE_DETECT: how many frames the game is ahead of stage B for every recorded frame (frames shown out of order, issue #5)"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,42 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits:
-files: gpu/shim/gow3_stale_detect.h, research/tools/camera_cadence.py, gpu/shim/gow3_flip_trace.h, gpu/shim/gow3gpu.cpp, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h, research/tools/flip_order.py
-symbols: Gow3StaleDetect, OnDecodeFrameEop, OnRecordFrameEop, OnFlip, Report, GameFrame, NoteValue, Thumbs, AddThumb, FlushThumbs, RecordThumbnail, SetThumbTag
-switches: GOW3_STALE_DETECT
-tests:
-docs: design-stale-read-detector.md, study-eop-wait-site.md#31-the-transient-chunk-pool-guest-0x5805e70
-depends_on: flip-trace
-related: early-frame-eop, decode-pacing, drain-hybrid
+commits: []
+files:
+  - gpu/shim/gow3_stale_detect.h
+  - research/tools/camera_cadence.py
+  - gpu/shim/gow3_flip_trace.h
+  - gpu/shim/gow3gpu.cpp
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h
+  - research/tools/flip_order.py
+symbols:
+  - Gow3StaleDetect
+  - OnDecodeFrameEop
+  - OnRecordFrameEop
+  - OnFlip
+  - Report
+  - GameFrame
+  - NoteValue
+  - Thumbs
+  - AddThumb
+  - FlushThumbs
+  - RecordThumbnail
+  - SetThumbTag
+switches:
+  - GOW3_STALE_DETECT
+tests: []
+docs:
+  - design-stale-read-detector.md
+  - study-eop-wait-site.md#31-the-transient-chunk-pool-guest-0x5805e70
+depends_on:
+  - "[[flip-trace]]"
+related:
+  - "[[early-frame-eop]]"
+  - "[[decode-pacing]]"
+  - "[[drain-hybrid]]"
 checked: 2026-12-01
 ---
 ## What it does

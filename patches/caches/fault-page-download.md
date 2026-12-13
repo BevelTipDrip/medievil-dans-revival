@@ -1,6 +1,6 @@
 ---
 id: fault-page-download
-title: Write faults without unrelated waits: a finished page downloads alone, a page with no GPU bytes needs none (N-13)
+title: "Write faults without unrelated waits: a finished page downloads alone, a page with no GPU bytes needs none (N-13)"
 area: caches
 status: active
 platforms: all
@@ -8,14 +8,36 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 94b31c3
-files: gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shim/gow3_toggles.h
-symbols: ReadMemory, page_download, DownloadMemory, page_downloads, fault_no_gpu_bytes, fault_unknown_tick, fault_too_big_for_twin
-switches: GOW3_FAULT_PAGE_DOWNLOAD
-tests: N-11, N-12, N-13
-docs: fix-inventory.md#3-memory-sync-uploads-and-readbacks, plan-frame-pacing.md#n-12-why-the-maps-bone-page-counts-as-gpu-written-2026-10-28-launched-by-the-user-t-map1-gpu-writerlog-gow3_perf_diag1, plan-frame-pacing.md#n-13-the-map-oscillations-waits-2026-10-28-launched-by-the-user--by-claude-at-the-users-request
-depends_on: D3
-related: gpu-write-twins, D2, perf-diag
+commits:
+  - 94b31c3
+files:
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shim/gow3_toggles.h
+symbols:
+  - ReadMemory
+  - page_download
+  - DownloadMemory
+  - page_downloads
+  - fault_no_gpu_bytes
+  - fault_unknown_tick
+  - fault_too_big_for_twin
+switches:
+  - GOW3_FAULT_PAGE_DOWNLOAD
+tests:
+  - N-11
+  - N-12
+  - N-13
+docs:
+  - fix-inventory.md#3-memory-sync-uploads-and-readbacks
+  - plan-frame-pacing.md#n-12-why-the-maps-bone-page-counts-as-gpu-written-2026-10-28-launched-by-the-user-t-map1-gpu-writerlog-gow3_perf_diag1
+  - plan-frame-pacing.md#n-13-the-map-oscillations-waits-2026-10-28-launched-by-the-user--by-claude-at-the-users-request
+depends_on:
+  - "[[D3]]"
+related:
+  - "[[gpu-write-twins]]"
+  - "[[D2]]"
+  - "[[perf-diag]]"
 checked: 2026-11-07
 ---
 ## What it does

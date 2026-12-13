@@ -1,6 +1,6 @@
 ---
 id: hot-pages
-title: Hot pages: pages written again and again stay writable and count as always CPU-modified (GOW3_HOT_PAGES)
+title: "Hot pages: pages written again and again stay writable and count as always CPU-modified (GOW3_HOT_PAGES)"
 area: caches
 status: rejected
 platforms: all
@@ -8,14 +8,42 @@ default_windows: off
 default_deck: off
 origin: bloodborne b90a781
 class: G
-commits: 1366635, 98aaa22, b90a781
-files: gpu/shadps4/video_core/buffer_cache/region_manager.h, gpu/shim/gow3_toggles.h
-symbols: HotPagesEnabled, CountWriteFaults, KeepHotPagesModified, HotFaults, HotPeriod, write_faults, num_hot, HotPages
-switches: GOW3_HOT_PAGES, toggle:HotPages
-tests: Native run 6, Native run 7, Native run 8
-docs: plan-linux-deck.md#native-run-6-gow3_uffd1-2026-11-03-appimage-a15b5cb-settings-by-extra-envtxt-log-datadeck-native-6log-trace-research-dataflipdeck-native-6csv, plan-linux-deck.md#native-run-7-gate-2-stats-2026-11-03-appimage-3efee7a-gow3_frame_stats1-by-file-log-datadeck-native-7-crashlog, study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build, plan-work-queue.md#found-on-the-way-2026-10-30
-depends_on:
-related: uffd, D2, gpu-write-twins, fault-page-download, S2, U5
+commits:
+  - "1366635"
+  - 98aaa22
+  - b90a781
+files:
+  - gpu/shadps4/video_core/buffer_cache/region_manager.h
+  - gpu/shim/gow3_toggles.h
+symbols:
+  - HotPagesEnabled
+  - CountWriteFaults
+  - KeepHotPagesModified
+  - HotFaults
+  - HotPeriod
+  - write_faults
+  - num_hot
+  - HotPages
+switches:
+  - GOW3_HOT_PAGES
+  - toggle:HotPages
+tests:
+  - Native run 6
+  - Native run 7
+  - Native run 8
+docs:
+  - plan-linux-deck.md#native-run-6-gow3_uffd1-2026-11-03-appimage-a15b5cb-settings-by-extra-envtxt-log-datadeck-native-6log-trace-research-dataflipdeck-native-6csv
+  - plan-linux-deck.md#native-run-7-gate-2-stats-2026-11-03-appimage-3efee7a-gow3_frame_stats1-by-file-log-datadeck-native-7-crashlog
+  - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
+  - plan-work-queue.md#found-on-the-way-2026-10-30
+depends_on: []
+related:
+  - "[[uffd]]"
+  - "[[D2]]"
+  - "[[gpu-write-twins]]"
+  - "[[fault-page-download]]"
+  - "[[S2]]"
+  - "[[U5]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -8,14 +8,32 @@ default_windows: on
 default_deck: on
 origin: upstream 1.3.0
 class: M
-commits:
-files: patches/MediEvil.xml, scripts/patches.py, scripts/graphics_options.py, src/runtime_memory.c
-symbols: patch_requirements, DMEM_RETAIL_MB, selected_patches, POOL_PATCH, pool_size_bytes
-switches: GOW3_DMEM_MB
-tests: T-R3, T-I1b
-docs: fix-inventory.md#caveats-in-the-evidence, study-boot-resolution.md#framebuffer-pool-per-size
-depends_on:
-related: 4k-memory, I1, upstream-0102-eu-support, pool-kept-pages
+commits: []
+files:
+  - patches/MediEvil.xml
+  - scripts/patches.py
+  - scripts/graphics_options.py
+  - src/runtime_memory.c
+symbols:
+  - patch_requirements
+  - DMEM_RETAIL_MB
+  - selected_patches
+  - POOL_PATCH
+  - pool_size_bytes
+switches:
+  - GOW3_DMEM_MB
+tests:
+  - T-R3
+  - T-I1b
+docs:
+  - fix-inventory.md#caveats-in-the-evidence
+  - study-boot-resolution.md#framebuffer-pool-per-size
+depends_on: []
+related:
+  - "[[4k-memory]]"
+  - "[[I1]]"
+  - "[[upstream-0102-eu-support]]"
+  - "[[pool-kept-pages]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -1,6 +1,6 @@
 ---
 id: thread-nice
-title: Deck #8: nice -10 for stage B and the vblank thread (setpriority or rtkit), live off bit
+title: "Deck #8: nice -10 for stage B and the vblank thread (setpriority or rtkit), live off bit"
 area: deck
 status: active
 platforms: linux
@@ -8,14 +8,41 @@ default_windows: n/a
 default_deck: on
 origin: ours
 class: G
-commits: 24e461b, 5ab1a24
-files: gpu/shim/gow3_linux_sched.cpp, gpu/shim/gow3_linux_sched.h, gpu/shim/gow3_toggles.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
-symbols: WantedNice, RaisePriority, RtkitHighPriority, StageBThread, VBlankThread, PollLive, stage_b_tid, vblank_tid, live_busy, ThreadNiceOff
-switches: GOW3_THREAD_NICE, toggle2:ThreadNiceOff
-tests:
-docs: impl-deck-build-sched-pool.md#8-nice-for-stage-b-and-the-vblank-thread-gow3_thread_nice, plan-linux-deck.md#thread-nice-live-2026-11-06-build-5ab1a24-nicelive-logs-datadeck-nicelive-1log-datadeck-nicelive-1400log, plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
-depends_on:
-related: core-sched, deck-preset, inline-present, precise-tick, lineage-toggle-file
+commits:
+  - 24e461b
+  - 5ab1a24
+files:
+  - gpu/shim/gow3_linux_sched.cpp
+  - gpu/shim/gow3_linux_sched.h
+  - gpu/shim/gow3_toggles.h
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
+symbols:
+  - WantedNice
+  - RaisePriority
+  - RtkitHighPriority
+  - StageBThread
+  - VBlankThread
+  - PollLive
+  - stage_b_tid
+  - vblank_tid
+  - live_busy
+  - ThreadNiceOff
+switches:
+  - GOW3_THREAD_NICE
+  - toggle2:ThreadNiceOff
+tests: []
+docs:
+  - impl-deck-build-sched-pool.md#8-nice-for-stage-b-and-the-vblank-thread-gow3_thread_nice
+  - plan-linux-deck.md#thread-nice-live-2026-11-06-build-5ab1a24-nicelive-logs-datadeck-nicelive-1log-datadeck-nicelive-1400log
+  - plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
+depends_on: []
+related:
+  - "[[core-sched]]"
+  - "[[deck-preset]]"
+  - "[[inline-present]]"
+  - "[[precise-tick]]"
+  - "[[lineage-toggle-file]]"
 checked: 2026-11-07
 ---
 ## What it does

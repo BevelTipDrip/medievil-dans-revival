@@ -1,6 +1,6 @@
 ---
 id: presentation-settings
-title: Launcher Presentation settings: tick rate, present mode, no built-in frame caps, present switches
+title: "Launcher Presentation settings: tick rate, present mode, no built-in frame caps, present switches"
 area: launcher
 status: active
 platforms: all
@@ -8,14 +8,47 @@ default_windows: mixed
 default_deck: on
 origin: ours
 class: G
-commits: 44994b9bff
-files: scripts/graphics_options.py, run.py, gpu/shim/core/emulator_settings.h, launcher/medievil_launcher.py, tests/test_graphics_options.py
-symbols: PRESENT_DEFAULTS, PRESENT_FLAGS, PRESENT_LIMITERS, present_environment, no_frame_caps, GetFrameLimit, GetVblankFrequency, GOW3_DERIVED, PRESENT_SWITCHES, engine_cap_var
-switches: GOW3_NO_FRAME_CAP, present_no_frame_caps
-tests: T-P120
-docs: plan-stage-b-split.md#presentation-settings-in-the-launcher-2026-10-23, plan-stage-b-split.md#t-p120-the-configuration-that-holds-the-cap-2026-10-23-0300-the-user-launcher-settings, plan-linux-deck.md#deck-optimized-preset-2026-11-05-launcher-built-not-run
-depends_on:
-related: vsync-control, precise-tick, inline-present, present-mode-select, reflex, precise-limiter, flip-trace, deck-preset, launcher-graphics-page, upstream-vsync-limit-rule, engine-cap-cvars
+commits:
+  - 44994b9bff
+files:
+  - scripts/graphics_options.py
+  - run.py
+  - gpu/shim/core/emulator_settings.h
+  - launcher/medievil_launcher.py
+  - tests/test_graphics_options.py
+symbols:
+  - PRESENT_DEFAULTS
+  - PRESENT_FLAGS
+  - PRESENT_LIMITERS
+  - present_environment
+  - no_frame_caps
+  - GetFrameLimit
+  - GetVblankFrequency
+  - GOW3_DERIVED
+  - PRESENT_SWITCHES
+  - engine_cap_var
+switches:
+  - GOW3_NO_FRAME_CAP
+  - present_no_frame_caps
+tests:
+  - T-P120
+docs:
+  - plan-stage-b-split.md#presentation-settings-in-the-launcher-2026-10-23
+  - plan-stage-b-split.md#t-p120-the-configuration-that-holds-the-cap-2026-10-23-0300-the-user-launcher-settings
+  - plan-linux-deck.md#deck-optimized-preset-2026-11-05-launcher-built-not-run
+depends_on: []
+related:
+  - "[[vsync-control]]"
+  - "[[precise-tick]]"
+  - "[[inline-present]]"
+  - "[[present-mode-select]]"
+  - "[[reflex]]"
+  - "[[precise-limiter]]"
+  - "[[flip-trace]]"
+  - "[[deck-preset]]"
+  - "[[launcher-graphics-page]]"
+  - "[[upstream-vsync-limit-rule]]"
+  - "[[engine-cap-cvars]]"
 checked: 2026-11-07
 ---
 ## What it does

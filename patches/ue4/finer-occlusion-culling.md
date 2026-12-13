@@ -1,6 +1,6 @@
 ---
 id: finer-occlusion-culling
-title: Finer occlusion culling: HZB at the scene's size (eboot patch), default for scenes up to 1280x800
+title: "Finer occlusion culling: HZB at the scene's size (eboot patch), default for scenes up to 1280x800"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,35 @@ default_windows: mixed
 default_deck: on
 origin: ours
 class: M
-commits: 93d1a58cde, 8131ecba4b
-files: patches/MediEvil.xml, scripts/graphics_options.py, scripts/patches.py, run.py, tests/test_graphics_options.py
-symbols: HZB_FULL_SIZE_PATCH, HZB_FULL_SIZE_AUTO_MAX, hzb_full_size_environment, scene_size, original_mismatches
-switches:
-tests:
-docs: impl-draw-reduction.md#1-finer-occlusion-culling-patchesmedievilxml, study-ue4-draw-reduction.md#4-full-resolution-hzb, plan-linux-deck.md#finer-occlusion-culling-on-the-deck-2026-11-04-appimage-a4250a2-baseline-settings--gow3_hzb_full_size1-mailbox-log-datadeck-hzb-1log, plan-linux-deck.md#decisions-after-the-culling-run-the-user-2026-11-04
-depends_on: hzb-remap
-related: I1, live-render-scale, mausoleum-toggle-bisect, game-update-0102
+commits:
+  - 93d1a58cde
+  - 8131ecba4b
+files:
+  - patches/MediEvil.xml
+  - scripts/graphics_options.py
+  - scripts/patches.py
+  - run.py
+  - tests/test_graphics_options.py
+symbols:
+  - HZB_FULL_SIZE_PATCH
+  - HZB_FULL_SIZE_AUTO_MAX
+  - hzb_full_size_environment
+  - scene_size
+  - original_mismatches
+switches: []
+tests: []
+docs:
+  - impl-draw-reduction.md#1-finer-occlusion-culling-patchesmedievilxml
+  - study-ue4-draw-reduction.md#4-full-resolution-hzb
+  - plan-linux-deck.md#finer-occlusion-culling-on-the-deck-2026-11-04-appimage-a4250a2-baseline-settings--gow3_hzb_full_size1-mailbox-log-datadeck-hzb-1log
+  - plan-linux-deck.md#decisions-after-the-culling-run-the-user-2026-11-04
+depends_on:
+  - "[[hzb-remap]]"
+related:
+  - "[[I1]]"
+  - "[[live-render-scale]]"
+  - "[[mausoleum-toggle-bisect]]"
+  - "[[game-update-0102]]"
 checked: 2026-11-07
 ---
 ## What it does

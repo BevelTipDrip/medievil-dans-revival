@@ -8,13 +8,26 @@ default_windows: on
 default_deck: on
 origin: ours
 class: C
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, gpu/shadps4/video_core/texture_cache/image.h
-symbols: DisjointUpload, RectUploadShader, upload_rects, num_upload_rects, UploadRect
-switches: GOW3_DISJOINT_UPLOADS
-tests:
-docs: plan-gpu-profiling.md
-related: hzb-remap, perf-diag, eager-reads
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - gpu/shadps4/video_core/texture_cache/image.h
+symbols:
+  - DisjointUpload
+  - RectUploadShader
+  - upload_rects
+  - num_upload_rects
+  - UploadRect
+switches:
+  - GOW3_DISJOINT_UPLOADS
+tests: []
+docs:
+  - plan-gpu-profiling.md
+related:
+  - "[[hzb-remap]]"
+  - "[[perf-diag]]"
+  - "[[eager-reads]]"
 checked:
 ---
 ## What it does

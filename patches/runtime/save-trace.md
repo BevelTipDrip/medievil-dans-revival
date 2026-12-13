@@ -1,6 +1,6 @@
 ---
 id: save-trace
-title: "Save trace:" log lines for every save call (search, mount, file writes, set param, dialogs) with the guest caller
+title: "\"Save trace:\" log lines for every save call (search, mount, file writes, set param, dialogs) with the guest caller"
 area: runtime
 status: diagnostic
 platforms: all
@@ -8,14 +8,30 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 0061d7b06c
-files: src/runtime_savedata.c, src/runtime_services.c, src/runtime_file.c, src/runtime.h
-symbols: runtime_save_trace_caller, trace_mount, save_path, save_open, save_result, msg_open
-switches:
-tests: T-SV1, T-SV2, T-SV3
-docs: study-save-slots.md#how-medievil-picks-the-slot-it-saves-into
-depends_on:
-related: save-date-last-write
+commits:
+  - 0061d7b06c
+files:
+  - src/runtime_savedata.c
+  - src/runtime_services.c
+  - src/runtime_file.c
+  - src/runtime.h
+symbols:
+  - runtime_save_trace_caller
+  - trace_mount
+  - save_path
+  - save_open
+  - save_result
+  - msg_open
+switches: []
+tests:
+  - T-SV1
+  - T-SV2
+  - T-SV3
+docs:
+  - study-save-slots.md#how-medievil-picks-the-slot-it-saves-into
+depends_on: []
+related:
+  - "[[save-date-last-write]]"
 checked:
 ---
 ## What it does

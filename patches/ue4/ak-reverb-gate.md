@@ -1,6 +1,6 @@
 ---
 id: ak-reverb-gate
-title: Wwise reverb gate (GOW3_AK_REVERB_GATE, R1): the per-transform reverb-volume lookup skipped for tick-disabled AkComponents (1), and at most once per 1/60 s for ticking ones (2)
+title: "Wwise reverb gate (GOW3_AK_REVERB_GATE, R1): the per-transform reverb-volume lookup skipped for tick-disabled AkComponents (1), and at most once per 1/60 s for ticking ones (2)"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,44 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: 03a1646
-files: src/ak_reverb_hook.h, src/runtime_ak_reverb_gate.c, src/runtime_ak_reverb_gate.h, src/probe.c, src/runtime_physx_queries.c, src/runtime_physx_queries.h, gpu/CMakeLists.txt, tests/test_ak_reverb_gate.c, tests/test_physx_queries.c, research/tools/physx_queries.py
-symbols: medievil_ak_reverb_builds, medievil_ak_reverb_find, medievil_ak_reverb_check, medievil_ak_reverb_build_stub, medievil_ak_gate_should_run, install_ak_reverb_gate, runtime_ak_reverb_gate, runtime_ak_reverb_gate_start, runtime_physx_queries_count, runtime_physx_queries_active
-switches: GOW3_AK_REVERB_GATE
-tests: ak-reverb-gate-test, physx-queries-test
-docs: study-wwise-per-frame.md#5-patch-proposals-designs-no-code-ranked, study-wwise-per-frame.md#8-r1-fix-built-2026-11-26, study-wwise-per-frame.md#2-the-call-graph-per-frame-game-thread
-depends_on:
-related: physx-queries, game-update-0102, dev-tools-build
+commits:
+  - 03a1646
+files:
+  - src/ak_reverb_hook.h
+  - src/runtime_ak_reverb_gate.c
+  - src/runtime_ak_reverb_gate.h
+  - src/probe.c
+  - src/runtime_physx_queries.c
+  - src/runtime_physx_queries.h
+  - gpu/CMakeLists.txt
+  - tests/test_ak_reverb_gate.c
+  - tests/test_physx_queries.c
+  - research/tools/physx_queries.py
+symbols:
+  - medievil_ak_reverb_builds
+  - medievil_ak_reverb_find
+  - medievil_ak_reverb_check
+  - medievil_ak_reverb_build_stub
+  - medievil_ak_gate_should_run
+  - install_ak_reverb_gate
+  - runtime_ak_reverb_gate
+  - runtime_ak_reverb_gate_start
+  - runtime_physx_queries_count
+  - runtime_physx_queries_active
+switches:
+  - GOW3_AK_REVERB_GATE
+tests:
+  - ak-reverb-gate-test
+  - physx-queries-test
+docs:
+  - study-wwise-per-frame.md#5-patch-proposals-designs-no-code-ranked
+  - study-wwise-per-frame.md#8-r1-fix-built-2026-11-26
+  - study-wwise-per-frame.md#2-the-call-graph-per-frame-game-thread
+depends_on: []
+related:
+  - "[[physx-queries]]"
+  - "[[game-update-0102]]"
+  - "[[dev-tools-build]]"
 checked:
 ---
 ## What it does

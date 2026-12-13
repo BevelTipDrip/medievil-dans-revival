@@ -1,6 +1,6 @@
 ---
 id: lean-barriers
-title: Fewer render pass breaks: skip read-after-read barriers, sample depth in place, re-bind stencil without a barrier
+title: "Fewer render pass breaks: skip read-after-read barriers, sample depth in place, re-bind stencil without a barrier"
 area: stage-b
 status: active
 platforms: all
@@ -8,14 +8,56 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 4b5d65c, 63cfac3, 48bede5, 575c160, 5ecf53b
-files: gpu/shadps4/video_core/texture_cache/image.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_runtime.h, gpu/shadps4/video_core/texture_cache/image_view.cpp, gpu/shadps4/video_core/texture_cache/image_view.h, scripts/graphics_options.py, gpu/shim/gow3_settings.cpp
-symbols: SkipReadBarriers, IsReadOnly, GetBarriers, SampleDepthInPlace, KeepStencilAttachment, view_aspect, depth_aspect, BeginRenderingFull, BindTextures, BindTexturesFromSetIn, PERF_SWITCHES
-switches: GOW3_SKIP_READ_BARRIERS, GOW3_DEPTH_SAMPLE_IN_PLACE, perf_lean_barriers
-tests: T-F1, T-F2, T-F3, T-F4, T-F5, T-F6, T-F7
-docs: fix-inventory.md#1-gpu-sync-barriers-and-render-pass-breaks, plan-stage-b-split.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames, plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33, study-deck-patch-audit.md#2-scores
-depends_on:
-related: narrow-image-stages, depth-write-effective, V4, precise-limiter
+commits:
+  - 4b5d65c
+  - 63cfac3
+  - 48bede5
+  - 575c160
+  - 5ecf53b
+files:
+  - gpu/shadps4/video_core/texture_cache/image.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_runtime.h
+  - gpu/shadps4/video_core/texture_cache/image_view.cpp
+  - gpu/shadps4/video_core/texture_cache/image_view.h
+  - scripts/graphics_options.py
+  - gpu/shim/gow3_settings.cpp
+symbols:
+  - SkipReadBarriers
+  - IsReadOnly
+  - GetBarriers
+  - SampleDepthInPlace
+  - KeepStencilAttachment
+  - view_aspect
+  - depth_aspect
+  - BeginRenderingFull
+  - BindTextures
+  - BindTexturesFromSetIn
+  - PERF_SWITCHES
+switches:
+  - GOW3_SKIP_READ_BARRIERS
+  - GOW3_DEPTH_SAMPLE_IN_PLACE
+  - perf_lean_barriers
+tests:
+  - T-F1
+  - T-F2
+  - T-F3
+  - T-F4
+  - T-F5
+  - T-F6
+  - T-F7
+docs:
+  - fix-inventory.md#1-gpu-sync-barriers-and-render-pass-breaks
+  - plan-stage-b-split.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames
+  - plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
+  - study-deck-patch-audit.md#2-scores
+depends_on: []
+related:
+  - "[[narrow-image-stages]]"
+  - "[[depth-write-effective]]"
+  - "[[V4]]"
+  - "[[precise-limiter]]"
 checked: 2026-11-07
 ---
 ## What it does

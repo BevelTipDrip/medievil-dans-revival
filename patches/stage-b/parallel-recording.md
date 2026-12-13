@@ -8,14 +8,30 @@ default_windows: n/a
 default_deck: n/a
 origin: bloodborne 4d4d208
 class: C
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
-symbols: RecorderThread, recorder_thread, OwnsRecording, ChunkGuard
-switches:
-tests:
-docs: plan-gpu-threading.md#candidates-ranked-claimed-gains-are-bloodbornes-own-numbers, study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built, study-deck-rescore-rejected.md#the-yardstick
-depends_on:
-related: lineage-draw-pipe, lineage-recorder-fences, recorder-lean, pool-small-copies, record-skip-identical, lineage-dropped-stage-b, C1-semaphore-poll
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+symbols:
+  - RecorderThread
+  - recorder_thread
+  - OwnsRecording
+  - ChunkGuard
+switches: []
+tests: []
+docs:
+  - plan-gpu-threading.md#candidates-ranked-claimed-gains-are-bloodbornes-own-numbers
+  - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
+  - study-deck-rescore-rejected.md#the-yardstick
+depends_on: []
+related:
+  - "[[lineage-draw-pipe]]"
+  - "[[lineage-recorder-fences]]"
+  - "[[recorder-lean]]"
+  - "[[pool-small-copies]]"
+  - "[[record-skip-identical]]"
+  - "[[lineage-dropped-stage-b]]"
+  - "[[C1-semaphore-poll]]"
 checked: 2026-11-07
 ---
 ## What it does

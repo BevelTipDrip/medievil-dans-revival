@@ -1,6 +1,6 @@
 ---
 id: ue4-motion-vectors
-title: UE4 motion vectors (U2): the game's velocity, else camera motion from depth and ClipToPrevClip, with a debug view (F10)
+title: "UE4 motion vectors (U2): the game's velocity, else camera motion from depth and ClipToPrevClip, with a debug view (F10)"
 area: ue4
 status: diagnostic
 platforms: all
@@ -8,14 +8,38 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: daeb5fd, 461f249
-files: gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.h, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.cpp, gpu/shadps4/video_core/host_shaders/ue4_motion.comp, gpu/shadps4/video_core/host_shaders/ue4_motion_view.comp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shim/gow3_overlay.cpp, gpu/CMakeLists.txt
-symbols: Ue4Motion, OnVelocityDraw, OnSceneDraw, OnTaa, Compose, CycleViewMode, ue4_motion, GetUe4Motion
-switches: GOW3_UE4_MOTION_VIEW
-tests: u2-motion, u2-check
-docs: plan-ue4-motion-vectors.md#u2-motion-vectors-and-their-debug-view
-depends_on: ue4-frame-map
-related:
+commits:
+  - daeb5fd
+  - 461f249
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.cpp
+  - gpu/shadps4/video_core/host_shaders/ue4_motion.comp
+  - gpu/shadps4/video_core/host_shaders/ue4_motion_view.comp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shim/gow3_overlay.cpp
+  - gpu/CMakeLists.txt
+symbols:
+  - Ue4Motion
+  - OnVelocityDraw
+  - OnSceneDraw
+  - OnTaa
+  - Compose
+  - CycleViewMode
+  - ue4_motion
+  - GetUe4Motion
+switches:
+  - GOW3_UE4_MOTION_VIEW
+tests:
+  - u2-motion
+  - u2-check
+docs:
+  - plan-ue4-motion-vectors.md#u2-motion-vectors-and-their-debug-view
+depends_on:
+  - "[[ue4-frame-map]]"
+related: []
 ---
 ## What it does
 

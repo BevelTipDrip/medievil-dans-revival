@@ -1,6 +1,6 @@
 ---
 id: wait-trace
-title: GOW3_WAIT_TRACE: every guest wait over a threshold as one CSV row (thread, site, requested, actual), lined up with the flip trace
+title: "GOW3_WAIT_TRACE: every guest wait over a threshold as one CSV row (thread, site, requested, actual), lined up with the flip trace"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,32 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 1562f4a
-files: src/runtime_waitsites.c, src/runtime.h, src/runtime_thread.c, research/tools/wait_frames.py
-symbols: trace_wait, trace_path, trace_min_ns, sites_on, wall_ns, runtime_thread_current_name
-switches: GOW3_WAIT_TRACE, GOW3_WAIT_TRACE_MIN_US
-tests:
-docs: plan-work-queue.md
-depends_on: wait-sites
-related: flip-trace, cond-precise-timeout, wpr-capture
+commits:
+  - 1562f4a
+files:
+  - src/runtime_waitsites.c
+  - src/runtime.h
+  - src/runtime_thread.c
+  - research/tools/wait_frames.py
+symbols:
+  - trace_wait
+  - trace_path
+  - trace_min_ns
+  - sites_on
+  - wall_ns
+  - runtime_thread_current_name
+switches:
+  - GOW3_WAIT_TRACE
+  - GOW3_WAIT_TRACE_MIN_US
+tests: []
+docs:
+  - plan-work-queue.md
+depends_on:
+  - "[[wait-sites]]"
+related:
+  - "[[flip-trace]]"
+  - "[[cond-precise-timeout]]"
+  - "[[wpr-capture]]"
 checked:
 ---
 ## What it does

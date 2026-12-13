@@ -1,6 +1,6 @@
 ---
 id: no-decal-prepass
-title: r.DBuffer=0 + r.EarlyZPass=1: no forced full depth prepass for invisible DBuffer decals
+title: "r.DBuffer=0 + r.EarlyZPass=1: no forced full depth prepass for invisible DBuffer decals"
 area: ue4
 status: active
 platforms: all
@@ -8,15 +8,36 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: cd72da198a, 27ec51e36d, 1e657ca5ef
-files: scripts/ue4_override.py, scripts/graphics_options.py, gpu/shim/gow3_settings.cpp
-symbols: apply, PERF_SWITCHES
-switches: perf_no_decal_prepass, GOW3_DECAL_PREPASS
-tests: T-Z2-T-Z4b, T-Z5, T-Z1
-docs: plan-stage-b-split.md#t-z2-t-z4b-dbuffer-decals-and-the-forced-prepass-2026-10-21-0200-0314-launched-by-claude-with-the-users-go, fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks, study-live-switches.md#perf_no_decal_prepass-restart--easy-medium
-depends_on:
-supersedes: early-z-pass-off
-related: hzb-remap, perf-patches-ini, ue4-cvars-tool, deck-preset
+commits:
+  - cd72da198a
+  - 27ec51e36d
+  - 1e657ca5ef
+files:
+  - scripts/ue4_override.py
+  - scripts/graphics_options.py
+  - gpu/shim/gow3_settings.cpp
+symbols:
+  - apply
+  - PERF_SWITCHES
+switches:
+  - perf_no_decal_prepass
+  - GOW3_DECAL_PREPASS
+tests:
+  - T-Z2-T-Z4b
+  - T-Z5
+  - T-Z1
+docs:
+  - plan-stage-b-split.md#t-z2-t-z4b-dbuffer-decals-and-the-forced-prepass-2026-10-21-0200-0314-launched-by-claude-with-the-users-go
+  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+  - study-live-switches.md#perf_no_decal_prepass-restart--easy-medium
+depends_on: []
+supersedes:
+  - "[[early-z-pass-off]]"
+related:
+  - "[[hzb-remap]]"
+  - "[[perf-patches-ini]]"
+  - "[[ue4-cvars-tool]]"
+  - "[[deck-preset]]"
 checked: 2026-11-07
 ---
 ## What it does

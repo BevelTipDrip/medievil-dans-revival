@@ -8,14 +8,50 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 641134c, 2492874, 61440d7, c44a640
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, scripts/graphics_options.py
-symbols: TextureSetRegions, TextureSetTwoWay, TextureSetStamp, BindTexturesFromSetIn, KeepTextureSet, RegionStamp, BumpRegions, region_gens, RegistryGeneration, PERF_SWITCHES
-switches: GOW3_TEXSET_REGIONS, GOW3_TEXSET_TWO_WAY, perf_texture_memo
-tests: T-S1a, T-S1b, T-S1c, T-W3d
-docs: fix-inventory.md#2-draw-translation-cost-stage-b-per-draw, plan-stage-b-split.md#t-s1a-texture-binding-split-2026-10-20-2312-launched-by-claude-with-the-users-go-build-60d27d4-log-datat-s1a-texture-sectionslog, plan-stage-b-split.md#t-s1b-region-stamps-2026-10-20-2322-2327-launched-by-claude-with-the-users-go-build-641134c-log-datat-s1b-region-stampslog, plan-stage-b-split.md#t-s1c--t-w3-texture-memo-two-way-the-write_data-wait-2026-10-20-2331-2345-launched-by-claude-with-the-users-go-builds-2492874-d67ac70-logs-datat-s1c-two-waylog-datat-w3-writedata-targetslog, plan-stage-b-split.md#t-w3d-w3-ab-without-diagnostics-2026-10-21-0012-0028-launched-by-claude-with-the-users-go-build-807d4c8--nostats
-depends_on: lineage-texture-set-memo
-related: texset-compact, T2, lineage-draw-preparation, findimage-generation-misses
+commits:
+  - 641134c
+  - "2492874"
+  - 61440d7
+  - c44a640
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+  - scripts/graphics_options.py
+symbols:
+  - TextureSetRegions
+  - TextureSetTwoWay
+  - TextureSetStamp
+  - BindTexturesFromSetIn
+  - KeepTextureSet
+  - RegionStamp
+  - BumpRegions
+  - region_gens
+  - RegistryGeneration
+  - PERF_SWITCHES
+switches:
+  - GOW3_TEXSET_REGIONS
+  - GOW3_TEXSET_TWO_WAY
+  - perf_texture_memo
+tests:
+  - T-S1a
+  - T-S1b
+  - T-S1c
+  - T-W3d
+docs:
+  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
+  - plan-stage-b-split.md#t-s1a-texture-binding-split-2026-10-20-2312-launched-by-claude-with-the-users-go-build-60d27d4-log-datat-s1a-texture-sectionslog
+  - plan-stage-b-split.md#t-s1b-region-stamps-2026-10-20-2322-2327-launched-by-claude-with-the-users-go-build-641134c-log-datat-s1b-region-stampslog
+  - plan-stage-b-split.md#t-s1c--t-w3-texture-memo-two-way-the-write_data-wait-2026-10-20-2331-2345-launched-by-claude-with-the-users-go-builds-2492874-d67ac70-logs-datat-s1c-two-waylog-datat-w3-writedata-targetslog
+  - plan-stage-b-split.md#t-w3d-w3-ab-without-diagnostics-2026-10-21-0012-0028-launched-by-claude-with-the-users-go-build-807d4c8--nostats
+depends_on:
+  - "[[lineage-texture-set-memo]]"
+related:
+  - "[[texset-compact]]"
+  - "[[T2]]"
+  - "[[lineage-draw-preparation]]"
+  - "[[findimage-generation-misses]]"
 checked: 2026-11-07
 ---
 ## What it does

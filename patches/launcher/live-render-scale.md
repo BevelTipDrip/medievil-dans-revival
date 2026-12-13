@@ -8,14 +8,56 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: 7ab4310696
-files: gpu/shim/gow3_settings.cpp, gpu/shim/gow3_settings.h, gpu/shim/gow3_overlay.cpp, src/runtime_extra.c, scripts/graphics_options.py, launcher/medievil_launcher.py, tests/test_graphics_settings.cpp, tests/test_launcher_controls.py, tests/test_graphics_options.py
-symbols: RequestRenderScale, LiveRenderScaleMax, LiveRenderScaleMin, RenderScaleNeedsRestart, ParseRenderScale, RenderScaleMin, RenderScaleMax, RenderScaleIniMin, live_render_scale, startup_render_scale, ApplyRenderScale, RenderScaleRow, RenderScaleNotes, ue4_cvars, RENDER_SCALE_RANGE, live_render_scale_range, parse_render_scale, render_scale_control
-switches:
-tests:
-docs: impl-live-render-scale.md#how-it-works, impl-live-render-scale.md#limits, impl-live-render-scale.md#what-follows-a-live-change-what-stays-as-started, plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04, plan-live-switches.md#done
-depends_on: live-graphics-options
-related: finer-occlusion-culling, effects-resolution, 4k-memory, upstream-ue4-setres, I1, park-unmapped, deck-preset, launcher-graphics-page
+commits:
+  - 7ab4310696
+files:
+  - gpu/shim/gow3_settings.cpp
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_overlay.cpp
+  - src/runtime_extra.c
+  - scripts/graphics_options.py
+  - launcher/medievil_launcher.py
+  - tests/test_graphics_settings.cpp
+  - tests/test_launcher_controls.py
+  - tests/test_graphics_options.py
+symbols:
+  - RequestRenderScale
+  - LiveRenderScaleMax
+  - LiveRenderScaleMin
+  - RenderScaleNeedsRestart
+  - ParseRenderScale
+  - RenderScaleMin
+  - RenderScaleMax
+  - RenderScaleIniMin
+  - live_render_scale
+  - startup_render_scale
+  - ApplyRenderScale
+  - RenderScaleRow
+  - RenderScaleNotes
+  - ue4_cvars
+  - RENDER_SCALE_RANGE
+  - live_render_scale_range
+  - parse_render_scale
+  - render_scale_control
+switches: []
+tests: []
+docs:
+  - impl-live-render-scale.md#how-it-works
+  - impl-live-render-scale.md#limits
+  - impl-live-render-scale.md#what-follows-a-live-change-what-stays-as-started
+  - plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04
+  - plan-live-switches.md#done
+depends_on:
+  - "[[live-graphics-options]]"
+related:
+  - "[[finer-occlusion-culling]]"
+  - "[[effects-resolution]]"
+  - "[[4k-memory]]"
+  - "[[upstream-ue4-setres]]"
+  - "[[I1]]"
+  - "[[park-unmapped]]"
+  - "[[deck-preset]]"
+  - "[[launcher-graphics-page]]"
 checked: 2026-11-07
 ---
 ## What it does

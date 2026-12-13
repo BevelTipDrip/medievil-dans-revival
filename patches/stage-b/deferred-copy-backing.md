@@ -1,6 +1,6 @@
 ---
 id: deferred-copy-backing
-title: Windows: deferred guest copies (recorder, copy threads) read the backing view, never the guest mapping (200% deadlock)
+title: "Windows: deferred guest copies (recorder, copy threads) read the backing view, never the guest mapping (200% deadlock)"
 area: stage-b
 status: active
 platforms: windows
@@ -8,14 +8,33 @@ default_windows: on
 default_deck: n/a
 origin: ours
 class: G
-commits: 3a84125
-files: gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp, gpu/shim/gow3gpu.cpp, gpu/shim/core/memory.h, src/runtime_memory.c
-symbols: RunGuestCopy, deferred_copy_backing, CopySparseSerial, CopySparseMemory, runtime_memory_copy_backing_deferred, copy_backing_lockfree
-switches: GOW3_DEFERRED_COPY_BACKING
-tests:
-docs: plan-work-queue.md
-depends_on: A1
-related: copy-fault-trace, pool-small-copies, copy-thread-backing-view, decode-pacing, upstream-4k-framebuffer-pool
+commits:
+  - 3a84125
+files:
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
+  - gpu/shim/gow3gpu.cpp
+  - gpu/shim/core/memory.h
+  - src/runtime_memory.c
+symbols:
+  - RunGuestCopy
+  - deferred_copy_backing
+  - CopySparseSerial
+  - CopySparseMemory
+  - runtime_memory_copy_backing_deferred
+  - copy_backing_lockfree
+switches:
+  - GOW3_DEFERRED_COPY_BACKING
+tests: []
+docs:
+  - plan-work-queue.md
+depends_on:
+  - "[[A1]]"
+related:
+  - "[[copy-fault-trace]]"
+  - "[[pool-small-copies]]"
+  - "[[copy-thread-backing-view]]"
+  - "[[decode-pacing]]"
+  - "[[upstream-4k-framebuffer-pool]]"
 checked:
 ---
 ## What it does

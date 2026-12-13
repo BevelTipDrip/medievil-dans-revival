@@ -8,14 +8,31 @@ default_windows: on
 default_deck: n/a
 origin: ours
 class: G
-commits: b01661e60c, 5247265690, 513ca7f1f4
-files: src/probe.c
-symbols: write_crash_dump, crash_dump_dir, fatal_exception, vectored_fault
-switches: GOW3_CRASH_DUMP
-tests: T-Z4, T-V120f
-docs: fix-inventory.md#9-diagnostics-worth-taking, pr-crash-dump.md#how, plan-roadmap.md#progress, plan-baseline-issues.md#run-i2-profile-4k-2-2026-10-18-0347-0352-c1-again-first-profile, plan-baseline-issues.md#s1-silent-exit-with-code-5-at-startup-2026-10-18-1253-once
-depends_on:
-related: upstream-safe-gpu-mode
+commits:
+  - b01661e60c
+  - "5247265690"
+  - 513ca7f1f4
+files:
+  - src/probe.c
+symbols:
+  - write_crash_dump
+  - crash_dump_dir
+  - fatal_exception
+  - vectored_fault
+switches:
+  - GOW3_CRASH_DUMP
+tests:
+  - T-Z4
+  - T-V120f
+docs:
+  - fix-inventory.md#9-diagnostics-worth-taking
+  - pr-crash-dump.md#how
+  - plan-roadmap.md#progress
+  - plan-baseline-issues.md#run-i2-profile-4k-2-2026-10-18-0347-0352-c1-again-first-profile
+  - plan-baseline-issues.md#s1-silent-exit-with-code-5-at-startup-2026-10-18-1253-once
+depends_on: []
+related:
+  - "[[upstream-safe-gpu-mode]]"
 checked: 2026-11-07
 ---
 ## What it does

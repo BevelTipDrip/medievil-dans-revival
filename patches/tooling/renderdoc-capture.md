@@ -1,6 +1,6 @@
 ---
 id: renderdoc-capture
-title: RenderDoc and frame-map capture helpers: run under renderdoccmd, capture at a pass into a WxH target, texel statistics
+title: "RenderDoc and frame-map capture helpers: run under renderdoccmd, capture at a pass into a WxH target, texel statistics"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,49 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: d560f43720, b5c0be242c, b153cab657, c5377560e9, f495797b26
-files: run.py, gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.h, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, research/tools/renderdoc/trigger_capture.py
-symbols: TargetWatchSpec, WatchSpec, FrameCapture::TargetWatch, FrameCapture::StartForTarget, FrameCapture::TargetRecording, target_recording, BeginPass, BeginRenderingFull, LogTexelStats
-switches: GOW3_CAPTURE_ON_TARGET, GOW3_CAPTURE_ON_TARGET_COUNT, GOW3_CAPTURE_TRIGGER, GOW3_FRAME_CAPTURE_KEY
-tests:
-docs: plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1, plan-baseline-issues.md#v1-shadows-sometimes-drawn-as-a-big-box-the-user-2026-10-18, fix-inventory.md#9-diagnostics-worth-taking
-depends_on:
-related: mausoleum-diagnostics, pool-kept-pages, mausoleum-toggle-bisect, V4, upstream-frame-analyzer-fix, upstream-screenshots, extra-env-file
+commits:
+  - d560f43720
+  - b5c0be242c
+  - b153cab657
+  - c5377560e9
+  - f495797b26
+files:
+  - run.py
+  - gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+  - research/tools/renderdoc/trigger_capture.py
+symbols:
+  - TargetWatchSpec
+  - WatchSpec
+  - FrameCapture::TargetWatch
+  - FrameCapture::StartForTarget
+  - FrameCapture::TargetRecording
+  - target_recording
+  - BeginPass
+  - BeginRenderingFull
+  - LogTexelStats
+switches:
+  - GOW3_CAPTURE_ON_TARGET
+  - GOW3_CAPTURE_ON_TARGET_COUNT
+  - GOW3_CAPTURE_TRIGGER
+  - GOW3_FRAME_CAPTURE_KEY
+tests: []
+docs:
+  - plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
+  - plan-baseline-issues.md#v1-shadows-sometimes-drawn-as-a-big-box-the-user-2026-10-18
+  - fix-inventory.md#9-diagnostics-worth-taking
+depends_on: []
+related:
+  - "[[mausoleum-diagnostics]]"
+  - "[[pool-kept-pages]]"
+  - "[[mausoleum-toggle-bisect]]"
+  - "[[V4]]"
+  - "[[upstream-frame-analyzer-fix]]"
+  - "[[upstream-screenshots]]"
+  - "[[extra-env-file]]"
 checked: 2026-11-07
 ---
 ## What it does

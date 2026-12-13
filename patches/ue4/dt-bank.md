@@ -1,6 +1,6 @@
 ---
 id: dt-bank
-title: DeltaTime bank (GOW3_DT_BANK, issue #5 fix B): the game's time step in whole paced periods (=1, fixed refresh) or smoothed at the rate the game runs (=2, VRR), the remainder carried
+title: "DeltaTime bank (GOW3_DT_BANK, issue #5 fix B): the game's time step in whole paced periods (=1, fixed refresh) or smoothed at the rate the game runs (=2, VRR), the remainder carried"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,51 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits:
-files: src/dt_bank_hook.h, src/runtime_dt_bank.c, src/runtime_dt_bank.h, src/probe.c, src/runtime.c, src/runtime.h, gpu/shim/gow3gpu.cpp, research/tools/models/dt_bank_vrr_sim.py, gpu/gow3gpu.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/CMakeLists.txt, tests/test_dt_bank.c
-symbols: medievil_dt_bank_builds, medievil_dt_bank_find, medievil_dt_bank_check, medievil_dt_bank_build_stub, medievil_dt_bank_step, medievil_dt_smooth_step, runtime_dt_bank_report, install_dt_bank, runtime_dt_bank_tick, runtime_dt_bank_start, gow3gpu_paced_period_s, g_paced_period_ns
-switches: GOW3_DT_BANK, perf_dt_bank
-tests: dt-bank-test
-docs: study-delta-time-alternation.md, study-camera-dt-path.md, design-display-lock.md, design-dt-bank-vrr.md
-depends_on: display-lock, vsync-pace, precise-limiter
-related: camera-moves, stale-detect, reflex
+commits: []
+files:
+  - src/dt_bank_hook.h
+  - src/runtime_dt_bank.c
+  - src/runtime_dt_bank.h
+  - src/probe.c
+  - src/runtime.c
+  - src/runtime.h
+  - gpu/shim/gow3gpu.cpp
+  - research/tools/models/dt_bank_vrr_sim.py
+  - gpu/gow3gpu.h
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/CMakeLists.txt
+  - tests/test_dt_bank.c
+symbols:
+  - medievil_dt_bank_builds
+  - medievil_dt_bank_find
+  - medievil_dt_bank_check
+  - medievil_dt_bank_build_stub
+  - medievil_dt_bank_step
+  - medievil_dt_smooth_step
+  - runtime_dt_bank_report
+  - install_dt_bank
+  - runtime_dt_bank_tick
+  - runtime_dt_bank_start
+  - gow3gpu_paced_period_s
+  - g_paced_period_ns
+switches:
+  - GOW3_DT_BANK
+  - perf_dt_bank
+tests:
+  - dt-bank-test
+docs:
+  - study-delta-time-alternation.md
+  - study-camera-dt-path.md
+  - design-display-lock.md
+  - design-dt-bank-vrr.md
+depends_on:
+  - "[[display-lock]]"
+  - "[[vsync-pace]]"
+  - "[[precise-limiter]]"
+related:
+  - "[[camera-moves]]"
+  - "[[stale-detect]]"
+  - "[[reflex]]"
 checked:
 ---
 ## What it does

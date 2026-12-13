@@ -1,6 +1,6 @@
 ---
 id: async-fences
-title: Async end-of-pipe fences: EOP label written once the copy threads finish (GOW3_ASYNC_FENCES)
+title: "Async end-of-pipe fences: EOP label written once the copy threads finish (GOW3_ASYNC_FENCES)"
 area: stage-b
 status: rejected
 platforms: all
@@ -8,15 +8,39 @@ default_windows: off
 default_deck: off
 origin: bloodborne a6fd94b
 class: C
-commits: a6fd94b
-files: gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shim/gow3_copy.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shim/gow3_toggles.h
-symbols: async_fences, AfterCopies, SignalAfterHostCopies, WaitDeferredSignals, AsyncFences
-switches: GOW3_ASYNC_FENCES, toggle:AsyncFences
-tests:
-docs: study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build, study-fence-waits.md#answer, impl-gpu-ordered-fences.md, impl-decode-pacing.md
-depends_on:
-conflicts_with: E1, W3
-related: lineage-recorder-fences, pool-small-copies, U5-2, gate2-ordered-fences, early-frame-eop, decode-pacing
+commits:
+  - a6fd94b
+files:
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shim/gow3_copy.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shim/gow3_toggles.h
+symbols:
+  - async_fences
+  - AfterCopies
+  - SignalAfterHostCopies
+  - WaitDeferredSignals
+  - AsyncFences
+switches:
+  - GOW3_ASYNC_FENCES
+  - toggle:AsyncFences
+tests: []
+docs:
+  - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
+  - study-fence-waits.md#answer
+  - impl-gpu-ordered-fences.md
+  - impl-decode-pacing.md
+depends_on: []
+conflicts_with:
+  - "[[E1]]"
+  - "[[W3]]"
+related:
+  - "[[lineage-recorder-fences]]"
+  - "[[pool-small-copies]]"
+  - "[[U5-2]]"
+  - "[[gate2-ordered-fences]]"
+  - "[[early-frame-eop]]"
+  - "[[decode-pacing]]"
 checked: 2026-11-07
 ---
 ## What it does

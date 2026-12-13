@@ -8,14 +8,22 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits:
-files: patches/MediEvil.xml, launcher/medievil_launcher.py, tests/test_medievil_patches.py
-symbols: BUILTIN_PATCH_ROWS
-switches:
-tests:
-docs: study-sv-hotspots.md, plan-work-queue.md (P18)
-depends_on:
-related: nav-purge-nofence, rhi-pending-deletes-nofence
+commits: []
+files:
+  - patches/MediEvil.xml
+  - launcher/medievil_launcher.py
+  - tests/test_medievil_patches.py
+symbols:
+  - BUILTIN_PATCH_ROWS
+switches: []
+tests: []
+docs:
+  - study-sv-hotspots.md
+  - plan-work-queue.md (P18)
+depends_on: []
+related:
+  - "[[nav-purge-nofence]]"
+  - "[[rhi-pending-deletes-nofence]]"
 ---
 ## What it does
 

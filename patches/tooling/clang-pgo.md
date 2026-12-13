@@ -8,14 +8,41 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: ef5d9d2, d6bb436
-files: gpu/CMakeLists.txt, gpu/shim/gow3gpu.cpp, build.sh, src/probe.c, research/tools/pgo-merge.sh, .gitignore, .gitattributes
-symbols: GOW3_PGO, GOW3_PGO_DIR, GOW3_PGO_GENERATE, GOW3_PGO_PROFILE, StartProfileWriter, WriteProfile, DumpProfile, __llvm_profile_write_file, __llvm_profile_reset_counters
-switches: GOW3_PGO, GOW3_BUILD, GOW3_PROBE
-tests:
-docs: study-compiler-optimizations.md, plan-work-queue.md
-depends_on: dev-tools-build
-related: pgo-build, thinlto, S1-v3-build
+commits:
+  - ef5d9d2
+  - d6bb436
+files:
+  - gpu/CMakeLists.txt
+  - gpu/shim/gow3gpu.cpp
+  - build.sh
+  - src/probe.c
+  - research/tools/pgo-merge.sh
+  - .gitignore
+  - .gitattributes
+symbols:
+  - GOW3_PGO
+  - GOW3_PGO_DIR
+  - GOW3_PGO_GENERATE
+  - GOW3_PGO_PROFILE
+  - StartProfileWriter
+  - WriteProfile
+  - DumpProfile
+  - __llvm_profile_write_file
+  - __llvm_profile_reset_counters
+switches:
+  - GOW3_PGO
+  - GOW3_BUILD
+  - GOW3_PROBE
+tests: []
+docs:
+  - study-compiler-optimizations.md
+  - plan-work-queue.md
+depends_on:
+  - "[[dev-tools-build]]"
+related:
+  - "[[pgo-build]]"
+  - "[[thinlto]]"
+  - "[[S1-v3-build]]"
 checked: 2026-11-16
 ---
 ## What it does

@@ -1,6 +1,6 @@
 ---
 id: frame-rows
-title: Frame rows: the frame-stats counters as one row per flip, kept in memory and written at exit (no log lines while the game runs)
+title: "Frame rows: the frame-stats counters as one row per flip, kept in memory and written at exit (no log lines while the game runs)"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,13 +8,48 @@ default_windows: off
 default_deck: off
 origin: ours
 class: D
-commits:
-files: gpu/shim/gow3_frame_rows.h, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_occlusion.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_object_motion.cpp, gpu/shim/medievil_hzb.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shim/gow3_toggles.h, gpu/shim/gow3gpu.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, gpu/shadps4/video_core/renderer_vulkan/vk_resource_pool.cpp, run.py, scripts/graphics_options.py, launcher/medievil_launcher.py, launcher/lang.py, research/tools/frame_rows.py
-symbols: Gow3FrameRows, FrameRowsTable, RecordFrameRow, kRowSources, FrameRowsWanted, TrackRecreates, images_unmap_freed, images_recreated, descriptor_pools_created, frame_rows_path
-switches: GOW3_FRAME_ROWS, GOW3_FRAME_STATS
-tests: tests/test_graphics_options.py
-docs: plan-gpu-profiling.md
-related: flip-trace, perf-diag, writedata-probe
+commits: []
+files:
+  - gpu/shim/gow3_frame_rows.h
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_occlusion.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_object_motion.cpp
+  - gpu/shim/medievil_hzb.cpp
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shim/gow3_toggles.h
+  - gpu/shim/gow3gpu.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_resource_pool.cpp
+  - run.py
+  - scripts/graphics_options.py
+  - launcher/medievil_launcher.py
+  - launcher/lang.py
+  - research/tools/frame_rows.py
+symbols:
+  - Gow3FrameRows
+  - FrameRowsTable
+  - RecordFrameRow
+  - kRowSources
+  - FrameRowsWanted
+  - TrackRecreates
+  - images_unmap_freed
+  - images_recreated
+  - descriptor_pools_created
+  - frame_rows_path
+switches:
+  - GOW3_FRAME_ROWS
+  - GOW3_FRAME_STATS
+tests:
+  - tests/test_graphics_options.py
+docs:
+  - plan-gpu-profiling.md
+related:
+  - "[[flip-trace]]"
+  - "[[perf-diag]]"
+  - "[[writedata-probe]]"
 checked:
 ---
 ## What it does

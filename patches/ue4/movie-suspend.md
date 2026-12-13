@@ -8,14 +8,39 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: f0ced8c2c4, 1e8150f109
-files: src/level_hook.h, src/probe.c, gpu/shadps4/core/libraries/avplayer/avplayer.cpp, gpu/shadps4/core/libraries/avplayer/avplayer_state.cpp, gpu/shadps4/core/libraries/avplayer/avplayer_impl.cpp
-symbols: medievil_level_builds, medievil_level_find, medievil_level_build_stub, install_level_hook, medievil_level_change, SuspendPlayersForLevelChange, AvPlayerState::Suspend, TraceForget
-switches: GOW3_MOVIE_SUSPEND
-tests: T-M1, T-U1
-docs: plan-frame-pacing.md#t-m1-intro-movie-suspended-at-the-level-change-2026-10-26-launched-by-claude-with-the-users-go-log-datat-m1-movie-suspendlog, study-intro-movie.md#summary, study-intro-movie.md#5-recommended-fix, fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
-depends_on:
-related: avplayer-trace, avplayer-join-hang, game-update-0102
+commits:
+  - f0ced8c2c4
+  - 1e8150f109
+files:
+  - src/level_hook.h
+  - src/probe.c
+  - gpu/shadps4/core/libraries/avplayer/avplayer.cpp
+  - gpu/shadps4/core/libraries/avplayer/avplayer_state.cpp
+  - gpu/shadps4/core/libraries/avplayer/avplayer_impl.cpp
+symbols:
+  - medievil_level_builds
+  - medievil_level_find
+  - medievil_level_build_stub
+  - install_level_hook
+  - medievil_level_change
+  - SuspendPlayersForLevelChange
+  - AvPlayerState::Suspend
+  - TraceForget
+switches:
+  - GOW3_MOVIE_SUSPEND
+tests:
+  - T-M1
+  - T-U1
+docs:
+  - plan-frame-pacing.md#t-m1-intro-movie-suspended-at-the-level-change-2026-10-26-launched-by-claude-with-the-users-go-log-datat-m1-movie-suspendlog
+  - study-intro-movie.md#summary
+  - study-intro-movie.md#5-recommended-fix
+  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+depends_on: []
+related:
+  - "[[avplayer-trace]]"
+  - "[[avplayer-join-hang]]"
+  - "[[game-update-0102]]"
 checked: 2026-11-07
 ---
 ## What it does

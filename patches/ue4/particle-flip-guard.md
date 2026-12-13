@@ -1,6 +1,6 @@
 ---
 id: particle-flip-guard
-title: GPU particle flip guard: one state flip per main-phase simulation (fixes the single pass's torch / crypt floor bug)
+title: "GPU particle flip guard: one state flip per main-phase simulation (fixes the single pass's torch / crypt floor bug)"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,57 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: fbb8c1ad3d, 0bff4d6, 0666928
-files: src/particle_hook.h, src/probe.c, src/runtime_extra.c, gpu/shim/gow3_toggles.h, launcher/medievil_launcher.py, tests/test_particle_fixed_step.py, scripts/graphics_options.py, gpu/shim/gow3_settings.h, gpu/shim/gow3_settings.cpp, gpu/shim/gow3_overlay.cpp
-symbols: medievil_particle_builds, medievil_particle_find, medievil_particle_build_advance_stub, medievil_particle_build_pre_render_stub, install_particle_flip_guard, medievil_particle_advance, medievil_particle_pre_render, particle_slot, particle_guard_on, particle_guard_report, PARTICLE_FX_SLOTS, TOGGLE2_PARTICLE_FLIP_GUARD_OFF, ParticleFlipGuardOff, PERF_ON_SWITCHES, PerfParticleFlipGuard
-switches: GOW3_PARTICLE_FLIP_GUARD, toggle2:ParticleFlipGuardOff, perf_particle_flip_guard
-tests:
-docs: plan-linux-deck.md#particle-fix-1-2026-11-05-2110-2128-build-49291f3-particlefix-log-datadeck-particlefix-1log, plan-linux-deck.md#particle-fix-2-the-guard-alone-2026-11-06-build-49291f3-particlefix, study-particle-fixed-step.md#the-change, study-particle-fixed-step.md#why-the-copy-pass-makes-the-default-immune-inferred-from-the-code-above
-depends_on:
-related: single-particle-pass, particle-single-fixed, deck-preset, lineage-toggle-file, draw-classes, game-update-0102, perf-patches-ini, settings-menu
+commits:
+  - fbb8c1ad3d
+  - 0bff4d6
+  - "0666928"
+files:
+  - src/particle_hook.h
+  - src/probe.c
+  - src/runtime_extra.c
+  - gpu/shim/gow3_toggles.h
+  - launcher/medievil_launcher.py
+  - tests/test_particle_fixed_step.py
+  - scripts/graphics_options.py
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_settings.cpp
+  - gpu/shim/gow3_overlay.cpp
+symbols:
+  - medievil_particle_builds
+  - medievil_particle_find
+  - medievil_particle_build_advance_stub
+  - medievil_particle_build_pre_render_stub
+  - install_particle_flip_guard
+  - medievil_particle_advance
+  - medievil_particle_pre_render
+  - particle_slot
+  - particle_guard_on
+  - particle_guard_report
+  - PARTICLE_FX_SLOTS
+  - TOGGLE2_PARTICLE_FLIP_GUARD_OFF
+  - ParticleFlipGuardOff
+  - PERF_ON_SWITCHES
+  - PerfParticleFlipGuard
+switches:
+  - GOW3_PARTICLE_FLIP_GUARD
+  - toggle2:ParticleFlipGuardOff
+  - perf_particle_flip_guard
+tests: []
+docs:
+  - plan-linux-deck.md#particle-fix-1-2026-11-05-2110-2128-build-49291f3-particlefix-log-datadeck-particlefix-1log
+  - plan-linux-deck.md#particle-fix-2-the-guard-alone-2026-11-06-build-49291f3-particlefix
+  - study-particle-fixed-step.md#the-change
+  - study-particle-fixed-step.md#why-the-copy-pass-makes-the-default-immune-inferred-from-the-code-above
+depends_on: []
+related:
+  - "[[single-particle-pass]]"
+  - "[[particle-single-fixed]]"
+  - "[[deck-preset]]"
+  - "[[lineage-toggle-file]]"
+  - "[[draw-classes]]"
+  - "[[game-update-0102]]"
+  - "[[perf-patches-ini]]"
+  - "[[settings-menu]]"
 checked: 2026-11-13
 ---
 ## What it does

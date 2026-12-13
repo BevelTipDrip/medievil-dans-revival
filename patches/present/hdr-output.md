@@ -1,6 +1,6 @@
 ---
 id: hdr-output
-title: HDR10 output through the game's own UE4 path (route A): log lines, GOW3_HDR_GAME reports an HDR display and sets the pak cvars, a 10-bit frame image, the UI composite LUT compiled on the spot, the overlay in HDR, UI brightness and colour grading in the menu
+title: "HDR10 output through the game's own UE4 path (route A): log lines, GOW3_HDR_GAME reports an HDR display and sets the pak cvars, a 10-bit frame image, the UI composite LUT compiled on the spot, the overlay in HDR, UI brightness and colour grading in the menu"
 area: present
 status: active
 platforms: all
@@ -8,14 +8,89 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_ue4_hdr.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_hdr.h, gpu/shadps4/video_core/host_shaders/ue4_hdr_lut.vert, gpu/shadps4/video_core/host_shaders/ue4_hdr_lut.frag, gpu/shadps4/video_core/host_shaders/ue4_grade.glsl, gpu/shadps4/video_core/host_shaders/ue4_hdr_map.glsl, gpu/shadps4/video_core/host_shaders/ue4_ui_composite.frag, scripts/save_brightness.py, launcher/medievil_launcher.py, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shim/gow3_overlay.cpp, gpu/shim/gow3_overlay.h, gpu/shim/gow3_settings.cpp, gpu/shim/gow3_settings.h, gpu/shadps4/video_core/host_shaders/imgui_hdr.frag, gpu/patches/imgui/0001-vulkan-pipeline-for-another-format-and-fragment-shader.patch, src/runtime_extra.c, run.py, build.sh, gpu/shadps4/core/libraries/videoout/video_out.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp, gpu/shim/core/emulator_settings.h, scripts/ue4_override.py, gpu/shadps4/video_core/renderer_vulkan/host_passes/pp_pass.cpp, gpu/shadps4/video_core/renderer_vulkan/host_passes/pp_pass.h, gpu/shadps4/video_core/host_shaders/post_process.frag, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.h
-symbols: Ue4HdrGrading, ReplaceHdrGrading, LutBuilderBlendPs, RemapBlendBlock, GradeLutBlend, IsLutBuilder, ReplaceHdrComposite, RunComposite, PrepareHdrBlur, RunBackdrop, IsUiBlurFirstPass, set_neutral, GradeScene, HdrSceneToNits, HdrRollOff, LutDecodeHdrTexel, Ue4GradeOverride, ApplyUe4Grade, Ue4GradeTarget, HdrPipeline, ImGui_ImplVulkan_CreatePipelineForFormat, ColorTab, GradeAt, GradeKey, RequestHdrUi, RequestHdrCurve, hdr_ui_level, sceVideoOutGetDeviceCapabilityInfo, sceVideoOutConfigureOutputMode_, sceVideoOutRegisterBuffers, FindPresentFormat, Swapchain::SetHDR, IsHdrGameForced, PostProcessingPass::HDR_FRAME_FORMAT, RecreateFrame, MustCompileSync
-switches: GOW3_HDR, GOW3_HDR_GAME, GOW3_UE4_GRADE, GOW3_UE4_LIVE_CVARS
-tests:
-docs: study-hdr.md, plan-work-queue.md
-depends_on: particle-curve-sync-compile
-related: ue4-frame-map, mausoleum-diagnostics, renderdoc-capture
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_hdr.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_hdr.h
+  - gpu/shadps4/video_core/host_shaders/ue4_hdr_lut.vert
+  - gpu/shadps4/video_core/host_shaders/ue4_hdr_lut.frag
+  - gpu/shadps4/video_core/host_shaders/ue4_grade.glsl
+  - gpu/shadps4/video_core/host_shaders/ue4_hdr_map.glsl
+  - gpu/shadps4/video_core/host_shaders/ue4_ui_composite.frag
+  - scripts/save_brightness.py
+  - launcher/medievil_launcher.py
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shim/gow3_overlay.cpp
+  - gpu/shim/gow3_overlay.h
+  - gpu/shim/gow3_settings.cpp
+  - gpu/shim/gow3_settings.h
+  - gpu/shadps4/video_core/host_shaders/imgui_hdr.frag
+  - gpu/patches/imgui/0001-vulkan-pipeline-for-another-format-and-fragment-shader.patch
+  - src/runtime_extra.c
+  - run.py
+  - build.sh
+  - gpu/shadps4/core/libraries/videoout/video_out.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp
+  - gpu/shim/core/emulator_settings.h
+  - scripts/ue4_override.py
+  - gpu/shadps4/video_core/renderer_vulkan/host_passes/pp_pass.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/host_passes/pp_pass.h
+  - gpu/shadps4/video_core/host_shaders/post_process.frag
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.h
+symbols:
+  - Ue4HdrGrading
+  - ReplaceHdrGrading
+  - LutBuilderBlendPs
+  - RemapBlendBlock
+  - GradeLutBlend
+  - IsLutBuilder
+  - ReplaceHdrComposite
+  - RunComposite
+  - PrepareHdrBlur
+  - RunBackdrop
+  - IsUiBlurFirstPass
+  - set_neutral
+  - GradeScene
+  - HdrSceneToNits
+  - HdrRollOff
+  - LutDecodeHdrTexel
+  - Ue4GradeOverride
+  - ApplyUe4Grade
+  - Ue4GradeTarget
+  - HdrPipeline
+  - ImGui_ImplVulkan_CreatePipelineForFormat
+  - ColorTab
+  - GradeAt
+  - GradeKey
+  - RequestHdrUi
+  - RequestHdrCurve
+  - hdr_ui_level
+  - sceVideoOutGetDeviceCapabilityInfo
+  - sceVideoOutConfigureOutputMode_
+  - sceVideoOutRegisterBuffers
+  - FindPresentFormat
+  - Swapchain::SetHDR
+  - IsHdrGameForced
+  - PostProcessingPass::HDR_FRAME_FORMAT
+  - RecreateFrame
+  - MustCompileSync
+switches:
+  - GOW3_HDR
+  - GOW3_HDR_GAME
+  - GOW3_UE4_GRADE
+  - GOW3_UE4_LIVE_CVARS
+tests: []
+docs:
+  - study-hdr.md
+  - plan-work-queue.md
+depends_on:
+  - "[[particle-curve-sync-compile]]"
+related:
+  - "[[ue4-frame-map]]"
+  - "[[mausoleum-diagnostics]]"
+  - "[[renderdoc-capture]]"
 checked: 2026-11-21
 ---
 ## What it does

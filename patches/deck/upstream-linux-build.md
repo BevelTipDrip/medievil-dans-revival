@@ -8,14 +8,58 @@ default_windows: n/a
 default_deck: on
 origin: upstream 1.3.7
 class: G
-commits: cc8da6c, 60230fd, 4ec0013, 2c20e99
-files: packaging/linux/appimage.sh, packaging/linux/AppRun, packaging/linux/build-tk-xft.sh, packaging/linux/README-Linux.md, gpu/shadps4/video_core/renderer_vulkan/vk_platform.cpp, gpu/CMakeLists.txt, src/probe.c, src/runtime_extra.c, run.py, launcher/medievil_launcher.py
-symbols: host_lib, collect, fetch, check_local, newest, CreateInstance, DynamicLoader, GOW3_SYSTEM_XBYAK, runtime_restart, kernel_nanosleep, wait_for, linux_shortcut, start_new_session
-switches: GOW3_DATA_DIR, GOW3_SCREENSHOT_DIR, GOW3_RESTART_COMMAND
-tests:
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab, plan-linux-deck.md#11-what-exists-code, plan-linux-deck.md#13-stale-or-dead-pieces-code, plan-linux-deck.md#14-known-linux-problems-on-lab, plan-linux-deck.md#15-what-was-tested-by-whom
-depends_on:
-related: linux-build-lab, static-gpu-lib, S1-v3-build, thinlto, avplayer-join-hang, upstream-screenshots, deck-preset, extra-env-file, D1-tls
+commits:
+  - cc8da6c
+  - 60230fd
+  - 4ec0013
+  - 2c20e99
+files:
+  - packaging/linux/appimage.sh
+  - packaging/linux/AppRun
+  - packaging/linux/build-tk-xft.sh
+  - packaging/linux/README-Linux.md
+  - gpu/shadps4/video_core/renderer_vulkan/vk_platform.cpp
+  - gpu/CMakeLists.txt
+  - src/probe.c
+  - src/runtime_extra.c
+  - run.py
+  - launcher/medievil_launcher.py
+symbols:
+  - host_lib
+  - collect
+  - fetch
+  - check_local
+  - newest
+  - CreateInstance
+  - DynamicLoader
+  - GOW3_SYSTEM_XBYAK
+  - runtime_restart
+  - kernel_nanosleep
+  - wait_for
+  - linux_shortcut
+  - start_new_session
+switches:
+  - GOW3_DATA_DIR
+  - GOW3_SCREENSHOT_DIR
+  - GOW3_RESTART_COMMAND
+tests: []
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - plan-linux-deck.md#11-what-exists-code
+  - plan-linux-deck.md#13-stale-or-dead-pieces-code
+  - plan-linux-deck.md#14-known-linux-problems-on-lab
+  - plan-linux-deck.md#15-what-was-tested-by-whom
+depends_on: []
+related:
+  - "[[linux-build-lab]]"
+  - "[[static-gpu-lib]]"
+  - "[[S1-v3-build]]"
+  - "[[thinlto]]"
+  - "[[avplayer-join-hang]]"
+  - "[[upstream-screenshots]]"
+  - "[[deck-preset]]"
+  - "[[extra-env-file]]"
+  - "[[D1-tls]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -1,6 +1,6 @@
 ---
 id: deck-test-tooling
-title: Clock push-pull tooling: APU trace beside the flip trace, frame alignment, live frame cap as the toggle file's third word
+title: "Clock push-pull tooling: APU trace beside the flip trace, frame alignment, live frame cap as the toggle file's third word"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,56 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 5aac2092b7, 0e54155d74, 7b0eb94654, 1afffd9d20, e3d9f92bed, cd1b1a8644, 6dbd601acf, dba69a23ae, 5ead84222d, ba3ba76b21, 7379aa005b
-files: research/tools/apu_trace.py, research/tools/frame_clocks.py, research/tools/deck.sh, research/tools/deck_summary.py, research/tools/state_power.py, research/tools/deck-cpu-clocks.sh, src/runtime_memory.c, gpu/shim/gow3_toggles.h, gpu/shadps4/core/libraries/videoout/driver.cpp, tests/test_gpu_runtime_stubs.cpp
-symbols: runtime_toggle_frame_cap, toggle_watcher, current_limit, read_flip, NAMES
-switches: GOW3_TOGGLE_FILE, GOW3_FLIP_TRACE
-tests: Launch 14
-docs: plan-linux-deck.md#clock-push-pull-at-gpu-auto-2026-11-06-the-users-model-tooling-5ead842-not-run, plan-linux-deck.md#launch-14-results-2026-11-06-1945-2022-build-5ead842-trace-2-helpers-logging-ini-67-uncapped-log-datadeck-pushpull-1log-traces-research-datadeckdeck-pushpull-auto1fixed1100capsweep-csv, plan-linux-deck.md#deck-test-tooling-2026-11-04-researchtoolsdecksh--deck_summarypy, plan-linux-deck.md#cpu-cuts-at-a-60-cap-2026-11-06-tooling-7379aa0-signal-waits-2a6efea-not-run
-depends_on: lineage-toggle-file, flip-trace
-related: precise-limiter, reflex, upstream-vsync-limit-rule, frames-queued-2, deck-preset, prep-workers-2, signal-sleep
+commits:
+  - 5aac2092b7
+  - 0e54155d74
+  - 7b0eb94654
+  - 1afffd9d20
+  - e3d9f92bed
+  - cd1b1a8644
+  - 6dbd601acf
+  - dba69a23ae
+  - 5ead84222d
+  - ba3ba76b21
+  - 7379aa005b
+files:
+  - research/tools/apu_trace.py
+  - research/tools/frame_clocks.py
+  - research/tools/deck.sh
+  - research/tools/deck_summary.py
+  - research/tools/state_power.py
+  - research/tools/deck-cpu-clocks.sh
+  - src/runtime_memory.c
+  - gpu/shim/gow3_toggles.h
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - tests/test_gpu_runtime_stubs.cpp
+symbols:
+  - runtime_toggle_frame_cap
+  - toggle_watcher
+  - current_limit
+  - read_flip
+  - NAMES
+switches:
+  - GOW3_TOGGLE_FILE
+  - GOW3_FLIP_TRACE
+tests:
+  - Launch 14
+docs:
+  - plan-linux-deck.md#clock-push-pull-at-gpu-auto-2026-11-06-the-users-model-tooling-5ead842-not-run
+  - plan-linux-deck.md#launch-14-results-2026-11-06-1945-2022-build-5ead842-trace-2-helpers-logging-ini-67-uncapped-log-datadeck-pushpull-1log-traces-research-datadeckdeck-pushpull-auto1fixed1100capsweep-csv
+  - plan-linux-deck.md#deck-test-tooling-2026-11-04-researchtoolsdecksh--deck_summarypy
+  - plan-linux-deck.md#cpu-cuts-at-a-60-cap-2026-11-06-tooling-7379aa0-signal-waits-2a6efea-not-run
+depends_on:
+  - "[[lineage-toggle-file]]"
+  - "[[flip-trace]]"
+related:
+  - "[[precise-limiter]]"
+  - "[[reflex]]"
+  - "[[upstream-vsync-limit-rule]]"
+  - "[[frames-queued-2]]"
+  - "[[deck-preset]]"
+  - "[[prep-workers-2]]"
+  - "[[signal-sleep]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -8,14 +8,29 @@ default_windows: on
 default_deck: n/a
 origin: ours
 class: S
-commits: 6352211
-files: src/stdio_lines_win.c, gpu/CMakeLists.txt
-symbols: __wrap_printf, __wrap_fprintf, __wrap_vprintf, __wrap_vfprintf, __wrap___mingw_printf, __wrap___mingw_fprintf, __wrap___mingw_vprintf, __wrap___mingw_vfprintf
-switches:
-tests:
-docs: study-perf-deepdive-20261123.md, plan-work-queue.md (P6)
-depends_on:
-related: quiet-log, dev-tools-build
+commits:
+  - "6352211"
+files:
+  - src/stdio_lines_win.c
+  - gpu/CMakeLists.txt
+symbols:
+  - __wrap_printf
+  - __wrap_fprintf
+  - __wrap_vprintf
+  - __wrap_vfprintf
+  - __wrap___mingw_printf
+  - __wrap___mingw_fprintf
+  - __wrap___mingw_vprintf
+  - __wrap___mingw_vfprintf
+switches: []
+tests: []
+docs:
+  - study-perf-deepdive-20261123.md
+  - plan-work-queue.md (P6)
+depends_on: []
+related:
+  - "[[quiet-log]]"
+  - "[[dev-tools-build]]"
 ---
 ## What it does
 

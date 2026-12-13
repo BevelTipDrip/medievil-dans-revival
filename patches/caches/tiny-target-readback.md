@@ -8,13 +8,32 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: db9b933906, 892a801ef4, 1097324745
-files: gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h
-symbols: IsTinyTarget, tiny_target_readback, TextureCache::RecordImageDownload, TileImage, TextureCache::FindRenderTarget, TextureCache::FindTexture, NonZeroTexels
-switches: GOW3_TINY_TARGET_READBACK
-docs: plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
-depends_on: lineage-deferred-readbacks
-related: pool-kept-pages, readback-first-wait, mausoleum-diagnostics, mausoleum-toggle-bisect
+commits:
+  - db9b933906
+  - 892a801ef4
+  - "1097324745"
+files:
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+symbols:
+  - IsTinyTarget
+  - tiny_target_readback
+  - TextureCache::RecordImageDownload
+  - TileImage
+  - TextureCache::FindRenderTarget
+  - TextureCache::FindTexture
+  - NonZeroTexels
+switches:
+  - GOW3_TINY_TARGET_READBACK
+docs:
+  - plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
+depends_on:
+  - "[[lineage-deferred-readbacks]]"
+related:
+  - "[[pool-kept-pages]]"
+  - "[[readback-first-wait]]"
+  - "[[mausoleum-diagnostics]]"
+  - "[[mausoleum-toggle-bisect]]"
 checked: 2026-11-07
 ---
 ## What it does

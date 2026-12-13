@@ -1,6 +1,6 @@
 ---
 id: newest-frame
-title: Newest-frame mode: show the newest finished frame at each cap slot from a dedicated pacer thread
+title: "Newest-frame mode: show the newest finished frame at each cap slot from a dedicated pacer thread"
 area: present
 status: rejected
 platforms: all
@@ -8,14 +8,42 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 7cca8943ae, 03a84b53bd, fbce36f354, f4ffc01d79
-files: gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/core/libraries/videoout/driver.h, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h
-symbols: PacerThread, DropOlderFinished, DropFlip, newest_active, pacer_limit, pacer_thread, newest_frame, completed, WaitFrameReady, DiscardFrame
-switches: GOW3_NEWEST_FRAME, GOW3_PACER_SPIN_US
-tests: T-L5
-docs: plan-stage-b-split.md#t-l5-newest-frame-mode-gow3_newest_frame1-the-users-proposal, fix-inventory.md#10-tried-and-dropped
-depends_on: precise-limiter
-related: inline-present, frames-queued-2, present-side-limiter, reflex
+commits:
+  - 7cca8943ae
+  - 03a84b53bd
+  - fbce36f354
+  - f4ffc01d79
+files:
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shadps4/core/libraries/videoout/driver.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h
+symbols:
+  - PacerThread
+  - DropOlderFinished
+  - DropFlip
+  - newest_active
+  - pacer_limit
+  - pacer_thread
+  - newest_frame
+  - completed
+  - WaitFrameReady
+  - DiscardFrame
+switches:
+  - GOW3_NEWEST_FRAME
+  - GOW3_PACER_SPIN_US
+tests:
+  - T-L5
+docs:
+  - plan-stage-b-split.md#t-l5-newest-frame-mode-gow3_newest_frame1-the-users-proposal
+  - fix-inventory.md#10-tried-and-dropped
+depends_on:
+  - "[[precise-limiter]]"
+related:
+  - "[[inline-present]]"
+  - "[[frames-queued-2]]"
+  - "[[present-side-limiter]]"
+  - "[[reflex]]"
 checked: 2026-11-07
 ---
 ## What it does

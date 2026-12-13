@@ -1,6 +1,6 @@
 ---
 id: rwlock-fast-path
-title: Guest rwlocks without a global lock or heap allocation per operation: lock-free handle lookup, per-thread ownership, SRW locks on Windows
+title: "Guest rwlocks without a global lock or heap allocation per operation: lock-free handle lookup, per-thread ownership, SRW locks on Windows"
 area: runtime
 status: active
 platforms: all
@@ -8,14 +8,39 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 4632e2e
-files: src/runtime_rwlock.c, tests/test_rwlock.c, tests/test_rwlock_registry.c, gpu/CMakeLists.txt
-symbols: lookup, resolve, acquire, rw_unlock, rw_destroy, held_find, held_add, held_remove, host_lock, host_try, host_timed, host_unlock, reserve_locked, create_locked, users, RW_LIVE, RW_DEAD
-switches:
-tests:
-docs: plan-work-queue.md
-depends_on: R2
-related: wait-sites
+commits:
+  - "4632e2e"
+files:
+  - src/runtime_rwlock.c
+  - tests/test_rwlock.c
+  - tests/test_rwlock_registry.c
+  - gpu/CMakeLists.txt
+symbols:
+  - lookup
+  - resolve
+  - acquire
+  - rw_unlock
+  - rw_destroy
+  - held_find
+  - held_add
+  - held_remove
+  - host_lock
+  - host_try
+  - host_timed
+  - host_unlock
+  - reserve_locked
+  - create_locked
+  - users
+  - RW_LIVE
+  - RW_DEAD
+switches: []
+tests: []
+docs:
+  - plan-work-queue.md
+depends_on:
+  - "[[R2]]"
+related:
+  - "[[wait-sites]]"
 checked:
 ---
 ## What it does

@@ -1,21 +1,32 @@
 ---
 id: pad-hotplug
-title: Pads plugged in after start: SDL hotplug hints (fork port, #64)
+title: "Pads plugged in after start: SDL hotplug hints (fork port, #64)"
 area: runtime
 status: active
 platforms: all
 default_windows: on
 default_deck: on
-origin: upstream PR #64 (Porticus ffa6a72, hotplug part only)
+origin: "upstream PR #64 (Porticus ffa6a72, hotplug part only)"
 class: G
-commits: 42d25a1dcd, 75f2b89
-files: gpu/shim/window.cpp, src/runtime_pad.c
-symbols: WindowSDL, current_gamepads, sdl_ready
-switches:
-tests:
-docs: study-forks-survey.md#9-worth-porting-shortlist, study-forks-survey.md#22-other-porticus-branches
-depends_on:
-related: upstream-audio-input, cursor-hide
+commits:
+  - 42d25a1dcd
+  - 75f2b89
+files:
+  - gpu/shim/window.cpp
+  - src/runtime_pad.c
+symbols:
+  - WindowSDL
+  - current_gamepads
+  - sdl_ready
+switches: []
+tests: []
+docs:
+  - study-forks-survey.md#9-worth-porting-shortlist
+  - study-forks-survey.md#22-other-porticus-branches
+depends_on: []
+related:
+  - "[[upstream-audio-input]]"
+  - "[[cursor-hide]]"
 checked: 2026-11-07
 ---
 ## What it does

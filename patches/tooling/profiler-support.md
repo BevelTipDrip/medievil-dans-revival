@@ -1,6 +1,6 @@
 ---
 id: profiler-support
-title: Profiling support: VkRecorder samples (GOW3_SAMPLE_FILE), Nsight (skip tool info, stdout file, run-game -Nsys / -Ngfx)
+title: "Profiling support: VkRecorder samples (GOW3_SAMPLE_FILE), Nsight (skip tool info, stdout file, run-game -Nsys / -Ngfx)"
 area: tooling
 status: diagnostic
 platforms: windows
@@ -8,14 +8,43 @@ default_windows: off
 default_deck: n/a
 origin: ours
 class: G
-commits: 151dadbf6d, d6a12857a9
-files: gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shim/gow3_sampler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, src/probe.c, run.py, research/tools/run-game.ps1, research/tools/nsys-bisect.ps1
-symbols: SampleCurrentThread, RecorderThread, getToolProperties, stdout_file, GOW3_NGFX
-switches: GOW3_SAMPLE_FILE, GOW3_SKIP_TOOL_INFO, GOW3_STDOUT_FILE
-tests: N-1, N-2, N-5
-docs: fix-inventory.md#9-diagnostics-worth-taking, building-and-tools.md#profiling-and-crashes, plan-frame-pacing.md#n-1-nsight-systems-gpu-busy-vs-working-hard-in-the-fight-2026-10-27-launched-by-the-user-report-research-datansysnsys-fight-1-1nsys-rep-log-datansys-fight-1log
-depends_on:
-related: narrow-image-stages, ring-reuse, depth-write-effective, perf-diag, renderdoc-capture, reflex
+commits:
+  - 151dadbf6d
+  - d6a12857a9
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shim/gow3_sampler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp
+  - src/probe.c
+  - run.py
+  - research/tools/run-game.ps1
+  - research/tools/nsys-bisect.ps1
+symbols:
+  - SampleCurrentThread
+  - RecorderThread
+  - getToolProperties
+  - stdout_file
+  - GOW3_NGFX
+switches:
+  - GOW3_SAMPLE_FILE
+  - GOW3_SKIP_TOOL_INFO
+  - GOW3_STDOUT_FILE
+tests:
+  - N-1
+  - N-2
+  - N-5
+docs:
+  - fix-inventory.md#9-diagnostics-worth-taking
+  - building-and-tools.md#profiling-and-crashes
+  - plan-frame-pacing.md#n-1-nsight-systems-gpu-busy-vs-working-hard-in-the-fight-2026-10-27-launched-by-the-user-report-research-datansysnsys-fight-1-1nsys-rep-log-datansys-fight-1log
+depends_on: []
+related:
+  - "[[narrow-image-stages]]"
+  - "[[ring-reuse]]"
+  - "[[depth-write-effective]]"
+  - "[[perf-diag]]"
+  - "[[renderdoc-capture]]"
+  - "[[reflex]]"
 checked: 2026-11-07
 ---
 ## What it does

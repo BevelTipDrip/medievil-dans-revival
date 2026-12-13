@@ -1,6 +1,6 @@
 ---
 id: particle-bounds
-title: GPU particle bounds: a 40 m box for GPU emitters without fixed bounds (eboot patch)
+title: "GPU particle bounds: a 40 m box for GPU emitters without fixed bounds (eboot patch)"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,35 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: 548db4c4b8, bc93780e3c
-files: patches/MediEvil.xml, launcher/medievil_launcher.py, research/tools/uasset_props.py, tests/test_medievil_patches.py
-symbols: PATCHES_AFTER_SEEN_LIST, game_patch_selection, game_patches_seen
-switches:
-tests: T-0102-5, T-0102-6
-docs: plan-baseline-issues.md#v3-effects-wrong-blending-misplaced-missing-at-an-angle-the-user-2026-10-31-play-session-on-3cea271, plan-0102.md#t-0102-5-the-dust-culled-by-angle-2026-11-01-2016-renderdoc-build-09af284-log-datat-0102-5log, plan-0102.md#the-gpu-particle-bounds-patch-2026-11-01-offline-to-test-in-game, plan-0102.md#t-0102-6-2026-11-01-2338-2352-launched-by-claude-with-the-users-go-build-548db4c-log-datat-0102-6log, fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
-depends_on:
-related: single-particle-pass, particle-flip-guard, game-update-0102, launcher-graphics-page, renderdoc-capture
+commits:
+  - 548db4c4b8
+  - bc93780e3c
+files:
+  - patches/MediEvil.xml
+  - launcher/medievil_launcher.py
+  - research/tools/uasset_props.py
+  - tests/test_medievil_patches.py
+symbols:
+  - PATCHES_AFTER_SEEN_LIST
+  - game_patch_selection
+  - game_patches_seen
+switches: []
+tests:
+  - T-0102-5
+  - T-0102-6
+docs:
+  - plan-baseline-issues.md#v3-effects-wrong-blending-misplaced-missing-at-an-angle-the-user-2026-10-31-play-session-on-3cea271
+  - plan-0102.md#t-0102-5-the-dust-culled-by-angle-2026-11-01-2016-renderdoc-build-09af284-log-datat-0102-5log
+  - plan-0102.md#the-gpu-particle-bounds-patch-2026-11-01-offline-to-test-in-game
+  - plan-0102.md#t-0102-6-2026-11-01-2338-2352-launched-by-claude-with-the-users-go-build-548db4c-log-datat-0102-6log
+  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+depends_on: []
+related:
+  - "[[single-particle-pass]]"
+  - "[[particle-flip-guard]]"
+  - "[[game-update-0102]]"
+  - "[[launcher-graphics-page]]"
+  - "[[renderdoc-capture]]"
 checked: 2026-11-07
 ---
 ## What it does

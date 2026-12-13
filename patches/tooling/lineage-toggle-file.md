@@ -1,6 +1,6 @@
 ---
 id: lineage-toggle-file
-title: Live toggle file: a decimal mask re-read every 250 ms; a set bit switches a fix off (second and third words)
+title: "Live toggle file: a decimal mask re-read every 250 ms; a set bit switches a fix off (second and third words)"
 area: tooling
 status: active
 platforms: all
@@ -8,14 +8,51 @@ default_windows: on
 default_deck: on
 origin: upstream (inherited lineage); second word ours (e0c7566), third word ours (5ead842)
 class: G
-commits: e0c7566, 5ead84222d
-files: src/runtime_memory.c, gpu/shim/gow3_toggles.h, gpu/shim/gow3_overlay.cpp, launcher/medievil_launcher.py, research/tools/toggle-ab.ps1, research/tools/run-game.ps1, research/tools/deck.sh, research/tools/deck_summary.py
-symbols: toggle_watcher, runtime_disabled_optimizations, runtime_disabled_optimizations2, runtime_toggle_frame_cap, runtime_memory_set_gpu_hooks, POOL_KEEP_VIEWS, Gow3Toggle, Gow3Toggle2, Disabled, TestLabel
-switches: GOW3_TOGGLE_FILE, toggle:NarrowImageStages
-tests: N-30, N-31, N-32, Launch 14
-docs: fix-inventory.md#for-other-ports-how-to-read-this, study-live-switches.md#how-live-works-today-three-mechanisms
-depends_on:
-related: deck-test-tooling, M1, narrow-image-stages, bulk-descriptor-copy, sampler-memo, ring-reuse, perf-patches-ini, thinlto, extra-env-file
+commits:
+  - e0c7566
+  - 5ead84222d
+files:
+  - src/runtime_memory.c
+  - gpu/shim/gow3_toggles.h
+  - gpu/shim/gow3_overlay.cpp
+  - launcher/medievil_launcher.py
+  - research/tools/toggle-ab.ps1
+  - research/tools/run-game.ps1
+  - research/tools/deck.sh
+  - research/tools/deck_summary.py
+symbols:
+  - toggle_watcher
+  - runtime_disabled_optimizations
+  - runtime_disabled_optimizations2
+  - runtime_toggle_frame_cap
+  - runtime_memory_set_gpu_hooks
+  - POOL_KEEP_VIEWS
+  - Gow3Toggle
+  - Gow3Toggle2
+  - Disabled
+  - TestLabel
+switches:
+  - GOW3_TOGGLE_FILE
+  - toggle:NarrowImageStages
+tests:
+  - N-30
+  - N-31
+  - N-32
+  - Launch 14
+docs:
+  - fix-inventory.md#for-other-ports-how-to-read-this
+  - study-live-switches.md#how-live-works-today-three-mechanisms
+depends_on: []
+related:
+  - "[[deck-test-tooling]]"
+  - "[[M1]]"
+  - "[[narrow-image-stages]]"
+  - "[[bulk-descriptor-copy]]"
+  - "[[sampler-memo]]"
+  - "[[ring-reuse]]"
+  - "[[perf-patches-ini]]"
+  - "[[thinlto]]"
+  - "[[extra-env-file]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -1,6 +1,6 @@
 ---
 id: decode-pacing
-title: Decode pacing under the copy model: GPU idle in stream order, frame lead cap (GOW3_DECODE_PACING)
+title: "Decode pacing under the copy model: GPU idle in stream order, frame lead cap (GOW3_DECODE_PACING)"
 area: stage-a
 status: active
 platforms: all
@@ -8,15 +8,46 @@ default_windows: off
 default_deck: on
 origin: bloodborne 0fc2921
 class: C
-commits: fb62432
-files: gpu/shim/gow3_decode_pacing.cpp, gpu/shim/gow3_decode_pacing.h, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shadps4/core/libraries/gnmdriver/gnmdriver.cpp
-symbols: Enabled, LeadOption, SubmitAheadOption, BeginFrame, AfterSubmit, WaitForLead, NoteFramesRetired, SignalDecodedFrames, DeferGpuIdle, SignalGpuIdle, submit_counter
-switches: GOW3_DECODE_PACING, GOW3_DECODE_PACING_LEAD, GOW3_SUBMIT_AHEAD
-tests:
-docs: impl-decode-pacing.md#what-it-is-for, impl-decode-pacing.md#heap-safety-argument, impl-decode-pacing.md#deck-results-2026-11-04-build-fb62432-logs-datadeck-decode-d0log-datadeck-decode-d1log-d2-on-the-deck, plan-linux-deck.md#u2-ab-early-frame-eop-and-the-submission-gates-2026-11-04, plan-linux-deck.md#decode-pacing-d0-d2-2026-11-04-appimage-fb62432-67-auto-clocks-helpers-auto-no-dedicated-core-logs-datadeck-decode-d012log
-depends_on: lineage-draw-pipe, lineage-recorder-fences
-conflicts_with: U5-2
-related: early-frame-eop, E1-deck-drains, deck-preset, L5
+commits:
+  - fb62432
+files:
+  - gpu/shim/gow3_decode_pacing.cpp
+  - gpu/shim/gow3_decode_pacing.h
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shadps4/core/libraries/gnmdriver/gnmdriver.cpp
+symbols:
+  - Enabled
+  - LeadOption
+  - SubmitAheadOption
+  - BeginFrame
+  - AfterSubmit
+  - WaitForLead
+  - NoteFramesRetired
+  - SignalDecodedFrames
+  - DeferGpuIdle
+  - SignalGpuIdle
+  - submit_counter
+switches:
+  - GOW3_DECODE_PACING
+  - GOW3_DECODE_PACING_LEAD
+  - GOW3_SUBMIT_AHEAD
+tests: []
+docs:
+  - impl-decode-pacing.md#what-it-is-for
+  - impl-decode-pacing.md#heap-safety-argument
+  - impl-decode-pacing.md#deck-results-2026-11-04-build-fb62432-logs-datadeck-decode-d0log-datadeck-decode-d1log-d2-on-the-deck
+  - plan-linux-deck.md#u2-ab-early-frame-eop-and-the-submission-gates-2026-11-04
+  - plan-linux-deck.md#decode-pacing-d0-d2-2026-11-04-appimage-fb62432-67-auto-clocks-helpers-auto-no-dedicated-core-logs-datadeck-decode-d012log
+depends_on:
+  - "[[lineage-draw-pipe]]"
+  - "[[lineage-recorder-fences]]"
+conflicts_with:
+  - "[[U5-2]]"
+related:
+  - "[[early-frame-eop]]"
+  - "[[E1-deck-drains]]"
+  - "[[deck-preset]]"
+  - "[[L5]]"
 checked: 2026-11-07
 ---
 ## What it does

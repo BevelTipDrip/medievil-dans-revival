@@ -1,6 +1,6 @@
 ---
 id: draw-classes
-title: N0: recorded draws per frame by class; particle sim on the previous run's target
+title: "N0: recorded draws per frame by class; particle sim on the previous run's target"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,48 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: 853877d873, 3123d44c6c
-files: gpu/shim/gow3_draw_classes.h, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, gpu/shadps4/core/libraries/videoout/driver.cpp, tests/test_draw_classes.cpp, research/tools/deck_summary.py
-symbols: Gow3DrawClasses, Classify, Shape, Scope, Note, Report, sim_runs, sim_runs_after_inject, sim_runs_same_target, last_run_target, sim_shaders, Rasterizer::DrawClass, DrawRecord, DrawIndirectRecord
-switches: GOW3_FRAME_STATS
-tests:
-docs: impl-draw-reduction.md#2-n0-draw-classes-gpushimgow3_draw_classesh, plan-linux-deck.md#particle-1-results-2026-11-05-1946-build-d20f010-test1105-log-datadeck-particle-1log, plan-linux-deck.md#particle-fix-1-2026-11-05-2110-2128-build-49291f3-particlefix-log-datadeck-particlefix-1log, study-particle-fixed-step.md
-depends_on: frame-stats-lines
-related: single-particle-pass, particle-flip-guard, particle-single-fixed, particle-identity-skip, finer-occlusion-culling, sections
+commits:
+  - 853877d873
+  - 3123d44c6c
+files:
+  - gpu/shim/gow3_draw_classes.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - tests/test_draw_classes.cpp
+  - research/tools/deck_summary.py
+symbols:
+  - Gow3DrawClasses
+  - Classify
+  - Shape
+  - Scope
+  - Note
+  - Report
+  - sim_runs
+  - sim_runs_after_inject
+  - sim_runs_same_target
+  - last_run_target
+  - sim_shaders
+  - Rasterizer::DrawClass
+  - DrawRecord
+  - DrawIndirectRecord
+switches:
+  - GOW3_FRAME_STATS
+tests: []
+docs:
+  - impl-draw-reduction.md#2-n0-draw-classes-gpushimgow3_draw_classesh
+  - plan-linux-deck.md#particle-1-results-2026-11-05-1946-build-d20f010-test1105-log-datadeck-particle-1log
+  - plan-linux-deck.md#particle-fix-1-2026-11-05-2110-2128-build-49291f3-particlefix-log-datadeck-particlefix-1log
+  - study-particle-fixed-step.md
+depends_on:
+  - "[[frame-stats-lines]]"
+related:
+  - "[[single-particle-pass]]"
+  - "[[particle-flip-guard]]"
+  - "[[particle-single-fixed]]"
+  - "[[particle-identity-skip]]"
+  - "[[finer-occlusion-culling]]"
+  - "[[sections]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -8,14 +8,38 @@ default_windows: on
 default_deck: on
 origin: upstream 1.3.3-1.3.8
 class: M
-commits:
-files: launcher/medievil_launcher.py, scripts/ue4_override.py, scripts/patches.py, scripts/graphics_options.py, src/runtime_services.c
-symbols: LANGUAGES, VOICE_LANGUAGES, AA_CHOICES, PORTABLE, CONFIG_DIR, ANTI_ALIASING, voice_language, VOICE_FUNCTION_SIZE, GAMES, ENGINE_FPS, DEFAULTS
-switches:
-tests: N-27
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab, study-upstream-commits.md#semantic-hazards-in-files-that-auto-merge-mt
-depends_on:
-related: upstream-0102-eu-support, port-identity, live-render-scale, vsync-control, game-update-0102
+commits: []
+files:
+  - launcher/medievil_launcher.py
+  - scripts/ue4_override.py
+  - scripts/patches.py
+  - scripts/graphics_options.py
+  - src/runtime_services.c
+symbols:
+  - LANGUAGES
+  - VOICE_LANGUAGES
+  - AA_CHOICES
+  - PORTABLE
+  - CONFIG_DIR
+  - ANTI_ALIASING
+  - voice_language
+  - VOICE_FUNCTION_SIZE
+  - GAMES
+  - ENGINE_FPS
+  - DEFAULTS
+switches: []
+tests:
+  - N-27
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - study-upstream-commits.md#semantic-hazards-in-files-that-auto-merge-mt
+depends_on: []
+related:
+  - "[[upstream-0102-eu-support]]"
+  - "[[port-identity]]"
+  - "[[live-render-scale]]"
+  - "[[vsync-control]]"
+  - "[[game-update-0102]]"
 checked: 2026-11-07
 ---
 ## What it does

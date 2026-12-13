@@ -22,6 +22,9 @@ import subprocess
 import sys
 from collections import defaultdict
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kbfm  # noqa: E402
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if os.path.isdir(os.path.join(_HERE, '..', 'patches')):
     # The knowledge base (branch `kb`, worktree C:/Users/Ty/MediEvil/kb, 2026-12-13): cards and docs next to this
@@ -260,24 +263,15 @@ def load_tsv(name):
 # ---------------------------------------------------------------- cards
 
 def parse_card(path):
+    # kbfm (2026-12-13): the Obsidian YAML form and the old one-line lists; link brackets stripped.
     with open(path, encoding='utf-8') as f:
         text = f.read()
-    m = re.match(r'^---\n(.*?)\n---\n(.*)$', text, re.S)
-    if not m:
-        return None, text, ['no front matter']
-    meta, errors = {}, []
-    for n, line in enumerate(m.group(1).split('\n'), 2):
-        if not line.strip() or line.lstrip().startswith('#'):
-            continue
-        k, sep, v = line.partition(':')
-        if not sep:
-            errors.append('line %d: not "key: value"' % n)
-            continue
-        k, v = k.strip(), v.strip()
-        meta[k] = [x.strip() for x in v.split(',') if x.strip()] if k in LIST_KEYS else v
+    meta, body, errors, _ = kbfm.parse(text)
+    if meta is None:
+        return None, text, errors
     meta['_path'] = path
     meta['_rel'] = os.path.relpath(path, PATCHES).replace(os.sep, '/')
-    return meta, m.group(2), errors
+    return meta, body, errors
 
 
 def cards():

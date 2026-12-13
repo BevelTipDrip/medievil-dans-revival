@@ -1,6 +1,6 @@
 ---
 id: hzb-remap
-title: HZB occlusion through a remap hook: serve the newest finished HZB readback by (PrimitiveId, CustomIndex)
+title: "HZB occlusion through a remap hook: serve the newest finished HZB readback by (PrimitiveId, CustomIndex)"
 area: ue4
 status: active
 platforms: all
@@ -8,15 +8,64 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: aceb5a4b42, dfdc5fe419, 02af1a5e60, 57dc5c4be3, 1e657ca5ef, 1e8150f109, 3cf6d69ceb
-files: gpu/shim/medievil_hzb.cpp, src/hzb_hook.h, src/probe.c, gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, gpu/shadps4/video_core/texture_cache/readback_queue.h, scripts/ue4_override.py, run.py
-symbols: medievil_hzb_builds, medievil_hzb_find, install_hzb_remap, medievil_hzb_map, medievil_hzb_submit, medievil_hzb_init, CollectKeys, Sync, ServeVisible, SnapshotReadback, ReadbackSnapshot
-switches: GOW3_HZB_REMAP, perf_hzb_occlusion
-tests: T-HZ1, T-HZ2b, T-HZ3, T-HZ4, T-HZ4f, N-22
-docs: plan-stage-b-split.md#t-hz1-ue4s-hzb-occlusion-2026-10-20-0022-0027-launched-by-claude-with-the-users-go-build-852ec13-log-datat-hz1-hzblog, plan-stage-b-split.md#t-hz3-hzb--precise-readbacks--r1-2026-10-20-0037-0041-launched-by-claude-with-the-users-go-build-9dea0af-log-datat-hz3-readback-submitlog, plan-stage-b-split.md#t-hz4-hzb-remap-2026-10-20-2000-2148-launched-by-claude-with-the-users-go-builds-aceb5a4-53ade79-dfdc5fe-logs-datat-hz4log, study-hzb-double-buffer.md, fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks, study-live-switches.md#perf_hzb_occlusion-restart--medium
-depends_on: micro-mip-targets, lineage-deferred-readbacks
-supersedes: O2-O3
-related: occlusion-queries-off, R4a, finer-occlusion-culling, R1-readback, game-update-0102, perf-patches-ini
+commits:
+  - aceb5a4b42
+  - dfdc5fe419
+  - 02af1a5e60
+  - 57dc5c4be3
+  - 1e657ca5ef
+  - 1e8150f109
+  - 3cf6d69ceb
+files:
+  - gpu/shim/medievil_hzb.cpp
+  - src/hzb_hook.h
+  - src/probe.c
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+  - gpu/shadps4/video_core/texture_cache/readback_queue.h
+  - scripts/ue4_override.py
+  - run.py
+symbols:
+  - medievil_hzb_builds
+  - medievil_hzb_find
+  - install_hzb_remap
+  - medievil_hzb_map
+  - medievil_hzb_submit
+  - medievil_hzb_init
+  - CollectKeys
+  - Sync
+  - ServeVisible
+  - SnapshotReadback
+  - ReadbackSnapshot
+switches:
+  - GOW3_HZB_REMAP
+  - perf_hzb_occlusion
+tests:
+  - T-HZ1
+  - T-HZ2b
+  - T-HZ3
+  - T-HZ4
+  - T-HZ4f
+  - N-22
+docs:
+  - plan-stage-b-split.md#t-hz1-ue4s-hzb-occlusion-2026-10-20-0022-0027-launched-by-claude-with-the-users-go-build-852ec13-log-datat-hz1-hzblog
+  - plan-stage-b-split.md#t-hz3-hzb--precise-readbacks--r1-2026-10-20-0037-0041-launched-by-claude-with-the-users-go-build-9dea0af-log-datat-hz3-readback-submitlog
+  - plan-stage-b-split.md#t-hz4-hzb-remap-2026-10-20-2000-2148-launched-by-claude-with-the-users-go-builds-aceb5a4-53ade79-dfdc5fe-logs-datat-hz4log
+  - study-hzb-double-buffer.md
+  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+  - study-live-switches.md#perf_hzb_occlusion-restart--medium
+depends_on:
+  - "[[micro-mip-targets]]"
+  - "[[lineage-deferred-readbacks]]"
+supersedes:
+  - "[[O2-O3]]"
+related:
+  - "[[occlusion-queries-off]]"
+  - "[[R4a]]"
+  - "[[finer-occlusion-culling]]"
+  - "[[R1-readback]]"
+  - "[[game-update-0102]]"
+  - "[[perf-patches-ini]]"
 checked: 2026-11-07
 ---
 ## What it does

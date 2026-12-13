@@ -1,6 +1,6 @@
 ---
 id: one-clock
-title: One-clock limiter: the tick derived from the frame limit, frames released on ticks only (v1, v2 fixed grid)
+title: "One-clock limiter: the tick derived from the frame limit, frames released on ticks only (v1, v2 fixed grid)"
 area: present
 status: rejected
 platforms: all
@@ -8,15 +8,42 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: db7fa8fc33, e6f88f4f84
-files: gpu/shadps4/core/libraries/videoout/driver.cpp
-symbols: PresentThread, one_clock, one_clock_ticks, set_one_clock, tick_period, grid_start, grid_tick, last_release_tick, redraw_idle
-switches: GOW3_ONE_CLOCK
-tests: T-F13, T-F14, T-F15
-docs: fix-inventory.md#10-tried-and-dropped, plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
-depends_on: precise-tick
-conflicts_with: vblank-sync, newest-frame
-related: precise-limiter, reflex, inline-present, present-side-limiter, upstream-vsync-limit-rule, frame-limit-parse
+commits:
+  - db7fa8fc33
+  - e6f88f4f84
+files:
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+symbols:
+  - PresentThread
+  - one_clock
+  - one_clock_ticks
+  - set_one_clock
+  - tick_period
+  - grid_start
+  - grid_tick
+  - last_release_tick
+  - redraw_idle
+switches:
+  - GOW3_ONE_CLOCK
+tests:
+  - T-F13
+  - T-F14
+  - T-F15
+docs:
+  - fix-inventory.md#10-tried-and-dropped
+  - plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
+depends_on:
+  - "[[precise-tick]]"
+conflicts_with:
+  - "[[vblank-sync]]"
+  - "[[newest-frame]]"
+related:
+  - "[[precise-limiter]]"
+  - "[[reflex]]"
+  - "[[inline-present]]"
+  - "[[present-side-limiter]]"
+  - "[[upstream-vsync-limit-rule]]"
+  - "[[frame-limit-parse]]"
 checked: 2026-11-07
 ---
 ## What it does

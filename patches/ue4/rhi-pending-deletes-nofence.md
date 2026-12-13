@@ -1,6 +1,6 @@
 ---
 id: rhi-pending-deletes-nofence
-title: "RHI pending-delete check without the two mfences per NumRefs read (FRHIResource::FlushPendingDeletes)"
+title: RHI pending-delete check without the two mfences per NumRefs read (FRHIResource::FlushPendingDeletes)
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,23 @@ default_windows: on
 default_deck: on
 origin: ours
 class: S
-commits:
-files: patches/MediEvil.xml, launcher/medievil_launcher.py, tests/test_medievil_patches.py, tests/test_patches.py, tests/test_launcher_controls.py
-symbols: BUILTIN_PATCH_ROWS
-switches:
-tests:
-docs: study-sv-hotspots.md, plan-work-queue.md (P18)
-depends_on:
-related: nav-purge-nofence
+commits: []
+files:
+  - patches/MediEvil.xml
+  - launcher/medievil_launcher.py
+  - tests/test_medievil_patches.py
+  - tests/test_patches.py
+  - tests/test_launcher_controls.py
+symbols:
+  - BUILTIN_PATCH_ROWS
+switches: []
+tests: []
+docs:
+  - study-sv-hotspots.md
+  - plan-work-queue.md (P18)
+depends_on: []
+related:
+  - "[[nav-purge-nofence]]"
 ---
 ## What it does
 

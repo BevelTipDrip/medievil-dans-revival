@@ -1,6 +1,6 @@
 ---
 id: texture-helper
-title: Texture binding helper: stage B forks texture binding to a spinning helper (GOW3_TEXTURE_HELPER)
+title: "Texture binding helper: stage B forks texture binding to a spinning helper (GOW3_TEXTURE_HELPER)"
 area: stage-b
 status: rejected
 platforms: all
@@ -8,14 +8,37 @@ default_windows: off
 default_deck: off
 origin: bloodborne efb428d
 class: C
-commits: efb428d
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_bind_helper.h, gpu/shim/gow3_toggles.h
-symbols: BindHelperWanted, HelperEligible, TexturesBindableOnHelper, RunTextureTask, JoinBindHelper, BindHelper, TextureBindHelper
-switches: GOW3_TEXTURE_HELPER, toggle:TextureBindHelper
-tests:
-docs: study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build, docs/parallel_gpu.md, plan-baseline-issues.md#i2-frame-times-oscillating-50--120-fps-gpu-not-saturated
-depends_on:
-related: lineage-texture-set-memo, texset-region-stamps, T1, T2, sampler-memo, lineage-draw-pipe, stage-b-core
+commits:
+  - efb428d
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_bind_helper.h
+  - gpu/shim/gow3_toggles.h
+symbols:
+  - BindHelperWanted
+  - HelperEligible
+  - TexturesBindableOnHelper
+  - RunTextureTask
+  - JoinBindHelper
+  - BindHelper
+  - TextureBindHelper
+switches:
+  - GOW3_TEXTURE_HELPER
+  - toggle:TextureBindHelper
+tests: []
+docs:
+  - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
+  - docs/parallel_gpu.md
+  - plan-baseline-issues.md#i2-frame-times-oscillating-50--120-fps-gpu-not-saturated
+depends_on: []
+related:
+  - "[[lineage-texture-set-memo]]"
+  - "[[texset-region-stamps]]"
+  - "[[T1]]"
+  - "[[T2]]"
+  - "[[sampler-memo]]"
+  - "[[lineage-draw-pipe]]"
+  - "[[stage-b-core]]"
 checked: 2026-11-07
 ---
 ## What it does

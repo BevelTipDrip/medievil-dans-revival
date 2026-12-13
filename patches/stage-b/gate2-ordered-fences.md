@@ -1,6 +1,6 @@
 ---
 id: gate2-ordered-fences
-title: GOW3_GPU_ORDERED_FENCES: EOP / EOS reach the guest only once the GPU finished (reverted)
+title: "GOW3_GPU_ORDERED_FENCES: EOP / EOS reach the guest only once the GPU finished (reverted)"
 area: stage-b
 status: reverted
 platforms: all
@@ -8,15 +8,33 @@ default_windows: n/a
 default_deck: n/a
 origin: ours
 class: G
-commits: f97479f8f6, ba9590709d
-files: gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
-symbols: GpuOrderedFences, GpuOrderedQueue, OrderedQueue, SignalAfterHostCopies
-switches: GOW3_GPU_ORDERED_FENCES
-tests: Native run 9
-docs: plan-linux-deck.md#gate-2-ab-attempt-2026-11-03-f97479f-reverted-in-ba95907, plan-linux-deck.md#native-run-9-fence-lag-2026-11-03-appimage-579c9d2-67-log-datadeck-native-9log, impl-gpu-ordered-fences.md
-depends_on: lineage-recorder-fences
-related: U5-2, U5, E1, async-fences, early-frame-eop
-superseded_by: U5-2
+commits:
+  - f97479f8f6
+  - ba9590709d
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+symbols:
+  - GpuOrderedFences
+  - GpuOrderedQueue
+  - OrderedQueue
+  - SignalAfterHostCopies
+switches:
+  - GOW3_GPU_ORDERED_FENCES
+tests:
+  - Native run 9
+docs:
+  - plan-linux-deck.md#gate-2-ab-attempt-2026-11-03-f97479f-reverted-in-ba95907
+  - plan-linux-deck.md#native-run-9-fence-lag-2026-11-03-appimage-579c9d2-67-log-datadeck-native-9log
+  - impl-gpu-ordered-fences.md
+depends_on:
+  - "[[lineage-recorder-fences]]"
+related:
+  - "[[U5-2]]"
+  - "[[U5]]"
+  - "[[E1]]"
+  - "[[async-fences]]"
+  - "[[early-frame-eop]]"
+superseded_by: "[[U5-2]]"
 checked: 2026-11-07
 ---
 ## What it does

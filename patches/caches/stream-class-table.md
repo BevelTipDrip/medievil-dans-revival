@@ -8,13 +8,28 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: de30a399f6
-files: gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp, gpu/shadps4/video_core/buffer_cache/buffer_cache.h
-symbols: BufferCache::ObtainBuffer, StreamClass, stream_class, stream_class_mutex
-tests: N-8
-docs: fix-inventory.md#2-draw-translation-cost-stage-b-per-draw, plan-frame-pacing.md#n-8-panning-hitches-the-stream-class-table-and-logging-cost-2026-10-28-launched-by-the-user
-depends_on: S2
-related: async-log-writer, sections, ring-reuse, narrow-image-stages
+commits:
+  - de30a399f6
+files:
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.h
+symbols:
+  - BufferCache::ObtainBuffer
+  - StreamClass
+  - stream_class
+  - stream_class_mutex
+tests:
+  - N-8
+docs:
+  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
+  - plan-frame-pacing.md#n-8-panning-hitches-the-stream-class-table-and-logging-cost-2026-10-28-launched-by-the-user
+depends_on:
+  - "[[S2]]"
+related:
+  - "[[async-log-writer]]"
+  - "[[sections]]"
+  - "[[ring-reuse]]"
+  - "[[narrow-image-stages]]"
 checked: 2026-11-07
 ---
 ## What it does

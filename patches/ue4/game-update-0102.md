@@ -1,6 +1,6 @@
 ---
 id: game-update-0102
-title: MediEvil 01.02 (US update): every 01.00-only hook mapped by masked instruction search; t.MaxFPS 30/60 lifted
+title: "MediEvil 01.02 (US update): every 01.00-only hook mapped by masked instruction search; t.MaxFPS 30/60 lifted"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,54 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: 1e8150f109, 3cf6d69ceb
-files: src/hzb_hook.h, src/level_hook.h, src/probe.c, src/runtime_extra.c, src/runtime_sse4a.c, patches/MediEvil.xml, scripts/patches.py, scripts/ue4_override.py, run.py, tests/test_medievil_patches.py
-symbols: medievil_hzb_builds, medievil_hzb_find, medievil_level_builds, medievil_level_find, ue4_cvars, GAMES, game_app_version, eboot_matches, MAX_FPS_COMMANDS, without_max_fps, GAME_INSTANCE
-switches:
-tests: T-0102-1
-docs: plan-0102.md#the-ports-0100-only-sites-mapped, plan-0102.md#first-launch-by-the-user-2026-10-31-1430-launcher-userlast_runlog, plan-0102.md#t-0102-1-2026-10-31-1431-1453-launched-by-claude-with-the-users-go-build-3cf6d69--nostats-log-datat-0102-1log, fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks, fix-inventory.md#caveats-in-the-evidence
-depends_on: upstream-0102-eu-support
-related: hzb-remap, movie-suspend, I1, live-graphics-options, effects-resolution, preshadows-live, single-particle-pass, particle-flip-guard, finer-occlusion-culling, engine-cap-cvars
+commits:
+  - 1e8150f109
+  - 3cf6d69ceb
+files:
+  - src/hzb_hook.h
+  - src/level_hook.h
+  - src/probe.c
+  - src/runtime_extra.c
+  - src/runtime_sse4a.c
+  - patches/MediEvil.xml
+  - scripts/patches.py
+  - scripts/ue4_override.py
+  - run.py
+  - tests/test_medievil_patches.py
+symbols:
+  - medievil_hzb_builds
+  - medievil_hzb_find
+  - medievil_level_builds
+  - medievil_level_find
+  - ue4_cvars
+  - GAMES
+  - game_app_version
+  - eboot_matches
+  - MAX_FPS_COMMANDS
+  - without_max_fps
+  - GAME_INSTANCE
+switches: []
+tests:
+  - T-0102-1
+docs:
+  - plan-0102.md#the-ports-0100-only-sites-mapped
+  - plan-0102.md#first-launch-by-the-user-2026-10-31-1430-launcher-userlast_runlog
+  - plan-0102.md#t-0102-1-2026-10-31-1431-1453-launched-by-claude-with-the-users-go-build-3cf6d69--nostats-log-datat-0102-1log
+  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+  - fix-inventory.md#caveats-in-the-evidence
+depends_on:
+  - "[[upstream-0102-eu-support]]"
+related:
+  - "[[hzb-remap]]"
+  - "[[movie-suspend]]"
+  - "[[I1]]"
+  - "[[live-graphics-options]]"
+  - "[[effects-resolution]]"
+  - "[[preshadows-live]]"
+  - "[[single-particle-pass]]"
+  - "[[particle-flip-guard]]"
+  - "[[finer-occlusion-culling]]"
+  - "[[engine-cap-cvars]]"
 checked: 2026-11-07
 ---
 ## What it does

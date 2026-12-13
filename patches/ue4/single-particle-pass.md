@@ -1,6 +1,6 @@
 ---
 id: single-particle-pass
-title: Single GPU particle pass (r.GPUParticle.FixDeltaSeconds=0): on by default with the flip guard, live switch
+title: "Single GPU particle pass (r.GPUParticle.FixDeltaSeconds=0): on by default with the flip guard, live switch"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,60 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: 27ec51e36d, 8d85929db0, d20f010416, 0bff4d6
-files: scripts/ue4_override.py, scripts/graphics_options.py, launcher/medievil_launcher.py, src/runtime_extra.c, gpu/shim/gow3_overlay.cpp, gpu/shim/gow3_settings.h, gpu/shim/gow3_toggles.h
-symbols: ue4_particle_pass_poll, runtime_ue4_particle_single_pass, particle_wanted, PARTICLE_FIXED_STEP, TOGGLE2_PARTICLE_FIXED_STEP, runtime_ue4_request_cvar, ue4_cvars, PERF_SWITCHES, PERF_DEFAULT_OFF, DECK_PRESET, PerfLive, ParticleFixedStep
-switches: perf_particle_single_pass, GOW3_PARTICLE_FIXED_STEP, toggle2:ParticleFixedStep
-tests: T-H3b, T-0102-1, T-0102-2, T-0102-3, T-0102-4
-docs: plan-stage-b-split.md#t-h3b-one-gpu-particle-pass-2026-10-21-2310-rgpuparticlefixdeltaseconds0-4k-frame-stats-log-datat-h3b-particles-fixdelta0log, plan-0102.md#t-0102-4-2026-11-01-1955-launched-by-claude-with-the-users-go-build-723a893-log-datat-0102-4log, plan-linux-deck.md#single-gpu-particle-pass-live-2026-11-05-d20f010-built-not-run, plan-linux-deck.md#particle-1-results-2026-11-05-1946-build-d20f010-test1105-log-datadeck-particle-1log, study-particle-fixed-step.md#answer, study-heavy-frame-map.md#2-h3-gpu-particle-double-run
-depends_on: particle-flip-guard
-related: particle-single-fixed, particle-identity-skip, deck-preset, perf-patches-ini, live-graphics-options, draw-classes, lineage-toggle-file, mausoleum-toggle-bisect
+commits:
+  - 27ec51e36d
+  - 8d85929db0
+  - d20f010416
+  - 0bff4d6
+files:
+  - scripts/ue4_override.py
+  - scripts/graphics_options.py
+  - launcher/medievil_launcher.py
+  - src/runtime_extra.c
+  - gpu/shim/gow3_overlay.cpp
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_toggles.h
+symbols:
+  - ue4_particle_pass_poll
+  - runtime_ue4_particle_single_pass
+  - particle_wanted
+  - PARTICLE_FIXED_STEP
+  - TOGGLE2_PARTICLE_FIXED_STEP
+  - runtime_ue4_request_cvar
+  - ue4_cvars
+  - PERF_SWITCHES
+  - PERF_DEFAULT_OFF
+  - DECK_PRESET
+  - PerfLive
+  - ParticleFixedStep
+switches:
+  - perf_particle_single_pass
+  - GOW3_PARTICLE_FIXED_STEP
+  - toggle2:ParticleFixedStep
+tests:
+  - T-H3b
+  - T-0102-1
+  - T-0102-2
+  - T-0102-3
+  - T-0102-4
+docs:
+  - plan-stage-b-split.md#t-h3b-one-gpu-particle-pass-2026-10-21-2310-rgpuparticlefixdeltaseconds0-4k-frame-stats-log-datat-h3b-particles-fixdelta0log
+  - plan-0102.md#t-0102-4-2026-11-01-1955-launched-by-claude-with-the-users-go-build-723a893-log-datat-0102-4log
+  - plan-linux-deck.md#single-gpu-particle-pass-live-2026-11-05-d20f010-built-not-run
+  - plan-linux-deck.md#particle-1-results-2026-11-05-1946-build-d20f010-test1105-log-datadeck-particle-1log
+  - study-particle-fixed-step.md#answer
+  - study-heavy-frame-map.md#2-h3-gpu-particle-double-run
+depends_on:
+  - "[[particle-flip-guard]]"
+related:
+  - "[[particle-single-fixed]]"
+  - "[[particle-identity-skip]]"
+  - "[[deck-preset]]"
+  - "[[perf-patches-ini]]"
+  - "[[live-graphics-options]]"
+  - "[[draw-classes]]"
+  - "[[lineage-toggle-file]]"
+  - "[[mausoleum-toggle-bisect]]"
 checked: 2026-11-13
 ---
 ## What it does

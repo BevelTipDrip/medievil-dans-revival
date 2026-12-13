@@ -8,13 +8,44 @@ default_windows: on
 default_deck: on
 origin: upstream (inherited lineage, docs/parallel_gpu.md)
 class: G
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, gpu/shim/gow3_texset_table.h
-symbols: BindTexturesFromSet, BindTexturesFromSetIn, TextureSet, TextureSetEntry, BeginMemo, BeginSignature, MakeBeginSignature, BeginRendering, BeginRenderingFull, RegistryGeneration, Slots
-switches: toggle:TextureSetMemo, toggle:RenderStateMemo
-tests: T-S1b, T-texset-both-off
-docs: fix-inventory.md#2-draw-translation-cost-stage-b-per-draw, study-deck-patch-audit.md#12-stage-b-per-draw-caches-and-memos, docs/parallel_gpu.md
-depends_on: lineage-draw-preparation
-related: texset-region-stamps, texset-compact, T1, T2, own-target-texsets, S3-split-descriptors, S1-delta-draw, prep-priority, findimage-generation-misses
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - gpu/shim/gow3_texset_table.h
+symbols:
+  - BindTexturesFromSet
+  - BindTexturesFromSetIn
+  - TextureSet
+  - TextureSetEntry
+  - BeginMemo
+  - BeginSignature
+  - MakeBeginSignature
+  - BeginRendering
+  - BeginRenderingFull
+  - RegistryGeneration
+  - Slots
+switches:
+  - toggle:TextureSetMemo
+  - toggle:RenderStateMemo
+tests:
+  - T-S1b
+  - T-texset-both-off
+docs:
+  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
+  - study-deck-patch-audit.md#12-stage-b-per-draw-caches-and-memos
+  - docs/parallel_gpu.md
+depends_on:
+  - "[[lineage-draw-preparation]]"
+related:
+  - "[[texset-region-stamps]]"
+  - "[[texset-compact]]"
+  - "[[T1]]"
+  - "[[T2]]"
+  - "[[own-target-texsets]]"
+  - "[[S3-split-descriptors]]"
+  - "[[S1-delta-draw]]"
+  - "[[prep-priority]]"
+  - "[[findimage-generation-misses]]"
 checked: 2026-11-07
 ---
 ## What it does

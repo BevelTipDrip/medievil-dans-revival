@@ -8,14 +8,23 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: b17f99b
-files: gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp
-symbols: PublishGraphics, pending_graphics, GetGraphicsPipeline
-switches:
-tests:
-docs: impl-stage-a-decode.md#1-what-stage-a-does-per-draw-now, impl-stage-a-decode.md#3-the-cuts
-depends_on:
-related: A2, A3
+commits:
+  - b17f99b
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp
+symbols:
+  - PublishGraphics
+  - pending_graphics
+  - GetGraphicsPipeline
+switches: []
+tests: []
+docs:
+  - impl-stage-a-decode.md#1-what-stage-a-does-per-draw-now
+  - impl-stage-a-decode.md#3-the-cuts
+depends_on: []
+related:
+  - "[[A2]]"
+  - "[[A3]]"
 checked: 2026-11-07
 ---
 ## What it does

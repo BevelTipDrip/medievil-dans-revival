@@ -1,11 +1,17 @@
 # file	line	level	anchor	heading  (generated)
+HOW-DOCS-WORK.md	1	1	how-the-projects-documentation-works	How the project's documentation works
+HOW-DOCS-WORK.md	13	2	where-each-kind-of-knowledge-lives	Where each kind of knowledge lives
+HOW-DOCS-WORK.md	32	2	how-an-agent-gets-the-right-context-pilot-hooks-2026-12-13	How an agent gets the right context (pilot hooks, 2026-12-13)
+HOW-DOCS-WORK.md	47	2	rules-for-writing	Rules for writing
+HOW-DOCS-WORK.md	57	2	looking-things-up	Looking things up
+HOW-DOCS-WORK.md	63	2	known-problems-audit-2026-12-12-and-the-plan	Known problems (audit 2026-12-12) and the plan
 START-HERE.md	1	1	start-here-medievil-port-work	START HERE: MediEvil port work
-START-HERE.md	6	2	read-in-this-order	Read in this order
-START-HERE.md	29	2	rules-the-users-also-in-claudes-memory	Rules (the user's; also in Claude's memory)
-START-HERE.md	57	2	current-state-table-last-fully-updated-2026-10-18	Current state (table last fully updated 2026-10-18)
-START-HERE.md	79	2	knobs-and-triggers	Knobs and triggers
-START-HERE.md	96	2	document-index	Document index
-START-HERE.md	142	2	elsewhere	Elsewhere
+START-HERE.md	10	2	read-in-this-order	Read in this order
+START-HERE.md	33	2	rules-the-users-also-in-claudes-memory	Rules (the user's; also in Claude's memory)
+START-HERE.md	61	2	current-state-table-last-fully-updated-2026-10-18	Current state (table last fully updated 2026-10-18)
+START-HERE.md	83	2	knobs-and-triggers	Knobs and triggers
+START-HERE.md	100	2	document-index	Document index
+START-HERE.md	147	2	elsewhere	Elsewhere
 building-and-tools.md	1	1	building-and-tools	Building and tools
 building-and-tools.md	5	2	paths	Paths
 building-and-tools.md	20	2	toolchain-installed-2026-10-18	Toolchain (installed 2026-10-18)
@@ -29,6 +35,14 @@ design-dt-bank-vrr.md	80	2	5-measuring	5. Measuring
 design-dt-bank-vrr.md	106	2	5a-the-before-run-2026-12-04-2329-run	5a. The before run (2026-12-04 23:29) [run]
 design-dt-bank-vrr.md	138	2	5b-before--after-back-to-back-background-quiet-2026-12-05-run	5b. Before / after back to back, background quiet (2026-12-05) [run]
 design-dt-bank-vrr.md	164	2	6-plan	6. Plan
+design-gtsync2-flip-sync.md	1	1	rgtsynctype2-above-60-hz-design-branch-gtsync2-flip-sync-2026-12-03	r.GTSyncType=2 above 60 Hz: design (branch gtsync2-flip-sync, 2026-12-03)
+design-gtsync2-flip-sync.md	9	2	1-how-mode-2-times-the-game-source-eboot	1. How mode 2 times the game [source, eboot]
+design-gtsync2-flip-sync.md	20	2	2-the-60-hz-constants-eboot	2. The 60 Hz constants [eboot]
+design-gtsync2-flip-sync.md	38	2	3-the-flip-times-our-runtime-reports-repo	3. The flip times our runtime reports [repo]
+design-gtsync2-flip-sync.md	52	2	4-what-the-ps4-renderer-reads-eboot-2026-12-03	4. What the PS4 renderer reads [eboot, 2026-12-03]
+design-gtsync2-flip-sync.md	72	2	4a-design-choice-hook-rhiwaitforflip-instead-of-changing-the-video-out-emulation	4a. Design choice: hook `RHIWaitForFlip` instead of changing the video-out emulation
+design-gtsync2-flip-sync.md	104	2	5-interactions	5. Interactions
+design-gtsync2-flip-sync.md	113	2	6-plan	6. Plan
 design-stale-read-detector.md	1	1	design-stale-read-detector-frames-shown-out-of-order-issue-5	Design: stale-read detector (frames shown out of order, issue #5)
 design-stale-read-detector.md	5	2	what-we-know-2026-12-01	What we know (2026-12-01)
 design-stale-read-detector.md	21	2	hypothesis	Hypothesis
@@ -310,6 +324,32 @@ plan-baseline-issues.md	393	2	v2-fire--torches-broken-more-box-shadows-the-user-
 plan-baseline-issues.md	406	2	v1-shadows-sometimes-drawn-as-a-big-box-the-user-2026-10-18	V1. Shadows sometimes drawn as a big box (the user, 2026-10-18)
 plan-baseline-issues.md	443	2	v3-effects-wrong-blending-misplaced-missing-at-an-angle-the-user-2026-10-31-play-session-on-3cea271	V3. Effects: wrong blending, misplaced, missing at an angle (the user, 2026-10-31, play session on `3cea271`)
 plan-baseline-issues.md	470	2	tests-one-change-per-launch-the-users-go-each-time	Tests (one change per launch, the user's go each time)
+plan-dev-toolkit.md	1	1	plan-a-diagnostics-toolkit-in-the-launcher-player-bug-reports-with-data	Plan: a diagnostics toolkit in the launcher (player bug reports with data)
+plan-dev-toolkit.md	8	2	1-goal	1. Goal
+plan-dev-toolkit.md	18	3	non-goals	Non-goals
+plan-dev-toolkit.md	28	2	2-what-exists-today-repo	2. What exists today [repo]
+plan-dev-toolkit.md	46	2	3-which-build-each-tool-needs	3. Which build each tool needs
+plan-dev-toolkit.md	68	2	4-the-tools	4. The tools
+plan-dev-toolkit.md	70	3	41-flip-trace-all-presets-that-judge-frames	4.1 Flip trace (all presets that judge frames)
+plan-dev-toolkit.md	83	3	42-presentmon-performance-stutter	4.2 PresentMon (Performance, Stutter)
+plan-dev-toolkit.md	105	3	43-wpr-performance-stutter-hang-only-by-request	4.3 WPR (Performance, Stutter; Hang only by request)
+plan-dev-toolkit.md	155	3	44-admin-rights-one-elevated-helper-per-capture-session	4.4 Admin rights: one elevated helper per capture session
+plan-dev-toolkit.md	183	3	45-renderdoc-graphical-glitch	4.5 RenderDoc (Graphical glitch)
+plan-dev-toolkit.md	219	3	46-crash-and-hang-dumps	4.6 Crash and hang dumps
+plan-dev-toolkit.md	232	3	47-logs-and-settings	4.7 Logs and settings
+plan-dev-toolkit.md	238	3	48-linux-and-steam-deck	4.8 Linux and Steam Deck
+plan-dev-toolkit.md	252	2	5-the-toolkit-in-the-launcher	5. The toolkit in the launcher
+plan-dev-toolkit.md	263	2	6-report-presets-draft-player-texts	6. Report presets (draft player texts)
+plan-dev-toolkit.md	278	3	draft-texts	Draft texts
+plan-dev-toolkit.md	314	2	7-packages	7. Packages
+plan-dev-toolkit.md	344	2	8-size-summary	8. Size summary
+plan-dev-toolkit.md	357	2	9-privacy-and-consent	9. Privacy and consent
+plan-dev-toolkit.md	383	2	10-upload-options-and-the-recommendation	10. Upload: options and the recommendation
+plan-dev-toolkit.md	401	3	101-recommended-design-r2--one-worker--one-durable-object	10.1 Recommended design: R2 + one Worker + one Durable Object
+plan-dev-toolkit.md	431	3	102-cost	10.2 Cost
+plan-dev-toolkit.md	444	2	11-phases-and-effort	11. Phases and effort
+plan-dev-toolkit.md	463	2	12-risks	12. Risks
+plan-dev-toolkit.md	482	2	13-open-questions-for-the-user	13. Open questions for the user
 plan-dlss.md	1	1	plan-dlss-sr-on-correct-inputs-then-dlss-frame-generation-ngx-vulkan	Plan: DLSS SR on correct inputs, then DLSS frame generation (NGX Vulkan)
 plan-dlss.md	6	2	what-is-known-today-read-2026-10-18	What is known today (read, 2026-10-18)
 plan-dlss.md	20	2	design	Design
@@ -678,12 +718,12 @@ plan-upstream-merge.md	50	2	3-test-after-the-merge-one-session-the-users-go	3. T
 plan-upstream-merge.md	63	2	4-next-work-items-in-order	4. Next work items, in order
 plan-work-queue.md	1	1	work-queue-what-is-next-in-order	Work queue: what is next, in order
 plan-work-queue.md	8	2	current-order-the-user-2026-12-04	Current order (the user, 2026-12-04)
-plan-work-queue.md	44	2	the-users-quality-of-life-list-2026-11-03-after-the-v200-release	The user's quality-of-life list (2026-11-03, after the v2.0.0 release)
-plan-work-queue.md	81	2	the-users-order-2026-10-30	The user's order (2026-10-30)
-plan-work-queue.md	110	2	pending-fixes-research-2026-10-29-ranked-there-state-now	Pending fixes (research 2026-10-29, ranked there; state now)
-plan-work-queue.md	138	2	found-on-the-way-2026-10-30	Found on the way (2026-10-30)
-plan-work-queue.md	205	2	performance-deep-dive-2026-11-23	Performance deep dive (2026-11-23)
-plan-work-queue.md	235	2	from-github-issues	From GitHub issues
+plan-work-queue.md	54	2	the-users-quality-of-life-list-2026-11-03-after-the-v200-release	The user's quality-of-life list (2026-11-03, after the v2.0.0 release)
+plan-work-queue.md	91	2	the-users-order-2026-10-30	The user's order (2026-10-30)
+plan-work-queue.md	120	2	pending-fixes-research-2026-10-29-ranked-there-state-now	Pending fixes (research 2026-10-29, ranked there; state now)
+plan-work-queue.md	148	2	found-on-the-way-2026-10-30	Found on the way (2026-10-30)
+plan-work-queue.md	215	2	performance-deep-dive-2026-11-23	Performance deep dive (2026-11-23)
+plan-work-queue.md	245	2	from-github-issues	From GitHub issues
 pr-checklist.md	1	1	pr-checklist-the-bar-for-anything-proposed-upstream	PR checklist: the bar for anything proposed upstream
 pr-checklist.md	7	2	scope	Scope
 pr-checklist.md	14	2	code	Code

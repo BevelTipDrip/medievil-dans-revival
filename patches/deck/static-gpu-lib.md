@@ -1,6 +1,6 @@
 ---
 id: static-gpu-lib
-title: Linux: the GPU library linked statically into medievil-runtime (GOW3_STATIC_GPU, default ON)
+title: "Linux: the GPU library linked statically into medievil-runtime (GOW3_STATIC_GPU, default ON)"
 area: deck
 status: active
 platforms: linux
@@ -8,14 +8,31 @@ default_windows: n/a
 default_deck: on
 origin: ours
 class: G
-commits: 98dca62
-files: gpu/CMakeLists.txt, build.sh, packaging/linux/appimage.sh, tests/test_gpu_runtime_stubs.cpp
-symbols: GOW3_STATIC_GPU, GOW3GPU_KIND, gow3_runtime_executable, shared_gpu, runtime_disabled_optimizations2
-switches:
-tests:
-docs: impl-deck-cpu-bundle.md#g-static-gpu-library-on-linux-gow3_static_gpu-98dca62, plan-linux-deck.md#static-vs-shared-gpu-library-2026-11-06-build-d2f145f-shared2-log-datadeck-shared-1log
-depends_on:
-related: D1-tls, S1-v3-build, thinlto, pgo-build, linux-build-lab
+commits:
+  - 98dca62
+files:
+  - gpu/CMakeLists.txt
+  - build.sh
+  - packaging/linux/appimage.sh
+  - tests/test_gpu_runtime_stubs.cpp
+symbols:
+  - GOW3_STATIC_GPU
+  - GOW3GPU_KIND
+  - gow3_runtime_executable
+  - shared_gpu
+  - runtime_disabled_optimizations2
+switches: []
+tests: []
+docs:
+  - impl-deck-cpu-bundle.md#g-static-gpu-library-on-linux-gow3_static_gpu-98dca62
+  - plan-linux-deck.md#static-vs-shared-gpu-library-2026-11-06-build-d2f145f-shared2-log-datadeck-shared-1log
+depends_on: []
+related:
+  - "[[D1-tls]]"
+  - "[[S1-v3-build]]"
+  - "[[thinlto]]"
+  - "[[pgo-build]]"
+  - "[[linux-build-lab]]"
 checked: 2026-11-07
 ---
 ## What it does

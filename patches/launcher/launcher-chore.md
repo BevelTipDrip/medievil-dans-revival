@@ -8,16 +8,22 @@ default_windows: n/a
 default_deck: n/a
 origin: ours
 class: G
-commits: de69b9f1bd
-files: launcher/medievil_launcher.py
-symbols: PERF_PATCHES
-switches:
-tests:
-docs:
-depends_on:
-conflicts_with:
-supersedes:
-related: perf-patches-ini, hzb-remap, game-update-0102
+commits:
+  - de69b9f1bd
+files:
+  - launcher/medievil_launcher.py
+symbols:
+  - PERF_PATCHES
+switches: []
+tests: []
+docs: []
+depends_on: []
+conflicts_with: []
+supersedes: []
+related:
+  - "[[perf-patches-ini]]"
+  - "[[hzb-remap]]"
+  - "[[game-update-0102]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -8,14 +8,71 @@ default_windows: off
 default_deck: on
 origin: ours
 class: M
-commits: aec4e33, c4158d1, af284f9, 0bff4d6, 0666928
-files: launcher/medievil_launcher.py, tests/test_deck_preset.py, scripts/graphics_options.py, run.py, gpu/shim/gow3_settings.h, gpu/shim/gow3_settings.cpp, gpu/shim/gow3_overlay.cpp
-symbols: DECK_PRESET, DECK_SWITCHES, DECK_QUALITY, DECK_HINT, steam_deck, deck_preset_offer, apply_deck_preset, offer_deck_preset, quality_choice_var, game_environment, deck_offered, DECK_SWITCH_ITEMS, DECK_SWITCH_KEYS, deck_environment, deck_switch_rows, migrate_deck_switches, DeckSwitches
-switches:
-tests:
-docs: plan-linux-deck.md#a-flat-60-on-the-deck-the-user-2026-11-05, plan-linux-deck.md#deck-optimized-preset-2026-11-05-launcher-built-not-run, plan-linux-deck.md#thread-nice-live-2026-11-06-build-5ab1a24-nicelive-logs-datadeck-nicelive-1log-datadeck-nicelive-1400log
-depends_on: early-frame-eop, decode-pacing, drain-hybrid, T2, R1-region-index, A1, A2, A3, particle-flip-guard, thread-nice, single-particle-pass
-related: settings-menu, U2, 4k-memory, pool-kept-pages, M1, perf-patches-ini, presentation-settings, vsync-control, extra-env-file, prep-workers-2, core-sched, S1-v3-build, nav-purge-nofence, stage-b-spin
+commits:
+  - aec4e33
+  - c4158d1
+  - af284f9
+  - 0bff4d6
+  - "0666928"
+files:
+  - launcher/medievil_launcher.py
+  - tests/test_deck_preset.py
+  - scripts/graphics_options.py
+  - run.py
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_settings.cpp
+  - gpu/shim/gow3_overlay.cpp
+symbols:
+  - DECK_PRESET
+  - DECK_SWITCHES
+  - DECK_QUALITY
+  - DECK_HINT
+  - steam_deck
+  - deck_preset_offer
+  - apply_deck_preset
+  - offer_deck_preset
+  - quality_choice_var
+  - game_environment
+  - deck_offered
+  - DECK_SWITCH_ITEMS
+  - DECK_SWITCH_KEYS
+  - deck_environment
+  - deck_switch_rows
+  - migrate_deck_switches
+  - DeckSwitches
+switches: []
+tests: []
+docs:
+  - plan-linux-deck.md#a-flat-60-on-the-deck-the-user-2026-11-05
+  - plan-linux-deck.md#deck-optimized-preset-2026-11-05-launcher-built-not-run
+  - plan-linux-deck.md#thread-nice-live-2026-11-06-build-5ab1a24-nicelive-logs-datadeck-nicelive-1log-datadeck-nicelive-1400log
+depends_on:
+  - "[[early-frame-eop]]"
+  - "[[decode-pacing]]"
+  - "[[drain-hybrid]]"
+  - "[[T2]]"
+  - "[[R1-region-index]]"
+  - "[[A1]]"
+  - "[[A2]]"
+  - "[[A3]]"
+  - "[[particle-flip-guard]]"
+  - "[[thread-nice]]"
+  - "[[single-particle-pass]]"
+related:
+  - "[[settings-menu]]"
+  - "[[U2]]"
+  - "[[4k-memory]]"
+  - "[[pool-kept-pages]]"
+  - "[[M1]]"
+  - "[[perf-patches-ini]]"
+  - "[[presentation-settings]]"
+  - "[[vsync-control]]"
+  - "[[extra-env-file]]"
+  - "[[prep-workers-2]]"
+  - "[[core-sched]]"
+  - "[[S1-v3-build]]"
+  - "[[nav-purge-nofence]]"
+  - "[[stage-b-spin]]"
 checked: 2026-11-13
 ---
 ## What it does

@@ -8,14 +8,31 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits:
-files: gpu/CMakeLists.txt, build.sh, src/probe.c, launcher/medievil_launcher.py
-symbols: GOW3_CPU_LEVEL, GOW3_CPU_LEVEL_NAME, extra_env_probe, run_log_header
-switches: GOW3_CPU_LEVEL, GOW3_PROBE
-tests: launcher-controls
-docs: study-compiler-optimizations.md, plan-work-queue.md
-depends_on: dev-tools-build
-related: S1-v3-build, clang-pgo, thinlto
+commits: []
+files:
+  - gpu/CMakeLists.txt
+  - build.sh
+  - src/probe.c
+  - launcher/medievil_launcher.py
+symbols:
+  - GOW3_CPU_LEVEL
+  - GOW3_CPU_LEVEL_NAME
+  - extra_env_probe
+  - run_log_header
+switches:
+  - GOW3_CPU_LEVEL
+  - GOW3_PROBE
+tests:
+  - launcher-controls
+docs:
+  - study-compiler-optimizations.md
+  - plan-work-queue.md
+depends_on:
+  - "[[dev-tools-build]]"
+related:
+  - "[[S1-v3-build]]"
+  - "[[clang-pgo]]"
+  - "[[thinlto]]"
 checked: 2026-11-16
 ---
 ## What it does

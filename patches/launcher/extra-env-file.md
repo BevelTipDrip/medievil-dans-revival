@@ -1,6 +1,6 @@
 ---
 id: extra-env-file
-title: run.py: extra-env.txt in the data folder sets test environment variables on every start
+title: "run.py: extra-env.txt in the data folder sets test environment variables on every start"
 area: launcher
 status: active
 platforms: all
@@ -8,14 +8,27 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: a15b5cb0f4
-files: run.py
-symbols: load_extra_env, EXTRA_ENV_PREFIXES, GOW3_DERIVED
-switches:
-tests:
-docs: plan-linux-deck.md#test-settings-by-file-2026-11-03-the-users-request-a15b5cb, study-deck-patch-audit.md#3-test-plan, study-deck-build-optimization.md#1-what-the-build-does-today-code-bin
-depends_on:
-related: deck-preset, perf-patches-ini, presentation-settings, U2, deck-test-tooling
+commits:
+  - a15b5cb0f4
+files:
+  - run.py
+symbols:
+  - load_extra_env
+  - EXTRA_ENV_PREFIXES
+  - GOW3_DERIVED
+switches: []
+tests: []
+docs:
+  - plan-linux-deck.md#test-settings-by-file-2026-11-03-the-users-request-a15b5cb
+  - study-deck-patch-audit.md#3-test-plan
+  - study-deck-build-optimization.md#1-what-the-build-does-today-code-bin
+depends_on: []
+related:
+  - "[[deck-preset]]"
+  - "[[perf-patches-ini]]"
+  - "[[presentation-settings]]"
+  - "[[U2]]"
+  - "[[deck-test-tooling]]"
 checked: 2026-11-07
 ---
 ## What it does

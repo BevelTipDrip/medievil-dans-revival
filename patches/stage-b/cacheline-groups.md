@@ -1,6 +1,6 @@
 ---
 id: cacheline-groups
-title: Deck #6: cache-line groups for draw pipe / scheduler fields written and read by different threads
+title: "Deck #6: cache-line groups for draw pipe / scheduler fields written and read by different threads"
 area: stage-b
 status: active
 platforms: all
@@ -8,16 +8,42 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 8dd5881e74
-files: gpu/shim/gow3_cacheline.h, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h, gpu/CMakeLists.txt, build.sh
-symbols: GOW3_CACHE_LINE, GOW3_CACHELINE_PADDING, pending_polls, priority_pending_ops, record_chunk, wake_deadline_ns, recorder_mutex, direct_mode, host_copies_done, host_copy_sources_mutex, busy_cycles, handler, head
-switches:
-tests:
-docs: impl-stage-b-bundle-2.md#6-cache-line-groups, impl-stage-b-bundle-2.md#build-and-test, plan-linux-deck.md#built-and-researched-while-the-deck-was-away-2026-11-04-nothing-run-yet
-depends_on: lineage-draw-pipe
-conflicts_with:
-supersedes:
-related: recorder-lean, stage-b-spin, stage-b-core
+commits:
+  - 8dd5881e74
+files:
+  - gpu/shim/gow3_cacheline.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
+  - gpu/CMakeLists.txt
+  - build.sh
+symbols:
+  - GOW3_CACHE_LINE
+  - GOW3_CACHELINE_PADDING
+  - pending_polls
+  - priority_pending_ops
+  - record_chunk
+  - wake_deadline_ns
+  - recorder_mutex
+  - direct_mode
+  - host_copies_done
+  - host_copy_sources_mutex
+  - busy_cycles
+  - handler
+  - head
+switches: []
+tests: []
+docs:
+  - impl-stage-b-bundle-2.md#6-cache-line-groups
+  - impl-stage-b-bundle-2.md#build-and-test
+  - plan-linux-deck.md#built-and-researched-while-the-deck-was-away-2026-11-04-nothing-run-yet
+depends_on:
+  - "[[lineage-draw-pipe]]"
+conflicts_with: []
+supersedes: []
+related:
+  - "[[recorder-lean]]"
+  - "[[stage-b-spin]]"
+  - "[[stage-b-core]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -1,6 +1,6 @@
 ---
 id: gpu-profiler-fixes
-title: GOW3_GPU_PROFILE fixes: frames end at the display pass, one frame per display pass, timestamps read without waiting, slow passes by growth
+title: "GOW3_GPU_PROFILE fixes: frames end at the display pass, one frame per display pass, timestamps read without waiting, slow passes by growth"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,44 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 0a038d334a, 121952a72e, 10683445b0, 32586bcb44
-files: gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.h, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
-symbols: GpuProfiler, BeginFrame, Collect, skip_frame, WriteTimestamp, NumSlices, in_display_pass, NoteFrameStart, display_target
-switches: GOW3_GPU_PROFILE, GOW3_GPU_PROFILE_SLOW
-tests: T-F1, N-19, N-20, N-23
-docs: fix-inventory.md#9-diagnostics-worth-taking, plan-stage-b-split.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames, study-upstream-commits.md#3-conflicts-with-ours, plan-frame-pacing.md#n-19-what-the-fights-slow-frames-are-per-pass-2026-10-29-launched-by-claude-with-the-users-go-t-prof1-fight-burstslog
-depends_on:
-related: effects-resolution, ring-reuse, slow-frames, park-unmapped
+commits:
+  - 0a038d334a
+  - 121952a72e
+  - 10683445b0
+  - 32586bcb44
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+symbols:
+  - GpuProfiler
+  - BeginFrame
+  - Collect
+  - skip_frame
+  - WriteTimestamp
+  - NumSlices
+  - in_display_pass
+  - NoteFrameStart
+  - display_target
+switches:
+  - GOW3_GPU_PROFILE
+  - GOW3_GPU_PROFILE_SLOW
+tests:
+  - T-F1
+  - N-19
+  - N-20
+  - N-23
+docs:
+  - fix-inventory.md#9-diagnostics-worth-taking
+  - plan-stage-b-split.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames
+  - study-upstream-commits.md#3-conflicts-with-ours
+  - plan-frame-pacing.md#n-19-what-the-fights-slow-frames-are-per-pass-2026-10-29-launched-by-claude-with-the-users-go-t-prof1-fight-burstslog
+depends_on: []
+related:
+  - "[[effects-resolution]]"
+  - "[[ring-reuse]]"
+  - "[[slow-frames]]"
+  - "[[park-unmapped]]"
 checked: 2026-11-07
 ---
 ## What it does

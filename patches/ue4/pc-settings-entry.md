@@ -8,14 +8,49 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: bb7409b, f8fadec
-files: scripts/ue4_pc_settings.py, scripts/ue4_override.py, run.py, launcher/medievil_launcher.py, src/pc_settings_hook.h, src/probe.c, gpu/shim/gow3_overlay.cpp, gpu/shim/gow3_overlay.h, gpu/shim/gow3gpu.cpp, gpu/gow3gpu.h, tests/test_ue4_pc_settings.py, tests/test_pc_settings_hook.c
-symbols: pause_menu, string_table, Locres, str_crc32, LABELS, CLICK_JUMPS, pak_names, medievil_pc_settings_find, medievil_pc_settings_call, install_pc_settings, pc_settings_sound, gow3gpu_menu_open, RequestOpen, open_requested
-switches: GOW3_PC_SETTINGS_OPEN
-tests: T-PC1
-docs: study-pc-settings-entry.md
-depends_on: settings-menu
-related: button-prompts, camera-moves, mouse-input
+commits:
+  - bb7409b
+  - f8fadec
+files:
+  - scripts/ue4_pc_settings.py
+  - scripts/ue4_override.py
+  - run.py
+  - launcher/medievil_launcher.py
+  - src/pc_settings_hook.h
+  - src/probe.c
+  - gpu/shim/gow3_overlay.cpp
+  - gpu/shim/gow3_overlay.h
+  - gpu/shim/gow3gpu.cpp
+  - gpu/gow3gpu.h
+  - tests/test_ue4_pc_settings.py
+  - tests/test_pc_settings_hook.c
+symbols:
+  - pause_menu
+  - string_table
+  - Locres
+  - str_crc32
+  - LABELS
+  - CLICK_JUMPS
+  - pak_names
+  - medievil_pc_settings_find
+  - medievil_pc_settings_call
+  - install_pc_settings
+  - pc_settings_sound
+  - gow3gpu_menu_open
+  - RequestOpen
+  - open_requested
+switches:
+  - GOW3_PC_SETTINGS_OPEN
+tests:
+  - T-PC1
+docs:
+  - study-pc-settings-entry.md
+depends_on:
+  - "[[settings-menu]]"
+related:
+  - "[[button-prompts]]"
+  - "[[camera-moves]]"
+  - "[[mouse-input]]"
 checked:
 ---
 ## What it does

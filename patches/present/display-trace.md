@@ -8,14 +8,35 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: d18cfdf040, 8a96bc7ea8
-files: gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_instance.h, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.h
-symbols: IsPresentWaitEnabled, IsPresentIdEnabled, DisplayWaitThread, waitForPresentKHR, SetPresentTag, present_wait
-switches: GOW3_DISPLAY_TRACE
-tests: T-V120b, T-V120c
-docs: plan-stage-b-split.md#t-v120-120-hz-tick-vsync-fifo-no-limiter-50-ue4_upscaleperformance-2026-10-23-launched-by-claude-with-the-users-go-f4ffc01-gow3_vblank_hz120-trace-flip-trace-8csv, plan-stage-b-split.md#baseline-recheck-of-t-v120-2026-10-23-0130-0210-launched-by-claude-with-the-users-go-each-time, fix-inventory.md#10-tried-and-dropped
-depends_on:
-related: flip-trace, reflex, vblank-sync
+commits:
+  - d18cfdf040
+  - 8a96bc7ea8
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.h
+symbols:
+  - IsPresentWaitEnabled
+  - IsPresentIdEnabled
+  - DisplayWaitThread
+  - waitForPresentKHR
+  - SetPresentTag
+  - present_wait
+switches:
+  - GOW3_DISPLAY_TRACE
+tests:
+  - T-V120b
+  - T-V120c
+docs:
+  - plan-stage-b-split.md#t-v120-120-hz-tick-vsync-fifo-no-limiter-50-ue4_upscaleperformance-2026-10-23-launched-by-claude-with-the-users-go-f4ffc01-gow3_vblank_hz120-trace-flip-trace-8csv
+  - plan-stage-b-split.md#baseline-recheck-of-t-v120-2026-10-23-0130-0210-launched-by-claude-with-the-users-go-each-time
+  - fix-inventory.md#10-tried-and-dropped
+depends_on: []
+related:
+  - "[[flip-trace]]"
+  - "[[reflex]]"
+  - "[[vblank-sync]]"
 checked: 2026-11-07
 ---
 ## What it does

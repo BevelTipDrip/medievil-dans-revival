@@ -1,6 +1,6 @@
 ---
 id: driver-memory-off-stage-b
-title: GPU driver memory calls off stage B: image frees on a worker, residency from 32 MB chunks allocated ahead
+title: "GPU driver memory calls off stage B: image frees on a worker, residency from 32 MB chunks allocated ahead"
 area: caches
 status: active
 platforms: all
@@ -8,12 +8,33 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: b1dae86097
-files: gpu/shadps4/video_core/texture_cache/image.cpp, gpu/shadps4/video_core/texture_cache/image.h, gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp, gpu/shadps4/video_core/buffer_cache/buffer_cache.h, gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp
-symbols: ImageReleaser, DrainImageReleases, UniqueImage::Destroy, ResidencyPool, BufferCache::EnsureResident, residency_pool
-switches: GOW3_IMAGE_RELEASE_THREAD, GOW3_RESIDENCY_CHUNK_MB
-docs: fix-inventory.md#2-draw-translation-cost-stage-b-per-draw, plan-frame-pacing.md#cpu-oscillation-waits-and-hitches-trace-cpu-osc-1-2026-10-25, plan-frame-pacing.md#stage-bs-gpu-memory-calls-moved-off-it-2026-10-26-launched-by-claude-with-the-users-go
-related: R2-residency-bitmap, U2, park-unmapped, upstream-texture-gc
+commits:
+  - b1dae86097
+files:
+  - gpu/shadps4/video_core/texture_cache/image.cpp
+  - gpu/shadps4/video_core/texture_cache/image.h
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp
+symbols:
+  - ImageReleaser
+  - DrainImageReleases
+  - UniqueImage::Destroy
+  - ResidencyPool
+  - BufferCache::EnsureResident
+  - residency_pool
+switches:
+  - GOW3_IMAGE_RELEASE_THREAD
+  - GOW3_RESIDENCY_CHUNK_MB
+docs:
+  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
+  - plan-frame-pacing.md#cpu-oscillation-waits-and-hitches-trace-cpu-osc-1-2026-10-25
+  - plan-frame-pacing.md#stage-bs-gpu-memory-calls-moved-off-it-2026-10-26-launched-by-claude-with-the-users-go
+related:
+  - "[[R2-residency-bitmap]]"
+  - "[[U2]]"
+  - "[[park-unmapped]]"
+  - "[[upstream-texture-gc]]"
 checked: 2026-11-07
 ---
 ## What it does

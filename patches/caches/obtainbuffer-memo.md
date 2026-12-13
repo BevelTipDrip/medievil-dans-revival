@@ -1,6 +1,6 @@
 ---
 id: obtainbuffer-memo
-title: ObtainBuffer memo (S4): (addr, size) -> arena binding for repeated large vertex buffers (not built)
+title: "ObtainBuffer memo (S4): (addr, size) -> arena binding for repeated large vertex buffers (not built)"
 area: caches
 status: rejected
 platforms: all
@@ -8,14 +8,34 @@ default_windows: n/a
 default_deck: n/a
 origin: ours
 class: G
-commits:
-files: gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp, gpu/shadps4/video_core/buffer_cache/buffer_cache.h
-symbols: BufferCache::ObtainBuffer, GetArena, EnsureResident, SynchronizeMemory, ResolveReadbacks, NoteArenaUse, STREAM_THRESHOLD
-switches:
-tests:
-docs: study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built, study-frame-cost-2026-10-29.md#4-dropped-ideas-do-not-re-propose, study-stage-b-native.md#3-candidates, fix-inventory.md#10-tried-and-dropped
-depends_on:
-related: S2, C5, R2-residency-bitmap, stream-class-table, lockfree-region-reads, hot-pages, U2
+commits: []
+files:
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.h
+symbols:
+  - BufferCache::ObtainBuffer
+  - GetArena
+  - EnsureResident
+  - SynchronizeMemory
+  - ResolveReadbacks
+  - NoteArenaUse
+  - STREAM_THRESHOLD
+switches: []
+tests: []
+docs:
+  - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
+  - study-frame-cost-2026-10-29.md#4-dropped-ideas-do-not-re-propose
+  - study-stage-b-native.md#3-candidates
+  - fix-inventory.md#10-tried-and-dropped
+depends_on: []
+related:
+  - "[[S2]]"
+  - "[[C5]]"
+  - "[[R2-residency-bitmap]]"
+  - "[[stream-class-table]]"
+  - "[[lockfree-region-reads]]"
+  - "[[hot-pages]]"
+  - "[[U2]]"
 checked: 2026-11-07
 ---
 ## What it does

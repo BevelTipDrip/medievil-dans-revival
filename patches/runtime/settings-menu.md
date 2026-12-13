@@ -8,14 +8,107 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 64fb18a, 7f6a98e, b914242, 33491a9, 0666928, 3c42639, 6ab5c19, dc330e1
-files: gpu/shim/gow3_overlay.cpp, gpu/shim/gow3_overlay.h, gpu/shim/gow3gpu.cpp, gpu/gow3gpu.h, src/runtime_pad.c, scripts/ue4_glyphs.py, tests/test_pad_map.c, gpu/shim/gow3_settings.h, gpu/shim/gow3_settings.cpp
-symbols: MenuNav, NavRow, NavStartTab, NavEndFrame, MenuButtons, MenuPress, MenuPadCombo, MenuPad, StyledMenu, PlainMenu, BeginStyledRow, StyledRowHit, StyledSlider, DrawChoice, ToggleRow, ChoiceIndex, IntSliderRow, ButtonsRow, SetMenuInput, DisplayTab, GraphicsTab, PerformanceTab, RestartTag, RecordItem, RowVisible, RestartNow, RestartHoldStep, RestartProgress, RestartCombo, OutputNeedsRestart, Note, gow3gpu_menu_set_input, menu_buttons, menu_key_buttons, menu_mouse_buttons, window_mouse_held, StyleImage, OVERLAY
-switches: GOW3_MENU_PAD, GOW3_MENU_KEY, GOW3_PRESENT_MODE, GOW3_RESTART_COMMAND
-tests: T-SM1, T-SM2, T-SM3, T-SM4, T-SM5, T-SM6, T-SM7, T-SM8, T-SM9, T-SM10, T-SM11, T-SM12, T-SM13, T-SM14, T-SM15, T-SM16
-docs: plan-settings-menu.md#10-the-users-decisions-on-the-report-2026-11-13-fix-built-not-run, plan-settings-menu.md#9-the-reorganisation-2026-11-13-fix-built-not-run, plan-settings-menu.md#2-design, plan-settings-menu.md#22-controls, plan-settings-menu.md#4-test-plan-for-the-user-each-launch-needs-the-users-go, plan-settings-menu.md#5-decisions-for-the-user
-depends_on: load-list-details, button-prompts
-related: key-capture, cursor-hide, live-render-scale, deck-preset, particle-flip-guard, perf-patches-ini, upstream-ue4-setres, I1, vsync-control, button-prompts
+commits:
+  - 64fb18a
+  - 7f6a98e
+  - b914242
+  - 33491a9
+  - "0666928"
+  - 3c42639
+  - 6ab5c19
+  - dc330e1
+files:
+  - gpu/shim/gow3_overlay.cpp
+  - gpu/shim/gow3_overlay.h
+  - gpu/shim/gow3gpu.cpp
+  - gpu/gow3gpu.h
+  - src/runtime_pad.c
+  - scripts/ue4_glyphs.py
+  - tests/test_pad_map.c
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_settings.cpp
+symbols:
+  - MenuNav
+  - NavRow
+  - NavStartTab
+  - NavEndFrame
+  - MenuButtons
+  - MenuPress
+  - MenuPadCombo
+  - MenuPad
+  - StyledMenu
+  - PlainMenu
+  - BeginStyledRow
+  - StyledRowHit
+  - StyledSlider
+  - DrawChoice
+  - ToggleRow
+  - ChoiceIndex
+  - IntSliderRow
+  - ButtonsRow
+  - SetMenuInput
+  - DisplayTab
+  - GraphicsTab
+  - PerformanceTab
+  - RestartTag
+  - RecordItem
+  - RowVisible
+  - RestartNow
+  - RestartHoldStep
+  - RestartProgress
+  - RestartCombo
+  - OutputNeedsRestart
+  - Note
+  - gow3gpu_menu_set_input
+  - menu_buttons
+  - menu_key_buttons
+  - menu_mouse_buttons
+  - window_mouse_held
+  - StyleImage
+  - OVERLAY
+switches:
+  - GOW3_MENU_PAD
+  - GOW3_MENU_KEY
+  - GOW3_PRESENT_MODE
+  - GOW3_RESTART_COMMAND
+tests:
+  - T-SM1
+  - T-SM2
+  - T-SM3
+  - T-SM4
+  - T-SM5
+  - T-SM6
+  - T-SM7
+  - T-SM8
+  - T-SM9
+  - T-SM10
+  - T-SM11
+  - T-SM12
+  - T-SM13
+  - T-SM14
+  - T-SM15
+  - T-SM16
+docs:
+  - plan-settings-menu.md#10-the-users-decisions-on-the-report-2026-11-13-fix-built-not-run
+  - plan-settings-menu.md#9-the-reorganisation-2026-11-13-fix-built-not-run
+  - plan-settings-menu.md#2-design
+  - plan-settings-menu.md#22-controls
+  - plan-settings-menu.md#4-test-plan-for-the-user-each-launch-needs-the-users-go
+  - plan-settings-menu.md#5-decisions-for-the-user
+depends_on:
+  - "[[load-list-details]]"
+  - "[[button-prompts]]"
+related:
+  - "[[key-capture]]"
+  - "[[cursor-hide]]"
+  - "[[live-render-scale]]"
+  - "[[deck-preset]]"
+  - "[[particle-flip-guard]]"
+  - "[[perf-patches-ini]]"
+  - "[[upstream-ue4-setres]]"
+  - "[[I1]]"
+  - "[[vsync-control]]"
+  - "[[button-prompts]]"
 checked: 2026-11-13
 ---
 ## What it does

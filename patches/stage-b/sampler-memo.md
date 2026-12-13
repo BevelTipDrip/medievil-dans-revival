@@ -1,6 +1,6 @@
 ---
 id: sampler-memo
-title: Sampler handle memo: per-thread direct-mapped memo reuses GetSampler handles within a GC period
+title: "Sampler handle memo: per-thread direct-mapped memo reuses GetSampler handles within a GC period"
 area: stage-b
 status: active
 platforms: all
@@ -8,16 +8,40 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 5c752e887f, ffd5d90fbc
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, gpu/shim/gow3_toggles.h, gpu/shim/gow3_settings.h
-symbols: BindSamplers, SamplerMemo, sampler_memo, GcTick, gc_tick, GetSampler, PerfLeanBinding
-switches: toggle2:SamplerMemo, perf_lean_binding, GOW3_LEAN_BINDING
-tests: N-31
-docs: fix-inventory.md#2-draw-translation-cost-stage-b-per-draw, plan-frame-pacing.md#n-31-sampler-handle-memo-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-sampler-1log-build-5c752e8-lto-bulk-copy-on
-depends_on: upstream-texture-gc
-conflicts_with:
-supersedes:
-related: bulk-descriptor-copy, force-aniso, lineage-texture-set-memo, texture-helper
+commits:
+  - 5c752e887f
+  - ffd5d90fbc
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+  - gpu/shim/gow3_toggles.h
+  - gpu/shim/gow3_settings.h
+symbols:
+  - BindSamplers
+  - SamplerMemo
+  - sampler_memo
+  - GcTick
+  - gc_tick
+  - GetSampler
+  - PerfLeanBinding
+switches:
+  - toggle2:SamplerMemo
+  - perf_lean_binding
+  - GOW3_LEAN_BINDING
+tests:
+  - N-31
+docs:
+  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
+  - plan-frame-pacing.md#n-31-sampler-handle-memo-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-sampler-1log-build-5c752e8-lto-bulk-copy-on
+depends_on:
+  - "[[upstream-texture-gc]]"
+conflicts_with: []
+supersedes: []
+related:
+  - "[[bulk-descriptor-copy]]"
+  - "[[force-aniso]]"
+  - "[[lineage-texture-set-memo]]"
+  - "[[texture-helper]]"
 checked: 2026-11-07
 ---
 ## What it does

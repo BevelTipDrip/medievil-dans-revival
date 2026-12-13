@@ -1,6 +1,6 @@
 ---
 id: prep-priority
-title: GOW3_PREP_PRIORITY=below: draw-preparation scanner and workers below normal instead of idle (Windows)
+title: "GOW3_PREP_PRIORITY=below: draw-preparation scanner and workers below normal instead of idle (Windows)"
 area: stage-b
 status: active
 platforms: windows
@@ -8,14 +8,37 @@ default_windows: off
 default_deck: n/a
 origin: ours
 class: G
-commits: f9e5d01272
-files: gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shim/gow3_toggles.h
-symbols: PrepThreadPriority, ScannerLoop, WorkerLoop, MakeBackground, unprep_pending, unprep_unavailable, unprep_checksum
-switches: GOW3_PREP_PRIORITY
-tests: T-S5
-docs: plan-stage-b-split.md#t-s5--t-q2-the-remaining-spikes-frames-queued-2-2026-10-21-2210-2222-launched-by-claude-with-the-users-go-50-slow-frames--sections-logs-datat-s5-spikeslog-datat-q2-frames-queued-2log, study-deck-other-threads.md#32-gow3drawprep-4-19-each-17k-involuntary-switchess-each-code--log
-depends_on: lineage-draw-preparation
-related: prep-workers-2, slow-frames, lineage-texture-set-memo, T2, thread-nice, stage-b-core
+commits:
+  - f9e5d01272
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shim/gow3_toggles.h
+symbols:
+  - PrepThreadPriority
+  - ScannerLoop
+  - WorkerLoop
+  - MakeBackground
+  - unprep_pending
+  - unprep_unavailable
+  - unprep_checksum
+switches:
+  - GOW3_PREP_PRIORITY
+tests:
+  - T-S5
+docs:
+  - plan-stage-b-split.md#t-s5--t-q2-the-remaining-spikes-frames-queued-2-2026-10-21-2210-2222-launched-by-claude-with-the-users-go-50-slow-frames--sections-logs-datat-s5-spikeslog-datat-q2-frames-queued-2log
+  - study-deck-other-threads.md#32-gow3drawprep-4-19-each-17k-involuntary-switchess-each-code--log
+depends_on:
+  - "[[lineage-draw-preparation]]"
+related:
+  - "[[prep-workers-2]]"
+  - "[[slow-frames]]"
+  - "[[lineage-texture-set-memo]]"
+  - "[[T2]]"
+  - "[[thread-nice]]"
+  - "[[stage-b-core]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -1,6 +1,6 @@
 ---
 id: gpu-write-twins
-title: GPU write twins: guest writes into a page with unfinished GPU bytes keep a twin, no download (limit 16 KiB)
+title: "GPU write twins: guest writes into a page with unfinished GPU bytes keep a twin, no download (limit 16 KiB)"
 area: caches
 status: active
 platforms: all
@@ -8,14 +8,47 @@ default_windows: on
 default_deck: on
 origin: bloodborne 0.4
 class: G
-commits: 2a40666, 94b31c3
-files: gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp, gpu/shadps4/video_core/buffer_cache/buffer_cache.h, gpu/shim/core/memory.h, src/runtime_memory.c
-symbols: TwinsEnabled, TwinsMaxBytes, twins, twins_mutex, TwinRun, ForEachTwinRun, EraseTwins, ReadMemory, WriteBackDownload, SynchronizeMemory, ProcessCpuWritesLocked, ReportTwins, ReadBacking, runtime_memory_read_backing
-switches: GOW3_GPU_WRITE_TWINS, GOW3_GPU_WRITE_TWINS_MAX, perf_gpu_data_no_waits
-tests: T-D3b, T-T1, N-13
-docs: fix-inventory.md#3-memory-sync-uploads-and-readbacks, plan-stage-b-split.md#t-t1-gpu-write-twins-2026-10-19-2310-2316-launched-by-claude-with-the-users-go-build-2a40666-log-datat-t1-twinslog, plan-frame-pacing.md#n-13-the-map-oscillations-waits-2026-10-28-launched-by-the-user--by-claude-at-the-users-request
-depends_on: D3
-related: fault-page-download, D2, D1
+commits:
+  - 2a40666
+  - 94b31c3
+files:
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.h
+  - gpu/shim/core/memory.h
+  - src/runtime_memory.c
+symbols:
+  - TwinsEnabled
+  - TwinsMaxBytes
+  - twins
+  - twins_mutex
+  - TwinRun
+  - ForEachTwinRun
+  - EraseTwins
+  - ReadMemory
+  - WriteBackDownload
+  - SynchronizeMemory
+  - ProcessCpuWritesLocked
+  - ReportTwins
+  - ReadBacking
+  - runtime_memory_read_backing
+switches:
+  - GOW3_GPU_WRITE_TWINS
+  - GOW3_GPU_WRITE_TWINS_MAX
+  - perf_gpu_data_no_waits
+tests:
+  - T-D3b
+  - T-T1
+  - N-13
+docs:
+  - fix-inventory.md#3-memory-sync-uploads-and-readbacks
+  - plan-stage-b-split.md#t-t1-gpu-write-twins-2026-10-19-2310-2316-launched-by-claude-with-the-users-go-build-2a40666-log-datat-t1-twinslog
+  - plan-frame-pacing.md#n-13-the-map-oscillations-waits-2026-10-28-launched-by-the-user--by-claude-at-the-users-request
+depends_on:
+  - "[[D3]]"
+related:
+  - "[[fault-page-download]]"
+  - "[[D2]]"
+  - "[[D1]]"
 checked: 2026-11-07
 ---
 ## What it does

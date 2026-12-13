@@ -1,6 +1,6 @@
 ---
 id: drain-hybrid
-title: Stage A hybrid drain wait: short pause, then a futex sleep stage B ends two packets early
+title: "Stage A hybrid drain wait: short pause, then a futex sleep stage B ends two packets early"
 area: stage-a
 status: active
 platforms: all
@@ -8,14 +8,54 @@ default_windows: off
 default_deck: on
 origin: ours
 class: G
-commits: 6f4be46
-files: gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h, gpu/shim/gow3_drain_wait.h, gpu/shim/gow3_drain_wait.cpp, gpu/shim/gow3_toggles.h, tests/test_draw_pipe_drain.cpp
-symbols: HybridWait, YieldWait, SpinUntil, Consumed, WakeDrainer, drain_target, drain_wake, commit_ends, CommitEnds, NoDrainTarget, Wanted, SpinNs, WakeAhead, FutexWait, FutexWake, DrainHybridOff
-switches: GOW3_DRAIN_HYBRID, GOW3_DRAIN_SPIN_US, GOW3_DRAIN_WAKE_AHEAD, toggle2:DrainHybridOff
-tests: Launch 15
-docs: impl-cpu-waste.md#the-hybrid-wait-gow3_drain_hybrid1, impl-cpu-waste.md#unit-test, plan-linux-deck.md#stage-a-hybrid-drain-wait-2026-11-05-appimage-d6029de-gow3_drain_hybrid1-frame-stats-without-sections-log-datadeck-drain-hybrid-1log, plan-linux-deck.md#launch-15-results-2026-11-06-2050-2128-build-2a6efea-signal-a-new-arena-with-a-guaranteed-heavy-view-the-old-spot-cannot-be-found-under-a-cap-gpu-auto-log-datadeck-launch15log-traces-research-datadeckdeck-cap60-signalcap60-cutsuncap-cuts-
-depends_on: lineage-draw-pipe
-related: drain-sleep, drain-wake-ahead-6, L5, cacheline-groups, signal-sleep, core-sched, deck-preset, A3
+commits:
+  - 6f4be46
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
+  - gpu/shim/gow3_drain_wait.h
+  - gpu/shim/gow3_drain_wait.cpp
+  - gpu/shim/gow3_toggles.h
+  - tests/test_draw_pipe_drain.cpp
+symbols:
+  - HybridWait
+  - YieldWait
+  - SpinUntil
+  - Consumed
+  - WakeDrainer
+  - drain_target
+  - drain_wake
+  - commit_ends
+  - CommitEnds
+  - NoDrainTarget
+  - Wanted
+  - SpinNs
+  - WakeAhead
+  - FutexWait
+  - FutexWake
+  - DrainHybridOff
+switches:
+  - GOW3_DRAIN_HYBRID
+  - GOW3_DRAIN_SPIN_US
+  - GOW3_DRAIN_WAKE_AHEAD
+  - toggle2:DrainHybridOff
+tests:
+  - Launch 15
+docs:
+  - impl-cpu-waste.md#the-hybrid-wait-gow3_drain_hybrid1
+  - impl-cpu-waste.md#unit-test
+  - plan-linux-deck.md#stage-a-hybrid-drain-wait-2026-11-05-appimage-d6029de-gow3_drain_hybrid1-frame-stats-without-sections-log-datadeck-drain-hybrid-1log
+  - plan-linux-deck.md#launch-15-results-2026-11-06-2050-2128-build-2a6efea-signal-a-new-arena-with-a-guaranteed-heavy-view-the-old-spot-cannot-be-found-under-a-cap-gpu-auto-log-datadeck-launch15log-traces-research-datadeckdeck-cap60-signalcap60-cutsuncap-cuts-
+depends_on:
+  - "[[lineage-draw-pipe]]"
+related:
+  - "[[drain-sleep]]"
+  - "[[drain-wake-ahead-6]]"
+  - "[[L5]]"
+  - "[[cacheline-groups]]"
+  - "[[signal-sleep]]"
+  - "[[core-sched]]"
+  - "[[deck-preset]]"
+  - "[[A3]]"
 checked: 2026-11-07
 ---
 ## What it does

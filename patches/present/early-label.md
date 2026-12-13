@@ -8,14 +8,30 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits:
-files: gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/core/libraries/videoout/driver.h
-symbols: EarlyLabel, ReleasePrevBuffer, CompleteFlip, DropFlip, prev_index, buffer_labels
-switches: GOW3_EARLY_LABEL
-tests: P20 A1
-docs: study-p20-60fps-pacing.md
-depends_on:
-related: reflex, inline-present, newest-frame, menu-idle-redraw, frames-queued-2
+commits: []
+files:
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shadps4/core/libraries/videoout/driver.h
+symbols:
+  - EarlyLabel
+  - ReleasePrevBuffer
+  - CompleteFlip
+  - DropFlip
+  - prev_index
+  - buffer_labels
+switches:
+  - GOW3_EARLY_LABEL
+tests:
+  - P20 A1
+docs:
+  - study-p20-60fps-pacing.md
+depends_on: []
+related:
+  - "[[reflex]]"
+  - "[[inline-present]]"
+  - "[[newest-frame]]"
+  - "[[menu-idle-redraw]]"
+  - "[[frames-queued-2]]"
 checked: 2026-11-28
 ---
 ## What it does

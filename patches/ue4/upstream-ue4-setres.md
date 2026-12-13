@@ -8,14 +8,39 @@ default_windows: mixed
 default_deck: mixed
 origin: upstream 1.3.0
 class: M
-commits:
-files: src/runtime_extra.c, scripts/ue4_override.py, scripts/graphics_options.py, run.py, gpu/shim/gow3_overlay.cpp
-symbols: ue4_setres_slot, ue4_set_cvar, ue4_setres, runtime_ue4_setres_poll, runtime_ue4_request_setres, setres_slot, SETRES_CODE, output_environment
-switches: GOW3_UE4_SETRES, GOW3_UE4_SETRES_CVAR
-tests:
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab, study-boot-resolution.md#4-fixing-the-live-rsetres-instead, study-boot-resolution.md#summary
-depends_on: upstream-0102-eu-support
-related: I1, upstream-4k-framebuffer-pool, live-graphics-options, effects-resolution, preshadows-live, single-particle-pass
+commits: []
+files:
+  - src/runtime_extra.c
+  - scripts/ue4_override.py
+  - scripts/graphics_options.py
+  - run.py
+  - gpu/shim/gow3_overlay.cpp
+symbols:
+  - ue4_setres_slot
+  - ue4_set_cvar
+  - ue4_setres
+  - runtime_ue4_setres_poll
+  - runtime_ue4_request_setres
+  - setres_slot
+  - SETRES_CODE
+  - output_environment
+switches:
+  - GOW3_UE4_SETRES
+  - GOW3_UE4_SETRES_CVAR
+tests: []
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - study-boot-resolution.md#4-fixing-the-live-rsetres-instead
+  - study-boot-resolution.md#summary
+depends_on:
+  - "[[upstream-0102-eu-support]]"
+related:
+  - "[[I1]]"
+  - "[[upstream-4k-framebuffer-pool]]"
+  - "[[live-graphics-options]]"
+  - "[[effects-resolution]]"
+  - "[[preshadows-live]]"
+  - "[[single-particle-pass]]"
 checked: 2026-11-13
 ---
 ## What it does

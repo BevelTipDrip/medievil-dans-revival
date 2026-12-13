@@ -1,6 +1,6 @@
 ---
 id: mutex-holders
-title: GOW3_MUTEX_HOLDERS / GOW3_SAMPLE_THREADS: who holds a guest mutex a thread waits on, and sampled stacks of holders and named threads
+title: "GOW3_MUTEX_HOLDERS / GOW3_SAMPLE_THREADS: who holds a guest mutex a thread waits on, and sampled stacks of holders and named threads"
 area: tooling
 status: diagnostic
 platforms: windows
@@ -8,14 +8,43 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits:
-files: src/runtime_mutex.c, src/runtime_waitsites.c, src/runtime.h, tests/test_mutex.c, research/tools/mutex_holders.py
-symbols: runtime_thread_sampler_start, name_scanner, find_named_threads, runtime_mutex_holders_enabled, runtime_wait_trace_line, runtime_wait_format_site, runtime_wait_thread_name, traced_lock, holder_taken, holder_releasing, holder_sampler, return_after_call, cond_release, cond_retake
-switches: GOW3_MUTEX_HOLDERS, GOW3_SAMPLE_THREADS, GOW3_WAIT_TRACE, GOW3_WAIT_TRACE_MIN_US
-tests: mutex-test
-docs: plan-work-queue.md
-depends_on: wait-trace, dev-tools-build
-related: wait-sites, wait-trace
+commits: []
+files:
+  - src/runtime_mutex.c
+  - src/runtime_waitsites.c
+  - src/runtime.h
+  - tests/test_mutex.c
+  - research/tools/mutex_holders.py
+symbols:
+  - runtime_thread_sampler_start
+  - name_scanner
+  - find_named_threads
+  - runtime_mutex_holders_enabled
+  - runtime_wait_trace_line
+  - runtime_wait_format_site
+  - runtime_wait_thread_name
+  - traced_lock
+  - holder_taken
+  - holder_releasing
+  - holder_sampler
+  - return_after_call
+  - cond_release
+  - cond_retake
+switches:
+  - GOW3_MUTEX_HOLDERS
+  - GOW3_SAMPLE_THREADS
+  - GOW3_WAIT_TRACE
+  - GOW3_WAIT_TRACE_MIN_US
+tests:
+  - mutex-test
+docs:
+  - plan-work-queue.md
+depends_on:
+  - "[[wait-trace]]"
+  - "[[dev-tools-build]]"
+related:
+  - "[[wait-sites]]"
+  - "[[wait-trace]]"
 checked: 2026-11-16
 ---
 ## What it does

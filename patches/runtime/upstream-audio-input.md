@@ -1,6 +1,6 @@
 ---
 id: upstream-audio-input
-title: Upstream audio and input: 7.1 -> stereo downmix, every controller merged, background pad events, stick range
+title: "Upstream audio and input: 7.1 -> stereo downmix, every controller merged, background pad events, stick range"
 area: runtime
 status: active
 platforms: all
@@ -8,14 +8,35 @@ default_windows: on
 default_deck: on
 origin: upstream 1.3.4 / 1.3.6
 class: G
-commits:
-files: src/runtime_audio.c, src/runtime_pad.c, gpu/shim/window.cpp, launcher/medievil_launcher.py
-symbols: audio_open, audio_state, downmix_stereo, soft_limit, output_port, out_channels, current_gamepads, gamepad_stick, gamepad_trigger, stick_range, SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, STICK_RANGES
-switches: GOW3_AUDIO_SDL_DOWNMIX, GOW3_STICK_RANGE
-tests:
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab, study-wwise-stereo-mix.md#answer
-depends_on:
-related: pad-hotplug
+commits: []
+files:
+  - src/runtime_audio.c
+  - src/runtime_pad.c
+  - gpu/shim/window.cpp
+  - launcher/medievil_launcher.py
+symbols:
+  - audio_open
+  - audio_state
+  - downmix_stereo
+  - soft_limit
+  - output_port
+  - out_channels
+  - current_gamepads
+  - gamepad_stick
+  - gamepad_trigger
+  - stick_range
+  - SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS
+  - STICK_RANGES
+switches:
+  - GOW3_AUDIO_SDL_DOWNMIX
+  - GOW3_STICK_RANGE
+tests: []
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - study-wwise-stereo-mix.md#answer
+depends_on: []
+related:
+  - "[[pad-hotplug]]"
 checked: 2026-11-07
 ---
 ## What it does

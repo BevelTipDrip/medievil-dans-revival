@@ -8,13 +8,38 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_serialization.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.h, gpu/cmake/TranslatorHash.cmake, gpu/CMakeLists.txt, launcher/medievil_launcher.py, tests/test_launcher_controls.py
-symbols: UseOnDemandPipelines, StartBackgroundWarmUp, WarmUp, CheckCacheProfile, SaveTranslatorHash, TranslatorHashMatches, GOW3_TRANSLATOR_HASH, LoadShaderMeta, PumpWarmUp, LoadGraphicsPipeline, WarmVerify, VerifyWarmStage, VerifyWarmPipeline
-switches: GOW3_PIPELINE_WARMUP, GOW3_WARMUP_VERIFY
-tests: test_launcher_controls
-docs: plan-gpu-profiling.md
-related:
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_serialization.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.h
+  - gpu/cmake/TranslatorHash.cmake
+  - gpu/CMakeLists.txt
+  - launcher/medievil_launcher.py
+  - tests/test_launcher_controls.py
+symbols:
+  - UseOnDemandPipelines
+  - StartBackgroundWarmUp
+  - WarmUp
+  - CheckCacheProfile
+  - SaveTranslatorHash
+  - TranslatorHashMatches
+  - GOW3_TRANSLATOR_HASH
+  - LoadShaderMeta
+  - PumpWarmUp
+  - LoadGraphicsPipeline
+  - WarmVerify
+  - VerifyWarmStage
+  - VerifyWarmPipeline
+switches:
+  - GOW3_PIPELINE_WARMUP
+  - GOW3_WARMUP_VERIFY
+tests:
+  - test_launcher_controls
+docs:
+  - plan-gpu-profiling.md
+related: []
 checked:
 ---
 ## What it does

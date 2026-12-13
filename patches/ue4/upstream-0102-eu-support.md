@@ -1,6 +1,6 @@
 ---
 id: upstream-0102-eu-support
-title: Upstream 01.02 / EU support: per-version patch profiles, NpToolkit2 no-ops, r.SetRes slot per eboot
+title: "Upstream 01.02 / EU support: per-version patch profiles, NpToolkit2 no-ops, r.SetRes slot per eboot"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,39 @@ default_windows: on
 default_deck: on
 origin: upstream 1.3.7-1.3.8
 class: M
-commits:
-files: scripts/patches.py, patches/MediEvil.xml, src/probe.c, scripts/ue4_override.py, run.py, tests/test_medievil_patches.py
-symbols: GAMES, game_profile, game_app_version, eboot_matches, optional_import, optional_stub, setres_slot, SETRES_CODE, PAK_NAME, OLD_PAK_NAME
-switches: GOW3_UE4_SETRES_CVAR
-tests:
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab, plan-0102.md#the-eboot, study-boot-resolution.md#5-other-versions
-depends_on:
-related: game-update-0102, upstream-4k-framebuffer-pool, upstream-ue4-setres, I1, upstream-launcher-features
+commits: []
+files:
+  - scripts/patches.py
+  - patches/MediEvil.xml
+  - src/probe.c
+  - scripts/ue4_override.py
+  - run.py
+  - tests/test_medievil_patches.py
+symbols:
+  - GAMES
+  - game_profile
+  - game_app_version
+  - eboot_matches
+  - optional_import
+  - optional_stub
+  - setres_slot
+  - SETRES_CODE
+  - PAK_NAME
+  - OLD_PAK_NAME
+switches:
+  - GOW3_UE4_SETRES_CVAR
+tests: []
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - plan-0102.md#the-eboot
+  - study-boot-resolution.md#5-other-versions
+depends_on: []
+related:
+  - "[[game-update-0102]]"
+  - "[[upstream-4k-framebuffer-pool]]"
+  - "[[upstream-ue4-setres]]"
+  - "[[I1]]"
+  - "[[upstream-launcher-features]]"
 checked: 2026-11-07
 ---
 ## What it does

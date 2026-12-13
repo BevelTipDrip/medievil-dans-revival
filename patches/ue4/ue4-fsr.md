@@ -8,14 +8,48 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_ue4_fsr.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, gpu/shim/gow3_overlay.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_upscaler.h, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_upscaler.cpp, launcher/medievil_launcher.py, gpu/shim/gow3_settings.cpp, gpu/shim/gow3_graphics.h, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.h, gpu/shadps4/video_core/host_shaders/ue4_motion.comp, gpu/shadps4/video_core/host_shaders/ue4_motion_view.comp
-symbols: FsrBackend, MakeFsrBackend, SharpensItself, FsrRunning, sharpness, fsr_sharpness, ParseFsrSharpness, fsr_reactive, ParseFsrReactive, reactive_pipeline, reactive_written, REACTIVE, Describe, ffxVkPortableUpscaleContextCreate, ffxVkPortableUpscaleContextRecordDispatch, near_plane, fov_y
-switches: GOW3_FSR
-tests:
-docs: plan-fsr.md
-depends_on: ue4-dlaa, ue4-motion-vectors
-related: ue4-frame-map
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_fsr.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - gpu/shim/gow3_overlay.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_upscaler.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_upscaler.cpp
+  - launcher/medievil_launcher.py
+  - gpu/shim/gow3_settings.cpp
+  - gpu/shim/gow3_graphics.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.h
+  - gpu/shadps4/video_core/host_shaders/ue4_motion.comp
+  - gpu/shadps4/video_core/host_shaders/ue4_motion_view.comp
+symbols:
+  - FsrBackend
+  - MakeFsrBackend
+  - SharpensItself
+  - FsrRunning
+  - sharpness
+  - fsr_sharpness
+  - ParseFsrSharpness
+  - fsr_reactive
+  - ParseFsrReactive
+  - reactive_pipeline
+  - reactive_written
+  - REACTIVE
+  - Describe
+  - ffxVkPortableUpscaleContextCreate
+  - ffxVkPortableUpscaleContextRecordDispatch
+  - near_plane
+  - fov_y
+switches:
+  - GOW3_FSR
+tests: []
+docs:
+  - plan-fsr.md
+depends_on:
+  - "[[ue4-dlaa]]"
+  - "[[ue4-motion-vectors]]"
+related:
+  - "[[ue4-frame-map]]"
 ---
 ## What it does
 

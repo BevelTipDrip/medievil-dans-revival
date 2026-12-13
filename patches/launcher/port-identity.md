@@ -1,6 +1,6 @@
 ---
 id: port-identity
-title: Fork identity: version 2.0.0, update check and links on BevelTipDrip, new port icon, Start menu shortcut
+title: "Fork identity: version 2.0.0, update check and links on BevelTipDrip, new port icon, Start menu shortcut"
 area: launcher
 status: active
 platforms: all
@@ -8,14 +8,45 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: dda748522a, c1db412306, 711b3968f1, 44a4036e93
-files: launcher/medievil_launcher.py, run.py, packaging/linux/appimage.sh, packaging/windows/package.sh, launcher/medievil.ico, launcher/medievil.png, tests/test_launcher_controls.py, README.md
-symbols: VERSION, RELEASES_API, RELEASES_PAGE, LINKS, WINDOW_TITLE, link_buttons, version_tuple, latest_release, check_update, install_update, set_icon, shortcut, shortcut_script, GOW3_WINDOW_ICON
-switches:
-tests:
-docs: plan-work-queue.md#the-users-quality-of-life-list-2026-11-03-after-the-v200-release, study-upstream-commits.md#semantic-hazards-in-files-that-auto-merge-mt
-depends_on:
-related: 4k-memory, upstream-launcher-features, cursor-hide
+commits:
+  - dda748522a
+  - c1db412306
+  - 711b3968f1
+  - 44a4036e93
+files:
+  - launcher/medievil_launcher.py
+  - run.py
+  - packaging/linux/appimage.sh
+  - packaging/windows/package.sh
+  - launcher/medievil.ico
+  - launcher/medievil.png
+  - tests/test_launcher_controls.py
+  - README.md
+symbols:
+  - VERSION
+  - RELEASES_API
+  - RELEASES_PAGE
+  - LINKS
+  - WINDOW_TITLE
+  - link_buttons
+  - version_tuple
+  - latest_release
+  - check_update
+  - install_update
+  - set_icon
+  - shortcut
+  - shortcut_script
+  - GOW3_WINDOW_ICON
+switches: []
+tests: []
+docs:
+  - plan-work-queue.md#the-users-quality-of-life-list-2026-11-03-after-the-v200-release
+  - study-upstream-commits.md#semantic-hazards-in-files-that-auto-merge-mt
+depends_on: []
+related:
+  - "[[4k-memory]]"
+  - "[[upstream-launcher-features]]"
+  - "[[cursor-hide]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -8,14 +8,33 @@ default_windows: on
 default_deck: n/a
 origin: ours
 class: C
-commits: 6158dad, a9f6ac8
-files: src/runtime_memory.c
-symbols: decommit_keep_access, perf_keep_access, runtime_memory_set_perf, host_keep_view
-switches: GOW3_DECOMMIT_KEEP_ACCESS, perf_cheap_frees
-tests: T-M1, T-M2, T-M3
-docs: fix-inventory.md#4-runtime-loader-hle-guest-memory, plan-stage-b-split.md#t-m1-table-stats-what-the-region-table-costs-2026-10-21-2125-launched-by-claude-with-the-users-go-build-c7e128e--nostats-50-gow3_host_map_stats1-log-datat-m1-table-statslog
-depends_on: M1
-related: L2, lockfree-region-reads, perf-patches-ini, linux-build-lab
+commits:
+  - 6158dad
+  - a9f6ac8
+files:
+  - src/runtime_memory.c
+symbols:
+  - decommit_keep_access
+  - perf_keep_access
+  - runtime_memory_set_perf
+  - host_keep_view
+switches:
+  - GOW3_DECOMMIT_KEEP_ACCESS
+  - perf_cheap_frees
+tests:
+  - T-M1
+  - T-M2
+  - T-M3
+docs:
+  - fix-inventory.md#4-runtime-loader-hle-guest-memory
+  - plan-stage-b-split.md#t-m1-table-stats-what-the-region-table-costs-2026-10-21-2125-launched-by-claude-with-the-users-go-build-c7e128e--nostats-50-gow3_host_map_stats1-log-datat-m1-table-statslog
+depends_on:
+  - "[[M1]]"
+related:
+  - "[[L2]]"
+  - "[[lockfree-region-reads]]"
+  - "[[perf-patches-ini]]"
+  - "[[linux-build-lab]]"
 checked: 2026-11-07
 ---
 ## What it does

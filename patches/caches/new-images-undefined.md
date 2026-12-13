@@ -8,14 +8,39 @@ default_windows: on
 default_deck: on
 origin: ours
 class: C
-commits: 40a7825
-files: gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
-symbols: new_undefined, FindImage, RefreshImage, UpdateImage, DiscardUndefinedContents, gpu_freed_reused
-switches: GOW3_NEW_IMAGES_UNDEFINED, toggle:UndefinedTargets
-tests: N-10, N-11, N-14
-docs: fix-inventory.md#3-memory-sync-uploads-and-readbacks, plan-frame-pacing.md#n-11-render-targets-uploaded-before-being-rendered-into-the-map-oscillations-writer-2026-10-28-launched-by-the-user, plan-frame-pacing.md#n-10-what-the-image-upload-bursts-are-2026-10-28-launched-by-the-user-t-up1-refresh-siteslog-gow3_texcache_stats1, plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
-depends_on: C3
-related: clear-skips-upload, park-unmapped, pool-kept-pages, mausoleum-toggle-bisect, texcache-stats
+commits:
+  - 40a7825
+files:
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+symbols:
+  - new_undefined
+  - FindImage
+  - RefreshImage
+  - UpdateImage
+  - DiscardUndefinedContents
+  - gpu_freed_reused
+switches:
+  - GOW3_NEW_IMAGES_UNDEFINED
+  - toggle:UndefinedTargets
+tests:
+  - N-10
+  - N-11
+  - N-14
+docs:
+  - fix-inventory.md#3-memory-sync-uploads-and-readbacks
+  - plan-frame-pacing.md#n-11-render-targets-uploaded-before-being-rendered-into-the-map-oscillations-writer-2026-10-28-launched-by-the-user
+  - plan-frame-pacing.md#n-10-what-the-image-upload-bursts-are-2026-10-28-launched-by-the-user-t-up1-refresh-siteslog-gow3_texcache_stats1
+  - plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
+depends_on:
+  - "[[C3]]"
+related:
+  - "[[clear-skips-upload]]"
+  - "[[park-unmapped]]"
+  - "[[pool-kept-pages]]"
+  - "[[mausoleum-toggle-bisect]]"
+  - "[[texcache-stats]]"
 checked: 2026-11-07
 ---
 ## What it does

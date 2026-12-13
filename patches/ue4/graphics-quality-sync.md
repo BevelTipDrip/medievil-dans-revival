@@ -8,14 +8,44 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: a75f7a0, 023cc58
-files: scripts/graphics_options.py, scripts/ue4_override.py, run.py, launcher/medievil_launcher.py, gpu/shim/gow3_settings.h, gpu/shim/gow3_settings.cpp, gpu/shim/gow3_overlay.cpp, tests/test_launcher_controls.py, tests/test_graphics_settings.cpp
-symbols: GRAPHICS_SETTINGS, QUALITY_LEVELS, LEGACY_TOKENS, ALWAYS_CVARS, level_choices, graphics_choices, graphics_migration, matched_level, graphics_cvars, UE4ApplyLevel, UE4MatchedLevel, UE4LevelChoice, UE4DeckLevel, quality_choice_var
-switches:
-tests:
-docs: plan-graphics-settings.md#plan-graphics-quality-and-the-individual-graphics-settings-in-sync
-depends_on: live-graphics-options
-related: deck-preset, launcher-graphics-page, ue4-cvars-tool
+commits:
+  - a75f7a0
+  - 023cc58
+files:
+  - scripts/graphics_options.py
+  - scripts/ue4_override.py
+  - run.py
+  - launcher/medievil_launcher.py
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_settings.cpp
+  - gpu/shim/gow3_overlay.cpp
+  - tests/test_launcher_controls.py
+  - tests/test_graphics_settings.cpp
+symbols:
+  - GRAPHICS_SETTINGS
+  - QUALITY_LEVELS
+  - LEGACY_TOKENS
+  - ALWAYS_CVARS
+  - level_choices
+  - graphics_choices
+  - graphics_migration
+  - matched_level
+  - graphics_cvars
+  - UE4ApplyLevel
+  - UE4MatchedLevel
+  - UE4LevelChoice
+  - UE4DeckLevel
+  - quality_choice_var
+switches: []
+tests: []
+docs:
+  - plan-graphics-settings.md#plan-graphics-quality-and-the-individual-graphics-settings-in-sync
+depends_on:
+  - "[[live-graphics-options]]"
+related:
+  - "[[deck-preset]]"
+  - "[[launcher-graphics-page]]"
+  - "[[ue4-cvars-tool]]"
 ---
 ## What it does
 

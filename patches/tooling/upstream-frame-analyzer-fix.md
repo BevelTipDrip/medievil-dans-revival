@@ -6,16 +6,33 @@ status: active
 platforms: all
 default_windows: on
 default_deck: on
-origin: upstream PR #28 (Porticus)
+origin: "upstream PR #28 (Porticus)"
 class: G
-commits: 3a240c1, 8a7abb9
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp
-symbols: BindBuffers, CollectRingBindings, FlatUserData, FrameCapture::Buffer, IsValidGpuMapping, OnConstants
-switches: GOW3_CAPTURE_TRIGGER, GOW3_CAPTURE_DIR
-tests:
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
-depends_on:
-related: renderdoc-capture, mausoleum-diagnostics, lineage-constant-ring, upstream-screenshots
+commits:
+  - 3a240c1
+  - 8a7abb9
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp
+symbols:
+  - BindBuffers
+  - CollectRingBindings
+  - FlatUserData
+  - FrameCapture::Buffer
+  - IsValidGpuMapping
+  - OnConstants
+switches:
+  - GOW3_CAPTURE_TRIGGER
+  - GOW3_CAPTURE_DIR
+tests: []
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+depends_on: []
+related:
+  - "[[renderdoc-capture]]"
+  - "[[mausoleum-diagnostics]]"
+  - "[[lineage-constant-ring]]"
+  - "[[upstream-screenshots]]"
 checked: 2026-11-07
 ---
 ## What it does

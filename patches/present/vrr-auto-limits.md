@@ -1,6 +1,6 @@
 ---
 id: vrr-auto-limits
-title: Auto frame limits for VRR: below refresh (Reflex rule) and below half refresh; refresh / refresh/2 without VRR
+title: "Auto frame limits for VRR: below refresh (Reflex rule) and below half refresh; refresh / refresh/2 without VRR"
 area: present
 status: active
 platforms: all
@@ -8,14 +8,42 @@ default_windows: on
 default_deck: off
 origin: ours
 class: G
-commits: 9b92c4a707, 0c357bc1cb, 50290a5781
-files: gpu/shim/gow3_graphics.h, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shim/gow3_overlay.cpp, gpu/shim/gow3_settings.h, gpu/shim/gow3_settings.cpp, launcher/medievil_launcher.py
-symbols: ResolveFpsLimit, FpsLimits, fps_limit, display_vrr, current_limit, Gow3DisplayRefreshHz, FPS_LIMITS
-switches:
-tests: T-F19, T-F26, T-F27
-docs: fix-inventory.md#6-frame-pacing-and-present, plan-stage-b-split.md#t-f27-the-capped-mode-that-works-and-the-launcher-consolidation-2026-10-25, study-vrr-present-pacing.md
-depends_on: frame-limit-parse
-related: reflex, upstream-vsync-limit-rule, vsync-control, precise-limiter, deck-preset
+commits:
+  - 9b92c4a707
+  - 0c357bc1cb
+  - 50290a5781
+files:
+  - gpu/shim/gow3_graphics.h
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shim/gow3_overlay.cpp
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_settings.cpp
+  - launcher/medievil_launcher.py
+symbols:
+  - ResolveFpsLimit
+  - FpsLimits
+  - fps_limit
+  - display_vrr
+  - current_limit
+  - Gow3DisplayRefreshHz
+  - FPS_LIMITS
+switches: []
+tests:
+  - T-F19
+  - T-F26
+  - T-F27
+docs:
+  - fix-inventory.md#6-frame-pacing-and-present
+  - plan-stage-b-split.md#t-f27-the-capped-mode-that-works-and-the-launcher-consolidation-2026-10-25
+  - study-vrr-present-pacing.md
+depends_on:
+  - "[[frame-limit-parse]]"
+related:
+  - "[[reflex]]"
+  - "[[upstream-vsync-limit-rule]]"
+  - "[[vsync-control]]"
+  - "[[precise-limiter]]"
+  - "[[deck-preset]]"
 checked: 2026-11-07
 ---
 ## What it does

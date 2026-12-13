@@ -8,14 +8,31 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: ca5636f7ed
-files: build.sh, research/tools/build-pdb.sh, gpu/CMakeLists.txt, research/tools/sections_per_draw.py, research/tools/toggle-ab.ps1
-symbols: GOW3_LTO, CMAKE_INTERPROCEDURAL_OPTIMIZATION, check_ipo_supported, min_draws
-switches:
-tests: N-29
-docs: plan-frame-pacing.md#n-29-thinlto-on-by-default-2026-10-30-launched-by-claude-with-the-users-go-t-lto-a1log-t-lto-blog-same-code-a855b18, study-deck-build-optimization.md#1-what-the-build-does-today-code-bin
-depends_on:
-related: pgo-build, static-gpu-lib, S1-v3-build, bulk-descriptor-copy
+commits:
+  - ca5636f7ed
+files:
+  - build.sh
+  - research/tools/build-pdb.sh
+  - gpu/CMakeLists.txt
+  - research/tools/sections_per_draw.py
+  - research/tools/toggle-ab.ps1
+symbols:
+  - GOW3_LTO
+  - CMAKE_INTERPROCEDURAL_OPTIMIZATION
+  - check_ipo_supported
+  - min_draws
+switches: []
+tests:
+  - N-29
+docs:
+  - plan-frame-pacing.md#n-29-thinlto-on-by-default-2026-10-30-launched-by-claude-with-the-users-go-t-lto-a1log-t-lto-blog-same-code-a855b18
+  - study-deck-build-optimization.md#1-what-the-build-does-today-code-bin
+depends_on: []
+related:
+  - "[[pgo-build]]"
+  - "[[static-gpu-lib]]"
+  - "[[S1-v3-build]]"
+  - "[[bulk-descriptor-copy]]"
 checked: 2026-11-07
 ---
 ## What it does

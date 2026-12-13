@@ -8,14 +8,29 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: b3c01fd965
-files: patches/MediEvil.xml, scripts/graphics_options.py, run.py, scripts/patches.py, launcher/medievil_launcher.py, tests/test_particle_fixed_step.py
-symbols: REMOVED_PATCHES
-switches:
-tests: test_particle_fixed_step
-docs: plan-linux-deck.md#particle-fix-1-2026-11-05-2110-2128-build-49291f3-particlefix-log-datadeck-particlefix-1log, plan-linux-deck.md#particle-fix-2-the-guard-alone-2026-11-06-build-49291f3-particlefix, study-particle-fixed-step.md#the-change, study-particle-fixed-step.md#the-emitters-per-frame-data-game-thread-code
-depends_on: single-particle-pass
-related: particle-flip-guard
+commits:
+  - b3c01fd965
+files:
+  - patches/MediEvil.xml
+  - scripts/graphics_options.py
+  - run.py
+  - scripts/patches.py
+  - launcher/medievil_launcher.py
+  - tests/test_particle_fixed_step.py
+symbols:
+  - REMOVED_PATCHES
+switches: []
+tests:
+  - test_particle_fixed_step
+docs:
+  - plan-linux-deck.md#particle-fix-1-2026-11-05-2110-2128-build-49291f3-particlefix-log-datadeck-particlefix-1log
+  - plan-linux-deck.md#particle-fix-2-the-guard-alone-2026-11-06-build-49291f3-particlefix
+  - study-particle-fixed-step.md#the-change
+  - study-particle-fixed-step.md#the-emitters-per-frame-data-game-thread-code
+depends_on:
+  - "[[single-particle-pass]]"
+related:
+  - "[[particle-flip-guard]]"
 checked: 2026-12-11
 ---
 ## What it does

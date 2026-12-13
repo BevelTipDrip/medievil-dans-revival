@@ -1,6 +1,6 @@
 ---
 id: python-test-upkeep
-title: Python upkeep: test suite (stale GoW3 tests, Linux-only and Pillow-less skips, version pin) and the Windows package's Python (3.10+)
+title: "Python upkeep: test suite (stale GoW3 tests, Linux-only and Pillow-less skips, version pin) and the Windows package's Python (3.10+)"
 area: tooling
 status: chore
 platforms: all
@@ -8,14 +8,26 @@ default_windows: n/a
 default_deck: n/a
 origin: ours
 class: G
-commits: 4e5696e9a8, d75c1c8c30, e8a9d16af2
-files: tests/test_patches.py, tests/test_packaged_vulkan.py, tests/test_ue4_glyphs.py, tests/test_launcher_controls.py, packaging/windows/package.sh
-symbols: rules_file, LINUX_PATHS
-switches:
-tests:
-docs:
-depends_on:
-related: button-prompts, key-capture
+commits:
+  - 4e5696e9a8
+  - d75c1c8c30
+  - e8a9d16af2
+files:
+  - tests/test_patches.py
+  - tests/test_packaged_vulkan.py
+  - tests/test_ue4_glyphs.py
+  - tests/test_launcher_controls.py
+  - packaging/windows/package.sh
+symbols:
+  - rules_file
+  - LINUX_PATHS
+switches: []
+tests: []
+docs: []
+depends_on: []
+related:
+  - "[[button-prompts]]"
+  - "[[key-capture]]"
 checked:
 ---
 ## What it does

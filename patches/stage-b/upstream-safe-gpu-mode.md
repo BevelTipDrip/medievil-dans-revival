@@ -8,12 +8,36 @@ default_windows: off
 default_deck: off
 origin: upstream 1.3.6
 class: G
-files: gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp, gpu/shadps4/video_core/texture_cache/image.cpp, src/probe.c, launcher/medievil_launcher.py
-symbols: VulkanCompat, EnvOn, maintenance_5, maintenance_8, attachment_feedback_loop, image_2d_view_of_3d, recording_barriers, gow3gpu_dump_recording_barriers, DescribeImageHandle
-switches: GOW3_VULKAN_COMPAT, GOW3_NO_MAINTENANCE5, GOW3_NO_MAINTENANCE8
-tests: N-27
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
-related: upstream-barrier-batch-limit, upstream-volume-views, V3, lean-barriers, crash-dump
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp
+  - gpu/shadps4/video_core/texture_cache/image.cpp
+  - src/probe.c
+  - launcher/medievil_launcher.py
+symbols:
+  - VulkanCompat
+  - EnvOn
+  - maintenance_5
+  - maintenance_8
+  - attachment_feedback_loop
+  - image_2d_view_of_3d
+  - recording_barriers
+  - gow3gpu_dump_recording_barriers
+  - DescribeImageHandle
+switches:
+  - GOW3_VULKAN_COMPAT
+  - GOW3_NO_MAINTENANCE5
+  - GOW3_NO_MAINTENANCE8
+tests:
+  - N-27
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+related:
+  - "[[upstream-barrier-batch-limit]]"
+  - "[[upstream-volume-views]]"
+  - "[[V3]]"
+  - "[[lean-barriers]]"
+  - "[[crash-dump]]"
 checked: 2026-11-07
 ---
 ## What it does

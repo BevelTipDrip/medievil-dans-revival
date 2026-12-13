@@ -8,16 +8,45 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 2a6efea463
-files: gpu/shim/gow3_signal_wait.h, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h, gpu/shim/gow3_drain_wait.cpp, gpu/shim/gow3_toggles.h, tests/test_signal_wait.cpp
-symbols: Gow3SignalWait, Wanted, Enabled, SpinNs, Notify, Wait, sleepers, generation, WaitDeferredSignals, WaitHostCopies, SignalSleepOff
-switches: GOW3_SIGNAL_SLEEP, GOW3_SIGNAL_SPIN_US, toggle2:SignalSleepOff
-tests: Launch 15
-docs: plan-linux-deck.md#cpu-cuts-at-a-60-cap-2026-11-06-tooling-7379aa0-signal-waits-2a6efea-not-run, plan-linux-deck.md#launch-15-results-2026-11-06-2050-2128-build-2a6efea-signal-a-new-arena-with-a-guaranteed-heavy-view-the-old-spot-cannot-be-found-under-a-cap-gpu-auto-log-datadeck-launch15log-traces-research-datadeckdeck-cap60-signalcap60-cutsuncap-cuts-
-depends_on: lineage-recorder-fences
-conflicts_with:
-supersedes:
-related: recorder-lean, drain-hybrid, drain-sleep, stage-b-spin
+commits:
+  - 2a6efea463
+files:
+  - gpu/shim/gow3_signal_wait.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h
+  - gpu/shim/gow3_drain_wait.cpp
+  - gpu/shim/gow3_toggles.h
+  - tests/test_signal_wait.cpp
+symbols:
+  - Gow3SignalWait
+  - Wanted
+  - Enabled
+  - SpinNs
+  - Notify
+  - Wait
+  - sleepers
+  - generation
+  - WaitDeferredSignals
+  - WaitHostCopies
+  - SignalSleepOff
+switches:
+  - GOW3_SIGNAL_SLEEP
+  - GOW3_SIGNAL_SPIN_US
+  - toggle2:SignalSleepOff
+tests:
+  - Launch 15
+docs:
+  - plan-linux-deck.md#cpu-cuts-at-a-60-cap-2026-11-06-tooling-7379aa0-signal-waits-2a6efea-not-run
+  - plan-linux-deck.md#launch-15-results-2026-11-06-2050-2128-build-2a6efea-signal-a-new-arena-with-a-guaranteed-heavy-view-the-old-spot-cannot-be-found-under-a-cap-gpu-auto-log-datadeck-launch15log-traces-research-datadeckdeck-cap60-signalcap60-cutsuncap-cuts-
+depends_on:
+  - "[[lineage-recorder-fences]]"
+conflicts_with: []
+supersedes: []
+related:
+  - "[[recorder-lean]]"
+  - "[[drain-hybrid]]"
+  - "[[drain-sleep]]"
+  - "[[stage-b-spin]]"
 checked: 2026-11-07
 ---
 ## What it does

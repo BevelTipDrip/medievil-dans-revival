@@ -8,14 +8,49 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: e15a859, 45eca39, 76de0f5, 7c92669
-files: src/runtime_memory.c
-symbols: vma_seq, vma_begin, vma_end, vma_optimistic, VMA_FIXED_CAPACITY, OPTIMISTIC_SPIN_CYCLES, optimistic_enabled, clamp_optimistic, region_optimistic, runtime_memory_clamp, runtime_memory_region, vma_insert, vma_erase, split_at, perf_optimistic
-switches: GOW3_OPTIMISTIC_CLAMP, perf_lockfree_memory
-tests: T-P2, T-P3, T-P4, T-P5
-docs: fix-inventory.md#4-runtime-loader-hle-guest-memory, plan-stage-b-split.md#t-p1--t-p2-why-panning-costs-2026-10-21-0335-1940-launched-by-claude-with-the-users-go-build-166557c-logs-datat-p1-panninglog-datat-p2-panning-sampleslog-samples-research-datasamplest-p2-panning-samples
-depends_on:
-related: L2, R1-region-index, A1, D4, D5, M1, decommit-keep-access
+commits:
+  - e15a859
+  - 45eca39
+  - 76de0f5
+  - 7c92669
+files:
+  - src/runtime_memory.c
+symbols:
+  - vma_seq
+  - vma_begin
+  - vma_end
+  - vma_optimistic
+  - VMA_FIXED_CAPACITY
+  - OPTIMISTIC_SPIN_CYCLES
+  - optimistic_enabled
+  - clamp_optimistic
+  - region_optimistic
+  - runtime_memory_clamp
+  - runtime_memory_region
+  - vma_insert
+  - vma_erase
+  - split_at
+  - perf_optimistic
+switches:
+  - GOW3_OPTIMISTIC_CLAMP
+  - perf_lockfree_memory
+tests:
+  - T-P2
+  - T-P3
+  - T-P4
+  - T-P5
+docs:
+  - fix-inventory.md#4-runtime-loader-hle-guest-memory
+  - plan-stage-b-split.md#t-p1--t-p2-why-panning-costs-2026-10-21-0335-1940-launched-by-claude-with-the-users-go-build-166557c-logs-datat-p1-panninglog-datat-p2-panning-sampleslog-samples-research-datasamplest-p2-panning-samples
+depends_on: []
+related:
+  - "[[L2]]"
+  - "[[R1-region-index]]"
+  - "[[A1]]"
+  - "[[D4]]"
+  - "[[D5]]"
+  - "[[M1]]"
+  - "[[decommit-keep-access]]"
 checked: 2026-11-07
 ---
 ## What it does

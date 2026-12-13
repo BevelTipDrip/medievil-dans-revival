@@ -1,6 +1,6 @@
 ---
 id: core-sched
-title: Deck #7: core scheduling cookie on stage B (GOW3_STAGE_B_CORE_SCHED)
+title: "Deck #7: core scheduling cookie on stage B (GOW3_STAGE_B_CORE_SCHED)"
 area: deck
 status: rejected
 platforms: linux
@@ -8,14 +8,32 @@ default_windows: n/a
 default_deck: off
 origin: ours
 class: G
-commits: 24e461b
-files: gpu/shim/gow3_linux_sched.cpp, gpu/shim/gow3_linux_sched.h, gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
-symbols: StageBThread, CoreSchedWanted, PR_SCHED_CORE_CREATE, PR_SCHED_CORE_SCOPE_THREAD
-switches: GOW3_STAGE_B_CORE_SCHED
-tests:
-docs: impl-deck-build-sched-pool.md#7-core-scheduling-cookie-on-stage-b-gow3_stage_b_core_sched1, plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user, study-deck-apu-deep-dive.md#13-smt-and-stage-b
-depends_on:
-related: thread-nice, stage-b-core, stage-b-spin, drain-hybrid, prep-workers-2, deck-preset
+commits:
+  - 24e461b
+files:
+  - gpu/shim/gow3_linux_sched.cpp
+  - gpu/shim/gow3_linux_sched.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
+symbols:
+  - StageBThread
+  - CoreSchedWanted
+  - PR_SCHED_CORE_CREATE
+  - PR_SCHED_CORE_SCOPE_THREAD
+switches:
+  - GOW3_STAGE_B_CORE_SCHED
+tests: []
+docs:
+  - impl-deck-build-sched-pool.md#7-core-scheduling-cookie-on-stage-b-gow3_stage_b_core_sched1
+  - plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
+  - study-deck-apu-deep-dive.md#13-smt-and-stage-b
+depends_on: []
+related:
+  - "[[thread-nice]]"
+  - "[[stage-b-core]]"
+  - "[[stage-b-spin]]"
+  - "[[drain-hybrid]]"
+  - "[[prep-workers-2]]"
+  - "[[deck-preset]]"
 checked: 2026-11-07
 ---
 ## What it does

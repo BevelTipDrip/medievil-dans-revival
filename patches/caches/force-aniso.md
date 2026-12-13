@@ -8,12 +8,26 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: 6fa68196f5
-files: gpu/shadps4/video_core/texture_cache/sampler.cpp
-symbols: Sampler::Sampler, force_aniso, trilinear_texture, anisotropy_enable, max_anisotropy
-switches: GOW3_FORCE_ANISO
-docs: fix-inventory.md#5-correctness-and-stability, plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user, study-deck-patch-audit.md#short-answer
-related: sampler-memo, live-graphics-options, deck-preset
+commits:
+  - 6fa68196f5
+files:
+  - gpu/shadps4/video_core/texture_cache/sampler.cpp
+symbols:
+  - Sampler::Sampler
+  - force_aniso
+  - trilinear_texture
+  - anisotropy_enable
+  - max_anisotropy
+switches:
+  - GOW3_FORCE_ANISO
+docs:
+  - fix-inventory.md#5-correctness-and-stability
+  - plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
+  - study-deck-patch-audit.md#short-answer
+related:
+  - "[[sampler-memo]]"
+  - "[[live-graphics-options]]"
+  - "[[deck-preset]]"
 checked: 2026-11-07
 ---
 ## What it does

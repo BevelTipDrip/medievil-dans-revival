@@ -8,13 +8,36 @@ default_windows: on
 default_deck: on
 origin: upstream (inherited lineage, docs/parallel_gpu.md)
 class: G
-files: gpu/shadps4/video_core/renderer_vulkan/vk_constant_ring.h, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
-symbols: ConstantRing, Allocate, Stamp, Publish, Retire, CollectRingBindings, NotePendingGpuWrite, PendingWriteOverlaps, PostDraw
-switches: toggle:ConstantRing
-tests: N-14, N-16
-docs: fix-inventory.md#2-draw-translation-cost-stage-b-per-draw, study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil, docs/parallel_gpu.md
-depends_on: lineage-draw-pipe
-related: ring-reuse, S2, lineage-draw-preparation, D2, U2
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_constant_ring.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+symbols:
+  - ConstantRing
+  - Allocate
+  - Stamp
+  - Publish
+  - Retire
+  - CollectRingBindings
+  - NotePendingGpuWrite
+  - PendingWriteOverlaps
+  - PostDraw
+switches:
+  - toggle:ConstantRing
+tests:
+  - N-14
+  - N-16
+docs:
+  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
+  - study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil
+  - docs/parallel_gpu.md
+depends_on:
+  - "[[lineage-draw-pipe]]"
+related:
+  - "[[ring-reuse]]"
+  - "[[S2]]"
+  - "[[lineage-draw-preparation]]"
+  - "[[D2]]"
+  - "[[U2]]"
 checked: 2026-11-07
 ---
 ## What it does

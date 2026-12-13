@@ -8,14 +8,40 @@ default_windows: on
 default_deck: on
 origin: upstream 1.3.4
 class: G
-commits: 4d72031, d4c9cf4, b7b78fb
-files: gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/image_view.cpp, gpu/shadps4/video_core/texture_cache/image.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_instance.h
-symbols: IsVolumeSliceTarget, ResolveOverlap, Runtime::ClearVolumeSlices, Runtime::ClearImage, Is2dViewOf3dSupported, image_2d_view_of_3d, GetBarriers
-switches: GOW3_VOLUME_VIEWS, GOW3_NO_2D_VIEW_OF_3D
-tests: N-27
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab, plan-upstream-merge.md#2-the-five-conflicts-and-how-to-resolve-them, plan-upstream-merge.md#1-where-upstream-and-lab-overlap, patches-and-pr-proposal.md#not-proposed
-depends_on: V3
-related: V3, upstream-safe-gpu-mode
+commits:
+  - 4d72031
+  - d4c9cf4
+  - b7b78fb
+files:
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/image_view.cpp
+  - gpu/shadps4/video_core/texture_cache/image.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.h
+symbols:
+  - IsVolumeSliceTarget
+  - ResolveOverlap
+  - Runtime::ClearVolumeSlices
+  - Runtime::ClearImage
+  - Is2dViewOf3dSupported
+  - image_2d_view_of_3d
+  - GetBarriers
+switches:
+  - GOW3_VOLUME_VIEWS
+  - GOW3_NO_2D_VIEW_OF_3D
+tests:
+  - N-27
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - plan-upstream-merge.md#2-the-five-conflicts-and-how-to-resolve-them
+  - plan-upstream-merge.md#1-where-upstream-and-lab-overlap
+  - patches-and-pr-proposal.md#not-proposed
+depends_on:
+  - "[[V3]]"
+related:
+  - "[[V3]]"
+  - "[[upstream-safe-gpu-mode]]"
 checked: 2026-11-07
 ---
 ## What it does

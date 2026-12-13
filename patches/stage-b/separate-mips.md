@@ -1,6 +1,6 @@
 ---
 id: separate-mips
-title: A target sampled only in other mips is not a feedback loop (UE4's HZB build): one barrier batch a mip instead of two
+title: "A target sampled only in other mips is not a feedback loop (UE4's HZB build): one barrier batch a mip instead of two"
 area: stage-b
 status: active
 platforms: all
@@ -8,13 +8,23 @@ default_windows: on
 default_deck: on
 origin: ours
 class: C
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/texture_cache/image.h
-symbols: MipMask, SeparateMips, target_mips, sampled_separate, sampled_overlap
-switches: GOW3_SEPARATE_MIPS
-tests:
-docs: plan-gpu-profiling.md
-related: perf-diag
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/texture_cache/image.h
+symbols:
+  - MipMask
+  - SeparateMips
+  - target_mips
+  - sampled_separate
+  - sampled_overlap
+switches:
+  - GOW3_SEPARATE_MIPS
+tests: []
+docs:
+  - plan-gpu-profiling.md
+related:
+  - "[[perf-diag]]"
 checked:
 ---
 ## What it does

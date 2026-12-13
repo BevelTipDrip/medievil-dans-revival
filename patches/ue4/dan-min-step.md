@@ -1,6 +1,6 @@
 ---
 id: dan-min-step
-title: Dan's 30 FPS minimum steps (GOW3_DAN_MIN_STEP, fix (b), P19): above ~31 FPS a step-up the game rejects is retried with a 2 / 4 / 8 / 15 cm probe (b1), the stand-off after a blocked sweep (b2) and the first move from rest (b3) are at least their 30 FPS sizes, Dan only
+title: "Dan's 30 FPS minimum steps (GOW3_DAN_MIN_STEP, fix (b), P19): above ~31 FPS a step-up the game rejects is retried with a 2 / 4 / 8 / 15 cm probe (b1), the stand-off after a blocked sweep (b2) and the first move from rest (b3) are at least their 30 FPS sizes, Dan only"
 area: ue4
 status: active
 platforms: all
@@ -8,14 +8,52 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: 16b1d36, a5025ac
-files: src/dan_min_step_hook.h, src/runtime_dan_min_step.c, src/runtime_dan_min_step.h, src/probe.c, src/runtime_dan_trace.c, gpu/CMakeLists.txt, tests/test_dan_min_step.c, research/tools/dan_trace.py
-symbols: medievil_dms_builds, medievil_dms_check, medievil_dms_find, medievil_dms_build_stub, medievil_dms_block_bytes, install_dan_min_step, save_dan_min_step_vtable, dan_min_step_mask, runtime_dan_min_step_start, runtime_dan_min_step_wrap, runtime_dan_min_step_pullback, runtime_dan_min_step_game_pullback, runtime_dan_min_step_pullback_rule, runtime_dan_min_step_retries, runtime_dan_min_step_rest_move, runtime_dan_trace_min_step, w_stepup, w_walk, w_along
-switches: GOW3_DAN_MIN_STEP
-tests: dan-min-step-test
-docs: study-dan-stuck-p19.md#11-fix-b-dans-30-fps-minimum-steps-gow3_dan_min_step-fix-built, study-dan-stuck-p19.md#12-run-t10-b1-judders-on-stairs-b1-redesigned-as-a-retry-fix-built, study-dan-stuck-p19.md#10-runs-t7--t8-2026-11-27
-depends_on:
-related: dan-unstick, dan-trace, depen-min-move, game-update-0102
+commits:
+  - 16b1d36
+  - a5025ac
+files:
+  - src/dan_min_step_hook.h
+  - src/runtime_dan_min_step.c
+  - src/runtime_dan_min_step.h
+  - src/probe.c
+  - src/runtime_dan_trace.c
+  - gpu/CMakeLists.txt
+  - tests/test_dan_min_step.c
+  - research/tools/dan_trace.py
+symbols:
+  - medievil_dms_builds
+  - medievil_dms_check
+  - medievil_dms_find
+  - medievil_dms_build_stub
+  - medievil_dms_block_bytes
+  - install_dan_min_step
+  - save_dan_min_step_vtable
+  - dan_min_step_mask
+  - runtime_dan_min_step_start
+  - runtime_dan_min_step_wrap
+  - runtime_dan_min_step_pullback
+  - runtime_dan_min_step_game_pullback
+  - runtime_dan_min_step_pullback_rule
+  - runtime_dan_min_step_retries
+  - runtime_dan_min_step_rest_move
+  - runtime_dan_trace_min_step
+  - w_stepup
+  - w_walk
+  - w_along
+switches:
+  - GOW3_DAN_MIN_STEP
+tests:
+  - dan-min-step-test
+docs:
+  - study-dan-stuck-p19.md#11-fix-b-dans-30-fps-minimum-steps-gow3_dan_min_step-fix-built
+  - study-dan-stuck-p19.md#12-run-t10-b1-judders-on-stairs-b1-redesigned-as-a-retry-fix-built
+  - study-dan-stuck-p19.md#10-runs-t7--t8-2026-11-27
+depends_on: []
+related:
+  - "[[dan-unstick]]"
+  - "[[dan-trace]]"
+  - "[[depen-min-move]]"
+  - "[[game-update-0102]]"
 checked:
 ---
 ## What it does

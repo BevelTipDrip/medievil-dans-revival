@@ -8,14 +8,30 @@ default_windows: off
 default_deck: off
 origin: spacepepperoni 6ef7566
 class: G
-commits: ea8f4c1, 64d998f
-files: gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
-symbols: DrainSleeps, YieldWait, drainer_waiting, Consumed, consumed
-switches: GOW3_DRAIN_SLEEP
-tests:
-docs: plan-linux-deck.md#drain-sleep-2026-11-04-appimage-ea8f4c1-fences-off-auto-clocks-log-datadeck-drain-sleep-1log, impl-cpu-waste.md#why-gow3_drain_sleep-lost-607-vs-640-fps-inferred-from-the-code, study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build, study-fork-spacepepperoni.md#13-gpu-thread-synchronisation-memory-shadps4-video-core
-depends_on: lineage-draw-pipe
-related: drain-hybrid, E1-deck-drains
+commits:
+  - ea8f4c1
+  - 64d998f
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
+symbols:
+  - DrainSleeps
+  - YieldWait
+  - drainer_waiting
+  - Consumed
+  - consumed
+switches:
+  - GOW3_DRAIN_SLEEP
+tests: []
+docs:
+  - plan-linux-deck.md#drain-sleep-2026-11-04-appimage-ea8f4c1-fences-off-auto-clocks-log-datadeck-drain-sleep-1log
+  - impl-cpu-waste.md#why-gow3_drain_sleep-lost-607-vs-640-fps-inferred-from-the-code
+  - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
+  - study-fork-spacepepperoni.md#13-gpu-thread-synchronisation-memory-shadps4-video-core
+depends_on:
+  - "[[lineage-draw-pipe]]"
+related:
+  - "[[drain-hybrid]]"
+  - "[[E1-deck-drains]]"
 checked: 2026-11-07
 ---
 ## What it does

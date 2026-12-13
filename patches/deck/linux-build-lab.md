@@ -1,6 +1,6 @@
 ---
 id: linux-build-lab
-title: Linux build: lab compiles natively again; AppImage uses the host's libwayland and libgbm
+title: "Linux build: lab compiles natively again; AppImage uses the host's libwayland and libgbm"
 area: deck
 status: active
 platforms: linux
@@ -8,14 +8,34 @@ default_windows: n/a
 default_deck: on
 origin: ours (runtime_memory.c); appimage.sh part spacepepperoni 22d6f92
 class: G
-commits: 8072f54
-files: src/runtime_memory.c, packaging/linux/appimage.sh
-symbols: host_stats_enabled, host_now_ns, HOST_STAT_ADD, decommit_keep_access, runtime_memory_set_precise_write_hook, gpu_written, GPU_WRITTEN_LIMIT, host_lib
-switches:
-tests: Native run 1
-docs: plan-linux-deck.md#1-current-state-of-linux, plan-linux-deck.md#native-run-1-2026-11-03-appimage-of-8072f54-gow3_frame_stats1-log-datadeck-native-1log-partial, plan-linux-deck.md#branch-deck-lab-2026-11-03-the-user
-depends_on:
-related: upstream-linux-build, host-map-stats, D2, decommit-keep-access, static-gpu-lib
+commits:
+  - 8072f54
+files:
+  - src/runtime_memory.c
+  - packaging/linux/appimage.sh
+symbols:
+  - host_stats_enabled
+  - host_now_ns
+  - HOST_STAT_ADD
+  - decommit_keep_access
+  - runtime_memory_set_precise_write_hook
+  - gpu_written
+  - GPU_WRITTEN_LIMIT
+  - host_lib
+switches: []
+tests:
+  - Native run 1
+docs:
+  - plan-linux-deck.md#1-current-state-of-linux
+  - plan-linux-deck.md#native-run-1-2026-11-03-appimage-of-8072f54-gow3_frame_stats1-log-datadeck-native-1log-partial
+  - plan-linux-deck.md#branch-deck-lab-2026-11-03-the-user
+depends_on: []
+related:
+  - "[[upstream-linux-build]]"
+  - "[[host-map-stats]]"
+  - "[[D2]]"
+  - "[[decommit-keep-access]]"
+  - "[[static-gpu-lib]]"
 checked: 2026-11-07
 ---
 ## What it does

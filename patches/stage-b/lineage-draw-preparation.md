@@ -8,11 +8,47 @@ default_windows: on
 default_deck: on
 origin: upstream (inherited lineage, docs/parallel_gpu.md)
 class: G
-files: gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.h, gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, launcher/medievil_launcher.py
-symbols: DrawPreparation, DefaultWorkerCount, ScannerLoop, WorkerLoop, PrepareResources, BeginSubmission, EndSubmission, Enqueue, NextDraw, Collect, Count, PreparedDraw, TryPreparedPipeline, KeepCurrent, RetireSubmission, PREP_WORKERS
-switches: toggle:DrawPreparation, GOW3_PREP_WORKERS
-docs: study-deck-other-threads.md#32-gow3drawprep-4-19-each-17k-involuntary-switchess-each-code--log, study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil, study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build, docs/parallel_gpu.md
-related: prep-priority, prep-workers-2, lineage-texture-set-memo, lineage-constant-ring, lineage-draw-pipe, T2, A3, particle-curve-sync-compile, stage-b-core
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - launcher/medievil_launcher.py
+symbols:
+  - DrawPreparation
+  - DefaultWorkerCount
+  - ScannerLoop
+  - WorkerLoop
+  - PrepareResources
+  - BeginSubmission
+  - EndSubmission
+  - Enqueue
+  - NextDraw
+  - Collect
+  - Count
+  - PreparedDraw
+  - TryPreparedPipeline
+  - KeepCurrent
+  - RetireSubmission
+  - PREP_WORKERS
+switches:
+  - toggle:DrawPreparation
+  - GOW3_PREP_WORKERS
+docs:
+  - study-deck-other-threads.md#32-gow3drawprep-4-19-each-17k-involuntary-switchess-each-code--log
+  - study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil
+  - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
+  - docs/parallel_gpu.md
+related:
+  - "[[prep-priority]]"
+  - "[[prep-workers-2]]"
+  - "[[lineage-texture-set-memo]]"
+  - "[[lineage-constant-ring]]"
+  - "[[lineage-draw-pipe]]"
+  - "[[T2]]"
+  - "[[A3]]"
+  - "[[particle-curve-sync-compile]]"
+  - "[[stage-b-core]]"
 checked: 2026-11-07
 ---
 ## What it does

@@ -8,14 +8,21 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: 0061d7b06c
-files: src/runtime_savedata.c
-symbols: read_param
-switches:
-tests: T-SV2, T-SV3
-docs: study-save-slots.md#t-sv3-the-date-fix-2026-11-10-launched-by-claude-with-the-users-go-log-datasave-trace-3-0102log
-depends_on:
-related: save-trace
+commits:
+  - 0061d7b06c
+files:
+  - src/runtime_savedata.c
+symbols:
+  - read_param
+switches: []
+tests:
+  - T-SV2
+  - T-SV3
+docs:
+  - study-save-slots.md#t-sv3-the-date-fix-2026-11-10-launched-by-claude-with-the-users-go-log-datasave-trace-3-0102log
+depends_on: []
+related:
+  - "[[save-trace]]"
 checked:
 ---
 ## What it does

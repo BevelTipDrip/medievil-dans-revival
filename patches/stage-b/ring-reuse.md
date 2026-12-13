@@ -8,16 +8,66 @@ default_windows: on
 default_deck: on
 origin: ours
 class: C
-commits: d6a12857a9, 40385642bf, 31a6c1ad19, 32586bcb44, 9fb2d6c1d1, b46ff97030
-files: gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h, gpu/shadps4/video_core/renderer_vulkan/vk_constant_ring.h, gpu/shadps4/video_core/amdgpu/liverpool.cpp, gpu/shim/gow3_settings.h, gpu/shim/gow3_toggles.h, scripts/graphics_options.py
-symbols: CollectRingBindings, CloseRingReuse, RingReuse, ring_reuse, ring_reuse_epoch, Hold, CloseReuseEpoch, Stamp, Publish, Retire, Capacity, ReportPressure, PerfRingReuse
-switches: GOW3_RING_REUSE, GOW3_CONSTANT_RING_MB, toggle2:RingReuse, perf_ring_reuse
-tests: N-7, N-14, N-15, N-16, N-32
-docs: fix-inventory.md#2-draw-translation-cost-stage-b-per-draw, plan-frame-pacing.md#n-7-constant-ring-reuse-2026-10-28-launched-by-the-user, plan-frame-pacing.md#n-14-bumps-with-stats-off-the-constant-ring-ran-full-2026-10-28-launched-by-the-user, plan-frame-pacing.md#n-15-heavy-area-9-10-ms-frames-with-the-gpu-partly-idle-ring-reuse-2026-10-2829-launched-by-the-user, plan-frame-pacing.md#n-16-research-where-heavy-frames-lose-time-constant-ring-stamp-fix-2026-10-29, plan-frame-pacing.md#n-32-ring-reuse-retest-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-ring-1-build-9fb2d6c--nostats-flip-trace-research-dataflipt-ring-1csv
-depends_on: lineage-constant-ring
-conflicts_with:
-supersedes:
-related: decode-pacing, early-frame-eop, A1, A2, C1-semaphore-poll, stream-class-table, S2, perf-patches-ini
+commits:
+  - d6a12857a9
+  - 40385642bf
+  - 31a6c1ad19
+  - 32586bcb44
+  - 9fb2d6c1d1
+  - b46ff97030
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.h
+  - gpu/shadps4/video_core/renderer_vulkan/vk_constant_ring.h
+  - gpu/shadps4/video_core/amdgpu/liverpool.cpp
+  - gpu/shim/gow3_settings.h
+  - gpu/shim/gow3_toggles.h
+  - scripts/graphics_options.py
+symbols:
+  - CollectRingBindings
+  - CloseRingReuse
+  - RingReuse
+  - ring_reuse
+  - ring_reuse_epoch
+  - Hold
+  - CloseReuseEpoch
+  - Stamp
+  - Publish
+  - Retire
+  - Capacity
+  - ReportPressure
+  - PerfRingReuse
+switches:
+  - GOW3_RING_REUSE
+  - GOW3_CONSTANT_RING_MB
+  - toggle2:RingReuse
+  - perf_ring_reuse
+tests:
+  - N-7
+  - N-14
+  - N-15
+  - N-16
+  - N-32
+docs:
+  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
+  - plan-frame-pacing.md#n-7-constant-ring-reuse-2026-10-28-launched-by-the-user
+  - plan-frame-pacing.md#n-14-bumps-with-stats-off-the-constant-ring-ran-full-2026-10-28-launched-by-the-user
+  - plan-frame-pacing.md#n-15-heavy-area-9-10-ms-frames-with-the-gpu-partly-idle-ring-reuse-2026-10-2829-launched-by-the-user
+  - plan-frame-pacing.md#n-16-research-where-heavy-frames-lose-time-constant-ring-stamp-fix-2026-10-29
+  - plan-frame-pacing.md#n-32-ring-reuse-retest-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-ring-1-build-9fb2d6c--nostats-flip-trace-research-dataflipt-ring-1csv
+depends_on:
+  - "[[lineage-constant-ring]]"
+conflicts_with: []
+supersedes: []
+related:
+  - "[[decode-pacing]]"
+  - "[[early-frame-eop]]"
+  - "[[A1]]"
+  - "[[A2]]"
+  - "[[C1-semaphore-poll]]"
+  - "[[stream-class-table]]"
+  - "[[S2]]"
+  - "[[perf-patches-ini]]"
 checked: 2026-11-07
 ---
 ## What it does

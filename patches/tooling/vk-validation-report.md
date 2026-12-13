@@ -1,6 +1,6 @@
 ---
 id: vk-validation-report
-title: Vulkan validation report: every distinct message once with object names, the layer's duplicate limit off under synchronization validation
+title: "Vulkan validation report: every distinct message once with object names, the layer's duplicate limit off under synchronization validation"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,13 +8,20 @@ default_windows: off
 default_deck: off
 origin: ours
 class: D
-commits:
-files: gpu/shadps4/video_core/renderer_vulkan/vk_platform.cpp
-symbols: DebugUtilsCallback, CreateInstance
-switches: GOW3_VK_VALIDATION, GOW3_VK_VALIDATION_SYNC
-tests:
-docs: plan-gpu-profiling.md
-related: gs-nan-position
+commits: []
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_platform.cpp
+symbols:
+  - DebugUtilsCallback
+  - CreateInstance
+switches:
+  - GOW3_VK_VALIDATION
+  - GOW3_VK_VALIDATION_SYNC
+tests: []
+docs:
+  - plan-gpu-profiling.md
+related:
+  - "[[gs-nan-position]]"
 checked:
 ---
 ## What it does

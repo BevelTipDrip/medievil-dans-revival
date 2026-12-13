@@ -1,6 +1,6 @@
 ---
 id: physx-queries
-title: GOW3_PHYSX_QUERY_STATS: PhysX scene queries (count + time), Blueprint natives (AI paths, sound posts, emitter / decal spawns) and CPU per thread, per frame / thread / caller (dev build)
+title: "GOW3_PHYSX_QUERY_STATS: PhysX scene queries (count + time), Blueprint natives (AI paths, sound posts, emitter / decal spawns) and CPU per thread, per frame / thread / caller (dev build)"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,59 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: 37d2f76, ddaa3d9
-files: src/physx_query_hook.h, src/runtime_physx_queries.c, src/runtime_physx_queries.h, src/probe.c, src/runtime_thread.c, gpu/shadps4/core/libraries/videoout/video_out.cpp, gpu/shim/gow3gpu.cpp, gpu/shim/gow3_levels.cpp, gpu/CMakeLists.txt, tests/test_physx_queries.c, research/tools/physx_queries.py
-symbols: medievil_physx_query_builds, medievil_physx_natives, medievil_physx_query_find, medievil_physx_unlock_reader_match, medievil_physx_build_entry_stub, install_physx_query_stats, runtime_physx_query_hit, runtime_physx_query_unlock, runtime_physx_queries_wrap, runtime_physx_queries_flip, runtime_physx_queries_tick, runtime_physx_queries_thread_name, runtime_physx_queries_start, runtime_physx_queries_write, cpu_thread_attach, detail_frames, gow3_fname_text, note_guest_name
-switches: GOW3_PHYSX_QUERY_STATS, GOW3_PHYSX_QUERY_DEPTH
-tests: physx-queries-test
-docs: study-physics-ai-tick.md#11-where-physx-runs-ue-421-frame-ue-421, study-physics-ai-tick.md#22-decide-at-30-60-hz-move-every-frame, study-physics-ai-tick.md#open-questions, study-sv-hotspots.md#8-next-steps-ideas-each-launch-needs-the-users-go-one-change-per-launch
-depends_on: dev-tools-build
-related: wait-sites, mutex-holders, flip-trace, game-update-0102, pc-settings-entry, ak-reverb-gate
+commits:
+  - 37d2f76
+  - ddaa3d9
+files:
+  - src/physx_query_hook.h
+  - src/runtime_physx_queries.c
+  - src/runtime_physx_queries.h
+  - src/probe.c
+  - src/runtime_thread.c
+  - gpu/shadps4/core/libraries/videoout/video_out.cpp
+  - gpu/shim/gow3gpu.cpp
+  - gpu/shim/gow3_levels.cpp
+  - gpu/CMakeLists.txt
+  - tests/test_physx_queries.c
+  - research/tools/physx_queries.py
+symbols:
+  - medievil_physx_query_builds
+  - medievil_physx_natives
+  - medievil_physx_query_find
+  - medievil_physx_unlock_reader_match
+  - medievil_physx_build_entry_stub
+  - install_physx_query_stats
+  - runtime_physx_query_hit
+  - runtime_physx_query_unlock
+  - runtime_physx_queries_wrap
+  - runtime_physx_queries_flip
+  - runtime_physx_queries_tick
+  - runtime_physx_queries_thread_name
+  - runtime_physx_queries_start
+  - runtime_physx_queries_write
+  - cpu_thread_attach
+  - detail_frames
+  - gow3_fname_text
+  - note_guest_name
+switches:
+  - GOW3_PHYSX_QUERY_STATS
+  - GOW3_PHYSX_QUERY_DEPTH
+tests:
+  - physx-queries-test
+docs:
+  - study-physics-ai-tick.md#11-where-physx-runs-ue-421-frame-ue-421
+  - study-physics-ai-tick.md#22-decide-at-30-60-hz-move-every-frame
+  - study-physics-ai-tick.md#open-questions
+  - study-sv-hotspots.md#8-next-steps-ideas-each-launch-needs-the-users-go-one-change-per-launch
+depends_on:
+  - "[[dev-tools-build]]"
+related:
+  - "[[wait-sites]]"
+  - "[[mutex-holders]]"
+  - "[[flip-trace]]"
+  - "[[game-update-0102]]"
+  - "[[pc-settings-entry]]"
+  - "[[ak-reverb-gate]]"
 checked:
 ---
 ## What it does

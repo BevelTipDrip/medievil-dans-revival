@@ -1,6 +1,6 @@
 ---
 id: upstream-hitch-work
-title: Upstream hitch work: 1 ms timer, no power throttling, spare GPU block, pageable memory, futex condvars, merged barrier ranges
+title: "Upstream hitch work: 1 ms timer, no power throttling, spare GPU block, pageable memory, futex condvars, merged barrier ranges"
 area: runtime
 status: active
 platforms: all
@@ -8,14 +8,44 @@ default_windows: on
 default_deck: mixed
 origin: upstream 1.3.8
 class: G
-commits:
-files: src/compat_win.c, src/runtime_mutex.c, gpu/shadps4/video_core/texture_cache/image.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_barrier_tracker.cpp
-symbols: runtime_host_scheduling_init, env_switch, futex_cond_enabled, futex_cond_wait, futex_cond_wake, SpareBlockKeeper, pageable_device_memory, memory_priority, InsertRange, merge_gap
-switches: GOW3_TIMER_RES, GOW3_POWER_THROTTLE, GOW3_SPARE_IMAGE_BLOCK, GOW3_PAGEABLE_MEMORY, GOW3_FUTEX_COND, GOW3_TRACKER_MERGE_GAP
-tests: N-27
-docs: fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab, plan-work-queue.md#the-users-order-2026-10-30, plan-frame-pacing.md#n-27-single-frame-stalls-and-the-fight-dips-measured-per-frame-2026-10-30-merge-branch-merge-138-launched-by-claude-with-the-users-go-t-m138-flip-1-t-m138-flip-2-host-off-t-lab-flip-1-t-m138-stall-1--wpr-stall-1etl
-depends_on:
-related: barrier-merge, upstream-barrier-batch-limit, upstream-texture-gc, driver-memory-off-stage-b, crash-dump
+commits: []
+files:
+  - src/compat_win.c
+  - src/runtime_mutex.c
+  - gpu/shadps4/video_core/texture_cache/image.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_barrier_tracker.cpp
+symbols:
+  - runtime_host_scheduling_init
+  - env_switch
+  - futex_cond_enabled
+  - futex_cond_wait
+  - futex_cond_wake
+  - SpareBlockKeeper
+  - pageable_device_memory
+  - memory_priority
+  - InsertRange
+  - merge_gap
+switches:
+  - GOW3_TIMER_RES
+  - GOW3_POWER_THROTTLE
+  - GOW3_SPARE_IMAGE_BLOCK
+  - GOW3_PAGEABLE_MEMORY
+  - GOW3_FUTEX_COND
+  - GOW3_TRACKER_MERGE_GAP
+tests:
+  - N-27
+docs:
+  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - plan-work-queue.md#the-users-order-2026-10-30
+  - plan-frame-pacing.md#n-27-single-frame-stalls-and-the-fight-dips-measured-per-frame-2026-10-30-merge-branch-merge-138-launched-by-claude-with-the-users-go-t-m138-flip-1-t-m138-flip-2-host-off-t-lab-flip-1-t-m138-stall-1--wpr-stall-1etl
+depends_on: []
+related:
+  - "[[barrier-merge]]"
+  - "[[upstream-barrier-batch-limit]]"
+  - "[[upstream-texture-gc]]"
+  - "[[driver-memory-off-stage-b]]"
+  - "[[crash-dump]]"
 checked: 2026-11-07
 ---
 ## What it does

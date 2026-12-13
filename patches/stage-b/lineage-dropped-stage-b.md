@@ -1,6 +1,6 @@
 ---
 id: lineage-dropped-stage-b
-title: Lineage stage B ideas built and dropped: batched small copies, no barrier tracking for read-only ranges, futex Commit, shader specialization memo
+title: "Lineage stage B ideas built and dropped: batched small copies, no barrier tracking for read-only ranges, futex Commit, shader specialization memo"
 area: stage-b
 status: rejected
 platforms: all
@@ -8,14 +8,32 @@ default_windows: n/a
 default_deck: n/a
 origin: bloodborne 21b7214
 class: G
-commits: 21b7214, 413cd5c
-files: gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h, gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
-symbols: Commit, SmallGuestCopy
-switches:
-tests:
-docs: study-deck-rescore-rejected.md#b-built-measured-and-reverted-or-dropped-no-switch-left, docs/parallel_gpu.md, fix-inventory.md#10-tried-and-dropped
-depends_on:
-related: pool-small-copies, lineage-draw-pipe, stage-b-spin, L4, R1-stale-eop, L1-region-buckets, O2-O3, lineage-constant-ring, ring-reuse
+commits:
+  - 21b7214
+  - 413cd5c
+files:
+  - gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
+symbols:
+  - Commit
+  - SmallGuestCopy
+switches: []
+tests: []
+docs:
+  - study-deck-rescore-rejected.md#b-built-measured-and-reverted-or-dropped-no-switch-left
+  - docs/parallel_gpu.md
+  - fix-inventory.md#10-tried-and-dropped
+depends_on: []
+related:
+  - "[[pool-small-copies]]"
+  - "[[lineage-draw-pipe]]"
+  - "[[stage-b-spin]]"
+  - "[[L4]]"
+  - "[[R1-stale-eop]]"
+  - "[[L1-region-buckets]]"
+  - "[[O2-O3]]"
+  - "[[lineage-constant-ring]]"
+  - "[[ring-reuse]]"
 checked: 2026-11-07
 ---
 ## What it does

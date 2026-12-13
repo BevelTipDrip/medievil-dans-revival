@@ -8,13 +8,34 @@ default_windows: on
 default_deck: on
 origin: ours
 class: G
-commits: e383f7ec49, db9b933906, 1097324745
-files: gpu/shadps4/video_core/texture_cache/texture_cache.cpp, gpu/shadps4/video_core/texture_cache/texture_cache.h, gpu/shadps4/video_core/texture_cache/readback_queue.h
-symbols: readback_first_wait, readback_published, TextureCache::UnwatchReadback, UpdatePageWatchers, TextureCache::ProcessDownloadImages, readback_log
-switches: GOW3_READBACK_FIRST_WAIT
-docs: plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
-depends_on: lineage-deferred-readbacks
-related: tiny-target-readback, pool-kept-pages, C5, mausoleum-diagnostics, mausoleum-toggle-bisect, M1
+commits:
+  - e383f7ec49
+  - db9b933906
+  - "1097324745"
+files:
+  - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
+  - gpu/shadps4/video_core/texture_cache/texture_cache.h
+  - gpu/shadps4/video_core/texture_cache/readback_queue.h
+symbols:
+  - readback_first_wait
+  - readback_published
+  - TextureCache::UnwatchReadback
+  - UpdatePageWatchers
+  - TextureCache::ProcessDownloadImages
+  - readback_log
+switches:
+  - GOW3_READBACK_FIRST_WAIT
+docs:
+  - plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
+depends_on:
+  - "[[lineage-deferred-readbacks]]"
+related:
+  - "[[tiny-target-readback]]"
+  - "[[pool-kept-pages]]"
+  - "[[C5]]"
+  - "[[mausoleum-diagnostics]]"
+  - "[[mausoleum-toggle-bisect]]"
+  - "[[M1]]"
 checked: 2026-11-09
 ---
 ## What it does

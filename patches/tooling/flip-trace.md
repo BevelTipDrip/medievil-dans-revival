@@ -1,6 +1,6 @@
 ---
 id: flip-trace
-title: GOW3_FLIP_TRACE: per-flip timestamps from submit to the game's flip event, gpu_ready, present_start, WPR clock origin
+title: "GOW3_FLIP_TRACE: per-flip timestamps from submit to the game's flip event, gpu_ready, present_start, WPR clock origin"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,64 @@ default_windows: off
 default_deck: off
 origin: ours
 class: G
-commits: 608f0ec5c6, d07cc4b2d3, 8f6718072c, daeebdb3b9, d032cd4
-files: gpu/shim/gow3_flip_trace.h, gpu/shim/gow3gpu.cpp, gpu/gow3gpu.h, src/probe.c, tests/bench_flip_trace.cpp, gpu/CMakeLists.txt, gpu/shadps4/core/libraries/videoout/driver.cpp, gpu/shadps4/core/libraries/videoout/video_out.cpp, gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp, scripts/graphics_options.py, launcher/medievil_launcher.py, run.py
-symbols: Gow3FlipTrace, Note, Write, GpuReadyEnabled, gow3gpu_flip_trace_write, Start, TraceGpuReady, GpuReadyThread, present_environment, FRAME_TRACE
-switches: GOW3_FLIP_TRACE, GOW3_FLIP_TRACE_GPU_READY, present_frame_trace
-tests: T-L2, T-L3, T-L4, N-27, N-32, Native run 4, flip-trace-bench
-docs: fix-inventory.md#9-diagnostics-worth-taking, plan-stage-b-split.md#t-l2-flip-trace-uncapped-vs-120-cap-2026-10-22-0020-0029-launched-by-claude-with-the-users-go-build-1e657ca--nostats-gow3_flip_trace-trace-research-dataflip-trace-1csv, plan-linux-deck.md#native-run-4-flip-trace-2026-11-03-gow3_frame_stats1-gow3_flip_trace-log-datadeck-native-4log-trace-research-dataflipdeck-native-4csv, plan-frame-pacing.md#n-32-ring-reuse-retest-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-ring-1-build-9fb2d6c--nostats-flip-trace-research-dataflipt-ring-1csv
-depends_on:
-related: wpr-capture, precise-limiter, present-side-limiter, reflex, display-trace, deck-test-tooling, ring-reuse, async-log-writer, presentation-settings
+commits:
+  - 608f0ec5c6
+  - d07cc4b2d3
+  - 8f6718072c
+  - daeebdb3b9
+  - d032cd4
+files:
+  - gpu/shim/gow3_flip_trace.h
+  - gpu/shim/gow3gpu.cpp
+  - gpu/gow3gpu.h
+  - src/probe.c
+  - tests/bench_flip_trace.cpp
+  - gpu/CMakeLists.txt
+  - gpu/shadps4/core/libraries/videoout/driver.cpp
+  - gpu/shadps4/core/libraries/videoout/video_out.cpp
+  - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
+  - scripts/graphics_options.py
+  - launcher/medievil_launcher.py
+  - run.py
+symbols:
+  - Gow3FlipTrace
+  - Note
+  - Write
+  - GpuReadyEnabled
+  - gow3gpu_flip_trace_write
+  - Start
+  - TraceGpuReady
+  - GpuReadyThread
+  - present_environment
+  - FRAME_TRACE
+switches:
+  - GOW3_FLIP_TRACE
+  - GOW3_FLIP_TRACE_GPU_READY
+  - present_frame_trace
+tests:
+  - T-L2
+  - T-L3
+  - T-L4
+  - N-27
+  - N-32
+  - Native run 4
+  - flip-trace-bench
+docs:
+  - fix-inventory.md#9-diagnostics-worth-taking
+  - plan-stage-b-split.md#t-l2-flip-trace-uncapped-vs-120-cap-2026-10-22-0020-0029-launched-by-claude-with-the-users-go-build-1e657ca--nostats-gow3_flip_trace-trace-research-dataflip-trace-1csv
+  - plan-linux-deck.md#native-run-4-flip-trace-2026-11-03-gow3_frame_stats1-gow3_flip_trace-log-datadeck-native-4log-trace-research-dataflipdeck-native-4csv
+  - plan-frame-pacing.md#n-32-ring-reuse-retest-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-ring-1-build-9fb2d6c--nostats-flip-trace-research-dataflipt-ring-1csv
+depends_on: []
+related:
+  - "[[wpr-capture]]"
+  - "[[precise-limiter]]"
+  - "[[present-side-limiter]]"
+  - "[[reflex]]"
+  - "[[display-trace]]"
+  - "[[deck-test-tooling]]"
+  - "[[ring-reuse]]"
+  - "[[async-log-writer]]"
+  - "[[presentation-settings]]"
 checked: 2026-11-15
 ---
 ## What it does

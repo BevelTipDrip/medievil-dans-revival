@@ -1,6 +1,6 @@
 ---
 id: dan-trace
-title: GOW3_DAN_TRACE: Dan's movement state per tick and every penetration / step-up / push event, dumped on F7 or when he is stuck (dev build, P19 S1)
+title: "GOW3_DAN_TRACE: Dan's movement state per tick and every penetration / step-up / push event, dumped on F7 or when he is stuck (dev build, P19 S1)"
 area: tooling
 status: diagnostic
 platforms: all
@@ -8,14 +8,58 @@ default_windows: off
 default_deck: off
 origin: ours
 class: M
-commits: f87f511, 5bafe27, 16b1d36
-files: src/dan_trace_hook.h, src/runtime_dan_trace.c, src/runtime_dan_trace.h, src/dan_unstick_logic.h, src/probe.c, src/runtime_depen_min_move.c, gpu/shim/gow3_overlay.cpp, gpu/CMakeLists.txt, tests/test_dan_trace.c, research/tools/dan_trace.py
-symbols: medievil_dan_trace_builds, medievil_dan_trace_check, medievil_dan_trace_find, medievil_dan_slot_offsets, install_dan_trace, runtime_dan_trace_start, runtime_dan_trace_wrap, runtime_dan_trace_wrap_native, runtime_dan_trace_hotkey, runtime_dan_trace_fallback, runtime_dan_trace_unstick, runtime_dan_trace_min_step, runtime_dan_trace_wrapper, runtime_dan_trace_test_events, is_dan, tick_end, trigger, event, write_ring
-switches: GOW3_DAN_TRACE
-tests: dan-trace-test
-docs: study-dan-stuck-p19.md#6-dan-state-trace-s1-design, study-dan-stuck-p19.md#7-repro-and-test-plan, study-dan-stuck-p19.md#8-fix-b-and-the-dan-trace-s1-fix-built-2026-11-26, study-dan-stuck-p19.md#9-the-2026-11-26-dumps-the-in-mesh-wedge-and-fix-d-fix-built-5bafe27
-depends_on: dev-tools-build, depen-min-move
-related: physx-queries, game-update-0102, dan-unstick, dan-min-step
+commits:
+  - f87f511
+  - 5bafe27
+  - 16b1d36
+files:
+  - src/dan_trace_hook.h
+  - src/runtime_dan_trace.c
+  - src/runtime_dan_trace.h
+  - src/dan_unstick_logic.h
+  - src/probe.c
+  - src/runtime_depen_min_move.c
+  - gpu/shim/gow3_overlay.cpp
+  - gpu/CMakeLists.txt
+  - tests/test_dan_trace.c
+  - research/tools/dan_trace.py
+symbols:
+  - medievil_dan_trace_builds
+  - medievil_dan_trace_check
+  - medievil_dan_trace_find
+  - medievil_dan_slot_offsets
+  - install_dan_trace
+  - runtime_dan_trace_start
+  - runtime_dan_trace_wrap
+  - runtime_dan_trace_wrap_native
+  - runtime_dan_trace_hotkey
+  - runtime_dan_trace_fallback
+  - runtime_dan_trace_unstick
+  - runtime_dan_trace_min_step
+  - runtime_dan_trace_wrapper
+  - runtime_dan_trace_test_events
+  - is_dan
+  - tick_end
+  - trigger
+  - event
+  - write_ring
+switches:
+  - GOW3_DAN_TRACE
+tests:
+  - dan-trace-test
+docs:
+  - study-dan-stuck-p19.md#6-dan-state-trace-s1-design
+  - study-dan-stuck-p19.md#7-repro-and-test-plan
+  - study-dan-stuck-p19.md#8-fix-b-and-the-dan-trace-s1-fix-built-2026-11-26
+  - study-dan-stuck-p19.md#9-the-2026-11-26-dumps-the-in-mesh-wedge-and-fix-d-fix-built-5bafe27
+depends_on:
+  - "[[dev-tools-build]]"
+  - "[[depen-min-move]]"
+related:
+  - "[[physx-queries]]"
+  - "[[game-update-0102]]"
+  - "[[dan-unstick]]"
+  - "[[dan-min-step]]"
 checked:
 ---
 ## What it does
