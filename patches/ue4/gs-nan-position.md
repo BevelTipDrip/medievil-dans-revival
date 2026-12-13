@@ -53,7 +53,8 @@ when going to the map quickly, rarely after a long wait on the menu (the user): 
 ## Interactions
 
 - pipeline-warmup: the same geometry shader pipelines lost their vertex fetch data when warmed (the fog missing);
-  that fix removed most exploded vertices, this one the remaining fog wedge.
+  that fix removed most exploded vertices; this one was aimed at the remaining fog wedge and did not remove it (run
+  2026-12-11, Evidence).
 - Not fixed here: the translator maps `V_MAC_LEGACY_F32` / `V_MAD_LEGACY_F32` to the plain multiply-add (0 x inf
   gives NaN where GCN gives 0; `V_MUL_LEGACY_F32` is handled). Not used by these shaders.
 
@@ -63,6 +64,8 @@ when going to the map quickly, rarely after a long wait on the menu (the user): 
   shader fix (pipeline-warmup, 2026-12-10); this wedge stayed, also with the warm-up off.
 - Making the math NaN-free instead (a clamped reciprocal) was rejected: the PS4 computes the same NaN; only its
   rasterizer differs, and a translator change would touch every shader using the instruction.
+- 2026-12-13: Interactions "[this fix removed] the remaining fog wedge" corrected to "aimed at it, did not remove
+  it" (this card's Evidence: the run of 2026-12-11 with `6190293` still showed the wedge).
 
 ## Evidence
 
@@ -73,6 +76,8 @@ when going to the map quickly, rarely after a long wait on the menu (the user): 
   synchronization validation run.
 - 2026-12-11: the wedge was the eboot patch "GPU particle fixed step in the single pass" (card
   particle-single-fixed, removed); it shows on about one frame in eight, which is why most captures missed it.
+  (overturned 2026-12-12: the wedge returned with that patch absent from every run; it was one way to produce the
+  wedge, the cause is open: particle-single-fixed History.)
 
 - Found 2026-12-10 from the capture above (pixel history, the fog volume's writers, GS output per instance: NaN
   exactly on the size-0 particles). Fix built 2026-12-11 00:09 (6190293); run above.

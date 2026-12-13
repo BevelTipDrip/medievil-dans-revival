@@ -66,8 +66,9 @@ sleeping when N us or less are left. Untimed waits, signals, broadcasts and mute
 
 - UE4's `FPThreadEvent::Wait(ms)` builds its deadline from the current time cut to whole ms, so `Wait(1)` asks
   for 0-1 ms (requested uniform 0-1 ms; the pools' `Wait(10)` 9-10 ms).
-- wait-sites' T-W2 note "no timer rounding" predates this measurement; the wait trace (wait-trace) shows the
-  rounding (below).
+- wait-sites' T-W2 note "no timer rounding" (2026-10-19, build `a2cb3a3`) measured winpthreads' `pthread_cond`,
+  before the futex condition variables (`424f3ea`, 2026-10-30) existed; the rounding is theirs, and the wait trace
+  (wait-trace) shows it (below).
 
 ## Evidence
 
@@ -91,3 +92,6 @@ sleeping when N us or less are left. Untimed waits, signals, broadcasts and mute
 ## History and pitfalls
 
 - The A/B runs above carried the flip trace's cost (flip-trace, LANDMINES): compare only within the same logging.
+- 2026-12-13: Interactions "T-W2's 'no timer rounding' predates this measurement" corrected to "T-W2 measured
+  the winpthreads condition variable, before `WaitOnAddress`" (src/runtime_mutex.c at `a2cb3a3`:
+  `pthread_cond_timedwait`; at `424f3ea`: `futex_cond_wait`).

@@ -125,7 +125,8 @@ the window-close path and runtime_report (it was atexit, which the game's exit p
 
 - Fix built 2026-12-02 23:05 (release and dev); dt-bank-test passes (bank cases, stub bytes, the site table on
   out/eboot.elf 01.02). Not run yet: fixed 60 Hz with display lock (mouse_pan, keyboard and stick pans; camera_cadence
-  pixel steps per frame against the run without), then G-Sync with the 237 cap.
+  pixel steps per frame against the run without), then G-Sync with the 237 cap. (overturned 2026-12-02: the 60 Hz
+  runs 23:24 and 23:50 below; G-Sync with the 237 cap ran with `=2` on 2026-12-05.)
 - Run 2026-12-02 23:24 (build 23:05 `44c3e7e` dev, trace flip-trace-20261202-232436, fixed 60 Hz, started on
   VSync on (Fifo), switched in game to VSync off (Mailbox) with a 60 FPS cap; Precise, display lock 1, GOW3_DT_BANK=1; the user's keyboard pans at three speeds; `camera_cadence.py --pans`, 3840 px
   at the screen centre). Game dt one value through every pan (16.663 ms as read from View.GameTime, a float32: its
@@ -149,7 +150,8 @@ the window-close path and runtime_report (it was atexit, which the game's exit p
   the true frame time (the bank held the current dt when corrected), 6 % from the re-lock threshold: now corrected on
   x = bank + dt - rate. Fix built 2026-12-04 23:46 (release and dev); dt-bank-test passes (whole periods, smoothed: on
   the cap, 0.3 % under, 237 -> 180, a hitch, a 4x drop, no pace; the 01.02 site table). Not run yet: the after run (dev,
-  the same pans, PresentMon -Qpc), then release.
+  the same pans, PresentMon -Qpc), then release. (overturned 2026-12-05: the dev after run, `=2` run 00:53
+  below.)
 - `=2` run 2026-12-05 00:53 (dev exe 2026-12-04 23:46, flip-trace-20261205-005304, PresentMon pm-dtbank-vrr-after.csv;
   237 cap, Reflex, G-Sync, Mailbox, HDR10; against the bank-off dev run 00:46 back to back; design-dt-bank-vrr.md 5b):
   game dt 4.17-4.64 ms p1-p99 (off: 3.70-5.00, 7 ms jumps); rendered steps 0 frames more than 5 % off the local speed

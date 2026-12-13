@@ -48,7 +48,9 @@ default since v2.5.0 (launcher: Performance, after the navigation purge); restar
 ## Evidence
 
 - study-sv-hotspots.md: 0.03 ms a frame calm, 0.17-0.21 ms in the Sleeping Village fights (render thread, run 4).
-- Built 2026-11-25; not run.
+- Built 2026-11-25; not run. (overturned 2026-11-25: run 5, 15 min in the Sleeping Village with this patch and
+  task-queue-fences on: frames over 6 ms ~17 a minute vs ~64, no hang, stall or missing work; task-queue-fences
+  Evidence, plan-work-queue.md P18.)
 
 ## History and pitfalls
 

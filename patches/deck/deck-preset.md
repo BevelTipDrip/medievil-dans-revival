@@ -118,8 +118,9 @@ performance patch `perf_particle_flip_guard` now (on by default). The in-game me
   The switches are platform-neutral env: `deck_switches` on Windows sets them too, where `GOW3_THREAD_NICE` and A1's
   `GOW3_BACKING_COPY` do nothing (Linux-only code).
 - `single-particle-pass` is on only with `particle-flip-guard` (the guard fixes the torch / crypt floor bug).
-- `perf_4k_memory=0` -> `GOW3_PS4_MEMORY=1` (stock pools): more pool reuse, so `pool-kept-pages` (Linux) and `M1`'s
-  un-zeroed kept pages (Windows: "the PC with the Deck preset did once") show sooner.
+- `perf_4k_memory=0` -> `GOW3_PS4_MEMORY=1`: inert at the preset's 1280x720 (`output_environment` reads it only
+  above 1080p; 4k-memory). The stock pools come from the 720p output itself: more pool reuse, so `pool-kept-pages`
+  (Linux) and `M1`'s un-zeroed kept pages (Windows: "the PC with the Deck preset did once") show sooner.
 - Left out (plan): `nav-purge-nofence` (neutral), `stage-b-spin`, `S1-v3-build`, `core-sched` (rejected), pool
   prefill; `prep-workers-2` was never added.
 
@@ -147,3 +148,6 @@ performance patch `perf_particle_flip_guard` now (on by default). The in-game me
   can change them; the launcher's checkbox now means "all on" (it sets or clears every switch that works here) and
   the boxes stay usable while it is off. The flip guard left them (a performance patch, on by default). Built, not
   run (T-SM10).
+- 2026-12-13: Interactions "`perf_4k_memory=0` -> stock pools, more pool reuse" corrected: the switch is inert
+  at 720p, the stock pools come from the output size (graphics_options.py `output_environment`, gpu-profiling;
+  4k-memory Invariants).

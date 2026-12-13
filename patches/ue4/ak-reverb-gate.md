@@ -107,7 +107,8 @@ nothing is patched. Release and dev builds. One start-up line `Wwise reverb gate
   ms, frames over 5 ms 84 -> 24 a minute, over 6 ms 33 -> 16; B's last calm stretch flat at 237. Swinging: no clear
   change (1% low 134.1 vs 135.5 without B's heavier stretch; spikes come from the hit effects' load on other
   threads). One run each. The user (2026-11-26): keep it switchable in extra-env.txt (`GOW3_AK_REVERB_GATE=2`) until
-  more testing; not a launcher default yet.
+  more testing; not a launcher default yet (overturned 2026-11-26: on by default from `647bcf6`, launcher >
+  Performance `perf_reverb_gate`; History).
 
 ## History and pitfalls
 

@@ -1,7 +1,7 @@
 ---
 id: perf-diag
 title: "GOW3_PERF_DIAG additions: write-fault downloads by guest instruction and owner, host copy waits and pass ends by caller, pass-break barriers, long waits"
-digest: "GOW3_PERF_DIAG=1 prints only with GOW3_FRAME_STATS=1; a mutex per event changes timing (N-23's spikes vanished): not for pacing; keys must outlive the table."
+digest: "GOW3_PERF_DIAG=1 prints only with GOW3_FRAME_STATS=1 and frame rows off; a mutex per event changes timing (N-23): not for pacing; keys must outlive the table."
 area: tooling
 status: diagnostic
 platforms: all
@@ -111,9 +111,10 @@ site and thread name, every 5 s.
 - Measuring only. Each table takes a mutex per event (`WaitDiagnostics::Add`, `download_sites_mutex`) on stage B,
   the GPU thread and faulting game threads. That changes timing: N-23 saw the 8-9 ms frames vanish with it on.
 - The reports print only from `VideoOutDriver::Flip`'s frame-stats block (`WaitDiagnostics::Report`,
-  `ReportDownloadSites`). So `GOW3_PERF_DIAG=1` without `GOW3_FRAME_STATS=1` collects and never prints, and the
-  64-entry tables fill up into "other wait sites" (from code reading, not run). `GOW3_PERF_DIAG` itself needs `1`
-  exactly (`WaitDiagnostics::Enabled`).
+  `ReportDownloadSites`). So `GOW3_PERF_DIAG=1` without `GOW3_FRAME_STATS=1`, or with `GOW3_FRAME_ROWS`
+  (gpu-profiling `31616a3`: the block is off then), collects and never prints, and the tables (64 entries; 256
+  since `f9a208e`, 2026-12-11) fill up into "other wait sites" (from code reading, not run). `GOW3_PERF_DIAG`
+  itself needs `1` exactly (`WaitDiagnostics::Enabled`).
 - Output paths differ: `WaitDiagnostics::Report` goes through async-log-writer, `ReportDownloadSites` is still
   `printf` on the flip path, `LongWaits` writes through the async log from the waiting thread.
 - `Entry::file` is a `string_view`: keys must outlive the table. Use `source_location` file names, string literals
@@ -129,6 +130,10 @@ site and thread name, every 5 s.
   depth-write-effective, ring-reuse and `GOW3_SKIP_TOOL_INFO` (profiler-support). `464d925` carries
   micro-mip-targets.
 - The `WaitDiagnostics` report goes through async-log-writer (`de30a39`).
+- frame-rows: since 2026-12-12 (`31616a3`, gpu-profiling) the launcher's "Frame statistics" checkbox sets
+  `GOW3_FRAME_STATS=1` and run.py adds `GOW3_FRAME_ROWS`, which silences the driver's 5 s block: the
+  `GOW3_PERF_DIAG` report is not printed while frame rows are on (its tables still collect:
+  `WaitDiagnostics::Enabled` reads only `GOW3_PERF_DIAG`). `GOW3_FRAME_ROWS=0` in the extra variables brings it back.
 - Findings fed B1 / W2 (host copy waits), lean-barriers and narrow-image-stages (barrier sites), D1,
   fault-page-download and gpu-write-twins (write-fault downloads; N-11 named the map oscillation's writer
   `guest+0x20da4d0`). park-unmapped only indirectly: in N-23 texcache-stats found the trigger (unmap-freed depth
@@ -148,3 +153,8 @@ site and thread name, every 5 s.
 - The launcher sets `GOW3_PERF_DIAG` (`setdefault`, from the `perf_diag` setting, default 0) independently of frame
   statistics: turning on only `perf_diag` gives no output.
 - Not verified in game: diagnostics only.
+- 2026-12-13: "prints only with `GOW3_FRAME_STATS=1`" (Invariants, digest) extended: not while frame rows are on
+  (driver.cpp `frame_stats` tests `!Gow3Stats::FrameRowsWanted()`; run.py adds `GOW3_FRAME_ROWS` when the
+  launcher sets `GOW3_FRAME_STATS=1`; `31616a3`, gpu-profiling), so Frame statistics + perf_diag in the launcher
+  print no report unless `GOW3_FRAME_ROWS=0`. "64-entry tables" scoped: 256 since `f9a208e`
+  (vk_wait_diagnostics.h; 64 on deck-lab).

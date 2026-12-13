@@ -28,6 +28,7 @@ docs:
 related:
   - "[[perf-diag]]"
   - "[[vk-validation-report]]"
+  - "[[frame-stats-lines]]"
 checked:
 ---
 ## What it does
@@ -45,13 +46,16 @@ signal (recorded in `SignalAfterHostCopies`' completion while the probe is on).
 
 ## Interactions
 
-- perf-diag's "WriteData targets" sums the same waits per target every 5 s (with GOW3_FRAME_STATS).
+- frame-stats-lines' "WriteData targets" (`NoteWriteData`, `d67ac70`) sums the same waits per target every 5 s:
+  with `GOW3_FRAME_STATS=1`, on gpu-profiling only without `GOW3_FRAME_ROWS` (`Gow3Stats::reports`, `31616a3`).
 
 ## History and pitfalls
 
 - 2026-12-11: WPR (gy-spikes-20261211-170417, ETW 125.27 s): an isolated 12 ms frame was stage B asleep 9.2 ms in a
   WRITE_DATA wait, the GPU given no work for 11.95 ms, the waker a thread polling in 1 ms timed waits with no stack
   samples (not a copy worker: those sleep on a condition variable); this probe names it.
+- 2026-12-13: Interactions "perf-diag's 'WriteData targets' (with GOW3_FRAME_STATS)" corrected to
+  frame-stats-lines' `NoteWriteData` (liverpool.cpp; `Gow3Stats::reports` since `31616a3`).
 
 ## Evidence
 

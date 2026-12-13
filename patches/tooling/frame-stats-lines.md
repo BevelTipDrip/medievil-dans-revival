@@ -67,7 +67,8 @@ the window's slowest 2% (at least one). `deck_summary.py` `lows()` pools those i
 ## Invariants
 
 - Nothing here may change behaviour: every addition only reads counters. `NoteWriteData` runs only under
-  `Gow3Stats::enabled` and only times the wait `RunWriteData` already makes (`WaitHostCopiesFor`,
+  `Gow3Stats::enabled` (and records only with `Gow3Stats::reports` on gpu-profiling, `31616a3`) and only times the
+  wait `RunWriteData` already makes (`WaitHostCopiesFor`,
   `WaitDeferredSignals`). The wait itself must not move inside the `if`.
 - The lows are exact only while no window has more than 2% of its frames in the state's slowest 1% / 0.1% (class C).
   A window much worse than the rest drops frames from its list, so the pooled low reads too high. `lows()` returns
@@ -85,8 +86,11 @@ the window's slowest 2% (at least one). `deck_summary.py` `lows()` pools those i
 - slow-frames depends on this block: it lives inside the same `if (frame_stats)` and takes its median from here.
 - fence-stats prints inside the "Uploads" scope (`Gow3FenceStats::Report`, `runtime_memory_fault_report`).
 - W3 came from the WriteData target list (T-W3); B1's WRITE_DATA waits are what the list times.
-- `GOW3_FRAME_STATS` is checked three ways: `EmulatorSettingsImpl::Flag` here (`1`, `y`, `t`), `Gow3Stats::enabled`
-  (`1`), and `getenv != nullptr` in `PrintPipeStats` and others. `GOW3_FRAME_STATS=0` turns on the pipe stats.
+- `GOW3_FRAME_STATS` is checked two ways: `EmulatorSettingsImpl::Flag` here (`1`, `y`, `t`) and `Gow3Stats::enabled`
+  (`1`; `Gow3Stats::reports` for the periodic lines on gpu-profiling). The `getenv != nullptr` sites
+  (`PrintPipeStats` and five others) use `Gow3Stats::enabled` since `fa136ee` (2026-11-16): `GOW3_FRAME_STATS=0`
+  no longer turns on the pipe stats. On gpu-profiling (`31616a3`) `GOW3_FRAME_ROWS` silences this block and the
+  other periodic lines (frame-rows).
 
 ## Evidence
 
@@ -106,3 +110,6 @@ the window's slowest 2% (at least one). `deck_summary.py` `lows()` pools those i
   run 7: ~1 real fault a frame against 44-115k/s "write faults"). `56e323b`'s message ("~760 write faults a frame")
   repeats that misreading. The handler-time line itself is correct.
 - Not verified in game: diagnostics only.
+- 2026-12-13: Interactions "`getenv != nullptr` in `PrintPipeStats` and others; `GOW3_FRAME_STATS=0` turns on the
+  pipe stats" corrected to "`Gow3Stats::enabled` since `fa136ee`" (vk_rasterizer.cpp, gow3_toggles.h,
+  gpu-profiling; stats-counters-gated); `Gow3Stats::reports` / `GOW3_FRAME_ROWS` added (`31616a3`).

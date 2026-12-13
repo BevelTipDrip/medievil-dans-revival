@@ -34,7 +34,7 @@ checked: 2026-11-07
 ---
 ## What it does
 
-On branch `upstream-ports` (from `deck-lab` `e2594e3`, 2026-11-12, for 2.3.0): `babe332`, re-applied from `fork-ports`'s `b182a97` unchanged. Upstream merged the same change on 2026-11-10 (PR #68, `2099f27`); its file is identical to ours. Fix built, not run. Earlier: only on branch `fork-ports`
+On branch `upstream-ports` (from `deck-lab` `e2594e3`, 2026-11-12, for 2.3.0): `babe332`, re-applied from `fork-ports`'s `b182a97` unchanged. Upstream merged the same change on 2026-11-10 (PR #68, `2099f27`); its file is identical to ours. Verified on Windows (T-UP1, 2026-11-12); the Deck not run. Earlier: only on branch `fork-ports`
 (from `lab` `63b0c76`). The write-up is `research/docs/impl-fork-ports.md` §1 on that branch. The game stops each movie with
 `sceAvPlayerStop`, which joins AvPlayer's demuxer and decoder threads. Those threads also joined themselves when they
 finished, and a self-join detached them. A join on a thread that has just detached hangs on Linux (black screen,
@@ -75,7 +75,9 @@ own object detaches.
   With `lab`'s header it printed 905 `HLE thread: join failed` lines; with this one, none. It shows the race and its
   fix in the header alone, not the game's own timings.
 - Upstream PR #68: seven Linux starts in a row on llvmpipe and several on RADV got past the intro [msg].
-- Built on Windows (2026-11-05). **Not run in game anywhere.** Not verified in game.
+- Built on Windows (2026-11-05). **Not run in game anywhere.** Not verified in game. (overturned 2026-11-12: T-UP1
+  ran it on Windows with 0 "HLE thread: join failed" lines, `docs/data/upstream-ports-t-up1.log`; verified
+  there, History.)
 - Our native Deck runs got past the logo movie without the fix (`data/deck-native-2.log`). The hang depends on
   timing, so those runs do not show the bug is absent.
 
@@ -92,3 +94,5 @@ own object detaches.
   of impl-fork-ports.md §4: logo, intro, level ends, world map, restart, a second start, five Deck level ends.
 - The intro's player is never closed by the game, so its finished threads stay un-joined until exit. That is as
   harmless as the old detach was.
+- 2026-12-13: What it does "Fix built, not run" corrected to "verified on Windows (T-UP1), the Deck not run"
+  (this card's History; `docs/data/upstream-ports-t-up1.log` / `-t-up2.log`: 0 join-failed lines).

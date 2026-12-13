@@ -125,7 +125,8 @@ at 30 FPS and below nothing changes. Lengths are capped at 15 cm.
   retried at 4 cm (the shortest), taken, velocity 812 kept, the next tick the stock 3.43 cm (no repayment); a 6 cm lip:
   4 rejected, 8 taken; a 20 cm one: 4 / 8 / 15 rejected, the stock result; 60 FPS 13.5 -> 15; 30 FPS no retry; from
   rest 0.09 -> 2 / 4 rejected, 8 taken, velocity 21.6 kept; b1 + b3 from rest: the stock step-up takes the 5.69 cm
-  move, no retry. Fix built `a5025ac` (study 12); not run.
+  move, no retry. Fix built `a5025ac` (study 12); not run (overturned 2026-11-27: T10b + T10d ran it at 20:18,
+  T10e after; study-dan-stuck-p19 sections 13-14, History).
 
 ## History and pitfalls
 

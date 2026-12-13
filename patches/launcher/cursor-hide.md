@@ -56,8 +56,10 @@ window has no input focus (alt-tab, another window clicked).
 ## Interactions
 
 - No performance interaction. The idle timer is one `SDL_GetTicks` compare per poll.
-- A future mouse-look input (plan-work-queue.md items 3 / 13, `sceMouse` from SDL) will need a relative mouse mode,
-  which changes this logic: in relative mode SDL hides the cursor itself.
+- mouse-input (`GOW3_MOUSE=1`, 2026-11-11): mouse look reads the mouse on its own Raw Input thread, not through
+  SDL's relative mode (Windows keeps one raw mouse registration per process; SDL's would replace it). `UpdateCursor`
+  also takes that capture (fullscreen with focus and no menu), releases it without focus or under the overlay
+  (`SetMouseCapture`), and hides the cursor while captured.
 
 ## Evidence
 
@@ -69,3 +71,6 @@ window has no input focus (alt-tab, another window clicked).
 - The first version hid the cursor after alt-tab too. The user's test found it, and `638b6a0` fixed it.
 - Before this the cursor was always shown, and the overlay only set ImGui's `MouseDrawCursor` (item 11 in the
   quality-of-life list).
+- 2026-12-13: Interactions "a future mouse-look input will need SDL's relative mouse mode" corrected: mouse-input
+  was built on its own Raw Input reader and rules relative mode out (mouse-input Invariants; window.cpp
+  `UpdateCursor`, gpu-profiling).

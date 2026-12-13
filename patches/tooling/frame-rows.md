@@ -9,7 +9,8 @@ default_windows: off
 default_deck: off
 origin: ours
 class: D
-commits: []
+commits:
+  - 31616a3
 files:
   - gpu/shim/gow3_frame_rows.h
   - gpu/shadps4/video_core/amdgpu/liverpool.cpp
@@ -102,6 +103,15 @@ UE4 streaming groups re-created, buffer invalidations, or descriptor pools).
   `GOW3_TEXCACHE_STATS=1`.
 - Rows are written by the flip's thread; stage B runs a frame or two behind, so line rows up by time with the flip
   trace / WPR rather than by flip_arg alone.
+
+## Interactions
+
+- perf-diag: its `GOW3_PERF_DIAG` report (`WaitDiagnostics::Report`, `ReportDownloadSites`) prints only from the
+  driver's 5 s frame-stats block, which frame rows silence (`frame_stats` tests `!Gow3Stats::FrameRowsWanted()`,
+  driver.cpp). Since the launcher's "Frame statistics" checkbox (`GOW3_FRAME_STATS=1`) makes run.py add
+  `GOW3_FRAME_ROWS` (2026-12-12, `31616a3`), that report is not printed while frame rows are on; its tables still
+  collect (`WaitDiagnostics::Enabled` reads only `GOW3_PERF_DIAG`). `GOW3_FRAME_ROWS=0` in the extra variables
+  brings it back.
 
 ## Next
 

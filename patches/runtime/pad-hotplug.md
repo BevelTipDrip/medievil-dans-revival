@@ -19,7 +19,8 @@ symbols:
   - WindowSDL
   - current_gamepads
   - sdl_ready
-switches: []
+switches:
+  - GOW3_PAD_HOTPLUG
 tests: []
 docs:
   - study-forks-survey/study-forks-survey-10-worth-porting-shortlist.md
@@ -32,13 +33,15 @@ checked: 2026-11-07
 ---
 ## What it does
 
-On branch `upstream-ports` (from `deck-lab` `e2594e3`, 2026-11-12, for 2.3.0): `75f2b89`, re-applied from `fork-ports`'s `42d25a1` unchanged. Upstream merged the same change on 2026-11-10 (PR #64 with the merge fix-ups `d3c91aa` / `907d8e6`, which kept only the hotplug hints and the log line, as ours); its file is identical to ours. Fix built, not run. Earlier: only on branch `fork-ports`. The write-up is `research/docs/impl-fork-ports.md` §3
-on that branch. Its switch `GOW3_PAD_HOTPLUG` exists only there, so the facts do not list it. Before SDL starts the
+On branch `upstream-ports` (from `deck-lab` `e2594e3`, 2026-11-12, for 2.3.0): `75f2b89`, re-applied from `fork-ports`'s `42d25a1` unchanged. Upstream merged the same change on 2026-11-10 (PR #64 with the merge fix-ups `d3c91aa` / `907d8e6`, which kept only the hotplug hints and the log line, as ours); its file is identical to ours. Run on Windows as a no-regression check (T-UP1 / T-UP2, 2026-11-12); the case it fixes
+was not reproduced. Earlier: only on branch `fork-ports`. The write-up is `research/docs/impl-fork-ports.md` §3
+on that branch. Its switch `GOW3_PAD_HOTPLUG` came with it: on `upstream-ports`, `deck-lab` and the branches after
+it (not `lab`). Before SDL starts the
 gamepad subsystem, the port sets `SDL_HINT_JOYSTICK_THREAD=1`. On Windows SDL then hears of new devices on its own
 thread instead of through a message window on the thread that started the subsystem, which can be the game thread
 (`current_gamepads`) that never pumps messages. In a container (`/run/.containerenv` or `/.dockerenv`: distrobox,
 toolbox) it also sets `SDL_JOYSTICK_DISABLE_UDEV=1` and `SDL_HIDAPI_UDEV=0`, so SDL watches `/dev/input`.
-`GOW3_PAD_HOTPLUG=0` leaves SDL's defaults. Defaults below: on where the code exists (`fork-ports`).
+`GOW3_PAD_HOTPLUG=0` leaves SDL's defaults. Defaults below: on where the code exists (`deck-lab` and later).
 
 ## Invariants
 
@@ -66,7 +69,8 @@ toolbox) it also sets `SDL_JOYSTICK_DISABLE_UDEV=1` and `SDL_HIDAPI_UDEV=0`, so 
 ## Evidence
 
 - Porticus (PR #64): Bazzite + distrobox, 8BitDo Ultimate, three reconnect cycles fixed [msg].
-- Ours: built on Windows (2026-11-05). **Not run in game.** Not verified in game. Test plan: impl-fork-ports.md §3.4
+- Ours: built on Windows (2026-11-05). **Not run in game.** (overturned 2026-11-12: T-UP1 / T-UP2 ran it on Windows
+  as a no-regression check, History.) Not verified in game. Test plan: impl-fork-ports.md §3.4
   and regression item R6 (start without a pad and plug it in; unplug and replug; pad input with the launcher focused).
 
 ## History and pitfalls
@@ -83,3 +87,8 @@ toolbox) it also sets `SDL_JOYSTICK_DISABLE_UDEV=1` and `SDL_HIDAPI_UDEV=0`, so 
 - If a Deck launch ever runs inside a container that has `/run/.containerenv` or `/.dockerenv` (check before
   assuming the Steam runtime has neither), SDL loses udev there too and watches `/dev/input` [inferred].
 - A Linux compile of the branch was not done; the additions are `getenv`, `printf` and `access` (`unistd.h`).
+- 2026-12-13: What it does "Fix built, not run" corrected to "run on Windows (T-UP1 / T-UP2), no regression"
+  (this card's History; `docs/data/upstream-ports-t-up2.log`: "gamepad disconnected" then "connected").
+- 2026-12-13: "`GOW3_PAD_HOTPLUG` exists only on `fork-ports`, so the facts do not list it" corrected: it is on
+  `upstream-ports`, `deck-lab` and `gpu-profiling` (window.cpp, runtime_pad.c, `75f2b89`), now in `switches:`;
+  the A/B pitfall above applies there.

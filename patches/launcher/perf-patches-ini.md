@@ -101,8 +101,9 @@ checked: 2026-11-13
 Thirteen `perf_*` keys in `medievil.ini` (the particle flip guard since 2026-11-13), one per patch bundle, shown as checkboxes in launcher > Performance
 (`PERF_PATCHES`) and in the in-game menu > Performance (`PerformanceTab`). On every start `run.py` calls
 `perf_environment`: a key set to `0` adds that bundle's off variables from `PERF_SWITCHES` (for example
-`perf_gpu_data_no_waits=0` sets four variables). A missing key means on, except `PERF_DEFAULT_OFF`
-(`perf_particle_single_pass`). Six bundles switch live in the menu on `deck-lab` (`PerfLive`; five on `lab`, where
+`perf_gpu_data_no_waits=0` sets four variables). A missing key means on: `PERF_DEFAULT_OFF` is empty since
+2026-11-13 (`0bff4d6`; it held `perf_particle_single_pass` before). Six bundles switch live in the menu on
+`deck-lab` (`PerfLive`; five on `lab`, where
 the particle pass is still a restart change: it went live in `d20f010`); the others count as restart changes
 (`RestartChanges`). Since `e9d8699` the in-game `Save` writes only the keys changed in the menu, in place.
 `27ec51e` also stopped the launcher from setting `GOW3_FRAME_STATS=1` by default (frame-stats-lines).
@@ -128,10 +129,10 @@ the particle pass is still a restart change: it went live in `d20f010`); the oth
   Every start must go through `run.py` (AppRun `--run` and the launcher both do).
 - run.py applies the perf variables with `setdefault`, so any variable already set wins over the ini. That covers
   extra-env.txt (loaded first) and `run-game.ps1 -Env` (`DECK_SWITCHES` holds no perf variable).
-- The perf variables are not added to `GOW3_DERIVED`, unlike the present ones. An in-game "Apply and restart"
-  inherits the previous start's environment, so a bundle that started off (its variable set) stays off after the
-  user turns it back on in the menu and restarts: the ini says `1`, the inherited variable still says off, and the
-  menu shows it off again. Turning one off by restart works. A fresh start fixes it [code, not seen in a run].
+- Every variable run.py adds after extra-env.txt / `GOW3_CONFIG` (`given = set(env)`), the perf variables
+  included, goes into `GOW3_DERIVED` and is dropped and derived again on an in-game "Apply and restart"
+  (`a39d538`, LANDMINES item 12): a bundle turned back on in the menu starts on [code, not seen in a run]. A
+  variable from extra-env.txt is set before that point and is never dropped.
 - Small buffers: the menu's state is on only when `GOW3_STREAM_CLEAN` starts with `1`. run.py sets it only for UE4
   profile games, so the ini key cannot turn S2 on for another game.
 - Live rows act at once: `PerfOn` is a relaxed load per draw (ring reuse, lean binding); the buffer cache loads
@@ -174,5 +175,13 @@ the particle pass is still a restart change: it went live in `d20f010`); the oth
 - The launcher's `collect` still writes every `INI_DEFAULTS` key on Play, so an existing default is frozen into the
   ini at the first launcher save. `8d85929` (particle pass off) has no migration: an install the launcher saved
   before 2026-11-01 keeps `perf_particle_single_pass=1`. This was read from the code, not seen in a run.
+  (overturned 2026-11-13: the single pass is on by default again (`0bff4d6`) and `SETTINGS_STEPS` step 1
+  (`2364371`) sets `perf_particle_single_pass=1` once in every older ini; see Invariants.)
 - The in-game "4K memory sizes" hint still says "more graphics memory and texture pool at 4K native". `c1db412`
   fixed only the launcher text (the pool cvar is gone; it acts above 1080p), see launcher-chore.
+- 2026-12-13: What it does "a missing key means on, except `PERF_DEFAULT_OFF` (`perf_particle_single_pass`)"
+  corrected to "`PERF_DEFAULT_OFF` empty since `0bff4d6`" (graphics_options.py `PERF_DEFAULT_OFF = set()`,
+  gpu-profiling; this card's Invariants).
+- 2026-12-13: Invariant "the perf variables are not added to `GOW3_DERIVED` (Apply and restart keeps a bundle
+  off)" corrected to "derived again since `a39d538`" (run.py: `GOW3_DERIVED` = `derived` plus
+  `set(env) - given`, gpu-profiling; this card's History, LANDMINES item 12).

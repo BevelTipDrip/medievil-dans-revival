@@ -101,4 +101,5 @@ within 0.5 ms of a vblank ("danger"), and the drift per minute.
   bent by start-up's 183 / 220 ms gaps: since 02:14 a gap over 100 ms clears the history, a fit with a spread over
   15 % of the period is rejected, and the log notes rate changes over 0.01 Hz.
 - Built 2026-12-02 01:22 (release and dev); graphics-settings-test passes (the grid fit: period within 0.1 us with
-  20-400 us wake-up jitter and missed wake-ups; irregular intervals give no grid). Not run yet.
+  20-400 us wake-up jitter and missed wake-ups; irregular intervals give no grid). Not run yet (overturned
+  2026-12-02: runs 1 and 2 at 02:08 / 02:17 above; run 2 verified).

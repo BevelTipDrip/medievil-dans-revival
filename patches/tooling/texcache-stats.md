@@ -15,6 +15,7 @@ commits:
   - 9a3127a548
   - e385484834
   - 40a7825cab
+  - 31616a3
 files:
   - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
   - gpu/shadps4/video_core/texture_cache/texture_cache.h
@@ -31,7 +32,8 @@ symbols:
   - refresh_sites
   - refresh_sites_mutex
   - unmapped_recently
-  - stats_reports
+  - TrackRecreates
+  - RecreateWindowS
 switches:
   - GOW3_TEXCACHE_STATS
 tests:
@@ -61,6 +63,7 @@ related:
   - "[[mausoleum-toggle-bisect]]"
   - "[[pool-kept-pages]]"
   - "[[perf-diag]]"
+  - "[[frame-rows]]"
 checked: 2026-11-07
 ---
 ## What it does
@@ -71,7 +74,8 @@ checked: 2026-11-07
   expands, uploads, alias syncs / copies, volume views, GPU memory against the collector's trigger.
 - `4035556`: the top 8 expanded images with the reason (`expand_sites`).
 - `9a3127a`: images freed by guest unmaps and created again within ~30 s (`RecreateKey`, `unmapped_recently`, 6
-  reports), and the busiest created images by description and binding (`create_sites`).
+  reports; on gpu-profiling since `31616a3` by time, `RecreateWindowS` = 30 s, `TrackRecreates`), and the busiest
+  created images by description and binding (`create_sites`).
 - `e385484`: images uploaded again (`RefreshImage`) by description and dirty flag (`refresh_sites`).
 - `40a7825`: the refresh list names the first use's caller and whether the image was Undefined.
 Later counters: undefined / cleared targets, parked images (park-unmapped), image creation time, end-of-pipe waits
@@ -85,11 +89,15 @@ and skips, and "Mip target" lines (`NoteMipTarget`, micro-mip-targets).
   stage A after its drain, or stage B with `GOW3_ONSUBMIT_STAGE_B`, E1-deck-drains). The expand / create /
   undefined / parked lines print while holding the texture cache's own `mutex`, so every cache user waits on the
   console writes.
-- `unmapped_recently` grows while on; an entry goes when its image is created again or when the report prunes
-  entries older than 6 reports.
+- `unmapped_recently` grows while recreate tracking is on; an entry goes when its image is created again or when
+  the report prunes it: older than 6 reports (`stats_reports`) before `31616a3`; on gpu-profiling older than
+  `RecreateWindowS` (30 s, steady clock), also pruned at an unmap once the map holds over 8,192 entries, and a
+  re-creation counts only within the 30 s. Tracking (`TrackRecreates`) runs with this switch or with the frame
+  stats (`Gow3Stats::enabled`: `GOW3_FRAME_STATS=1` or `GOW3_FRAME_ROWS`), which count `images_unmap_freed` /
+  `images_recreated` for frame-rows.
 - `NoteMipTarget` prints (and `fflush`es) each kind once, at once, and keeps at most 256 keys.
 - Must not change cache behaviour. `unmapped_addresses` (C3) is filled whether stats are on or not; only
-  `unmapped_recently` is stats-only.
+  `unmapped_recently` is diagnostics-only (`TrackRecreates`).
 
 ## Interactions
 
@@ -119,3 +127,6 @@ and skips, and "Mip target" lines (`NoteMipTarget`, micro-mip-targets).
   luck; the cause was pool-kept-pages). Different allocation timing with the switch on can hide memory-content bugs.
 - N-23: with `GOW3_PERF_DIAG` + `GOW3_TEXCACHE_STATS` the 8-9 ms view-switch frames did not appear (timing).
 - Not verified in game: diagnostics only.
+- 2026-12-13: `stats_reports` (removed in `31616a3`, gpu-profiling) taken out of `symbols:`; the 6-report expiry
+  corrected to `RecreateWindowS` (30 s) there, tracking also with `GOW3_FRAME_STATS=1` / `GOW3_FRAME_ROWS`
+  (texture_cache.cpp diff of `31616a3`); branches without that commit keep the 6 reports.

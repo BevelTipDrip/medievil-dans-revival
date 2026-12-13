@@ -76,5 +76,6 @@ since T-F27.
 ## History and pitfalls
 
 - Only on a fixed-refresh display (G-Sync / FreeSync off) could a display-locked tick make sense, and no such run was
-  made. To retry it, the run needs VRR off, confirmed, plus a flip trace and a measured display-side time
-  (PresentMon), because the present calls do not show the display.
+  made (overturned 2026-12-01: issue #5 run 5 ran it at a fixed 60 Hz, G-Sync off, VSync on, with a flip trace;
+  not taken, see Evidence). To retry it, the run needs VRR off, confirmed, plus a flip trace and a measured
+  display-side time (PresentMon), because the present calls do not show the display.

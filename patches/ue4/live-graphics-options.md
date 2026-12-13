@@ -53,25 +53,28 @@ checked: 2026-11-07
 ---
 ## What it does
 
-`UE4LiveOptions` (gow3_settings.h): 13 options, each 1-2 cvars (16 in all, rows in `ue4_cvars[]` for 01.00 and
-01.02): shadow resolution (Min/MaxResolution), shadow distance (DistanceScale + CSM.MaxCascades), shadow filtering,
-view distance, level of detail (static mesh + foliage), AO, SSR, volumetric fog, motion blur, depth of field, bloom,
-lens flares, chromatic aberration. A menu change calls `RequestUE4Live` -> `runtime_ue4_request_cvar`; `Load()`
-requests every non-Preset ini value at start. Choice 0 "Preset" restores the boot preset: run.py passes
-`GOW3_UE4_PRESET_CVARS` ("name=value;..." from `ue4_override.preset_cvars`: pak preset with `GOW3_UE4_CVARS` on
-top > PS4Engine.ini `[SystemSettings]` > BaseScalability.ini @3 > `LIVE_ENGINE_DEFAULTS`; set only when the pak
-write succeeds). `3cea271` put the 13 on the launcher's
-Performance page.
+`UE4LiveOptions` (gow3_settings.h), generated from `scripts/graphics_options.py` `GRAPHICS_SETTINGS` since
+`a75f7a0` (2026-11-08, graphics-quality-sync; test_launcher_controls.py compares them): 18 options. 13 are live,
+each 1-2 cvars (16 in all, rows in `ue4_cvars[]` for 01.00 and 01.02): shadow resolution (Min/MaxResolution),
+shadow distance (DistanceScale + CSM.MaxCascades), shadow filtering, view distance, level of detail (static mesh +
+foliage), AO, SSR, volumetric fog, motion blur, depth of field, bloom, lens flares, chromatic aberration. The other
+5 (small object shadows, sun and moon shadow resolution, foliage and grass density, texture filtering, refraction)
+apply at the next start. A menu change of a live option calls `RequestUE4Live` -> `runtime_ue4_request_cvar`. At
+start run.py writes every setting into the override pak, so `Load()` requests none of them. Before `a75f7a0`: 13
+options, choice 0 "Preset" restored the boot preset through `GOW3_UE4_PRESET_CVARS` (from
+`ue4_override.preset_cvars`), and `Load()` requested every non-Preset ini value at start. `3cea271` put the 13 on
+the launcher's Performance page.
 
 ## Invariants
 
-- `LIVE_CVARS` (ue4_override.py) must list every cvar of `UE4LiveOptions`, or Preset prints "no preset value for X
-  (restart for the preset)" and leaves the live value. `static_assert(UE4LiveCount == ... ue4_live)` ties the table
-  to `Values::ue4_live`.
-- Values fit `ue4_cvar_values[16]` (the header says 7 characters); a longer value is silently dropped.
+- `static_assert(UE4LiveCount == ... ue4_live)` ties the table to `Values::ue4_live` (18). `LIVE_CVARS` /
+  `preset_cvars` (ue4_override.py) served the Preset choice and have no caller since `a75f7a0`.
+- Values fit `ue4_cvar_values[16]` (15 characters, as the header says); a longer value is silently dropped.
 - Each cvar's object and 7-byte registration site per build; a mismatch logs "unavailable" and the boot value stays
   (the same checks as preshadows-live).
-- The ini keys use the option `tokens` ("preset", "256", ...); an unknown token reads as Preset (`ue4_live` 0).
+- The ini keys use the option `tokens` ("256", "dynamic", ...); a missing key, "preset" or an unknown token
+  takes the quality level's choice (`UE4LevelChoice` in `Load`); tokens from before 2026-11-08 that mean another
+  choice now are translated (`LEGACY_TOKENS`).
 - Live switching keeps each variable's SetBy (`ue4_set_cvar`); a later scalability / device-profile apply by the
   game could override a live value (not seen; not tested one by one).
 - Assumption (class M): each of the 16 cvars takes effect when set at run time (study-live-switches, per option,
@@ -100,3 +103,7 @@ Performance page.
   plan-live-switches.md: `6fa6819` ("presets cleaned up") removed the dead entries (`QUALITY['high' / 'ultra']` no
   longer set them; no applied value changed). plan-work-queue.md's "open" row for it is stale.
 - `sg.*` scalability groups are not a shortcut: the pak and PS4Engine.ini outrank them (study).
+- 2026-12-13: What it does and Invariants (choice 0 "Preset", `GOW3_UE4_PRESET_CVARS`, the `LIVE_CVARS` rule,
+  unknown token = Preset, 13 options, "the header says 7 characters") corrected to the code since `a75f7a0`
+  (gow3_settings.h `UE4LiveOptions`: 18, 13 live; gow3_settings.cpp `Load` / parsing; graphics_options.py
+  `LEGACY_TOKENS`, gpu-profiling; this card's 2026-11-08 History entry).

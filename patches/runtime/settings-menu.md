@@ -130,13 +130,15 @@ start). Input is the launcher's binds only (plan section 10).
 
 ## Invariants
 
-- One input path for pad and keys: `menu_buttons` ORs pad and keys as mapped, the fixed menu keys (arrows, Enter,
-  Esc, Backspace, Q, E; only while not bound to a button the menu uses) and the stick into one mask, so a key both
+- One input path for pad and keys: `menu_buttons` ORs pad and keys as mapped, the fallback keys (arrows, Enter,
+  keypad Enter, Esc, W / A / S / D; only while not bound to a button the menu uses) and the stick into one mask, so a
+  key both
   bound and fixed is one press. ImGui's keyboard / gamepad navigation must stay off: with it, Space / Enter / A
   would act twice. A new menu key belongs in `menu_keys`, not in `HandleEvent` (pad-map-test checks the rules).
 - Keys and mouse buttons act as bound (`menu_key_buttons`, `menu_mouse_buttons`), never from the left mouse
   button (the pointer's: a left click bound to Cross or Circle would act twice). The fallbacks (`menu_fixed_keys`:
-  arrows = D-pad, Enter / keypad Enter = Cross, Esc = Circle) count only while the key is not bound to a menu
+  arrows and W / A / S / D = D-pad, Enter / keypad Enter = Cross, Esc = Circle) count only while the key is not bound
+  to a menu
   button (a bind wins); the Load list's poll uses the same fallbacks. Backspace, Q, E and Tab are no fallbacks: a new
   fixed key would bypass the binds. Prompts show the bound glyphs, never the fallbacks.
 - Tab is the touchpad's default bind in `key_map` (not a fixed line in `sample_host` since 2026-11-13), so a
@@ -189,3 +191,7 @@ start). Input is the launcher's binds only (plan section 10).
   pad seen through raw SDL events (binds ignored), the style loaded only when a save list first opened.
 - Found: the `pad-map-test` CMake target does not link on Windows (compat_win.c needs winmm: `timeBeginPeriod`);
   built by hand with `-lwinmm`.
+- 2026-12-13: Invariant "fixed menu keys (arrows, Enter, Esc, Backspace, Q, E)" corrected to the fallbacks
+  arrows, Enter, keypad Enter, Esc, W / A / S / D: Backspace / Q / E were fixed keys in `7f6a98e` (2026-11-12)
+  only, dropped by `3c42639`; arrows / Enter back as fallbacks in `dc330e1`; W / A / S / D added in `bf22dd6`
+  (2026-11-13, T-SM6) (runtime_pad.c `menu_keys`, gpu-profiling).

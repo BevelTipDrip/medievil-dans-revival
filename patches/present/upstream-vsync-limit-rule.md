@@ -66,7 +66,8 @@ the merge into `merge-1.3.8` (`e6bf93d`) set `limit = 0u` and falls through, so 
 - reflex: with the rule hit, Reflex gets interval 0 (no driver cap); VSync paces. The default Windows set
   (`vsync=1`, Reflex) therefore never runs two clocks at the refresh.
 - vrr-auto-limits: Auto refresh without VRR resolves to the refresh, so the rule hands it to VSync; with VRR the
-  Reflex-rule values (116 at 120 Hz, 138 at 144) and the fixed 141 / 237 stay below refresh - 1 and are kept.
+  Reflex-rule values (116 at 120 Hz, 139 at 144: the code truncates refresh^2 / 3600; its comment says 138) and the
+  fixed 141 / 237 stay below refresh - 1 and are kept.
 - frame-limit-parse: a fixed 119 on a 120 Hz display with VSync on is dropped (119 + 1 >= 120); 119 is labelled for
   240 Hz displays. Under VRR this hands the cap to VSync at the refresh (not tested).
 - precise-limiter, one-clock: both need a non-zero limit, so neither runs when the rule fires.
@@ -90,3 +91,5 @@ the merge into `merge-1.3.8` (`e6bf93d`) set `limit = 0u` and falls through, so 
   the engine frame rate caps the game. A fix would check the effective present mode (Fifo / FifoRelaxed). The same
   holds for the in-game VSync switch under a fixed mode: the launcher says it has no effect, yet it still turns this
   rule on or off.
+- 2026-12-13: Interactions "138 at 144 Hz" corrected to 139 (gow3_graphics.h `ResolveFpsLimit`:
+  `int(refresh * refresh / 3600)` = 5 at 144; vrr-auto-limits History). Still below refresh - 1, so kept.

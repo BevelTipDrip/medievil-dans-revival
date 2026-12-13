@@ -96,7 +96,9 @@ shared `_impl`, and absolute-deadline waits record the time left to the deadline
 
 - Graveyard standing (`9f088f1`): ~1,300,000 `usleep(0)`/s at guest+0x689c89, a spin-wait loop.
 - T-W2: timed waits end before their deadlines (no timer rounding); in stall windows the same `cond_wait` sites
-  wait longer (guest+0x70b46c 0.8-3.8 ms -> 9.6 / 21 ms): "what they wait for is late".
+  wait longer (guest+0x70b46c 0.8-3.8 ms -> 9.6 / 21 ms): "what they wait for is late". T-W2 (2026-10-19,
+  `a2cb3a3`) measured winpthreads' `pthread_cond_timedwait`; the futex condition variables of `424f3ea`
+  (2026-10-30, upstream-hitch-work) rounded timed waits up to whole ms until cond-precise-timeout (`e12ffaa`).
 - T-W3 (equeue): guest+0x6885e7 once a frame at 3.8-4.1 ms (calm ~1.3 ms). The game waits about half of each
   ~8.2 ms frame for the port's frame-completion events.
 - Deck (2026-11-04): guest+0x68af47 `equeue_wait` ~68/s, 6.4 ms average; the game's own waits block, not spin.
@@ -106,3 +108,6 @@ shared `_impl`, and absolute-deadline waits record the time left to the deadline
 - T-W1 / T-W2 / T-W3 also name other runs (frames queued, W2, W3): this card's are the wait-site runs in
   plan-frame-pacing.md.
 - Not verified in game: diagnostics only.
+- 2026-12-13: T-W2's "no timer rounding" scoped to the code it ran on: `a2cb3a3`'s src/runtime_mutex.c waits
+  with `pthread_cond_timedwait`; `WaitOnAddress` (whole ms) came with `424f3ea` (cond-precise-timeout's wait
+  trace, 2026-11-15, shows that rounding).

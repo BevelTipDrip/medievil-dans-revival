@@ -30,10 +30,13 @@ related:
 ## What it does
 
 Upstream's `GOW3_FPS_LOG` printed "Perf: N FPS, worst frame N ms" every 5 s whenever the variable existed, and the
-launcher always sets it (`env.setdefault('GOW3_FPS_LOG', '1')`), so no value turned it off. Now `0` turns it off, and
-the particle flip guard's summary (every 1,200 simulations) is skipped with it. For a run with no periodic log
-lines at all (the user, 2026-11-08: Deck pacing judged without any measurement on): `GOW3_FPS_LOG=0` in
-extra-env.txt (run.py's extra-env overrides the launcher's value). Frame stats stay off by their own switch.
+launcher always set it (`env.setdefault('GOW3_FPS_LOG', '1')`), so no value turned it off. `f53f76b` made `0` turn
+it off and skip the particle flip guard's summary (every 1,200 simulations) with it, for runs with no periodic log
+line (the user, 2026-11-08: Deck pacing judged without any measurement on). Since 2026-11-16 (`21886b6`) the line
+prints only with `GOW3_FPS_LOG=1` (`FpsLogOn`, which also gates the UE4 motion / upscaler periodic lines) and the
+launcher no longer sets it; since P5 the particle summary follows the same rule. A default launch prints no
+periodic line; `GOW3_FPS_LOG=1` in extra-env.txt turns them on for a benchmark. Frame stats stay off by their own
+switch.
 
 ## Invariants
 
@@ -55,3 +58,6 @@ extra-env.txt (run.py's extra-env overrides the launcher's value). Frame stats s
 - `getenv(...) != nullptr` made `GOW3_FPS_LOG=0` mean on.
 - 2026-11-16 to P5: the FPS line defaulted off but the particle summary still printed every ~5 s in a default launch
   (it was quiet only with `0`; offcost/runtime-src.md item 2).
+- 2026-12-13: What it does "the launcher always sets it ... `0` turns it off; `GOW3_FPS_LOG=0` in extra-env.txt
+  for a quiet run" corrected to "off unless `=1` since `21886b6` (2026-11-16), the launcher no longer sets it"
+  (gow3_overlay.cpp `FpsLogOn`, the medievil_launcher.py comment, gpu-profiling; this card's Invariants).

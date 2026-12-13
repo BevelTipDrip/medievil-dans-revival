@@ -81,7 +81,8 @@ line every 5 s. slow-frames prints the same parts per frame.
   the recorder thread is invisible, by design. Without the draw pipe nothing is counted.
 - When off, a scope costs one static-bool check and stores 0. A scope is a local object named after `__LINE__`: it
   covers the rest of its C++ block, and two `GOW3_SECTION` on one line do not compile.
-- The report needs `GOW3_FRAME_STATS` set (`PrintPipeStats`: `getenv != nullptr`, so any value, `0` included). It
+- The report needs `GOW3_FRAME_STATS=1` (`PrintPipeStats` tests `Gow3Stats::enabled` since `fa136ee`,
+  2026-11-16; on gpu-profiling `Gow3Stats::reports` since `31616a3`: not with `GOW3_FRAME_ROWS`). It
   runs on stage A (after `draw_pipe->Commit`) every 1,024 packets once 5 s have passed, as synchronous `printf`.
 - `NoteTask` and `record_calls` count only on the recording thread with sections on (`RunDrawPacket`,
   `Scheduler::Record`).
@@ -113,3 +114,6 @@ line every 5 s. slow-frames prints the same parts per frame.
   five-second "stage B us per packet" lines (e.g. packet 15.2, tasks 10.0 us). The per-part 5 s averages need only
   `GOW3_FRAME_STATS` + `GOW3_SECTIONS`.
 - Not verified in game: diagnostics only.
+- 2026-12-13: Invariant "the report needs `GOW3_FRAME_STATS` set (`getenv != nullptr`, `0` included)" corrected
+  to "`=1`" (`Gow3Stats::enabled` since `fa136ee`; `Gow3Stats::reports` on gpu-profiling since `31616a3`;
+  vk_rasterizer.cpp `PrintPipeStats`; stats-counters-gated, frame-rows).
