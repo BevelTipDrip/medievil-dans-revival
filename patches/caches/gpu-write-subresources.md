@@ -1,6 +1,7 @@
 ---
 id: gpu-write-subresources
 title: GPU writes inside an image (not at its base) mark the image GPU dirty (opt-in)
+digest: "Rejected: an opt-in Mausoleum suspect ruled out by a run (the cause was the pool leak); on, any write inside an image re-uploads all of it, cost never measured."
 area: caches
 status: rejected
 platforms: all

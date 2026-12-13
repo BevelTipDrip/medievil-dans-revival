@@ -1,6 +1,7 @@
 ---
 id: micro-mip-targets
 title: "HZB small mips rendered: a 1D-thin render target for a micro-tiled mip is a view of the parent (N-22)"
+digest: The micro-mip size rule must match ImageSizeMacroTiled's layout rule; if one changes alone, targets alias wrong bytes or HZB culling turns lenient again.
 area: caches
 status: active
 platforms: all

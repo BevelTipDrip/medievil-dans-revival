@@ -1,6 +1,7 @@
 ---
 id: fault-page-download
 title: "Write faults without unrelated waits: a finished page downloads alone, a page with no GPU bytes needs none (N-13)"
+digest: A finished page downloads alone, never a wider range; no GPU bytes means no range in the page; no-wait needs D3's readback queue, else a full Finish.
 area: caches
 status: active
 platforms: all

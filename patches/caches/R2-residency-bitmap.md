@@ -1,6 +1,7 @@
 ---
 id: R2-residency-bitmap
 title: Buffer cache residency check answered from a bitmap of resident blocks
+digest: Correct only because residency never shrinks; every backing added to resident_ranges must also be Set in the bitmap; a release would read unbound sparse pages.
 area: caches
 status: active
 platforms: all

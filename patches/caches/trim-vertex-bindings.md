@@ -1,6 +1,7 @@
 ---
 id: trim-vertex-bindings
 title: Trim vertex bindings to the draw's index range (not built)
+digest: "Not built: a trimmed range must cover every vertex any stream can fetch and a cached index range is unsafe for bindings; measure Deck page walks first."
 area: caches
 status: rejected
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: upstream-volume-views
 title: Upstream volume 2D-array views and exact ClearVolumeSlices; attachment-only 2D-of-3D without the extension
+digest: Volumes are sampled only through their own 3D view; 2D views of a 3D image stay attachment-only, and volume clears (ClearVolumeSlices) depend on that view.
 area: caches
 status: active
 platforms: all

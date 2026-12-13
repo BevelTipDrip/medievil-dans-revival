@@ -1,6 +1,7 @@
 ---
 id: L1-region-buckets
 title: Region caches checked per 16 MiB bucket, not table-wide (reverted)
+digest: "Reverted: per-bucket caches gave nothing (T-L1) because they could not answer while a writer held the lock; L2 is the working form, retry only that way."
 area: memory
 status: reverted
 platforms: all

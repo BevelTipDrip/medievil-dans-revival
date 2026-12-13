@@ -1,6 +1,7 @@
 ---
 id: lineage-deferred-readbacks
 title: Deferred GPU readbacks and stale readbacks (image downloads published when the GPU passes them; reads see the last copy)
+digest: Stale readbacks need deferred ones and rely on readback-first-wait, hzb-remap and W2 staying on; copies reading a range finish before its pages are watched.
 area: caches
 status: active
 platforms: all

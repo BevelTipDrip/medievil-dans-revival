@@ -1,6 +1,7 @@
 ---
 id: R1-readback
 title: A readback copy recorded at an end of pipe is submitted once the readback locks are released
+digest: Acts only with precise readbacks (stale_readback=0), so a default-play A/B measures nothing; the flush must run after the readback locks are released.
 area: caches
 status: active
 platforms: all

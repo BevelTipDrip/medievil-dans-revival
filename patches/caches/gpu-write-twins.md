@@ -1,6 +1,7 @@
 ---
 id: gpu-write-twins
 title: "GPU write twins: guest writes into a page with unfinished GPU bytes keep a twin, no download (limit 16 KiB)"
+digest: Every path that ends the GPU's claim on bytes must erase their twins; read guest bytes via the backing view under twins_mutex (a normal read can deadlock).
 area: caches
 status: active
 platforms: all

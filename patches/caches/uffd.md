@@ -1,6 +1,7 @@
 ---
 id: uffd
 title: userfaultfd write protection instead of signals (GOW3_UFFD)
+digest: "Rejected: slower on the Deck (69.0 to 62.4 FPS, Native run 6) and real write faults are ~1 a frame; retry only with many real faults and a faster wake path."
 area: caches
 status: rejected
 platforms: linux

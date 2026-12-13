@@ -1,6 +1,7 @@
 ---
 id: pipeline-warmup
 title: Shader cache warm-up at start with pipeline binaries (GOW3_PIPELINE_WARMUP), a translator fingerprint that rebuilds a stale cache, and the warmed pipelines' fetch shader
+digest: Translator fingerprint must cover all translation code, else a stale shader cache is reused (missing fog); warmed pipelines fetch from the fetch-shader stage.
 area: caches
 status: active
 platforms: all

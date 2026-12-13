@@ -1,6 +1,7 @@
 ---
 id: readback-first-wait
 title: "First-copy readback read wait: a stale first readback fed UE4's sky light brightness (Hall of Heroes / white walls); on by default"
+digest: An entry pushed with a read watch must drop it via UnwatchReadback on retire, cancel and ReleaseOutside, or pages stay read-protected (endless faults, hang).
 area: caches
 status: active
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: decommit-keep-access
 title: Decommit keeps the kept view's access instead of flipping it to PAGE_NOACCESS (perf_cheap_frees)
+digest: "Class C: assumes the game never touches decommitted pool memory; a stray write via the still-writable view can corrupt another owner; turn this off first if so."
 area: memory
 status: active
 platforms: windows

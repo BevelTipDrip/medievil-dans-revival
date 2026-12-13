@@ -1,6 +1,7 @@
 ---
 id: lockfree-region-reads
 title: Lock-free runtime_memory_clamp / runtime_memory_region (seqcount; spin through an edit before locking)
+digest: Every in-place change of an entry's start, end, kind or phys must sit inside vma_begin/vma_end; nothing read in the window may be used before the re-check.
 area: memory
 status: active
 platforms: all

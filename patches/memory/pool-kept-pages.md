@@ -1,6 +1,7 @@
 ---
 id: pool-kept-pages
 title: "Kept pool pages on Linux: a recommit gets its own bytes back (Hilltop Mausoleum lighting fix)"
+digest: "No commit may receive pages holding another allocation's bytes: kept pages go back to their own address or are zeroed, else the Mausoleum lighting bug returns."
 area: memory
 status: active
 platforms: linux

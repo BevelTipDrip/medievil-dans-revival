@@ -1,6 +1,7 @@
 ---
 id: memory-chore
 title: "Memory area: tests and test build fixes with no behaviour of their own"
+digest: "Tests only: keep the probe.c image stubs returning no image, and run --pool-pages as its own process owning the whole pool, or case 2 passes without testing."
 area: memory
 status: chore
 platforms: linux

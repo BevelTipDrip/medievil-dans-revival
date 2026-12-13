@@ -1,6 +1,7 @@
 ---
 id: driver-memory-off-stage-b
 title: "GPU driver memory calls off stage B: image frees on a worker, residency from 32 MB chunks allocated ahead"
+digest: The worker only delays frees of images the GPU is done with; keep the DrainImageReleases retry on a failed create, and residency is never released.
 area: caches
 status: active
 platforms: all

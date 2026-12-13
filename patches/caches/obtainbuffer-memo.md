@@ -1,6 +1,7 @@
 ---
 id: obtainbuffer-memo
 title: "ObtainBuffer memo (S4): (addr, size) -> arena binding for repeated large vertex buffers (not built)"
+digest: "Not built: no CPU-write generation exists to validate a hit, and the skipped steps are already lock-free on PC; retry only on the Deck with a cheap exact check."
 area: caches
 status: rejected
 platforms: all

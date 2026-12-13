@@ -1,6 +1,7 @@
 ---
 id: park-unmapped
 title: Park render / depth targets a guest unmap frees; the next image with the same address and geometry takes them back (N-24)
+digest: A parked image must be unregistered and untracked, and TakeParkedImage must match every geometry field; taken back it starts Dirty and Undefined, as if new.
 area: caches
 status: active
 platforms: all

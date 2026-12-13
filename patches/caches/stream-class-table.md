@@ -1,6 +1,7 @@
 ---
 id: stream-class-table
 title: Buffer cache small-buffer state in a fixed 65,536-entry direct-mapped table (was an unordered_map cleared at 262,144)
+digest: Never clear, rehash or allocate the table on stage B (that was the 8-12 ms panning hitch); it only steers uploads, correctness comes from the page tracker.
 area: caches
 status: active
 platforms: all

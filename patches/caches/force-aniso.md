@@ -1,6 +1,7 @@
 ---
 id: force-aniso
 title: 16x anisotropic filtering for every filtered, linearly mipmapped, non-depth sampler
+digest: Only linear-mip, non-Point, non-depth-compare samplers get 16x; widening it blurs UI and LUT reads or alters shadows; restart-only, judge by screenshots.
 area: caches
 status: active
 platforms: all

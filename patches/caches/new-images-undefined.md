@@ -1,6 +1,7 @@
 ---
 id: new-images-undefined
 title: Every new image is Undefined until first use; first use as a render / depth target skips the upload (N-11)
+digest: Only render/depth target first uses skip the upload; never extend it to texture first uses (CPU-loaded and streamed textures land in recycled memory).
 area: caches
 status: active
 platforms: all

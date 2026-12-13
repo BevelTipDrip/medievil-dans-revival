@@ -1,6 +1,7 @@
 ---
 id: R1-region-index
 title: Region cache index of 1,024 entries by page, filled by the lock-free searches too (Deck)
+digest: A fill is kept only if table_generation stayed the same even value over the search; an entry answers only while its bucket stamp matches; Deck preset only.
 area: memory
 status: active
 platforms: all

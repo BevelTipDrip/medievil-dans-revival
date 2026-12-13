@@ -1,6 +1,7 @@
 ---
 id: hot-pages
 title: "Hot pages: pages written again and again stay writable and count as always CPU-modified (GOW3_HOT_PAGES)"
+digest: "Rejected: hot pages re-upload on every binding (33 FPS in the Bloodborne test); the ~760 faults a frame were pages marked, not signals; count signals first."
 area: caches
 status: rejected
 platforms: all

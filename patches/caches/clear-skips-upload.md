@@ -1,6 +1,7 @@
 ---
 id: clear-skips-upload
 title: Skip the upload when the pass fast-clears the target; new images where a GPU-written image was freed
+digest: "Rejected: both switches had 0 hits in MediEvil (N-11) but stay on; keep the one-mip, one-layer, pending-clear check or a wrong answer loses CPU writes."
 area: caches
 status: rejected
 platforms: all

@@ -1,6 +1,7 @@
 ---
 id: R1-stale-eop
 title: "In stale-readback mode, skip the host copy wait at end of pipe (reverted: caused V2 black torch boxes)"
+digest: "Reverted: skipping the end-of-pipe host-copy wait in stale mode drew black flickering torch boxes (V2); do not retry, W2 already waits only where needed."
 area: caches
 status: reverted
 platforms: all

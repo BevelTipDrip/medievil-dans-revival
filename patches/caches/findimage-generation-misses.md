@@ -1,6 +1,7 @@
 ---
 id: findimage-generation-misses
 title: FindImage generation-only misses served by region stamps (study item 10, not built)
+digest: "Not built, dropped by its own gate: only 3-9 generation-only misses a frame (N-28); retry only if a counter shows 50 or more per slow frame."
 area: caches
 status: rejected
 platforms: all

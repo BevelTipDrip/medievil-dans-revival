@@ -1,6 +1,7 @@
 ---
 id: pool-prefill
 title: "Deck memory #1: guest pool prefill at boot and populate per pool commit (Linux, opt-in)"
+digest: "Rejected: populate raised faults 9k to 437k per 5 s in a static view (Deck round 1), prefill never launched; retry only in motion or area loads, judged by lows."
 area: memory
 status: rejected
 platforms: linux

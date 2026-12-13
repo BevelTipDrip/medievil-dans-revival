@@ -1,6 +1,7 @@
 ---
 id: tiny-target-readback
 title: Copy tiny tiled targets back to guest memory in their tiled layout (Mausoleum suspect; off by default)
+digest: "Rejected: not the Mausoleum cause (pool leak) and a frame cost on the Deck, copying tiny targets back every frame; retry only for targets the CPU really reads."
 area: caches
 status: rejected
 platforms: all

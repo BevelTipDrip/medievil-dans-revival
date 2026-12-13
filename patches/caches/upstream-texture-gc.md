@@ -1,6 +1,7 @@
 ---
 id: upstream-texture-gc
 title: Upstream texture GC limits from the driver's memory budget; slot reuse and sampler destruction fixes
+digest: Never hold an Image& across slot_images.insert; destroy a sampler only after the GPU passes it; download GPU-written images synchronously before eviction.
 area: caches
 status: active
 platforms: all
