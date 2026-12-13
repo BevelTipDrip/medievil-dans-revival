@@ -19,7 +19,7 @@ on the code branches. Paths below are relative to `C:\Users\Ty\MediEvil\kb\`.
 | Landmines | `patches/LANDMINES.md` (hand-written, numbered) | past measurements and A/Bs that may be wrong; read before trusting an old result |
 | Work queue | `docs/plan-work-queue.md` | what is next and in which order (the user's order) |
 | Plans, studies, reviews | `docs/plan-*.md`, `study-*.md`, `review-*.md` | the narrative and the evidence behind a decision; written as logs, so an early statement can be overturned further down |
-| Build, run and tool usage | `docs/building-and-tools.md`, the project skills in the code repo's `.claude/skills/` (build-ab, frame-jitter-capture, hang-crash-capture, native-diagnostics, renderdoc-replay) | how to build, launch, measure and capture |
+| Build, run and tool usage | `docs/building-and-tools.md`, `docs/tools-catalog.md` (one line per script in the code repo's `research/tools/`: what it does, main usage), the project skills in the code repo's `.claude/skills/` (build-ab, frame-jitter-capture, gpu-profiling, hang-crash-capture, native-diagnostics, renderdoc-replay) | how to build, launch, measure and capture |
 | Tools | `tools/patchmap.py`, `tools/issue2card.py` here; the analysis tools in the code repo's `research/tools/` (etw_*, flip_*, frame_rows, renderdoc/) | each tool's usage is in its docstring (`py -3.14 <tool> --help` or the file head) |
 | Run data | `docs/data/` (small logs), the code repo's `research-data/` and `D:\MediEvil-archive` (captures, traces, exports) | raw evidence |
 | Agent memory | `C:\Users\Ty\.claude\projects\c--Users-Ty-MediEvil\memory\` | the user's rules and preferences for how to work; not project facts |
