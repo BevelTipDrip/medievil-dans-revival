@@ -9,7 +9,8 @@ default_windows: on
 default_deck: on
 origin: ours
 class: S
-commits: []
+commits:
+  - c2b0d17
 files:
   - patches/MediEvil.xml
   - launcher/medievil_launcher.py
@@ -54,4 +55,5 @@ default since v2.5.0 (launcher: Performance, after the navigation purge); restar
 
 ## History and pitfalls
 
+- 2026-12-13: commits field filled from the work queue row P18: c2b0d17 (2026-11-25, on by default).
 - Found by the hot-spot study of P18 as the closest match to the navigation purge's shape.

@@ -9,7 +9,9 @@ default_windows: on
 default_deck: on
 origin: ours
 class: M
-commits: []
+commits:
+  - 56ecb95
+  - 0143b1e
 files:
   - patches/MediEvil.xml
   - launcher/medievil_launcher.py
@@ -47,7 +49,7 @@ the RHI patch; restart-only. Renamed from "... (CPU, experimental)": a saved sel
 - Only these loops (found by their exact bytes, checked against both real eboots: no mismatch). The image has
   ~3,300 fence groups: do not generalise.
 - Experimental: turn on by default only after runs with no hang, crash or missing work (tasks lost would show as
-  stalls or objects not updating).
+  stalls or objects not updating). (overturned 2026-11-25: on by default since v2.5.0, 0143b1e, after run 5)
 
 ## Evidence
 
@@ -59,4 +61,5 @@ the RHI patch; restart-only. Renamed from "... (CPU, experimental)": a saved sel
 
 ## History and pitfalls
 
+- 2026-12-13: commits field filled (56ecb95 built, 0143b1e on by default for v2.5.0).
 - Planned as P18 (3) after the navigation purge and RHI pending-delete patches; the user asked for it built.

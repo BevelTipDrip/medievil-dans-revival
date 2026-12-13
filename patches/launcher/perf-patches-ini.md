@@ -98,7 +98,7 @@ checked: 2026-11-13
 ---
 ## What it does
 
-Thirteen `perf_*` keys in `medievil.ini` (the particle flip guard since 2026-11-13), one per patch bundle, shown as checkboxes in launcher > Performance
+Thirteen `perf_*` keys in `medievil.ini` (overturned 2026-12-13: graphics_options.py on gpu-profiling has 20 `perf_*` keys; the in-game PerfPatchCount is still 13) (the particle flip guard since 2026-11-13), one per patch bundle, shown as checkboxes in launcher > Performance
 (`PERF_PATCHES`) and in the in-game menu > Performance (`PerformanceTab`). On every start `run.py` calls
 `perf_environment`: a key set to `0` adds that bundle's off variables from `PERF_SWITCHES` (for example
 `perf_gpu_data_no_waits=0` sets four variables). A missing key means on: `PERF_DEFAULT_OFF` is empty since
