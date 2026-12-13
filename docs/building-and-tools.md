@@ -60,8 +60,14 @@ or `MediEvil Launcher.cmd`. **Every launch needs the user's go.**
 
 ## Profiling and crashes
 
-- `GOW3_FRAME_STATS`: per-frame stage timings (the per-second "Frame stats / Draw pipe / Stall" lines are in every
-  log anyway).
+- Which tool for which question: the code repo's project skills (`.claude/skills/`): **gpu-profiling** (GPU time per
+  pass: `GOW3_GPU_PROFILE`, Nsight GPU Trace / Systems via `run-game.ps1 -Ngfx / -Nsys`, WPR GPU queues),
+  **frame-jitter-capture** (slow frames thread by thread: flip trace + WPR), **native-diagnostics** (the port's own
+  switches), **hang-crash-capture**, **renderdoc-replay**. All analysis scripts: [tools-catalog.md](tools-catalog.md).
+- `GOW3_FRAME_STATS=1` (dev build): the frame-stats counters; with `GOW3_FRAME_ROWS=<file>` (the launcher's "Frame
+  statistics" checkbox since 2026-12-12) one row per frame kept in memory and written at exit, no periodic log lines
+  (`GOW3_FRAME_ROWS=0`: the old 5 s reports; earlier note "per-second lines in every log anyway" overturned
+  2026-11-16: periodic stats are off unless switched on).
 - `GOW3_SAMPLE_FILE=<prefix>` + `scripts/symbolize_samples.py`: sampling profiler, ~1000 samples/s, rewrites
   `<prefix>-<thread>.txt` every 10 s. Threads: `GpuCmd` (stage A), `DrawRec` (stage B), and `VkRecorder` (lab change
   L2). **Not the game's own threads**: for those use Windows Performance Recorder (`wpr -start CPU` … `wpr -stop
