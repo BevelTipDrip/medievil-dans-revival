@@ -84,6 +84,6 @@ Left:
 - Coverage: 145 of 510 code commits on the local branches have no card (`check --list`); new commits carry `Card:`.
 - Five doc sections are still over 40 KB (an H3 split): plan-frame-pacing 02 / 05 / 06, plan-stage-b-split 21,
   study-hdr 06.
-- Issue records the issue agent flagged for the user to close or confirm (S1 boot crash, Grain Grinder obstacle,
-  intro pan, old-hdr-branch rows, and others): see the 2026-12-13 session's list.
+- Issue records to close or confirm with the user (S1 boot crash, Grain Grinder obstacle, intro pan, old-hdr-branch
+  rows, and others): [review-issues-20261213.md](review-issues-20261213.md).
 - The perf-diag report is silent while frame rows are on (card frame-rows): move it to rows.
