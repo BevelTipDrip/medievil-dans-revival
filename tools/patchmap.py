@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Patch map: one card per patch in research/patches/, facts computed from git and the code,
+"""Patch map: one card per patch in patches/ (the knowledge base, C:/Users/Ty/MediEvil/kb), facts computed from git and the code,
 lookups that need no reading of the big docs, and a check that keeps the cards true.
 
-  python research/tools/patchmap.py facts            recompute research/patches/_facts/ (git, code, docs)
-  python research/tools/patchmap.py index            rebuild research/patches/INDEX.md and TESTS.md
-  python research/tools/patchmap.py check [--list]   validate cards against the code; coverage gaps
-  python research/tools/patchmap.py file <path>      patches touching a file (with their invariants)
-  python research/tools/patchmap.py switch <name>    a GOW3_* / perf_* / toggle: patch and code sites
-  python research/tools/patchmap.py commit <hash>    the patch a commit belongs to
-  python research/tools/patchmap.py test <id>        where a test ID (T-F6, N-30, Launch 14) is written up
-  python research/tools/patchmap.py show <id>        print a card
-  python research/tools/patchmap.py find <text>      search card titles and bodies
-  python research/tools/patchmap.py doc <file.md>    a doc's outline with anchors
-  python research/tools/patchmap.py area <area>      facts for one area (cards, commits by path)
+  py -3.14 tools/patchmap.py facts            recompute research/patches/_facts/ (git, code, docs)
+  py -3.14 tools/patchmap.py index            rebuild research/patches/INDEX.md and TESTS.md
+  py -3.14 tools/patchmap.py check [--list]   validate cards against the code; coverage gaps
+  py -3.14 tools/patchmap.py file <path>      patches touching a file (with their invariants)
+  py -3.14 tools/patchmap.py switch <name>    a GOW3_* / perf_* / toggle: patch and code sites
+  py -3.14 tools/patchmap.py commit <hash>    the patch a commit belongs to
+  py -3.14 tools/patchmap.py test <id>        where a test ID (T-F6, N-30, Launch 14) is written up
+  py -3.14 tools/patchmap.py show <id>        print a card
+  py -3.14 tools/patchmap.py find <text>      search card titles and bodies
+  py -3.14 tools/patchmap.py doc <file.md>    a doc's outline with anchors
+  py -3.14 tools/patchmap.py area <area>      facts for one area (cards, commits by path)
 
-Card format: research/patches/README.md. Python 3.8+, standard library only.
+Card format: patches/README.md. The code is read from KB_CODE_ROOT (default: the main checkout). Python 3.8+, standard library only.
 """
 import os
 import re
@@ -22,10 +22,20 @@ import subprocess
 import sys
 from collections import defaultdict
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-PATCHES = os.path.join(ROOT, 'research', 'patches')
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if os.path.isdir(os.path.join(_HERE, '..', 'patches')):
+    # The knowledge base (branch `kb`, worktree C:/Users/Ty/MediEvil/kb, 2026-12-13): cards and docs next to this
+    # tool; the code (git facts, code sites, switches) in the code checkout: KB_CODE_ROOT, else the main one.
+    KB = os.path.normpath(os.path.join(_HERE, '..'))
+    ROOT = os.path.normpath(os.environ.get('KB_CODE_ROOT') or r'C:\Users\Ty\MediEvil\medievil_2019_pc_port')
+    PATCHES = os.path.join(KB, 'patches')
+    DOCS = os.path.join(KB, 'docs')
+else:  # the old layout: research/tools inside the code repo
+    ROOT = os.path.normpath(os.path.join(_HERE, '..', '..'))
+    KB = os.path.join(ROOT, 'research')
+    PATCHES = os.path.join(ROOT, 'research', 'patches')
+    DOCS = os.path.join(ROOT, 'research', 'docs')
 FACTS = os.path.join(PATCHES, '_facts')
-DOCS = os.path.join(ROOT, 'research', 'docs')
 UPSTREAM = 'upstream/main'
 MAIN_BRANCHES = ('lab', 'deck-lab')  # every code commit on these must belong to a card
 CODE_DIRS = ('src', 'gpu', 'scripts', 'launcher', 'run.py', 'tests', 'patches', 'build.sh', 'CMakeLists.txt')

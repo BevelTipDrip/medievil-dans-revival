@@ -16,8 +16,9 @@ import re
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
-QUEUE = ROOT / 'research' / 'docs' / 'plan-work-queue.md'
+# The knowledge base (branch `kb`, 2026-12-13): docs next to this tool; the old layout: research/tools in the repo.
+KB = Path(__file__).resolve().parents[1]
+QUEUE = (KB / 'docs' if (KB / 'patches').is_dir() else KB.parent / 'research' / 'docs') / 'plan-work-queue.md'
 REPO = 'BevelTipDrip/medievil-dans-revival'
 HEADING = '## From GitHub issues'
 TABLE = '| Issue | Item | What is known | State |\n|---|---|---|---|\n'
@@ -106,7 +107,7 @@ def main(argv=None):
         return 0
     row = queue_row(issue)
     if add_to_queue(row, issue['number']):
-        print(f'{QUEUE.relative_to(ROOT)}: {row}')
+        print(f"{QUEUE}: {row}")
     else:
         print(f'#{issue["number"]} is in the work queue already')
     print(f'then: gh issue edit {issue["number"]} -R {REPO} --add-label queued --remove-label triage')
