@@ -24,8 +24,8 @@ tests:
   - N-5
   - N-6
 docs:
-  - fix-inventory.md#1-gpu-sync-barriers-and-render-pass-breaks
-  - plan-frame-pacing.md#n-6-depth-writes-only-with-the-depth-test-on-2026-10-28
+  - fix-inventory/fix-inventory-02-gpu-sync-barriers-and-render.md
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-6-depth-writes-only-with-the-depth-test-on-2026-10-28
 depends_on: []
 related:
   - "[[lean-barriers]]"

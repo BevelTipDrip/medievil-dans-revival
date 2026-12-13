@@ -20,8 +20,8 @@ symbols:
 switches: []
 tests: []
 docs:
-  - plan-linux-deck.md#test-settings-by-file-2026-11-03-the-users-request-a15b5cb
-  - study-deck-patch-audit.md#3-test-plan
+  - plan-linux-deck/plan-linux-deck-23-test-settings-by-file.md
+  - study-deck-patch-audit/study-deck-patch-audit-05-test-plan.md
   - study-deck-build-optimization.md#1-what-the-build-does-today-code-bin
 depends_on: []
 related:

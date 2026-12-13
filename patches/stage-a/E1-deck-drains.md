@@ -33,8 +33,8 @@ docs:
   - impl-decode-pacing.md#display-buffer-label-waits-spacepepperonimedievil_ps4_linux-6ef7566-ported-2026-11-04
   - impl-decode-pacing.md#onsubmit-on-stage-b-gow3_onsubmit_stage_b-ported-2026-11-04
   - impl-decode-pacing.md#thread-safety-argument
-  - plan-linux-deck.md#e1-and-the-fix-hit-rates-2026-11-04
-  - study-deck-patch-audit.md#32-restart-only-one-launch-each-against-l1s-a-windows-in-the-same-spot
+  - plan-linux-deck/plan-linux-deck-41-e1-and-the-fix-hit.md
+  - study-deck-patch-audit/study-deck-patch-audit-05-test-plan.md#32-restart-only-one-launch-each-against-l1s-a-windows-in-the-same-spot
 depends_on:
   - "[[lineage-draw-pipe]]"
 related:

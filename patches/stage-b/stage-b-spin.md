@@ -37,8 +37,8 @@ switches:
 tests: []
 docs:
   - impl-stage-b-bundle-2.md#4-stage-b-never-blocks-for-a-short-wait-opt-in
-  - plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04
-  - plan-linux-deck.md#cpu-clocks-and-the-power-cap-2026-11-0405-log-datadeck-epp-perf-1log-datadeck-dedicated-1log
+  - plan-linux-deck/plan-linux-deck-48-spin-compact-texture-memo.md
+  - plan-linux-deck/plan-linux-deck-49-cpu-clocks-and-the-power.md
 depends_on:
   - "[[lineage-draw-pipe]]"
 conflicts_with: []

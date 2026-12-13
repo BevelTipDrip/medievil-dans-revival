@@ -23,9 +23,9 @@ switches: []
 tests:
   - N-25
 docs:
-  - plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04
+  - plan-linux-deck/plan-linux-deck-48-spin-compact-texture-memo.md
   - plan-work-queue.md#found-on-the-way-2026-10-30
-  - plan-frame-pacing.md#n-25-preshadows-as-a-live-switch-2026-10-30-launched-by-claude-with-the-users-go-t-park3-clean-preshadows-offlog-t-pre2-live-switchlog
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-25-preshadows-as-a-live-switch-2026-10-30-launched-by-claude-with-the-users-go-t-park3-clean-preshadows-offlog-t-pre2-live-switchlog
 depends_on: []
 related:
   - "[[inline-present]]"

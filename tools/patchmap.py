@@ -186,14 +186,14 @@ def facts():
     # Doc headings with anchors (outline of every doc) and test IDs found in them.
     with open(os.path.join(FACTS, 'headings.tsv'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('# file\tline\tlevel\tanchor\theading  (generated)\n')
-        for doc in sorted(os.listdir(DOCS)):
+        for doc in doc_files():
             if doc.endswith('.md'):
                 for line, level, anchor, text in headings(os.path.join(DOCS, doc)):
                     f.write('%s\t%d\t%d\t%s\t%s\n' % (doc, line, level, anchor, text))
     # Test write-ups: a heading naming a test ID, or a paragraph / bullet starting with a bold test ID.
     with open(os.path.join(FACTS, 'tests.tsv'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('# id\tfile\tline\tanchor (enclosing heading)\ttext  (generated)\n')
-        for doc in sorted(os.listdir(DOCS)):
+        for doc in doc_files():
             if doc.endswith('.md'):
                 for tid, line, anchor, text in test_sites(os.path.join(DOCS, doc)):
                     f.write('%s\t%s\t%d\t%s\t%s\n' % (tid, doc, line, anchor, text))
@@ -256,6 +256,18 @@ def slug(text):
     s = text.strip().lower()
     s = re.sub(r'[^\w\- ]', '', s, flags=re.UNICODE)
     return s.replace(' ', '-')
+
+
+def doc_files():
+    """Every .md under docs/ by its path there with '/' (split docs live in docs/<stem>/, 2026-12-13); not data/."""
+    out = []
+    for dirpath, dirnames, filenames in os.walk(DOCS):
+        dirnames[:] = sorted(d for d in dirnames if d != 'data' and not d.startswith('.'))
+        rel = os.path.relpath(dirpath, DOCS).replace(os.sep, '/')
+        for name in sorted(filenames):
+            if name.endswith('.md'):
+                out.append(name if rel == '.' else rel + '/' + name)
+    return out
 
 
 def headings(path):
@@ -609,7 +621,8 @@ def check(list_all=False, only_area=None):
             doc, _, anchor = d.partition('#')
             if not os.path.exists(os.path.join(DOCS, doc)) and not os.path.exists(os.path.join(ROOT, doc)):
                 e('doc %s not found' % doc)
-            elif anchor and doc in anchors and anchor not in anchors[doc]:
+            elif anchor and doc.endswith('.md') and os.path.exists(os.path.join(DOCS, doc)) and \
+                    anchor not in anchors.get(doc, set()):
                 e('anchor %s not in %s (patchmap.py doc %s lists them)' % (anchor, doc, doc))
     for cid, rels in ids.items():
         if len(rels) > 1:
@@ -787,9 +800,21 @@ def cmd_find(text):
 
 
 def cmd_doc(doc):
-    doc = os.path.basename(doc)
-    for d, line, level, anchor, text in load_tsv('headings.tsv'):
-        if d == doc:
+    """A doc's outline: a path under docs/ (a split doc's section: <stem>/<stem>-NN-<slug>.md), or a bare name
+    (a split doc's index then also lists its sections' outlines)."""
+    doc = doc.replace('\\', '/')
+    doc = doc.split('docs/', 1)[1] if 'docs/' in doc else doc
+    rows = load_tsv('headings.tsv')
+    want = {doc} if any(d == doc for d, *_ in rows) else set()
+    if '/' not in doc:
+        stem = doc[:-3] if doc.endswith('.md') else doc
+        want |= {d for d, *_ in rows if d == stem + '.md' or d.startswith(stem + '/')}
+    last = None
+    for d, line, level, anchor, text in rows:
+        if d in want:
+            if d != last and len(want) > 1:
+                print('== docs/%s' % d)
+                last = d
             print('%5s %s%s  #%s' % (line, '  ' * (int(level) - 1), text[:100], anchor))
 
 

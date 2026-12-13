@@ -24,9 +24,9 @@ symbols:
 switches: []
 tests: []
 docs:
-  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - fix-inventory/fix-inventory-09-derived-and-inherited.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
   - study-upstream-commits.md#3-conflicts-with-ours
-  - plan-stage-b-split.md#t-l1b-precise-frame-limiter-at-233-2026-10-21-0140-launched-by-claude-with-the-users-go-build-a297c6b-log-datat-l1b-precise-233log
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-l1b-precise-frame-limiter-at-233-2026-10-21-0140-launched-by-claude-with-the-users-go-build-a297c6b-log-datat-l1b-precise-233log
 depends_on: []
 related:
   - "[[reflex]]"

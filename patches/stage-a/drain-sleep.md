@@ -24,10 +24,10 @@ switches:
   - GOW3_DRAIN_SLEEP
 tests: []
 docs:
-  - plan-linux-deck.md#drain-sleep-2026-11-04-appimage-ea8f4c1-fences-off-auto-clocks-log-datadeck-drain-sleep-1log
+  - plan-linux-deck/plan-linux-deck-35-drain-sleep.md
   - impl-cpu-waste.md#why-gow3_drain_sleep-lost-607-vs-640-fps-inferred-from-the-code
   - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
-  - study-fork-spacepepperoni.md#13-gpu-thread-synchronisation-memory-shadps4-video-core
+  - study-fork-spacepepperoni/study-fork-spacepepperoni-02-every-commit-with-a-verdict.md#13-gpu-thread-synchronisation-memory-shadps4-video-core
 depends_on:
   - "[[lineage-draw-pipe]]"
 related:

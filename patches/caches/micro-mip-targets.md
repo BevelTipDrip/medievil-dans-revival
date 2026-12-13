@@ -26,8 +26,8 @@ tests:
   - N-22
   - N-23
 docs:
-  - fix-inventory.md#5-correctness-and-stability
-  - plan-frame-pacing.md#n-22-the-hzbs-small-mips-were-never-rendered-2026-10-30-launched-by-claude-with-the-users-go-t-hzb1-mip-targetslog-t-hzb2-micro-mipslog
+  - fix-inventory/fix-inventory-06-correctness-and-stability.md
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-22-the-hzbs-small-mips-were-never-rendered-2026-10-30-launched-by-claude-with-the-users-go-t-hzb1-mip-targetslog-t-hzb2-micro-mipslog
 related:
   - "[[hzb-remap]]"
   - "[[finer-occlusion-culling]]"

@@ -31,10 +31,10 @@ tests:
   - N-18
   - N-25
 docs:
-  - plan-frame-pacing.md#n-18-preshadows-off-2026-10-29-launched-by-claude-with-the-users-go-t-pre1-preshadows-offlog-research-datasmi-pre1csv
-  - plan-frame-pacing.md#n-25-preshadows-as-a-live-switch-2026-10-30-launched-by-claude-with-the-users-go-t-park3-clean-preshadows-offlog-t-pre2-live-switchlog
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-18-preshadows-off-2026-10-29-launched-by-claude-with-the-users-go-t-pre1-preshadows-offlog-research-datasmi-pre1csv
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-25-preshadows-as-a-live-switch-2026-10-30-launched-by-claude-with-the-users-go-t-park3-clean-preshadows-offlog-t-pre2-live-switchlog
   - plan-live-switches.md#mechanism-built
-  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+  - fix-inventory/fix-inventory-08-medievil-specific.md
 depends_on: []
 related:
   - "[[live-graphics-options]]"

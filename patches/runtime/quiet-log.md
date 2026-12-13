@@ -22,7 +22,7 @@ switches:
   - GOW3_FPS_LOG
 tests: []
 docs:
-  - plan-linux-deck.md#cemetery-hill-heavier-than-before-2026-11-08-the-user-build-e3112f4
+  - plan-linux-deck/plan-linux-deck-62-cemetery-hill-heavier-than-before.md
 depends_on: []
 related:
   - "[[particle-flip-guard]]"

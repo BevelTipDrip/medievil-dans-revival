@@ -49,10 +49,10 @@ tests:
   - T-F6
   - T-F7
 docs:
-  - fix-inventory.md#1-gpu-sync-barriers-and-render-pass-breaks
-  - plan-stage-b-split.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames
-  - plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
-  - study-deck-patch-audit.md#2-scores
+  - fix-inventory/fix-inventory-02-gpu-sync-barriers-and-render.md
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
+  - study-deck-patch-audit/study-deck-patch-audit-04-scores.md
 depends_on: []
 related:
   - "[[narrow-image-stages]]"

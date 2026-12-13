@@ -48,9 +48,9 @@ tests:
   - Native run 9
 docs:
   - study-fence-waits.md#5-instrumentation-plan-stats-only
-  - plan-linux-deck.md#native-run-7-gate-2-stats-2026-11-03-appimage-3efee7a-gow3_frame_stats1-by-file-log-datadeck-native-7-crashlog
-  - plan-linux-deck.md#native-run-8-gate-2-in-the-graveyard-2026-11-03-appimage-aec1592-67-log-datadeck-native-8log
-  - plan-linux-deck.md#native-run-9-fence-lag-2026-11-03-appimage-579c9d2-67-log-datadeck-native-9log
+  - plan-linux-deck/plan-linux-deck-27-native-run-7-gate-2.md
+  - plan-linux-deck/plan-linux-deck-28-native-run-8-gate-2.md
+  - plan-linux-deck/plan-linux-deck-29-native-run-9-fence-lag.md
 depends_on:
   - "[[frame-stats-lines]]"
 related:

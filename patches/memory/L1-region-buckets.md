@@ -23,8 +23,8 @@ switches: []
 tests:
   - T-L1
 docs:
-  - fix-inventory.md#10-tried-and-dropped
-  - plan-frame-pacing.md#step-1-heavy-view-stage-b-2026-10-19-the-user-1-then-2
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
+  - plan-frame-pacing/plan-frame-pacing-05-stages.md#step-1-heavy-view-stage-b-2026-10-19-the-user-1-then-2
 depends_on: []
 related:
   - "[[L2]]"

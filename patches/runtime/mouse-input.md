@@ -72,7 +72,7 @@ tests:
   - T-MS9
   - T-MS10
 docs:
-  - study-mouse-input.md#t-ms1-ps4enablemouse-from-the-paks-ini-2026-11-11-launched-by-claude-with-the-users-go-log-datamouse-step1-enablelog
+  - study-mouse-input/study-mouse-input-08-step-results.md#t-ms1-ps4enablemouse-from-the-paks-ini-2026-11-11-launched-by-claude-with-the-users-go-log-datamouse-step1-enablelog
 depends_on: []
 related:
   - "[[cursor-hide]]"

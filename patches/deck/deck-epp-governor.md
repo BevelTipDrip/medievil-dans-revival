@@ -15,10 +15,10 @@ symbols: []
 switches: []
 tests: []
 docs:
-  - plan-linux-deck.md#cpu-clocks-and-the-power-cap-2026-11-0405-log-datadeck-epp-perf-1log-datadeck-dedicated-1log
-  - plan-linux-deck.md#baseline-1-and-live-abs-2026-11-04-appimage-a863482-67-helpers-auto-no-dedicated-core-auto-clocks-mailbox-log-datadeck-baseline-1-ablog
-  - study-deck-apu-deep-dive.md#24-steamoss-power-daemons-and-what-a-user-can-change-web
-  - study-deck-apu-deep-dive.md#25-what-can-favour-stage-bs-clock-and-what-cannot
+  - plan-linux-deck/plan-linux-deck-49-cpu-clocks-and-the-power.md
+  - plan-linux-deck/plan-linux-deck-45-baseline-1-and-live.md
+  - study-deck-apu-deep-dive/study-deck-apu-deep-dive-03-power-and-clocks.md#24-steamoss-power-daemons-and-what-a-user-can-change-web
+  - study-deck-apu-deep-dive/study-deck-apu-deep-dive-03-power-and-clocks.md#25-what-can-favour-stage-bs-clock-and-what-cannot
 depends_on: []
 related:
   - "[[deck-cpu-clock-split]]"

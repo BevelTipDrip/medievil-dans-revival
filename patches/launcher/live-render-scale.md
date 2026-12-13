@@ -46,7 +46,7 @@ docs:
   - impl-live-render-scale.md#how-it-works
   - impl-live-render-scale.md#limits
   - impl-live-render-scale.md#what-follows-a-live-change-what-stays-as-started
-  - plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04
+  - plan-linux-deck/plan-linux-deck-48-spin-compact-texture-memo.md
   - plan-live-switches.md#done
 depends_on:
   - "[[live-graphics-options]]"

@@ -41,8 +41,8 @@ tests:
   - T-P4
   - T-P5
 docs:
-  - fix-inventory.md#4-runtime-loader-hle-guest-memory
-  - plan-stage-b-split.md#t-p1--t-p2-why-panning-costs-2026-10-21-0335-1940-launched-by-claude-with-the-users-go-build-166557c-logs-datat-p1-panninglog-datat-p2-panning-sampleslog-samples-research-datasamplest-p2-panning-samples
+  - fix-inventory/fix-inventory-05-runtime.md
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-p1--t-p2-why-panning-costs-2026-10-21-0335-1940-launched-by-claude-with-the-users-go-build-166557c-logs-datat-p1-panninglog-datat-p2-panning-sampleslog-samples-research-datasamplest-p2-panning-samples
 depends_on: []
 related:
   - "[[L2]]"

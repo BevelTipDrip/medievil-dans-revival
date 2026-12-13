@@ -1,122 +1,129 @@
-# name	origin	sites  (origin: upstream = also in upstream/main; generated)
-GOW3_AK_REVERB_GATE	ours	src/probe.c:1366
-GOW3_ARENA_HOST_VISIBLE	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:638 gpu/shim/gow3_settings.h:425
+# name	origin	sites  (origin: upstream = also in upstream/main; build = only build scripts read it; generated)
+GOW3_AK_REVERB_GATE	ours	scripts/graphics_options.py:556 src/probe.c:1366 tests/test_deck_preset.py:79 tests/test_deck_preset.py:107 tests/test_deck_preset.py:109 tests/test_launcher_controls.py:43 tests/test_launcher_controls.py:52
+GOW3_ARENA_HOST_VISIBLE	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:638 gpu/shim/gow3_settings.h:425 scripts/graphics_options.py:602 tests/test_deck_preset.py:85 tests/test_deck_preset.py:123 tests/test_deck_preset.py:132
 GOW3_ASYNC_FENCES	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:562
-GOW3_ASYNC_SHADERS	upstream	gpu/shim/gow3_settings.cpp:755 tests/test_graphics_settings.cpp:112 tests/test_graphics_settings.cpp:147
+GOW3_ASYNC_SHADERS	upstream	gpu/shim/gow3_settings.cpp:755 scripts/graphics_options.py:758 tests/test_graphics_options.py:144 tests/test_graphics_settings.cpp:112 tests/test_graphics_settings.cpp:147 tests/test_launcher_controls.py:250
 GOW3_AUDIO	upstream	src/runtime_audio.c:66
 GOW3_AUDIO_DUMP	upstream	src/runtime_audio.c:138
 GOW3_AUDIO_SDL_DOWNMIX	upstream	src/runtime_audio.c:126
 GOW3_AUDIO_STATS	upstream	src/runtime_audio.c:137
 GOW3_AUDIO_TRACE	upstream	src/runtime_ajm.c:84 src/runtime_file.c:193
-GOW3_BACKGROUND_WARMUP	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:192
-GOW3_BACKING_COPY	upstream	gpu/shim/gow3_settings.h:420 src/runtime_memory.c:2133 tests/test_runtime.c:483
+GOW3_BACKGROUND_WARMUP	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:192 launcher/medievil_launcher.py:685 tests/test_launcher_controls.py:245 tests/test_launcher_controls.py:256
+GOW3_BACKING_COPY	upstream	gpu/shim/gow3_settings.h:420 scripts/graphics_options.py:598 src/runtime_memory.c:2133 tests/test_deck_preset.py:86 tests/test_deck_preset.py:123 tests/test_deck_preset.py:132 tests/test_runtime.c:483
 GOW3_BARRIER_MERGE	upstream	gpu/shadps4/video_core/texture_cache/image.cpp:643
 GOW3_BUFFER_STATS	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:1205 gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:5160
 GOW3_BUNDLED_VK_DRIVER_FILES	upstream	launcher/vulkan_check.py:64 tests/test_packaged_vulkan.py:29 tests/test_packaged_vulkan.py:49 tests/test_packaged_vulkan.py:98
 GOW3_CAPTURE_BUFFER_BYTES	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:373
-GOW3_CAPTURE_DIR	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:99
+GOW3_CAPTURE_DIR	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:99 launcher/medievil_launcher.py:735
 GOW3_CAPTURE_ON_TARGET	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:235
 GOW3_CAPTURE_ON_TARGET_COUNT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:237
-GOW3_CAPTURE_TRIGGER	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:163
+GOW3_CAPTURE_TRIGGER	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:163 launcher/medievil_launcher.py:734
 GOW3_CLEAR_SKIPS_UPLOAD	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4126
 GOW3_CMASK_FILL	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:2043
 GOW3_COND_PRECISE	ours	src/runtime_mutex.c:570 tests/test_mutex.c:743 tests/test_mutex.c:743
 GOW3_COND_SPIN_US	ours	src/runtime_mutex.c:577 tests/test_mutex.c:744 tests/test_mutex.c:744
-GOW3_CONFIG	upstream	gpu/shim/gow3_settings.cpp:33 tests/test_graphics_settings.cpp:111 tests/test_orb_multiplier.cpp:97 tests/test_orb_multiplier.cpp:99 tests/test_perf_overlay.cpp:57 tests/test_stat_multipliers.cpp:130 tests/test_stat_multipliers.cpp:132 tests/test_upscaler_support.cpp:16
+GOW3_CONFIG	upstream	gpu/shim/gow3_settings.cpp:33 launcher/medievil_launcher.py:565 run.py:135 run.py:144 run.py:148 run.py:260 run.py:366 tests/test_graphics_settings.cpp:111 tests/test_launcher_controls.py:197 tests/test_launcher_controls.py:198 tests/test_launcher_controls.py:206 tests/test_launcher_controls.py:208
 GOW3_CONSTANT_RING_MB	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_constant_ring.h:35
+GOW3_CONTENT_SKU	upstream	run.py:309
 GOW3_COPY_FAULT_LOG	ours	gpu/shim/gow3_copy.cpp:245
 GOW3_COPY_GPU_BUFFERS	upstream	gpu/shim/core/emulator_settings.h:59
 GOW3_COPY_MERGE_KB	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_shader_hle.cpp:176
 GOW3_COPY_THREADS	upstream	gpu/shim/gow3_copy.cpp:30
 GOW3_CRASH_DUMP	upstream	src/probe.c:204
 GOW3_CURVE_SYNC	ours	gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp:777
-GOW3_DAN_MIN_STEP	ours	src/probe.c:1651
+GOW3_DAN_MIN_STEP	ours	scripts/graphics_options.py:567 src/probe.c:1651 tests/test_deck_preset.py:79 tests/test_deck_preset.py:107 tests/test_deck_preset.py:109 tests/test_launcher_controls.py:43 tests/test_launcher_controls.py:52
 GOW3_DAN_TRACE	ours	src/probe.c:1467 src/probe.c:1521
-GOW3_DAN_UNSTICK	ours	src/probe.c:1568
-GOW3_DATA_DIR	upstream	launcher/vulkan_check.py:80 tests/test_mods.py:147 tests/test_packaged_vulkan.py:28
+GOW3_DAN_UNSTICK	ours	scripts/graphics_options.py:566 src/probe.c:1568 tests/test_deck_preset.py:79 tests/test_deck_preset.py:107 tests/test_deck_preset.py:109 tests/test_launcher_controls.py:43 tests/test_launcher_controls.py:52
+GOW3_DATA_DIR	upstream	launcher/medievil_launcher.py:39 launcher/vulkan_check.py:80 run.py:129 tests/test_mods.py:147 tests/test_packaged_vulkan.py:28
 GOW3_DCB_STATS	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:1409
 GOW3_DEBUG_MENU_TRACE	upstream	src/probe.c:728
 GOW3_DEBUG_MOTION	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_camera_motion.cpp:54
-GOW3_DECAL_PREPASS	upstream	gpu/shim/gow3_settings.cpp:820
-GOW3_DECODE_PACING	upstream	gpu/shim/gow3_decode_pacing.cpp:149 gpu/shim/gow3_settings.h:407 tests/test_graphics_settings.cpp:273
-GOW3_DECODE_PACING_LEAD	upstream	gpu/shim/gow3_decode_pacing.cpp:26 gpu/shim/gow3_decode_pacing.cpp:159
-GOW3_DECOMMIT_KEEP_ACCESS	upstream	gpu/shim/gow3_settings.cpp:822 src/runtime_memory.c:177
+GOW3_DECAL_PREPASS	upstream	gpu/shim/gow3_settings.cpp:820 launcher/medievil_launcher.py:379 scripts/graphics_options.py:528 scripts/ue4_override.py:608
+GOW3_DECODE_PACING	upstream	gpu/shim/gow3_decode_pacing.cpp:149 gpu/shim/gow3_settings.h:407 scripts/graphics_options.py:586 tests/test_deck_preset.py:84 tests/test_deck_preset.py:136 tests/test_deck_preset.py:142 tests/test_graphics_settings.cpp:273
+GOW3_DECODE_PACING_LEAD	upstream	gpu/shim/gow3_decode_pacing.cpp:26 gpu/shim/gow3_decode_pacing.cpp:159 scripts/graphics_options.py:586 tests/test_deck_preset.py:84 tests/test_deck_preset.py:142
+GOW3_DECOMMIT_KEEP_ACCESS	upstream	gpu/shim/gow3_settings.cpp:822 launcher/medievil_launcher.py:405 scripts/graphics_options.py:533 src/runtime_memory.c:177
 GOW3_DEFERRED_COPY_BACKING	ours	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:805
-GOW3_DEFERRED_READBACK	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:560 gpu/shim/gow3_settings.cpp:755
+GOW3_DEFERRED_READBACK	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:560 gpu/shim/gow3_settings.cpp:755 scripts/graphics_options.py:756 tests/test_graphics_options.py:144 tests/test_launcher_controls.py:251
 GOW3_DEPEN_MIN_MOVE	ours	src/probe.c:1463
-GOW3_DEPTH_SAMPLE_IN_PLACE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4302 gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp:268
+GOW3_DEPTH_SAMPLE_IN_PLACE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4302 gpu/shadps4/video_core/renderer_vulkan/vk_runtime.cpp:268 launcher/medievil_launcher.py:421 scripts/graphics_options.py:537
 GOW3_DEPTH_WRITE_EFFECTIVE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4268
+GOW3_DERIVED	upstream	run.py:127 run.py:347
 GOW3_DIRECT_MEMORY_ACCESS	upstream	gpu/shim/core/emulator_settings.h:60
 GOW3_DISJOINT_UPLOADS	ours	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:2504
 GOW3_DISPLAY_LOCK	ours	gpu/shadps4/core/libraries/videoout/driver.cpp:1785
 GOW3_DISPLAY_LOCK_LEAD_US	ours	gpu/shadps4/core/libraries/videoout/driver.cpp:1789
 GOW3_DISPLAY_TRACE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:354
 GOW3_DLSS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_dlss.cpp:89
-GOW3_DMEM_MB	upstream	src/runtime_memory.c:32
-GOW3_DRAIN_HYBRID	upstream	gpu/shim/gow3_drain_wait.h:33 gpu/shim/gow3_settings.h:409 tests/test_draw_pipe_drain.cpp:54
+GOW3_DMEM_MB	upstream	run.py:337 scripts/graphics_options.py:164 src/runtime_memory.c:32 tests/test_graphics_options.py:55 tests/test_graphics_options.py:58 tests/test_graphics_options.py:64
+GOW3_DRAIN_HYBRID	upstream	gpu/shim/gow3_drain_wait.h:33 gpu/shim/gow3_settings.h:409 scripts/graphics_options.py:588 tests/test_deck_preset.py:85 tests/test_draw_pipe_drain.cpp:54
 GOW3_DRAIN_SLEEP	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h:424
 GOW3_DRAIN_SPIN_US	upstream	gpu/shim/gow3_drain_wait.h:47 tests/test_draw_pipe_drain.cpp:55 tests/test_draw_pipe_drain.cpp:56
 GOW3_DRAIN_WAKE_AHEAD	upstream	gpu/shim/gow3_drain_wait.h:59
-GOW3_DRAW_PIPE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:494
+GOW3_DRAW_PIPE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:494 launcher/medievil_launcher.py:678 tests/test_launcher_controls.py:254
 GOW3_DROP_LOG	ours	gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp:538
-GOW3_DT_BANK	ours	src/probe.c:1420
-GOW3_DUMP_DIR	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:486 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:88
+GOW3_DT_BANK	ours	scripts/graphics_options.py:751 src/probe.c:1420 tests/test_deck_preset.py:80 tests/test_deck_preset.py:107 tests/test_deck_preset.py:109 tests/test_launcher_controls.py:44 tests/test_launcher_controls.py:52 tests/test_launcher_controls.py:54 tests/test_launcher_controls.py:55 tests/test_launcher_controls.py:56
+GOW3_DUMP_DIR	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:486 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:88 launcher/medievil_launcher.py:728
 GOW3_DUMP_FRAMES	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:67
 GOW3_DUMP_SHADERS	upstream	gpu/shim/core/emulator_settings.h:63
 GOW3_DUMP_TRIGGER	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:58
 GOW3_EAGER_READS	ours	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:2972
-GOW3_EARLY_FRAME_EOP	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:503 gpu/shim/gow3_settings.h:405 tests/test_graphics_settings.cpp:272 tests/test_graphics_settings.cpp:287
+GOW3_EARLY_FRAME_EOP	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:503 gpu/shim/gow3_settings.h:405 scripts/graphics_options.py:584 tests/test_deck_preset.py:84 tests/test_graphics_settings.cpp:272 tests/test_graphics_settings.cpp:287
 GOW3_EARLY_FRAME_EOP_LEAD	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:510
 GOW3_EARLY_LABEL	ours	gpu/shadps4/core/libraries/videoout/driver.cpp:1635
-GOW3_EOP_TARGETED	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:543
-GOW3_EOS_DEFERRED	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:903
+GOW3_EOP_TARGETED	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:543 launcher/medievil_launcher.py:411 scripts/graphics_options.py:535
+GOW3_EOS_DEFERRED	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:903 launcher/medievil_launcher.py:410 scripts/graphics_options.py:535
 GOW3_FAULT_PAGE_DOWNLOAD	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:1007
 GOW3_FAULT_WINDOW	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:842
 GOW3_FILE_TRACE	upstream	src/runtime_file.c:244
 GOW3_FLIP_DEFERRED	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:719
-GOW3_FLIP_TRACE	upstream	gpu/shim/gow3_flip_trace.h:53 tests/bench_flip_trace.cpp:71 tests/bench_flip_trace.cpp:73
+GOW3_FLIP_TRACE	upstream	gpu/shim/gow3_flip_trace.h:53 run.py:173 run.py:174 run.py:175 scripts/graphics_options.py:729 tests/bench_flip_trace.cpp:71 tests/bench_flip_trace.cpp:73 tests/test_graphics_options.py:158 tests/test_graphics_options.py:273 tests/test_graphics_options.py:274
 GOW3_FLIP_TRACE_GPU_READY	ours	gpu/shim/gow3_flip_trace.h:84
 GOW3_FORCE_ANISO	upstream	gpu/shadps4/video_core/texture_cache/sampler.cpp:20
-GOW3_FPS_CAP	upstream	gpu/shim/core/emulator_settings.h:54
-GOW3_FPS_LIMIT	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1761 gpu/shim/core/emulator_settings.h:48
+GOW3_FORCE_PATCHES	upstream	run.py:315 scripts/patches.py:262 scripts/patches.py:275
+GOW3_FPS_CAP	upstream	gpu/shim/core/emulator_settings.h:54 run.py:231
+GOW3_FPS_LIMIT	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1761 gpu/shim/core/emulator_settings.h:48 tests/test_launcher_controls.py:250
 GOW3_FPS_LOG	upstream	gpu/shim/gow3_overlay.cpp:3877 src/runtime_extra.c:770
-GOW3_FRAMES_AHEAD	upstream	gpu/shim/gow3_settings.cpp:757 tests/test_graphics_settings.cpp:169 tests/test_graphics_settings.cpp:178
-GOW3_FRAME_CAPTURE_KEY	upstream	gpu/shim/gow3_overlay.cpp:3587
-GOW3_FRAME_DUMP_COUNT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:618
-GOW3_FRAME_DUMP_TRIGGER	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:614
-GOW3_FRAME_ROWS	ours	gpu/shadps4/core/libraries/videoout/driver.cpp:461 gpu/shim/gow3_frame_rows.h:144 gpu/shim/gow3_toggles.h:334
-GOW3_FRAME_STATS	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:551 gpu/shim/gow3_toggles.h:339 gpu/shim/gow3_toggles.h:345 src/runtime_memory.c:2245
+GOW3_FRAMES_AHEAD	upstream	gpu/shim/gow3_settings.cpp:757 tests/test_graphics_settings.cpp:169 tests/test_graphics_settings.cpp:178 tests/test_launcher_controls.py:388
+GOW3_FRAME_CAPTURE_KEY	upstream	gpu/shim/gow3_overlay.cpp:3587 launcher/medievil_launcher.py:700 tests/test_launcher_controls.py:247 tests/test_launcher_controls.py:248
+GOW3_FRAME_DUMP_COUNT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:618 launcher/medievil_launcher.py:730
+GOW3_FRAME_DUMP_TRIGGER	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:614 launcher/medievil_launcher.py:729
+GOW3_FRAME_ROWS	ours	gpu/shadps4/core/libraries/videoout/driver.cpp:461 gpu/shim/gow3_frame_rows.h:144 gpu/shim/gow3_toggles.h:334 run.py:179 run.py:180 run.py:181 run.py:182
+GOW3_FRAME_STATS	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:551 gpu/shim/gow3_toggles.h:339 gpu/shim/gow3_toggles.h:345 launcher/medievil_launcher.py:699 run.py:179 src/runtime_memory.c:2245 tests/test_launcher_controls.py:58 tests/test_launcher_controls.py:58
 GOW3_FSR	ours	gpu/shadps4/video_core/renderer_vulkan/vk_ue4_fsr.cpp:170
-GOW3_FSR1	upstream	gpu/shim/gow3_settings.cpp:756
+GOW3_FSR1	upstream	gpu/shim/gow3_settings.cpp:756 tests/test_launcher_controls.py:251
 GOW3_FSR4	ours	gpu/shadps4/video_core/renderer_vulkan/vk_ue4_fsr4.cpp:393
-GOW3_FSR411_DIR	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_fsr4.cpp:240 gpu/tools/fsr4_bench.cpp:497
-GOW3_FSR4_DIR	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_fsr4.cpp:25 gpu/shadps4/video_core/renderer_vulkan/vk_ue4_fsr4.cpp:43 gpu/tools/fsr4_bench.cpp:295
+GOW3_FSR411_DIR	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_fsr4.cpp:240 gpu/tools/fsr4_bench.cpp:497 run.py:183 run.py:184
+GOW3_FSR4_DIR	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_fsr4.cpp:25 gpu/shadps4/video_core/renderer_vulkan/vk_ue4_fsr4.cpp:43 gpu/tools/fsr4_bench.cpp:295 run.py:187 run.py:188
 GOW3_FSR4_DRS	ours	gpu/shadps4/video_core/renderer_vulkan/vk_ue4_fsr4.cpp:98
 GOW3_FSR4_OPT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_fsr4.cpp:125 gpu/shadps4/video_core/renderer_vulkan/vk_ue4_fsr4.cpp:253 gpu/tools/fsr4_bench.cpp:300
 GOW3_FSR4_PROFILE	upstream	gpu/patches/fsr-vulkan/0001-FSR-4-v07-provider-GOW3_FSR4_PROFILE-pass-timings-GOW3_F.patch:172 gpu/shadps4/video_core/renderer_vulkan/fsr411/fsr411.cpp:258 gpu/tools/fsr4_bench.cpp:279
 GOW3_FSR4_STATS	upstream	gpu/patches/fsr-vulkan/0001-FSR-4-v07-provider-GOW3_FSR4_PROFILE-pass-timings-GOW3_F.patch:87 gpu/tools/fsr4_bench.cpp:281
 GOW3_FSR_SHARPNESS	upstream	gpu/shim/gow3_settings.cpp:751
-GOW3_FULLSCREEN	upstream	gpu/shim/window.cpp:83
+GOW3_FULLSCREEN	upstream	gpu/shim/window.cpp:83 tests/test_launcher_controls.py:250
 GOW3_FULLSCREEN_EXCLUSIVE	ours	gpu/shadps4/video_core/renderer_vulkan/vk_platform.cpp:190
 GOW3_FUTEX_COND	upstream	src/runtime_mutex.c:551 tests/test_mutex.c:742 tests/test_mutex.c:742
+GOW3_GAME_DIR	upstream	launcher/medievil_launcher.py:212 launcher/medievil_launcher.py:660 run.py:199 scripts/patches.py:257
 GOW3_GC_BUDGET_MB	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:2600
 GOW3_GC_STARTUP_RULE	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:2604
 GOW3_GC_TOTAL_MB	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:219
 GOW3_GPU_FENCES	upstream	gpu/shim/gow3_gpu_fences.h:26
 GOW3_GPU_ID	upstream	gpu/shim/core/emulator_settings.h:26
 GOW3_GPU_LOG	upstream	gpu/shim/common/logging/log.cpp:11
-GOW3_GPU_PROFILE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.cpp:14
+GOW3_GPU_PROFILE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.cpp:14 launcher/medievil_launcher.py:699
 GOW3_GPU_PROFILE_SLOW	ours	gpu/shadps4/video_core/renderer_vulkan/vk_gpu_profiler.cpp:35
-GOW3_GPU_USER_DIR	upstream	gpu/shadps4/common/path_util.cpp:89 gpu/shadps4/video_core/renderer_vulkan/vk_dlss.cpp:123 gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:102 gpu/shim/gow3gpu.cpp:356 gpu/shim/gow3gpu.cpp:356 gpu/shim/gow3gpu.cpp:358
+GOW3_GPU_USER_DIR	upstream	gpu/shadps4/common/path_util.cpp:89 gpu/shadps4/video_core/renderer_vulkan/vk_dlss.cpp:123 gpu/shadps4/video_core/renderer_vulkan/vk_frame_capture.cpp:102 gpu/shim/gow3gpu.cpp:356 gpu/shim/gow3gpu.cpp:356 gpu/shim/gow3gpu.cpp:358 run.py:353
 GOW3_GPU_WRITE_SUBRESOURCES	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:1187
-GOW3_GPU_WRITE_TWINS	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:324
+GOW3_GPU_WRITE_TWINS	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:324 launcher/medievil_launcher.py:410 scripts/graphics_options.py:534
 GOW3_GPU_WRITE_TWINS_MAX	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:332
-GOW3_HDR	upstream	gpu/shim/core/emulator_settings.h:67 gpu/shim/gow3_settings.cpp:479
-GOW3_HDR_GAME	ours	gpu/shim/core/emulator_settings.h:69 gpu/shim/gow3_settings.cpp:479
+GOW3_GRINDER_FIX	ours	run.py:283 scripts/graphics_options.py:561 tests/test_deck_preset.py:79 tests/test_deck_preset.py:107 tests/test_deck_preset.py:109 tests/test_launcher_controls.py:43 tests/test_launcher_controls.py:52
+GOW3_HDR	upstream	gpu/shim/core/emulator_settings.h:67 gpu/shim/gow3_settings.cpp:479 scripts/graphics_options.py:624 scripts/ue4_override.py:625 tests/test_hdr_output.py:20 tests/test_hdr_output.py:30
+GOW3_HDR_GAME	ours	gpu/shim/core/emulator_settings.h:69 gpu/shim/gow3_settings.cpp:479 scripts/graphics_options.py:624 scripts/ue4_override.py:625 tests/test_hdr_output.py:20
 GOW3_HDR_SWAPCHAIN	ours	gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp:34
+GOW3_HIT_FX_ONCE	ours	run.py:281 scripts/graphics_options.py:557 tests/test_deck_preset.py:79 tests/test_deck_preset.py:107 tests/test_deck_preset.py:109 tests/test_launcher_controls.py:43 tests/test_launcher_controls.py:52
 GOW3_HOST_MAP_STATS	upstream	src/runtime_memory.c:241
 GOW3_HOT_PAGES	upstream	gpu/shadps4/video_core/buffer_cache/region_manager.h:229
-GOW3_HZB_REMAP	upstream	gpu/shim/gow3_settings.cpp:820 src/probe.c:633
+GOW3_HZB_FULL_SIZE	upstream	scripts/graphics_options.py:200 tests/test_graphics_options.py:80 tests/test_graphics_options.py:82 tests/test_graphics_options.py:84 tests/test_graphics_options.py:92
+GOW3_HZB_REMAP	upstream	gpu/shim/gow3_settings.cpp:820 launcher/medievil_launcher.py:375 run.py:252 run.py:271 scripts/graphics_options.py:527 src/probe.c:633
 GOW3_IDLE_EOP_SKIP	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:518
 GOW3_IMAGE_RELEASE_THREAD	upstream	gpu/shadps4/video_core/texture_cache/image.cpp:178
 GOW3_IMAGE_STATS	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:524
@@ -125,39 +132,46 @@ GOW3_IMAGE_WATCH	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp
 GOW3_IMAGE_WATCH_ADDR	ours	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:1073
 GOW3_IMAGE_WATCH_LINES	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:1080
 GOW3_IME_TEXT	upstream	src/runtime_services.c:506
-GOW3_INTERNAL_HEIGHT	upstream	gpu/shim/core/emulator_settings.h:28
-GOW3_INTERNAL_WIDTH	upstream	gpu/shim/core/emulator_settings.h:27
+GOW3_INTERNAL_HEIGHT	upstream	gpu/shim/core/emulator_settings.h:28 run.py:305 scripts/graphics_options.py:173 scripts/graphics_options.py:177 tests/test_graphics_options.py:56 tests/test_graphics_options.py:59 tests/test_graphics_options.py:62
+GOW3_INTERNAL_WIDTH	upstream	gpu/shim/core/emulator_settings.h:27 run.py:305 scripts/graphics_options.py:172 scripts/graphics_options.py:176 tests/test_graphics_options.py:56 tests/test_graphics_options.py:59 tests/test_graphics_options.py:62
 GOW3_INTERP_INT_FIX	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp:458
 GOW3_JITTER	upstream	gpu/shim/gow3_settings.cpp:751
-GOW3_KEY_MAP	upstream	src/runtime_pad.c:239
-GOW3_LANGUAGE	upstream	src/runtime_services.c:75
+GOW3_KEY_MAP	upstream	launcher/medievil_launcher.py:705 run.py:104 src/runtime_pad.c:239 tests/test_launcher_controls.py:216 tests/test_launcher_controls.py:242 tests/test_launcher_controls.py:285
+GOW3_LANGUAGE	upstream	launcher/medievil_launcher.py:674 src/runtime_services.c:75
 GOW3_LDS_BARRIERS	ours	gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp:471 gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp:488
 GOW3_LEAK_LIMIT_MB	upstream	gpu/shim/gow3_gpu_fences.cpp:45
 GOW3_LEAK_WATCH	upstream	gpu/shim/gow3_gpu_fences.cpp:36
-GOW3_LEAN_BINDING	upstream	gpu/shim/gow3_settings.cpp:823
+GOW3_LEAN_BINDING	upstream	gpu/shim/gow3_settings.cpp:823 launcher/medievil_launcher.py:427 scripts/graphics_options.py:538
 GOW3_LIMIT_AFTER_PRESENT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:1144
-GOW3_LIMIT_HOLD	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1889
+GOW3_LIMIT_HOLD	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1889 scripts/graphics_options.py:668 scripts/graphics_options.py:669 tests/test_deck_preset.py:73 tests/test_graphics_options.py:152
 GOW3_LIMIT_IN_PRESENT	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1885
 GOW3_LONG_WAITS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp:942
-GOW3_MENU_KEY	ours	gpu/shim/gow3_overlay.cpp:185
+GOW3_MENU_KEY	ours	gpu/shim/gow3_overlay.cpp:185 launcher/medievil_launcher.py:709 tests/test_launcher_controls.py:262 tests/test_launcher_controls.py:267
 GOW3_MENU_PAD	ours	gpu/shim/gow3_overlay.cpp:208
 GOW3_MICRO_MIP_TARGETS	upstream	gpu/shadps4/video_core/texture_cache/image_info.cpp:217
-GOW3_MODS_DIR	upstream	src/runtime_file.c:259
+GOW3_MODS_CONFIG	upstream	launcher/medievil_launcher.py:670 run.py:291
+GOW3_MODS_DIR	upstream	launcher/medievil_launcher.py:669 run.py:290 src/runtime_file.c:259
+GOW3_MODS_ENABLED	upstream	launcher/medievil_launcher.py:671 run.py:292
 GOW3_MOD_TRACE	upstream	src/runtime_file.c:258
 GOW3_MOTION_SELECT_LOG	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp:1080
-GOW3_MOUSE	ours	gpu/shim/gow3_overlay.cpp:1357 src/runtime_mouse.c:18
+GOW3_MOUSE	ours	gpu/shim/gow3_overlay.cpp:1357 launcher/medievil_launcher.py:712 run.py:103 scripts/ue4_override.py:617 src/runtime_mouse.c:18 tests/test_launcher_controls.py:262 tests/test_launcher_controls.py:276
 GOW3_MOUSE_BUTTONS	ours	src/runtime_mouse.c:166
 GOW3_MOUSE_LOG	ours	src/probe.c:1061 src/runtime_services.c:688
-GOW3_MOUSE_MAP	ours	src/runtime_pad.c:240
+GOW3_MOUSE_MAP	ours	launcher/medievil_launcher.py:705 run.py:105 src/runtime_pad.c:240 tests/test_launcher_controls.py:262 tests/test_launcher_controls.py:276 tests/test_launcher_controls.py:283
+GOW3_MOUSE_YAW	ours	tests/test_launcher_controls.py:262 tests/test_launcher_controls.py:277
 GOW3_MOVIE_END_EVENT	ours	gpu/shadps4/core/libraries/avplayer/avplayer_state.cpp:399
 GOW3_MOVIE_SUSPEND	upstream	src/probe.c:660
 GOW3_MUTEX_HOLDERS	ours	src/runtime_waitsites.c:152
 GOW3_NARROW_IMAGE_STAGES	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:3067
+GOW3_NAV_PURGE_NOFENCE	upstream	scripts/graphics_options.py:241 tests/test_graphics_options.py:71 tests/test_graphics_options.py:74
 GOW3_NEO	upstream	src/runtime_extra.c:173
 GOW3_NEWEST_FRAME	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:112 gpu/shadps4/core/libraries/videoout/driver.cpp:1872
 GOW3_NEW_IMAGES_UNDEFINED	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:1921
+GOW3_NGFX	upstream	run.py:388
+GOW3_NGFX_ARGS	upstream	run.py:397
+GOW3_NGFX_CMD	upstream	run.py:393
 GOW3_NO_2D_VIEW_OF_3D	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:471
-GOW3_NO_FRAME_CAP	upstream	gpu/shim/core/emulator_settings.h:52
+GOW3_NO_FRAME_CAP	upstream	gpu/shim/core/emulator_settings.h:52 scripts/graphics_options.py:656 tests/test_deck_preset.py:68 tests/test_graphics_options.py:157
 GOW3_NO_MAINTENANCE5	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:343
 GOW3_NO_MAINTENANCE8	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:349
 GOW3_NULL_GPU	upstream	gpu/shim/core/emulator_settings.h:70
@@ -168,61 +182,69 @@ GOW3_OCCLUSION	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_occlusion.cpp:
 GOW3_OCCLUSION_SUBMIT_US	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_occlusion.cpp:128
 GOW3_ONE_CLOCK	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1925
 GOW3_ONSUBMIT_STAGE_B	upstream	gpu/shim/gow3_decode_pacing.cpp:255
-GOW3_OPTIMISTIC_CLAMP	upstream	gpu/shim/gow3_settings.cpp:821 src/runtime_memory.c:1987
+GOW3_OPTIMISTIC_CLAMP	upstream	gpu/shim/gow3_settings.cpp:821 launcher/medievil_launcher.py:401 scripts/graphics_options.py:532 src/runtime_memory.c:1987
 GOW3_OUTPUT_RES	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:184
 GOW3_PACER_SPIN_US	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1518 gpu/shadps4/core/libraries/videoout/driver.cpp:1893 gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:1151
 GOW3_PAD_FILE	upstream	src/runtime_pad.c:375 tests/test_pad.c:26
 GOW3_PAD_HOTPLUG	ours	gpu/shim/window.cpp:32 src/runtime_pad.c:104
-GOW3_PAD_MAP	upstream	src/runtime_pad.c:238
+GOW3_PAD_MAP	upstream	launcher/medievil_launcher.py:705 run.py:104 src/runtime_pad.c:238 tests/test_launcher_controls.py:243
 GOW3_PAD_RECORD	upstream	src/runtime_pad.c:420
 GOW3_PAD_REPLAY	upstream	src/runtime_pad.c:452
 GOW3_PAGEABLE_MEMORY	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:406
-GOW3_PARALLEL_WARMUP	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_serialization.cpp:520
+GOW3_PARALLEL_WARMUP	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_serialization.cpp:520 launcher/medievil_launcher.py:686 tests/test_launcher_controls.py:244 tests/test_launcher_controls.py:255
 GOW3_PARK_UNMAPPED	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:1251
-GOW3_PARTICLE_FIXED_STEP	upstream	gpu/shim/gow3_settings.cpp:820 src/runtime_extra.c:729
-GOW3_PARTICLE_FLIP_GUARD	upstream	gpu/shim/gow3_settings.cpp:835 src/probe.c:1233 tests/test_graphics_settings.cpp:274 tests/test_graphics_settings.cpp:288
+GOW3_PARTICLE_FIXED_STEP	upstream	gpu/shim/gow3_settings.cpp:820 launcher/medievil_launcher.py:385 scripts/graphics_options.py:529 scripts/ue4_override.py:613 src/runtime_extra.c:729 tests/test_launcher_controls.py:48
+GOW3_PARTICLE_FLIP_GUARD	upstream	gpu/shim/gow3_settings.cpp:835 scripts/graphics_options.py:553 src/probe.c:1233 tests/test_deck_preset.py:79 tests/test_deck_preset.py:107 tests/test_graphics_settings.cpp:274 tests/test_graphics_settings.cpp:288 tests/test_launcher_controls.py:43
+GOW3_PARTICLE_SINGLE_FIXED	upstream	scripts/graphics_options.py:223 tests/test_particle_fixed_step.py:45 tests/test_particle_fixed_step.py:47
+GOW3_PATCHES	upstream	launcher/medievil_launcher.py:665 run.py:330 run.py:334 run.py:341 scripts/graphics_options.py:155 scripts/graphics_options.py:180 scripts/graphics_options.py:201 scripts/graphics_options.py:204 scripts/graphics_options.py:211 scripts/graphics_options.py:226 scripts/graphics_options.py:229 scripts/graphics_options.py:244
+GOW3_PATCHES_CONFIG	upstream	launcher/medievil_launcher.py:673 run.py:343
+GOW3_PATCHES_DIR	upstream	launcher/medievil_launcher.py:672 run.py:342
+GOW3_PATCHES_ONLY	upstream	launcher/medievil_launcher.py:666 run.py:330 run.py:335 scripts/patches.py:279 tests/test_launcher_controls.py:330
 GOW3_PC_SETTINGS_OPEN	ours	src/probe.c:862
-GOW3_PENDING_FILTER	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1003 gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:580 gpu/shim/gow3_settings.h:415
-GOW3_PERF_DIAG	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_wait_diagnostics.h:50
+GOW3_PENDING_FILTER	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1003 gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:580 gpu/shim/gow3_settings.h:415 scripts/graphics_options.py:594 tests/test_deck_preset.py:86
+GOW3_PERF_DIAG	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_wait_diagnostics.h:50 launcher/medievil_launcher.py:698 tests/test_launcher_controls.py:246
 GOW3_PHYSX_QUERY_DEPTH	ours	src/runtime_physx_queries.c:636
 GOW3_PHYSX_QUERY_STATS	ours	src/probe.c:1310
-GOW3_PIPELINE_BINARIES	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:219 gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:169 tests/test_pipeline_binary_initialization.cpp:22 tests/test_pipeline_binary_initialization.cpp:24 tests/test_pipeline_binary_initialization.cpp:25
+GOW3_PIPELINE_BINARIES	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:219 gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:169 launcher/medievil_launcher.py:692 tests/test_launcher_controls.py:29 tests/test_launcher_controls.py:31 tests/test_pipeline_binary_initialization.cpp:22 tests/test_pipeline_binary_initialization.cpp:24 tests/test_pipeline_binary_initialization.cpp:25
 GOW3_PIPELINE_BINARY_ISOLATED	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:171
 GOW3_PIPELINE_CACHE	upstream	gpu/shim/core/emulator_settings.h:73
 GOW3_PIPELINE_CAPTURE_ONLY	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:172
-GOW3_PIPELINE_WARMUP	ours	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:182
+GOW3_PIPELINE_WARMUP	ours	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:182 launcher/medievil_launcher.py:684 tests/test_launcher_controls.py:22 tests/test_launcher_controls.py:24
 GOW3_PIPE_SPIN_US	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h:334 tests/test_draw_pipe_drain.cpp:58 tests/test_draw_pipe_drain.cpp:59
 GOW3_PIPE_VERIFY	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:486
+GOW3_PKG_TARGET	upstream	run.py:203
 GOW3_POOL_KEEP_PAGES	upstream	src/runtime_memory.c:1242 tests/test_runtime.c:194
 GOW3_POOL_POPULATE	upstream	src/runtime_memory.c:1067
 GOW3_POOL_PREFILL_MB	upstream	src/runtime_memory.c:1013
 GOW3_POOL_ZERO_DECOMMIT	upstream	src/runtime_memory.c:1343
 GOW3_POOL_ZERO_FOREIGN	upstream	src/runtime_memory.c:1178
 GOW3_POWER_THROTTLE	upstream	src/compat_win.c:128
-GOW3_PRECISE_LIMIT	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1876
-GOW3_PRECISE_TICK	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1901
+GOW3_PRECISE_LIMIT	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1876 scripts/graphics_options.py:667 scripts/graphics_options.py:669 tests/test_deck_preset.py:73 tests/test_graphics_options.py:151
+GOW3_PRECISE_TICK	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1901 scripts/graphics_options.py:658 tests/test_deck_preset.py:73 tests/test_graphics_options.py:150
 GOW3_PRECISE_WRITE_RELEASE	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:1685
 GOW3_PREP_PRIORITY	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.cpp:333
-GOW3_PREP_WORKERS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.cpp:51
+GOW3_PREP_WORKERS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_draw_prep.cpp:51 launcher/medievil_launcher.py:688
 GOW3_PRESENT_DUMP_COUNT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:1903
 GOW3_PRESENT_DUMP_TRIGGER	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:1901
-GOW3_PRESENT_MODE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp:371 gpu/shim/core/emulator_settings.h:29 gpu/shim/gow3_overlay.cpp:1525
-GOW3_PRESENT_PRIORITY	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:124
-GOW3_PRESENT_THREAD	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:106
+GOW3_PRESENT_MODE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_swapchain.cpp:371 gpu/shim/core/emulator_settings.h:29 gpu/shim/gow3_overlay.cpp:1525 scripts/graphics_options.py:727 tests/test_deck_preset.py:73 tests/test_graphics_options.py:157 tests/test_launcher_controls.py:250
+GOW3_PRESENT_PRIORITY	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:124 scripts/graphics_options.py:668 scripts/graphics_options.py:669 tests/test_graphics_options.py:152
+GOW3_PRESENT_THREAD	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:106 scripts/graphics_options.py:657 tests/test_graphics_options.py:150
 GOW3_PRESET_FILE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:271
-GOW3_PROMPTS_PREFER_MOUSE	ours	run.py:105
-GOW3_PS4_MEMORY	upstream	gpu/shim/gow3_settings.cpp:822
-GOW3_QUEUE_PRIORITY	ours	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:540
-GOW3_RCAS	upstream	gpu/shim/gow3_settings.cpp:757
+GOW3_PROBE	upstream	launcher/medievil_launcher.py:697 launcher/medievil_launcher.py:3404 run.py:190 run.py:190
+GOW3_PROMPTS_PREFER_MOUSE	ours	launcher/medievil_launcher.py:714 run.py:105 tests/test_launcher_controls.py:278 tests/test_launcher_controls.py:280 tests/test_launcher_controls.py:283
+GOW3_PS4_MEMORY	upstream	gpu/shim/gow3_settings.cpp:822 launcher/medievil_launcher.py:415 scripts/graphics_options.py:163 scripts/graphics_options.py:536 tests/test_deck_preset.py:79 tests/test_graphics_options.py:63
+GOW3_PUSHABLE_FIX	ours	run.py:284 scripts/graphics_options.py:562 tests/test_deck_preset.py:79 tests/test_deck_preset.py:107 tests/test_deck_preset.py:109 tests/test_launcher_controls.py:43 tests/test_launcher_controls.py:52
+GOW3_QUEUE_PRIORITY	ours	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:540 scripts/graphics_options.py:662 tests/test_graphics_options.py:152
+GOW3_RCAS	upstream	gpu/shim/gow3_settings.cpp:757 tests/test_launcher_controls.py:251
 GOW3_REACTIVE	upstream	gpu/shim/gow3_settings.cpp:752
 GOW3_REACTIVE_MAX	upstream	gpu/shim/gow3_settings.cpp:753
 GOW3_REACTIVE_SCALE	upstream	gpu/shim/gow3_settings.cpp:752
 GOW3_REACTIVE_THRESHOLD	upstream	gpu/shim/gow3_settings.cpp:753
-GOW3_READBACKS	upstream	gpu/shim/core/emulator_settings.h:32
+GOW3_READBACKS	upstream	gpu/shim/core/emulator_settings.h:32 launcher/medievil_launcher.py:678
 GOW3_READBACK_FIRST_WAIT	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:599
-GOW3_READBACK_LINEAR	upstream	gpu/shim/core/emulator_settings.h:74
+GOW3_READBACK_LINEAR	upstream	gpu/shim/core/emulator_settings.h:74 run.py:327 scripts/game_profiles.py:14
 GOW3_READBACK_LOG	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:592
-GOW3_READBACK_QUEUE	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:216 gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:567 gpu/shim/gow3_settings.cpp:822
+GOW3_READBACK_QUEUE	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:216 gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:567 gpu/shim/gow3_settings.cpp:822 launcher/medievil_launcher.py:410 scripts/graphics_options.py:534
 GOW3_READBACK_SUBMIT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4645
 GOW3_RECORDER_HANDOFF_KB	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp:682
 GOW3_RECORDER_LEAN	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp:662
@@ -230,20 +252,22 @@ GOW3_RECORDER_SPIN_US	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_schedul
 GOW3_RECORDER_TRACE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp:303
 GOW3_RECORDER_WAKE_US	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp:677
 GOW3_RECORD_DATA_FIX	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h:805
-GOW3_REFLEX	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1771 gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:364
-GOW3_REFLEX_SLEEP_BEFORE_PRESENT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h:130
-GOW3_REGION_BUCKETS	upstream	src/runtime_memory.c:1858
-GOW3_REGION_INDEX	upstream	gpu/shim/gow3_settings.h:413 src/runtime_memory.c:1878 tests/test_runtime.c:483
-GOW3_REG_HASH_PAIRED	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:1160 gpu/shim/gow3_settings.h:417
+GOW3_REFLEX	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1771 gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:364 scripts/graphics_options.py:667 tests/test_deck_preset.py:73 tests/test_graphics_options.py:151
+GOW3_REFLEX_SLEEP_BEFORE_PRESENT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.h:130 scripts/graphics_options.py:667 tests/test_graphics_options.py:151
+GOW3_REGION_BUCKETS	upstream	launcher/medievil_launcher.py:401 scripts/graphics_options.py:532 src/runtime_memory.c:1858
+GOW3_REGION_INDEX	upstream	gpu/shim/gow3_settings.h:413 scripts/graphics_options.py:592 src/runtime_memory.c:1878 tests/test_deck_preset.py:86 tests/test_runtime.c:483
+GOW3_REG_HASH_PAIRED	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:1160 gpu/shim/gow3_settings.h:417 scripts/graphics_options.py:596 tests/test_deck_preset.py:87
+GOW3_RENDERDOC	upstream	run.py:383
+GOW3_RENDERDOC_CMD	upstream	run.py:386
 GOW3_RENDER_RES	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:193 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:193 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:196 gpu/shim/gow3_settings.cpp:931 tests/test_upscaler_support.cpp:19 tests/test_upscaler_support.cpp:62 tests/test_upscaler_support.cpp:77 tests/test_upscaler_support.cpp:79
 GOW3_RESIDENCY_CHUNK_MB	upstream	gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp:464
-GOW3_RESTART_COMMAND	upstream	gpu/shim/gow3_overlay.cpp:341 src/probe.c:1762 src/probe.c:1779
-GOW3_RING_REUSE	upstream	gpu/shim/gow3_settings.cpp:824
+GOW3_RESTART_COMMAND	upstream	gpu/shim/gow3_overlay.cpp:341 run.py:373 run.py:378 src/probe.c:1762 src/probe.c:1779
+GOW3_RING_REUSE	upstream	gpu/shim/gow3_settings.cpp:824 launcher/medievil_launcher.py:432 scripts/graphics_options.py:539
 GOW3_SAMPLE_FILE	upstream	gpu/shim/gow3_sampler.cpp:117
 GOW3_SAMPLE_THREADS	ours	src/runtime_mutex.c:179
 GOW3_SCENE_DEBUG	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:1392
 GOW3_SCENE_STENCIL_BITS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scene_resolution.cpp:25
-GOW3_SCREENSHOT_DIR	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:401
+GOW3_SCREENSHOT_DIR	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp:401 launcher/medievil_launcher.py:720
 GOW3_SECTIONS	upstream	gpu/shim/gow3_sections.h:111
 GOW3_SEMAPHORE_POLL_US	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.h:983
 GOW3_SEPARATE_MIPS	ours	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:3059
@@ -255,39 +279,45 @@ GOW3_SIGNAL_IDLE_US	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:173
 GOW3_SIGNAL_SLEEP	upstream	gpu/shim/gow3_signal_wait.h:32
 GOW3_SIGNAL_SPIN_US	upstream	gpu/shim/gow3_signal_wait.h:46
 GOW3_SKIPPED_TARGET_LOG	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:2011
-GOW3_SKIP_READ_BARRIERS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4288 gpu/shadps4/video_core/texture_cache/image.cpp:554 gpu/shim/gow3_settings.cpp:823
+GOW3_SKIP_READ_BARRIERS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4288 gpu/shadps4/video_core/texture_cache/image.cpp:554 gpu/shim/gow3_settings.cpp:823 launcher/medievil_launcher.py:421 scripts/graphics_options.py:537
 GOW3_SKIP_TOOL_INFO	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:1043
 GOW3_SLOW_FRAMES	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:720
 GOW3_SPARE_IMAGE_BLOCK	upstream	gpu/shadps4/video_core/texture_cache/image.cpp:245
 GOW3_SQUARE_PASS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:4853
 GOW3_SSE4A_EMULATE	upstream	src/runtime_sse4a.c:20
-GOW3_STAGE_B_CORE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h:312
+GOW3_STAGE_B_CORE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_draw_pipe.h:312 launcher/medievil_launcher.py:690
 GOW3_STAGE_B_CORE_SCHED	upstream	gpu/shim/gow3_linux_sched.cpp:52
 GOW3_STAGE_B_SPIN	upstream	gpu/shim/gow3_stage_b_wait.h:50
 GOW3_STAGE_B_SPIN_US	upstream	gpu/shim/gow3_stage_b_wait.h:63
 GOW3_STAGING_KEEP_MB	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_staging_buffer_pool.cpp:43
 GOW3_STALE_DETECT	ours	gpu/shim/gow3_stale_detect.h:53
-GOW3_STALE_READBACK	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:569 gpu/shim/gow3_settings.cpp:756
+GOW3_STALE_READBACK	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:569 gpu/shim/gow3_settings.cpp:756 scripts/graphics_options.py:757 tests/test_graphics_options.py:144 tests/test_launcher_controls.py:251
 GOW3_STDOUT_FILE	upstream	src/probe.c:1798
 GOW3_STENCIL_CLEAR	ours	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:2459 gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp:135
-GOW3_STICK_RANGE	upstream	src/runtime_pad.c:289
-GOW3_STREAM_CLEAN	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1225 gpu/shim/gow3_settings.cpp:821 gpu/shim/gow3_settings.cpp:848
+GOW3_STICK_RANGE	upstream	launcher/medievil_launcher.py:704 src/runtime_pad.c:289
+GOW3_STREAM_CLEAN	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1225 gpu/shim/gow3_settings.cpp:821 gpu/shim/gow3_settings.cpp:848 launcher/medievil_launcher.py:393 run.py:253 scripts/graphics_options.py:530
 GOW3_STRICT_HANDLES	upstream	src/probe.c:1883
 GOW3_SUBMIT_AHEAD	upstream	gpu/shim/gow3_decode_pacing.cpp:37 gpu/shim/gow3_gpu_fences.cpp:24
 GOW3_SUBMIT_LOCK	upstream	gpu/shim/gow3_gpu_fences.h:37
 GOW3_TAA_DIAGNOSTICS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:681 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:682 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:1673
+GOW3_TEST_GAME_0100	ours	tests/test_ue4_grinder_pushable.py:11 tests/test_ue4_hit_fx.py:11 tests/test_ue4_pc_settings.py:13
+GOW3_TEST_GAME_0102	ours	tests/test_ue4_grinder_pushable.py:12 tests/test_ue4_hit_fx.py:12 tests/test_ue4_pc_settings.py:14
 GOW3_TEXCACHE_STATS	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:100
-GOW3_TEXSET_REGIONS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:3568 gpu/shim/gow3_settings.cpp:821
-GOW3_TEXSET_TWO_WAY	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:3603
-GOW3_TEXSET_WIDE	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:978 gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:3674 gpu/shim/gow3_settings.h:411
+GOW3_TEXSET_REGIONS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:3568 gpu/shim/gow3_settings.cpp:821 launcher/medievil_launcher.py:397 scripts/graphics_options.py:531 tests/test_launcher_controls.py:52
+GOW3_TEXSET_TWO_WAY	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:3603 launcher/medievil_launcher.py:397 scripts/graphics_options.py:531 tests/test_launcher_controls.py:52
+GOW3_TEXSET_WIDE	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:978 gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:3674 gpu/shim/gow3_settings.h:411 scripts/graphics_options.py:590 tests/test_deck_preset.py:85
 GOW3_TEXTURE_HELPER	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:1984
-GOW3_THREAD_NICE	upstream	gpu/shim/gow3_linux_sched.cpp:61 gpu/shim/gow3_settings.h:422
+GOW3_THREAD_NICE	upstream	gpu/shim/gow3_linux_sched.cpp:61 gpu/shim/gow3_settings.h:422 scripts/graphics_options.py:600 tests/test_deck_preset.py:87 tests/test_deck_preset.py:123 tests/test_deck_preset.py:132 tests/test_deck_preset.py:142
 GOW3_TICK_SPIN_US	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1905
+GOW3_TIMEOUT	upstream	run.py:382
 GOW3_TIMER_RES	upstream	src/compat_win.c:123
 GOW3_TINY_TARGET_READBACK	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:608
-GOW3_TOGGLE_FILE	upstream	src/runtime_memory.c:1769
+GOW3_TOGGLE_FILE	upstream	launcher/medievil_launcher.py:732 src/runtime_memory.c:1769
 GOW3_TRACE_SEMA	upstream	src/runtime_sema.c:75
 GOW3_TRACKER_MERGE_GAP	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_barrier_tracker.cpp:36
+GOW3_UE4_BOOT_4K	upstream	scripts/graphics_options.py:169
+GOW3_UE4_BOOT_SIZE	upstream	scripts/graphics_options.py:167 tests/test_graphics_options.py:63
+GOW3_UE4_CVARS	upstream	scripts/ue4_override.py:520 scripts/ue4_override.py:635
 GOW3_UE4_DLSS	upstream	gpu/shim/gow3_settings.cpp:758
 GOW3_UE4_FRAME_MAP	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_ue4_frame_map.cpp:66
 GOW3_UE4_FRAME_MAP_SHADERS	ours	gpu/shadps4/video_core/renderer_vulkan/vk_ue4_frame_map.cpp:74
@@ -295,40 +325,63 @@ GOW3_UE4_GRADE	ours	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:683
 GOW3_UE4_HOOKS	ours	gpu/shadps4/video_core/renderer_vulkan/vk_ue4_upscaler.cpp:146
 GOW3_UE4_LIVE_CVARS	ours	gpu/shim/gow3_settings.cpp:805
 GOW3_UE4_MOTION_VIEW	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_ue4_motion.cpp:112
-GOW3_UE4_SETRES	upstream	src/runtime_extra.c:864
-GOW3_UE4_SETRES_CVAR	upstream	src/runtime_extra.c:599
+GOW3_UE4_SETRES	upstream	run.py:303 run.py:305 scripts/graphics_options.py:168 src/runtime_extra.c:864 tests/test_graphics_options.py:64
+GOW3_UE4_SETRES_CVAR	upstream	run.py:302 src/runtime_extra.c:599
 GOW3_UE4_UPSCALER	ours	gpu/shim/gow3_settings.cpp:758
 GOW3_UFFD	upstream	gpu/shadps4/video_core/page_manager.cpp:473 gpu/shadps4/video_core/page_manager.cpp:473
 GOW3_UI_TRIGGER_VS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:181
 GOW3_UNDEFINED_GPU_FREED	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.h:502
-GOW3_UPSCALER	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_camera_motion.cpp:56 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:176 gpu/shim/gow3_settings.cpp:744 tests/test_upscaler_support.cpp:17
+GOW3_UPSCALER	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_camera_motion.cpp:56 gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:176 gpu/shim/gow3_settings.cpp:744 run.py:326 scripts/game_profiles.py:14 tests/test_upscaler_support.cpp:17
 GOW3_UPSCALER_STATS	ours	gpu/shadps4/video_core/renderer_vulkan/vk_ue4_upscaler.cpp:219
 GOW3_UPSCALE_BEFORE_CS	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_temporal_upscaler.cpp:178
 GOW3_UPSCALE_PRESET	upstream	gpu/shim/gow3_settings.cpp:754 tests/test_upscaler_support.cpp:18
-GOW3_USER_NAME	upstream	src/runtime_services.c:60 src/runtime_services.c:60 src/runtime_services.c:510
-GOW3_VBLANK_HZ	upstream	gpu/shim/core/emulator_settings.h:40 gpu/shim/core/emulator_settings.h:55
+GOW3_USER_DIR	upstream	launcher/medievil_launcher.py:668 run.py:351
+GOW3_USER_NAME	upstream	launcher/medievil_launcher.py:676 src/runtime_services.c:60 src/runtime_services.c:60 src/runtime_services.c:510 tests/test_launcher_controls.py:360
+GOW3_VBLANK_HZ	upstream	gpu/shim/core/emulator_settings.h:40 gpu/shim/core/emulator_settings.h:55 run.py:230 run.py:337 run.py:344 run.py:345 run.py:346 scripts/game_profiles.py:14 scripts/graphics_options.py:724 tests/test_deck_preset.py:70 tests/test_deck_preset.py:71 tests/test_graphics_options.py:150
 GOW3_VBLANK_SYNC	upstream	gpu/shadps4/core/libraries/videoout/driver.cpp:1914
 GOW3_VK_HOST_MARKERS	ours	gpu/shim/core/emulator_settings.h:84
 GOW3_VK_MARKERS	upstream	gpu/shim/core/emulator_settings.h:80 gpu/shim/core/emulator_settings.h:84
 GOW3_VK_RECORD_THREAD	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp:48
-GOW3_VK_VALIDATION	upstream	gpu/shim/core/emulator_settings.h:92
+GOW3_VK_VALIDATION	upstream	gpu/shim/core/emulator_settings.h:92 launcher/medievil_launcher.py:700
 GOW3_VK_VALIDATION_SYNC	upstream	gpu/shim/core/emulator_settings.h:94
 GOW3_VOLUME_VIEWS	upstream	gpu/shadps4/video_core/texture_cache/texture_cache.cpp:1461
 GOW3_VO_LABEL_DRAIN	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:2002 gpu/shim/gow3_decode_pacing.cpp:331
 GOW3_VSYNC_PACE	ours	gpu/shadps4/core/libraries/videoout/driver.cpp:1815
 GOW3_VULKANINFO	upstream	launcher/vulkan_check.py:122
-GOW3_VULKAN_COMPAT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:232
+GOW3_VULKAN_COMPAT	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_instance.cpp:232 launcher/medievil_launcher.py:683
 GOW3_WAIT_REG_MEM_GIVEUP_MS	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:978
 GOW3_WAIT_SITES	upstream	src/runtime_waitsites.c:55
 GOW3_WAIT_TRACE	ours	src/runtime_waitsites.c:60
 GOW3_WAIT_TRACE_MIN_US	ours	src/runtime_waitsites.c:78
 GOW3_WARMUP_VERIFY	ours	gpu/shadps4/video_core/renderer_vulkan/vk_pipeline_cache.cpp:1380
 GOW3_WARN_META_TEXTURE	upstream	gpu/shadps4/video_core/renderer_vulkan/vk_rasterizer.cpp:3192
-GOW3_WINDOW_ICON	upstream	gpu/shim/window.cpp:56
+GOW3_WINDOW_ICON	upstream	gpu/shim/window.cpp:56 run.py:321
 GOW3_WORK_RETIRED	upstream	gpu/shadps4/video_core/amdgpu/liverpool.h:126
 GOW3_WRITEDATA_DEFERRED	upstream	gpu/shadps4/video_core/amdgpu/liverpool.cpp:776
 GOW3_WRITEDATA_PROBE	ours	gpu/shadps4/video_core/renderer_vulkan/vk_scheduler.cpp:489
 GOW3_WRITE_LOG	upstream	gpu/shim/gow3_write_log.cpp:41
+GOW3_APPIMAGE_DEV	build	build.sh:147 packaging/linux/appimage.sh:6 packaging/linux/appimage.sh:38 packaging/linux/appimage.sh:39 packaging/linux/appimage.sh:47
+GOW3_ATRAC9	build	gpu/CMakeLists.txt:322 gpu/CMakeLists.txt:323
+GOW3_BUILD	build	build.sh:8 build.sh:27 build.sh:43 build.sh:44 build.sh:47 build.sh:52 build.sh:52 build.sh:143 build.sh:151 build.sh:155 build.sh:155 build.sh:158
+GOW3_CACHELINE_PADDING	build	build.sh:75 build.sh:191 gpu/CMakeLists.txt:21 gpu/CMakeLists.txt:22 gpu/CMakeLists.txt:23
+GOW3_CPU_LEVEL	build	build.sh:38 build.sh:41 build.sh:42 build.sh:44 build.sh:131 build.sh:135 build.sh:136 build.sh:139 build.sh:140 gpu/CMakeLists.txt:17 gpu/CMakeLists.txt:92 gpu/CMakeLists.txt:103
+GOW3_CPU_LEVEL_NAME	build	gpu/CMakeLists.txt:115
+GOW3_DEV_TOOLS	build	build.sh:27 build.sh:144 gpu/CMakeLists.txt:29 gpu/CMakeLists.txt:30 gpu/CMakeLists.txt:31 gpu/CMakeLists.txt:32 gpu/CMakeLists.txt:34 gpu/CMakeLists.txt:414
+GOW3_FONT_PATH	build	gpu/CMakeLists.txt:274
+GOW3_FSR4CAP_SHELL	build	tools/fsr4cap/build_assets.sh:22 tools/fsr4cap/build_assets.sh:23
+GOW3_FSR4_TIERS	build	tools/fetch_fsr4_assets.sh:6 tools/fetch_fsr4_assets.sh:18
+GOW3_IN_NIX_SHELL	build	build.sh:116 build.sh:117 run.sh:30 run.sh:32
+GOW3_LTO	build	build.sh:6 build.sh:75 build.sh:79 build.sh:125 build.sh:190 build.sh:193 gpu/CMakeLists.txt:14 gpu/CMakeLists.txt:18 gpu/CMakeLists.txt:38 research/tools/build-pdb.sh:17
+GOW3_NGFX_TEST	build	research/tools/ngfx-test.ps1:15 research/tools/ngfx-test.ps1:18
+GOW3_PGO	build	build.sh:36 build.sh:54 build.sh:54 build.sh:54 build.sh:55 build.sh:56 build.sh:65 build.sh:124 build.sh:163 gpu/CMakeLists.txt:15 gpu/CMakeLists.txt:36 gpu/CMakeLists.txt:47
+GOW3_PGO_DIR	build	gpu/CMakeLists.txt:15 gpu/CMakeLists.txt:37 gpu/CMakeLists.txt:52 gpu/CMakeLists.txt:54 gpu/CMakeLists.txt:59 gpu/CMakeLists.txt:60 gpu/CMakeLists.txt:63 gpu/CMakeLists.txt:79 gpu/CMakeLists.txt:81 gpu/CMakeLists.txt:82 gpu/CMakeLists.txt:88
+GOW3_PGO_GENERATE	build	gpu/CMakeLists.txt:61 gpu/CMakeLists.txt:83
+GOW3_PGO_PROFILE	build	gpu/CMakeLists.txt:75
+GOW3_PREBUILT	build	run.sh:14 run.sh:30 run.sh:63 run.sh:66
+GOW3_RUNTIME	build	gpu/CMakeLists.txt:321 gpu/CMakeLists.txt:329 gpu/CMakeLists.txt:435
+GOW3_STATIC_GPU	build	build.sh:126 build.sh:130 build.sh:139 build.sh:149 build.sh:158 build.sh:215 gpu/CMakeLists.txt:235 gpu/CMakeLists.txt:239 gpu/CMakeLists.txt:240 gpu/CMakeLists.txt:294 gpu/CMakeLists.txt:317 gpu/CMakeLists.txt:430
+GOW3_SYSTEM_XBYAK	build	gpu/CMakeLists.txt:310 gpu/CMakeLists.txt:311
+GOW3_TRANSLATOR_HASH	build	gpu/cmake/TranslatorHash.cmake:19
 toggle:RegionCache	toggle-upstream	gpu/shim/gow3_toggles.h:30
 toggle:FetchShaderCache	toggle-upstream	gpu/shim/gow3_toggles.h:31
 toggle:PageTrackingEarlyExit	toggle-upstream	gpu/shim/gow3_toggles.h:32

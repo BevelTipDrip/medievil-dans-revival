@@ -52,9 +52,9 @@ switches:
 tests:
   - N-28
 docs:
-  - plan-frame-pacing.md#n-28-stage-b-counters-the-studys-step-0-2026-10-30-launched-by-claude-with-the-users-go-t-sb0-counterslog-build-ae09fcc-gow3_sections1
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-28-stage-b-counters-the-studys-step-0-2026-10-30-launched-by-claude-with-the-users-go-t-sb0-counterslog-build-ae09fcc-gow3_sections1
   - impl-texset-index.md#1-instrumentation
-  - plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04
+  - plan-linux-deck/plan-linux-deck-48-spin-compact-texture-memo.md
   - study-deck-rescore-rejected.md
 depends_on:
   - "[[sections]]"

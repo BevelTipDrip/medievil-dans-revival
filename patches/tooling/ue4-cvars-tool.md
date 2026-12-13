@@ -22,7 +22,7 @@ tests:
   - T-O1
   - T-O2
 docs:
-  - plan-frame-pacing.md#r4a-result-2026-10-18-1405-1415-launched-by-claude-with-the-users-go-rejected
+  - plan-frame-pacing/plan-frame-pacing-02-lead-r-render-target-readbacks.md#r4a-result-2026-10-18-1405-1415-launched-by-claude-with-the-users-go-rejected
   - patches-and-pr-proposal.md
 depends_on: []
 related:

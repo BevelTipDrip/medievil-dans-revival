@@ -35,8 +35,8 @@ tests:
   - Native run 7
   - Native run 8
 docs:
-  - plan-linux-deck.md#native-run-6-gow3_uffd1-2026-11-03-appimage-a15b5cb-settings-by-extra-envtxt-log-datadeck-native-6log-trace-research-dataflipdeck-native-6csv
-  - plan-linux-deck.md#native-run-7-gate-2-stats-2026-11-03-appimage-3efee7a-gow3_frame_stats1-by-file-log-datadeck-native-7-crashlog
+  - plan-linux-deck/plan-linux-deck-24-native-run-6-gow3_uffd1.md
+  - plan-linux-deck/plan-linux-deck-27-native-run-7-gate-2.md
   - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
 depends_on: []
 related:

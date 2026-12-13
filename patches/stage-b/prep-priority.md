@@ -29,7 +29,7 @@ switches:
 tests:
   - T-S5
 docs:
-  - plan-stage-b-split.md#t-s5--t-q2-the-remaining-spikes-frames-queued-2-2026-10-21-2210-2222-launched-by-claude-with-the-users-go-50-slow-frames--sections-logs-datat-s5-spikeslog-datat-q2-frames-queued-2log
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-s5--t-q2-the-remaining-spikes-frames-queued-2-2026-10-21-2210-2222-launched-by-claude-with-the-users-go-50-slow-frames--sections-logs-datat-s5-spikeslog-datat-q2-frames-queued-2log
   - study-deck-other-threads.md#32-gow3drawprep-4-19-each-17k-involuntary-switchess-each-code--log
 depends_on:
   - "[[lineage-draw-preparation]]"

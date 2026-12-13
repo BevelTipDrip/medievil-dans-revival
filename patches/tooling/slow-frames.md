@@ -49,10 +49,10 @@ tests:
   - N-8
   - Native run 3
 docs:
-  - fix-inventory.md#9-diagnostics-worth-taking
-  - plan-frame-pacing.md#t-sf1-what-the-slow-frames-do-2026-10-19-1735-1744-launched-by-claude-with-the-users-go-build-7d3d288-log-datat-sf1-slow-frameslog
-  - plan-stage-b-split.md#t-hz4f--t-hz4g--t-hz4h-where-the-remaining-spikes-come-from-2026-10-20-2157-2225-launched-by-claude-with-the-users-go
-  - plan-stage-b-split.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames
+  - fix-inventory/fix-inventory-10-diagnostics-worth-taking.md
+  - plan-frame-pacing/plan-frame-pacing-05-stages.md#t-sf1-what-the-slow-frames-do-2026-10-19-1735-1744-launched-by-claude-with-the-users-go-build-7d3d288-log-datat-sf1-slow-frameslog
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-hz4f--t-hz4g--t-hz4h-where-the-remaining-spikes-come-from-2026-10-20-2157-2225-launched-by-claude-with-the-users-go
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames
 depends_on:
   - "[[frame-stats-lines]]"
 related:

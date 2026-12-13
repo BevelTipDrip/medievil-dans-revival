@@ -44,11 +44,11 @@ switches:
 tests:
   - dan-unstick-test
 docs:
-  - study-dan-stuck-p19.md#9-the-2026-11-26-dumps-the-in-mesh-wedge-and-fix-d-fix-built-5bafe27
-  - study-dan-stuck-p19.md#10-runs-t7--t8-2026-11-27
-  - study-dan-stuck-p19.md#113-fix-d-changes-in-the-same-commit-section-10s-gap
-  - study-dan-stuck-p19.md#92-what-the-games-stuck-path-does-confirmed-in-code-the-i-effect-found-in-the-dumps
-  - study-dan-stuck-p19.md#94-fix-d-gow3_dan_unstick-fix-built-5bafe27
+  - study-dan-stuck-p19/study-dan-stuck-p19-10-the-2026-11-26-dumps.md
+  - study-dan-stuck-p19/study-dan-stuck-p19-12-runs-t7-t8.md
+  - study-dan-stuck-p19/study-dan-stuck-p19-13-fix.md#113-fix-d-changes-in-the-same-commit-section-10s-gap
+  - study-dan-stuck-p19/study-dan-stuck-p19-10-the-2026-11-26-dumps.md#92-what-the-games-stuck-path-does-confirmed-in-code-the-i-effect-found-in-the-dumps
+  - study-dan-stuck-p19/study-dan-stuck-p19-10-the-2026-11-26-dumps.md#94-fix-d-gow3_dan_unstick-fix-built-5bafe27
 depends_on: []
 related:
   - "[[dan-trace]]"

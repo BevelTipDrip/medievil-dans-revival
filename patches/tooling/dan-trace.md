@@ -49,10 +49,10 @@ switches:
 tests:
   - dan-trace-test
 docs:
-  - study-dan-stuck-p19.md#6-dan-state-trace-s1-design
-  - study-dan-stuck-p19.md#7-repro-and-test-plan
-  - study-dan-stuck-p19.md#8-fix-b-and-the-dan-trace-s1-fix-built-2026-11-26
-  - study-dan-stuck-p19.md#9-the-2026-11-26-dumps-the-in-mesh-wedge-and-fix-d-fix-built-5bafe27
+  - study-dan-stuck-p19/study-dan-stuck-p19-07-dan-state-trace.md
+  - study-dan-stuck-p19/study-dan-stuck-p19-08-repro-and-test-plan.md
+  - study-dan-stuck-p19/study-dan-stuck-p19-09-fix-b-and-the-dan.md
+  - study-dan-stuck-p19/study-dan-stuck-p19-10-the-2026-11-26-dumps.md
 depends_on:
   - "[[dev-tools-build]]"
   - "[[depen-min-move]]"

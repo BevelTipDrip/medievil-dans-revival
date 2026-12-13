@@ -26,8 +26,8 @@ tests:
   - Native run 7
   - Native run 8
 docs:
-  - plan-linux-deck.md#native-run-7-gate-2-stats-2026-11-03-appimage-3efee7a-gow3_frame_stats1-by-file-log-datadeck-native-7-crashlog
-  - plan-linux-deck.md#native-run-8-gate-2-in-the-graveyard-2026-11-03-appimage-aec1592-67-log-datadeck-native-8log
+  - plan-linux-deck/plan-linux-deck-27-native-run-7-gate-2.md
+  - plan-linux-deck/plan-linux-deck-28-native-run-8-gate-2.md
 depends_on: []
 related:
   - "[[A1]]"

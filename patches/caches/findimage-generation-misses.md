@@ -24,8 +24,8 @@ switches: []
 tests:
   - N-28
 docs:
-  - plan-frame-pacing.md#n-28-stage-b-counters-the-studys-step-0-2026-10-30-launched-by-claude-with-the-users-go-t-sb0-counterslog-build-ae09fcc-gow3_sections1
-  - fix-inventory.md#10-tried-and-dropped
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-28-stage-b-counters-the-studys-step-0-2026-10-30-launched-by-claude-with-the-users-go-t-sb0-counterslog-build-ae09fcc-gow3_sections1
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
   - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
 depends_on: []
 related:

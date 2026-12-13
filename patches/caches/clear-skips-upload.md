@@ -27,8 +27,8 @@ switches:
 tests:
   - N-11
 docs:
-  - fix-inventory.md#10-tried-and-dropped
-  - plan-frame-pacing.md#n-11-render-targets-uploaded-before-being-rendered-into-the-map-oscillations-writer-2026-10-28-launched-by-the-user
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-11-render-targets-uploaded-before-being-rendered-into-the-map-oscillations-writer-2026-10-28-launched-by-the-user
 depends_on: []
 related:
   - "[[new-images-undefined]]"

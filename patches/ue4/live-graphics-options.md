@@ -38,7 +38,7 @@ docs:
   - plan-live-switches.md#done
   - study-live-switches.md#summary
   - study-live-switches.md#ue4-console-variables-objects-for-ue4_cvars-cusa11227-0100
-  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+  - fix-inventory/fix-inventory-08-medievil-specific.md
 depends_on:
   - "[[preshadows-live]]"
 related:

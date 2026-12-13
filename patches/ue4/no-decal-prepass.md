@@ -28,8 +28,8 @@ tests:
   - T-Z5
   - T-Z1
 docs:
-  - plan-stage-b-split.md#t-z2-t-z4b-dbuffer-decals-and-the-forced-prepass-2026-10-21-0200-0314-launched-by-claude-with-the-users-go
-  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-z2-t-z4b-dbuffer-decals-and-the-forced-prepass-2026-10-21-0200-0314-launched-by-claude-with-the-users-go
+  - fix-inventory/fix-inventory-08-medievil-specific.md
   - study-live-switches.md#perf_no_decal_prepass-restart--easy-medium
 depends_on: []
 supersedes:

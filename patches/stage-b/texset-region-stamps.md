@@ -41,11 +41,11 @@ tests:
   - T-S1c
   - T-W3d
 docs:
-  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
-  - plan-stage-b-split.md#t-s1a-texture-binding-split-2026-10-20-2312-launched-by-claude-with-the-users-go-build-60d27d4-log-datat-s1a-texture-sectionslog
-  - plan-stage-b-split.md#t-s1b-region-stamps-2026-10-20-2322-2327-launched-by-claude-with-the-users-go-build-641134c-log-datat-s1b-region-stampslog
-  - plan-stage-b-split.md#t-s1c--t-w3-texture-memo-two-way-the-write_data-wait-2026-10-20-2331-2345-launched-by-claude-with-the-users-go-builds-2492874-d67ac70-logs-datat-s1c-two-waylog-datat-w3-writedata-targetslog
-  - plan-stage-b-split.md#t-w3d-w3-ab-without-diagnostics-2026-10-21-0012-0028-launched-by-claude-with-the-users-go-build-807d4c8--nostats
+  - fix-inventory/fix-inventory-03-draw-translation-cost.md
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-s1a-texture-binding-split-2026-10-20-2312-launched-by-claude-with-the-users-go-build-60d27d4-log-datat-s1a-texture-sectionslog
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-s1b-region-stamps-2026-10-20-2322-2327-launched-by-claude-with-the-users-go-build-641134c-log-datat-s1b-region-stampslog
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-s1c--t-w3-texture-memo-two-way-the-write_data-wait-2026-10-20-2331-2345-launched-by-claude-with-the-users-go-builds-2492874-d67ac70-logs-datat-s1c-two-waylog-datat-w3-writedata-targetslog
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-w3d-w3-ab-without-diagnostics-2026-10-21-0012-0028-launched-by-claude-with-the-users-go-build-807d4c8--nostats
 depends_on:
   - "[[lineage-texture-set-memo]]"
 related:

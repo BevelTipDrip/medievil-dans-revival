@@ -36,7 +36,7 @@ tests: []
 docs:
   - impl-stage-b-bundle-2.md#6-cache-line-groups
   - impl-stage-b-bundle-2.md#build-and-test
-  - plan-linux-deck.md#built-and-researched-while-the-deck-was-away-2026-11-04-nothing-run-yet
+  - plan-linux-deck/plan-linux-deck-44-built-and-researched-while.md
 depends_on:
   - "[[lineage-draw-pipe]]"
 conflicts_with: []

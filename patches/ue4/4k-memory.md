@@ -36,9 +36,9 @@ switches:
 tests:
   - T-R3
 docs:
-  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
-  - fix-inventory.md#caveats-in-the-evidence
-  - plan-frame-pacing.md#panning-stall-anatomy-2026-10-19-pan-1etl-no-launch
+  - fix-inventory/fix-inventory-08-medievil-specific.md
+  - fix-inventory/fix-inventory-12-caveats-in-the-evidence.md
+  - plan-frame-pacing/plan-frame-pacing-05-stages.md#panning-stall-anatomy-2026-10-19-pan-1etl-no-launch
   - study-live-switches.md#found-on-the-way
 depends_on:
   - "[[upstream-4k-framebuffer-pool]]"

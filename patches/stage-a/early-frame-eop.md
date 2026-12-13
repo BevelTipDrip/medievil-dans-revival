@@ -31,7 +31,7 @@ switches:
   - GOW3_EARLY_FRAME_EOP_LEAD
 tests: []
 docs:
-  - plan-linux-deck.md#u2-ab-early-frame-eop-and-the-submission-gates-2026-11-04
+  - plan-linux-deck/plan-linux-deck-38-u2-a-b-early-frame.md
   - impl-decode-pacing.md#3-with-gow3_early_frame_eop
   - study-eop-wait-site.md#answer
   - study-eop-wait-site.md#33-flush-then-rewind-intra-frame-reuse

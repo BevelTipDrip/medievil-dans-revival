@@ -23,9 +23,9 @@ symbols:
 switches: []
 tests: []
 docs:
-  - study-forks-survey.md#4-dvilelaf-prs-68-69-70
-  - study-forks-survey.md#9-worth-porting-shortlist
-  - plan-linux-deck.md#54-linux-and-4-core-items-not-uma-likely-bigger-on-the-deck
+  - study-forks-survey/study-forks-survey-05-dvilelaf.md
+  - study-forks-survey/study-forks-survey-10-worth-porting-shortlist.md
+  - plan-linux-deck/plan-linux-deck-06-shared-memory.md#54-linux-and-4-core-items-not-uma-likely-bigger-on-the-deck
 depends_on: []
 related:
   - "[[movie-suspend]]"

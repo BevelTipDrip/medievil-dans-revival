@@ -25,8 +25,8 @@ switches: []
 tests:
   - N-8
 docs:
-  - plan-frame-pacing.md#n-8-panning-hitches-the-stream-class-table-and-logging-cost-2026-10-28-launched-by-the-user
-  - fix-inventory.md#9-diagnostics-worth-taking
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-8-panning-hitches-the-stream-class-table-and-logging-cost-2026-10-28-launched-by-the-user
+  - fix-inventory/fix-inventory-10-diagnostics-worth-taking.md
 depends_on: []
 related:
   - "[[slow-frames]]"

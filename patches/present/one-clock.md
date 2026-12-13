@@ -31,8 +31,8 @@ tests:
   - T-F14
   - T-F15
 docs:
-  - fix-inventory.md#10-tried-and-dropped
-  - plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
 depends_on:
   - "[[precise-tick]]"
 conflicts_with:

@@ -37,8 +37,8 @@ switches:
   - toggle:DrawPipeline
 docs:
   - gpu-threading-reference.md#2-invariants-must-hold-after-every-change
-  - START-HERE.md#knobs-and-triggers
-  - study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil
+  - docs-index.md#knobs-and-triggers
+  - study-deck-patch-audit/study-deck-patch-audit-03-inventory.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil
   - docs/parallel_gpu.md
 related:
   - "[[L5]]"

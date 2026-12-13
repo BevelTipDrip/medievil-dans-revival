@@ -33,10 +33,10 @@ tests:
   - T-M1
   - T-U1
 docs:
-  - plan-frame-pacing.md#t-m1-intro-movie-suspended-at-the-level-change-2026-10-26-launched-by-claude-with-the-users-go-log-datat-m1-movie-suspendlog
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#t-m1-intro-movie-suspended-at-the-level-change-2026-10-26-launched-by-claude-with-the-users-go-log-datat-m1-movie-suspendlog
   - study-intro-movie.md#summary
   - study-intro-movie.md#5-recommended-fix
-  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+  - fix-inventory/fix-inventory-08-medievil-specific.md
 depends_on: []
 related:
   - "[[avplayer-trace]]"

@@ -50,12 +50,12 @@ tests:
   - N-16
   - N-32
 docs:
-  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
-  - plan-frame-pacing.md#n-7-constant-ring-reuse-2026-10-28-launched-by-the-user
-  - plan-frame-pacing.md#n-14-bumps-with-stats-off-the-constant-ring-ran-full-2026-10-28-launched-by-the-user
-  - plan-frame-pacing.md#n-15-heavy-area-9-10-ms-frames-with-the-gpu-partly-idle-ring-reuse-2026-10-2829-launched-by-the-user
-  - plan-frame-pacing.md#n-16-research-where-heavy-frames-lose-time-constant-ring-stamp-fix-2026-10-29
-  - plan-frame-pacing.md#n-32-ring-reuse-retest-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-ring-1-build-9fb2d6c--nostats-flip-trace-research-dataflipt-ring-1csv
+  - fix-inventory/fix-inventory-03-draw-translation-cost.md
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-7-constant-ring-reuse-2026-10-28-launched-by-the-user
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-14-bumps-with-stats-off-the-constant-ring-ran-full-2026-10-28-launched-by-the-user
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-15-heavy-area-9-10-ms-frames-with-the-gpu-partly-idle-ring-reuse-2026-10-2829-launched-by-the-user
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-16-research-where-heavy-frames-lose-time-constant-ring-stamp-fix-2026-10-29
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-32-ring-reuse-retest-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-ring-1-build-9fb2d6c--nostats-flip-trace-research-dataflipt-ring-1csv
 depends_on:
   - "[[lineage-constant-ring]]"
 conflicts_with: []

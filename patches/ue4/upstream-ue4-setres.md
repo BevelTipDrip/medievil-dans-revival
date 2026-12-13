@@ -30,7 +30,7 @@ switches:
   - GOW3_UE4_SETRES_CVAR
 tests: []
 docs:
-  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - fix-inventory/fix-inventory-09-derived-and-inherited.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
   - study-boot-resolution.md#4-fixing-the-live-rsetres-instead
   - study-boot-resolution.md#summary
 depends_on:

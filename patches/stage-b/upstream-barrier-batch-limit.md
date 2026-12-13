@@ -19,8 +19,8 @@ symbols:
 tests:
   - N-27
 docs:
-  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
-  - study-deck-patch-audit.md#13-barriers-sync-and-readbacks
+  - fix-inventory/fix-inventory-09-derived-and-inherited.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - study-deck-patch-audit/study-deck-patch-audit-03-inventory.md#13-barriers-sync-and-readbacks
 depends_on:
   - "[[upstream-record-data-fix]]"
 related:

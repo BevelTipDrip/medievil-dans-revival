@@ -1,0 +1,65 @@
+Part of [study-deck-patch-audit](../study-deck-patch-audit.md) · section 04
+
+## 2. Scores
+
+Class: **(a)** likely helps on the Deck too; **(b)** neutral; **(c)** likely costs more than it saves on the Deck or
+slower hardware; **(d)** unknown, needs a measurement. "GPU" / "low-core" flag effects for a slow GPU or a 4-6 core CPU
+apart from the Deck.
+
+| # | Class | Deck cost model and estimate | Slow GPU | Low-core CPU |
+|---|---|---|---|---|
+| 1 | a | the only measured 4c/8t number is +18% [measured: parallel_gpu.md:377]. Stage A's yield-spin drain costs power and stage B's sibling (see #81, rescore A8) | - | **below 8 threads the pipe is off** (`>= 8`, `vk_rasterizer.cpp:454`): a 6c/6t or 4c/4t CPU never gets the +18%; never measured there (d) |
+| 2 | a | 63% of a CPU is real RADV recording; recording on stage B would put it on the wall (other-threads 3.1) | - | - |
+| 3 | **d** | 4 workers ~0.76 CPU (~8 us of worker CPU per prepared draw) [measured, capped clock: other-threads 3.2]. They share stage B's SMT sibling and are preempted 1.7k/s. One mutex is shared with stage A and the submit thread. **But an unprepared draw cannot use the texture-set memo** (`BindTexturesFromSet` returns at `!prepared`, `vk_rasterizer.cpp:2985-2987`) and binds on the slow path, ~15 us a call on the Deck [measured: per-draw study C3, ~70 a frame, 1.1 ms]. Each 1% of draws unprepared is ~14 draws x ~14 us = **~0.2 ms a frame** [inferred]. 97.8% prepared on the Deck vs 99.6% on the PC [measured: E1]. Worker 2: 90% prepared (confounded run) [measured: deck-helpers-run1] = up to ~1.5 ms more slow binds [inferred]. The "stage B 8.4-8.8 us/draw, the same as with 4" reading in other-threads 3.2 does not settle it: that figure is the Frame stats "GPU thread us/draw", which is **stage A's** CPU time (`getrusage(RUSAGE_THREAD)` on the GPU command thread, `amdgpu/liverpool.cpp:1980-1985`; printed at `gpu/shadps4/core/libraries/videoout/driver.cpp:662-669`). The toggle w1:8192 only stops consumption, not the workers (`vk_draw_prep.cpp:301`) | - | Windows: THREAD_PRIORITY_IDLE workers = threads/2; same trade |
+| 4 | a | moves memcpy to stage A, which waits 25-30% [measured: E1, D2] | - | - |
+| 5 | a | keeps label writes off stage B | - | - |
+| 6 | a/b | 3.15 MB of uploads a frame [measured: D2 "staging uploads"]; done inline they would land on stage B. 2 normal-priority threads compete only in bursts | - | 1 copy thread at < 8 threads |
+| 7 | d | rescore A2 | - | - |
+| 8 | a (steady), d (hitches) | idle in steady play [measured: "compile queue 0"]. 4 + 2 threads compete with stage B in first-visit hitches; `High` priority is a no-op on Linux (`SetCurrentThreadPriority` passes a priority to SCHED_OTHER) [code: `gpu/shadps4/common/thread.cpp`] | - | Windows: capture threads ABOVE_NORMAL |
+| 9 | b | it fixed an NVIDIA / Afterburner driver lock; on RADV the frees are ioctls with no monitor lock; workers idle | - | - |
+| 10 | b | downloads ~0/s on the Deck [measured: D2] | - | - |
+| 11 | c (off: keep off) | rescore A5 | - | - |
+| 12-20, 22-24, 26-27 | a | each removes stage B work; the Deck's 4-5x per-part cost scales their savings up [inferred]. Tables are small (<= ~1.2 MB) | - | - |
+| 15 | a+ | the query is an ioctl on RADV, so the 1-in-32 limit saves more than on NVIDIA [code: per-draw study 3] | - | - |
+| 21 | d (small) | wider read ranges "only add barriers, never drop one" [code: `vk_runtime.cpp:960-964`]; barriers are full cache flushes on RADV [inferred: plan L6]. Likely < 0.1 ms either way | barrier cost on AMD | - |
+| 25 | a (memo) / **c (layout)** | the memo is essential (99.3% hits; a miss ~15 us). The table is 32,768 x ~1.55 KiB = ~52 MB, hashed, so ~2,800 lookups a frame land on different pages. A hit costs **0.851 us/packet, 5.7x the PC** (other parts 4-5x) [measured: per-draw study section 1; size: memory-budget 2.9]. The 32,768 slots (from 8,192) were +1.3% on the PC's 96 MB L3 [measured: parallel_gpu.md:504-505]. The Deck's misses are all "other key" (1,683 per 5 s) [measured: D2]. **Fix: a dense index** (key + slot, ~0.5 MB) in front of the entries, not fewer slots: 4,096 slots would add conflict misses at ~15 us each [inferred]. Estimate **0.1-0.35 us/draw = 0.15-0.5 ms a frame** [inferred, memory-budget 2.9] | - | any small-L3 CPU (non-X3D desktops) pays the same TLB / DRAM misses |
+| 28, 29 | a | Deck: 1,277 pushes at 17.7 writes a frame [measured: D2] | - | - |
+| 30 | a/b | 1 MB direct-mapped, ~2,300 lookups a frame: likely L2 misses on Zen 2 (~0.1-0.3 ms) but far cheaper than the hash-map clears it replaced [inferred]. Could pack to 8 B entries | - | small-L3 |
+| 31 | a | 59% of small buffers from the arena on the Deck [measured: E1]; real write faults ~1 a frame [measured: run 8], so the "upload once, fault on rewrite" premise holds | - | - |
+| 32 | a/b | on UMA the PCIe saving is gone, but 8.75 MB a frame of stage A memcpy and LPDDR5 traffic is still saved [measured: D2 "8.75 MB more reused"]. Stage A has slack, so FPS ~0 [inferred] | - | - |
+| 33 | b | MediEvil's frames show no copy-shader dispatches in the PC profiles [inferred: fix-inventory has none]; `< 8` copies take the old path | GPU-side by design | - |
+| 34 | a | build only | - | - |
+| 35-38 | **d** | Deck-designed, never run: the planned launch (section 3.1). C1 risk: readbacks retire up to 100 us later (HZB age) | - | lean (#36) also turns on for any <= 8-thread Windows PC: never run there (d) |
+| 39 | d | planned static vs shared A/B (impl-deck-cpu-bundle.md G) | - | - |
+| 40, 41 | d (opt-in) | planned (#4 with `deck.sh clocks`) | - | - |
+| 42 | a (a, c parts) / **d (b part) on RADV** | (a) fewer barriers helps any driver. (b) samples depth in `DepthReadOnlyStencilAttachment`: on RADV that layout's HTILE handling is the RADV-slow-pass suspect (plan L6). spacepepperoni reverted their (b) for a hang, while ours keeps (b) on [doc: study-fork-spacepepperoni.md section 2 row 9]. The Proton run 1 GPU hang went with a driver update, cause unknown [measured: plan-linux-deck.md:598-617] | **AMD drivers: d** | - |
+| 43 | d (small) | measured -0.8% GPU on NVIDIA only; RADV unknown | AMD: d | - |
+| 44 | b | correct and free | - | - |
+| 45, 46 | a likely / **d** | the alternative waits for every host copy (~21% of stage B on the PC) [measured: T-P3]. But the targeted check takes `host_copy_sources_mutex` once per queued readback range inside each of ~200 events a frame, and those events cost 17-26x on the Deck [code + measured: per-draw study 3]. Probably still a net win; a cheap live check | - | - |
+| 47, 48, 50-52 | b | correctness or small | - | 52: upstream measured its gain on 4 cores |
+| 49 | a | stale readbacks remove waits; the per-event semaphore query they cause is C1's job (#35) | - | - |
+| 53 | b | precise writes ~0-4/s on the Deck [measured: D2]. The steady cost is one bitmap word load per guest `memcpy` on game threads (`src/runtime_memory.c:1529-1540`): a likely L1 / L2 hit [inferred]. (Adjacent, not a patch: `memory_calls` is a shared atomic incremented by every guest memcpy, `src/runtime.c:164-180`, rescore C16) | - | - |
+| 54, 55, 62 | b | rarely fire on the Deck (twins 2 entries, downloads 0) [measured: D2] | - | - |
+| 56 | **d** (low) | the "write faults" counter (~760 pages a frame) counts pages marked, and the uploads (3.15 MB a frame ~ 770 pages) match it [measured: D2, run 7 correction]. A 256 KiB window marks 64 pages per real fault. Real faults are ~1 a frame, so the window adds at most ~64 pages of possible re-upload; most marked pages come from pool commit / decommit invalidations [inferred]. A Linux fault (signal + mprotect) costs 7-57 us [measured: faultprobe, run 3]. Probably still right; check live | - | - |
+| 57-61, 63 | a | each removes uploads, rebuilds or draws; at 720p the targets are 1/9 of 4K, so the byte savings shrink, but stage B work per event does not [inferred] | 60, 63: fewer GPU passes / draws | - |
+| 64 | **c** | **zero measured gain** (62-63 FPS both ways, stage B ~80.7% both; uploads are not where stage B's time goes) [measured: deck-u2-ab-1]. With the arena mapped, every `ObtainBuffer` (3-4 a draw, ~5,000 a frame) runs `NoteArenaUse`: a walk of a 3-level use-tick table with an atomic max per page (4 KiB pages up to 64 KiB, 64 KiB pages for larger ranges such as whole vertex pools) [code: `buffer_cache.cpp:114-173`, `:1322-1325`]. **Toggle w2:8 does not turn this off** (it gates only the direct write); only `GOW3_ARENA_HOST_VISIBLE=0` at start does. Estimate 0-0.3 us/draw (mostly cache-hit loads once a page holds the current tick) [inferred]. Default on for Linux integrated GPUs (`buffer_cache.cpp:633-640`) | - | - |
+| 65, 66 | c (off: keep off) | measured worse or no use (rescore A9-A11) | - | - |
+| 67 | a | game threads; the per-call saving grows on a slower core [inferred] | - | - |
+| 68 | a / d (tail) | readers skip the lock. During a table edit a stage B reader spins up to 400k TSC cycles (~140 us at the Deck's ~2.8 GHz TSC [inferred]) before locking (`src/runtime_memory.c:1640-1660`). Edits are ~4,400/s at 2.2 us each on the PC [measured: T-M1], slower on Zen 2 [inferred]. Region caches answer most calls, so the cost is a tail | - | - |
+| 69 | n/a on Linux | the Linux analogue is D4 / L2 (rescore D4) | - | - |
+| 70-72 | d | planned (impl-stage-b-bundle-2.md); the D5 spin is 1,000 pauses (~20-40 us) per contended lock on a busy 4-core part [inferred] | - | - |
+| 73, 74 | d (opt-in) | planned / rescore A3 | - | - |
+| 75 | **c** | 700 us spin of every ~1.11 ms tick at 900 Hz = **~0.63 of a logical CPU**, often a sibling of stage B. On a shared ~15 W budget the spin also costs clock (plan L1; apu deep dive 6.2) [code: `gpu/shadps4/core/libraries/videoout/driver.cpp:1368-1383`, `:1465-1467`, `:1256-1273`]. Under Proton, turning it off gave a flat 60 [measured: Proton run 4, the user]. The user's native runs have it off ("VideoOut: vblank 900 Hz", no "precise vblank tick" line). The default is on (`scripts/graphics_options.py:285-287`). Even off, the 900 Hz plain tick wakes the vblank thread 900/s and the game's `RHIFrameOffsetThread` ~844/s [measured: D2 "ident 7: 4,221 calls / 5 s"]. Small, but it preempts SCHED_IDLE workers; "tick = cap = panel refresh" (apu deep dive #3) removes both | spin costs GPU clock on an APU | **Windows: the vblank thread is TIME_CRITICAL + MMCSS** (`GOW3_PRESENT_PRIORITY=1` from the Reflex / precise preset, `driver.cpp:107-130`): a ~2/3-duty time-critical spinner on a 4-6 core CPU |
+| 76 | b | presents on the vblank thread; the present is 0.94 ms on the Deck [measured: run 4] | - | - |
+| 77 | **c (capped), b (uncapped)** | with a cap, each frame's slot wait ends in a pause spin of `GOW3_PACER_SPIN_US` (700) after a `sleep_until`. At 60 FPS that is ~4% of a CPU, and on Windows the thread is time-critical [code: `driver.cpp:1361-1366`, `:1588-1603`]. On Linux `sleep_until` is precise to ~50-100 us [inferred: plan L1], so 700 us is ~7x too long. Zero with limit 0 (the user's runs) | - | the same spinner on 4-6 cores |
+| 78, 79 | b | - | - | - |
+| 80 | **d** (OnSubmit part) | E1 moved `OnSubmit` (texture GC, downloads, `TickFrame`) onto stage B, the wall: stage B 83 -> 91% busy, FPS unchanged (64.5-64.9 vs 64-65) [measured: plan-linux-deck.md:1035-1038]. The rest of E1 removed stage A gates. E0 (E1 with `GOW3_ONSUBMIT_STAGE_B=0`) was planned and never run (impl-decode-pacing.md:347) | - | - |
+| 81 | c (opt-in: keep off) | measured (rescore A8 asks for a post-E1 re-test of drain sleep) | - | - |
+| 82 | a | measured on the Deck. Its readbacks drive #49 / #35 | fewer draws | - |
+| 83 | **a+** | ~600 + ~150 draws a frame on the PC [measured] are 4-5 ms of Deck stage B at ~8.5 us a draw [inferred] | fewer passes | - |
+| 84 | a (most) / b | effects 75 and shadows per preset cut GPU work. Preshadows on is a setting (the Deck preset turns it off). GPU particle bounds adds draws for 8 of 180 emitters [measured: T-0102-5 survey], small, unmeasured on the Deck. The 512 MB framebuffer pool at 720p is reserved guest memory, touched lazily on Linux [inferred] | - | - |
+| 85 | **c** | **it saves nothing**: it is a quality item ("Cheap on PC GPUs", `texture_cache/sampler.cpp:15-22`). It costs extra texture fetches on oblique surfaces (the graveyard's ground) on an 8 CU RDNA2 at 0.8-1.2 GHz, 85-95% busy, sharing LPDDR5 with the CPU. Estimate **2-8% of GPU time** where the GPU limits [inferred]. At 67% render scale, where stage B is the wall, it still matters: GPU work saved returns power budget to the CPU [inferred: platform study 8.5]. At 100% / with the finer-HZB patch, the GPU is the wall | **c** for any low-end GPU (the Low preset does not turn it off) | - |
+
+**(a) or (b) everywhere, with no Deck-specific mechanism found:** #2, 4, 5, 6, 9, 10, 12-20, 22-24, 26-34, 44, 47-52, 54,
+55, 57-63, 67, 76, 78, 79, 82-84. **(c):** #25 (layout), 64, 75, 77 (capped), 85; keep-off: #11, 65, 66, 81. **(d):** #1
+(low-core), 3, 7, 8 (hitches), 21, 35-41, 42 (b part), 43, 45-46, 56, 68 (tail), 70-74, 80.

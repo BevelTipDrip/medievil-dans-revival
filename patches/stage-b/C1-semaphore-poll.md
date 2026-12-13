@@ -33,8 +33,8 @@ switches:
 tests: []
 docs:
   - study-stage-b-per-draw.md#5-implemented-c1-f03ee52
-  - plan-linux-deck.md#stage-b-per-draw-2026-11-04-study-stage-b-per-drawmd-c1-built-in-f03ee52-not-run
-  - plan-linux-deck.md#baseline-1-and-live-abs-2026-11-04-appimage-a863482-67-helpers-auto-no-dedicated-core-auto-clocks-mailbox-log-datadeck-baseline-1-ablog
+  - plan-linux-deck/plan-linux-deck-42-stage-b-per-draw.md
+  - plan-linux-deck/plan-linux-deck-45-baseline-1-and-live.md
 depends_on:
   - "[[lineage-deferred-readbacks]]"
 conflicts_with: []

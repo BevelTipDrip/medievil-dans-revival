@@ -21,8 +21,8 @@ switches:
 tests:
   - Launch 14
 docs:
-  - plan-linux-deck.md#two-draw-preparation-helpers-2026-11-06-build-d2f145f-lows-log-datadeck-helpers2-1log
-  - plan-linux-deck.md#launch-14-results-2026-11-06-1945-2022-build-5ead842-trace-2-helpers-logging-ini-67-uncapped-log-datadeck-pushpull-1log-traces-research-datadeckdeck-pushpull-auto1fixed1100capsweep-csv
+  - plan-linux-deck/plan-linux-deck-57-stage-a-per-packet-a1.md#two-draw-preparation-helpers-2026-11-06-build-d2f145f-lows-log-datadeck-helpers2-1log
+  - plan-linux-deck/plan-linux-deck-58-clock-push-pull-at-gpu.md#launch-14-results-2026-11-06-1945-2022-build-5ead842-trace-2-helpers-logging-ini-67-uncapped-log-datadeck-pushpull-1log-traces-research-datadeckdeck-pushpull-auto1fixed1100capsweep-csv
   - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
 depends_on: []
 related:

@@ -34,10 +34,10 @@ switches:
 tests:
   - N-27
 docs:
-  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - fix-inventory/fix-inventory-09-derived-and-inherited.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
   - plan-upstream-merge.md#2-the-five-conflicts-and-how-to-resolve-them
   - plan-upstream-merge.md#1-where-upstream-and-lab-overlap
-  - patches-and-pr-proposal.md#not-proposed
+  - patches-and-pr-proposal/patches-and-pr-proposal-06-pull-request-proposal.md#not-proposed
 depends_on:
   - "[[V3]]"
 related:

@@ -33,7 +33,7 @@ switches:
   - GOW3_STICK_RANGE
 tests: []
 docs:
-  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - fix-inventory/fix-inventory-09-derived-and-inherited.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
   - study-wwise-stereo-mix.md#answer
 depends_on: []
 related:

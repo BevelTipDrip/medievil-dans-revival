@@ -27,7 +27,7 @@ tests:
   - T-R3
   - T-I1b
 docs:
-  - fix-inventory.md#caveats-in-the-evidence
+  - fix-inventory/fix-inventory-12-caveats-in-the-evidence.md
   - study-boot-resolution.md#framebuffer-pool-per-size
 depends_on: []
 related:

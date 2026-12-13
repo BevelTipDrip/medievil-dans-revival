@@ -20,10 +20,10 @@ switches: []
 tests: []
 docs:
   - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
-  - study-fork-spacepepperoni.md#13-gpu-thread-synchronisation-memory-shadps4-video-core
+  - study-fork-spacepepperoni/study-fork-spacepepperoni-02-every-commit-with-a-verdict.md#13-gpu-thread-synchronisation-memory-shadps4-video-core
   - study-frame-cost-2026-10-29.md#4-dropped-ideas-do-not-re-propose
   - impl-stage-a-decode.md#2-why-stage-b-waits-1-ms-a-frame-on-stage-a
-  - plan-linux-deck.md#e1-and-the-fix-hit-rates-2026-11-04
+  - plan-linux-deck/plan-linux-deck-41-e1-and-the-fix-hit.md
 depends_on:
   - "[[lineage-draw-pipe]]"
 related:

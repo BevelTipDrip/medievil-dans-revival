@@ -44,10 +44,10 @@ switches:
 tests:
   - Launch 14
 docs:
-  - plan-linux-deck.md#clock-push-pull-at-gpu-auto-2026-11-06-the-users-model-tooling-5ead842-not-run
-  - plan-linux-deck.md#launch-14-results-2026-11-06-1945-2022-build-5ead842-trace-2-helpers-logging-ini-67-uncapped-log-datadeck-pushpull-1log-traces-research-datadeckdeck-pushpull-auto1fixed1100capsweep-csv
-  - plan-linux-deck.md#deck-test-tooling-2026-11-04-researchtoolsdecksh--deck_summarypy
-  - plan-linux-deck.md#cpu-cuts-at-a-60-cap-2026-11-06-tooling-7379aa0-signal-waits-2a6efea-not-run
+  - plan-linux-deck/plan-linux-deck-58-clock-push-pull-at-gpu.md
+  - plan-linux-deck/plan-linux-deck-58-clock-push-pull-at-gpu.md#launch-14-results-2026-11-06-1945-2022-build-5ead842-trace-2-helpers-logging-ini-67-uncapped-log-datadeck-pushpull-1log-traces-research-datadeckdeck-pushpull-auto1fixed1100capsweep-csv
+  - plan-linux-deck/plan-linux-deck-43-deck-test-tooling.md
+  - plan-linux-deck/plan-linux-deck-59-cpu-cuts-at-a-60.md
 depends_on:
   - "[[lineage-toggle-file]]"
   - "[[flip-trace]]"

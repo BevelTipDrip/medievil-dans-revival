@@ -41,7 +41,7 @@ tests: []
 docs:
   - impl-deck-cpu-bundle.md#r-recorder-lean-mode
   - study-deck-other-threads.md#31-gow3vkrecorder-63-73k-switchess-code--log
-  - plan-linux-deck.md#baseline-1-and-live-abs-2026-11-04-appimage-a863482-67-helpers-auto-no-dedicated-core-auto-clocks-mailbox-log-datadeck-baseline-1-ablog
+  - plan-linux-deck/plan-linux-deck-45-baseline-1-and-live.md
 depends_on:
   - "[[lineage-recorder-fences]]"
   - "[[lineage-draw-pipe]]"

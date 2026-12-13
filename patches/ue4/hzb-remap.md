@@ -49,11 +49,11 @@ tests:
   - T-HZ4f
   - N-22
 docs:
-  - plan-stage-b-split.md#t-hz1-ue4s-hzb-occlusion-2026-10-20-0022-0027-launched-by-claude-with-the-users-go-build-852ec13-log-datat-hz1-hzblog
-  - plan-stage-b-split.md#t-hz3-hzb--precise-readbacks--r1-2026-10-20-0037-0041-launched-by-claude-with-the-users-go-build-9dea0af-log-datat-hz3-readback-submitlog
-  - plan-stage-b-split.md#t-hz4-hzb-remap-2026-10-20-2000-2148-launched-by-claude-with-the-users-go-builds-aceb5a4-53ade79-dfdc5fe-logs-datat-hz4log
+  - plan-stage-b-split/plan-stage-b-split-17-t-hz1-ue4s-hzb-occlusion.md
+  - plan-stage-b-split/plan-stage-b-split-19-t-hz3-hzb-precise-readbacks.md
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md
   - study-hzb-double-buffer.md
-  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
+  - fix-inventory/fix-inventory-08-medievil-specific.md
   - study-live-switches.md#perf_hzb_occlusion-restart--medium
 depends_on:
   - "[[micro-mip-targets]]"

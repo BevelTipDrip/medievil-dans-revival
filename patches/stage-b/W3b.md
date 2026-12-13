@@ -24,9 +24,9 @@ tests:
   - T-W3b
   - T-W3c
 docs:
-  - plan-stage-b-split.md#t-s1c--t-w3-texture-memo-two-way-the-write_data-wait-2026-10-20-2331-2345-launched-by-claude-with-the-users-go-builds-2492874-d67ac70-logs-datat-s1c-two-waylog-datat-w3-writedata-targetslog
-  - plan-stage-b-split.md#t-w3d-w3-ab-without-diagnostics-2026-10-21-0012-0028-launched-by-claude-with-the-users-go-build-807d4c8--nostats
-  - fix-inventory.md#10-tried-and-dropped
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-s1c--t-w3-texture-memo-two-way-the-write_data-wait-2026-10-20-2331-2345-launched-by-claude-with-the-users-go-builds-2492874-d67ac70-logs-datat-s1c-two-waylog-datat-w3-writedata-targetslog
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-w3d-w3-ab-without-diagnostics-2026-10-21-0012-0028-launched-by-claude-with-the-users-go-build-807d4c8--nostats
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
 depends_on: []
 conflicts_with: []
 related:

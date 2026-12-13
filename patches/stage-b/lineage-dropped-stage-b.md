@@ -23,7 +23,7 @@ tests: []
 docs:
   - study-deck-rescore-rejected.md#b-built-measured-and-reverted-or-dropped-no-switch-left
   - docs/parallel_gpu.md
-  - fix-inventory.md#10-tried-and-dropped
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
 depends_on: []
 related:
   - "[[pool-small-copies]]"

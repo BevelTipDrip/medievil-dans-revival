@@ -26,7 +26,7 @@ switches: []
 tests:
   - N-29
 docs:
-  - plan-frame-pacing.md#n-29-thinlto-on-by-default-2026-10-30-launched-by-claude-with-the-users-go-t-lto-a1log-t-lto-blog-same-code-a855b18
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-29-thinlto-on-by-default-2026-10-30-launched-by-claude-with-the-users-go-t-lto-a1log-t-lto-blog-same-code-a855b18
   - study-deck-build-optimization.md#1-what-the-build-does-today-code-bin
 depends_on: []
 related:

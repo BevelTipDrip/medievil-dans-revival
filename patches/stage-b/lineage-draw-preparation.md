@@ -37,7 +37,7 @@ switches:
   - GOW3_PREP_WORKERS
 docs:
   - study-deck-other-threads.md#32-gow3drawprep-4-19-each-17k-involuntary-switchess-each-code--log
-  - study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil
+  - study-deck-patch-audit/study-deck-patch-audit-03-inventory.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil
   - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
   - docs/parallel_gpu.md
 related:

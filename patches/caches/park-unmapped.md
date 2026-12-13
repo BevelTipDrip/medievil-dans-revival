@@ -32,9 +32,9 @@ tests:
   - N-23
   - N-24
 docs:
-  - fix-inventory.md#3-memory-sync-uploads-and-readbacks
-  - plan-frame-pacing.md#n-24-targets-a-guest-unmap-frees-are-parked-for-reuse-2026-10-30-launched-by-claude-with-the-users-go-t-park1-checklog-t-park2-cleanlog
-  - plan-frame-pacing.md#n-23-the-view-switch-spikes-after-the-hzb-fix-2026-10-30-launched-by-claude-with-the-users-go-t-hzb5-switch-waitslog-t-hzb6-long-waitslog-t-hzb7-switch-profilelog
+  - fix-inventory/fix-inventory-04-memory-sync-uploads-and-readbacks.md
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-24-targets-a-guest-unmap-frees-are-parked-for-reuse-2026-10-30-launched-by-claude-with-the-users-go-t-park1-checklog-t-park2-cleanlog
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-23-the-view-switch-spikes-after-the-hzb-fix-2026-10-30-launched-by-claude-with-the-users-go-t-hzb5-switch-waitslog-t-hzb6-long-waitslog-t-hzb7-switch-profilelog
 depends_on:
   - "[[C3]]"
 related:

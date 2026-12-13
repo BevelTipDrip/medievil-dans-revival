@@ -22,9 +22,9 @@ symbols:
 switches:
   - GOW3_FORCE_ANISO
 docs:
-  - fix-inventory.md#5-correctness-and-stability
-  - plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
-  - study-deck-patch-audit.md#short-answer
+  - fix-inventory/fix-inventory-06-correctness-and-stability.md
+  - plan-linux-deck/plan-linux-deck-57-stage-a-per-packet-a1.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
+  - study-deck-patch-audit/study-deck-patch-audit-01-short-answer.md
 related:
   - "[[sampler-memo]]"
   - "[[live-graphics-options]]"

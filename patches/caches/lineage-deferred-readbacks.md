@@ -43,9 +43,9 @@ switches:
   - GOW3_READBACKS
 tests: []
 docs:
-  - plan-frame-pacing.md#the-launchers-gpu-data-settings-read-2026-10-18-the-user-asked
-  - plan-frame-pacing.md#p0-results-2026-10-18-1122-1138-launched-by-claude-with-the-users-go
-  - plan-linux-deck.md#proton-runs-3-4-2026-11-03-settings-changed-by-the-user-while-exploring
+  - plan-frame-pacing/plan-frame-pacing-02-lead-r-render-target-readbacks.md#the-launchers-gpu-data-settings-read-2026-10-18-the-user-asked
+  - plan-frame-pacing/plan-frame-pacing-02-lead-r-render-target-readbacks.md#p0-results-2026-10-18-1122-1138-launched-by-claude-with-the-users-go
+  - plan-linux-deck/plan-linux-deck-16-proton-runs-3-4.md
 depends_on: []
 related:
   - "[[W2]]"

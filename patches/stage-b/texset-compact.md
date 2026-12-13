@@ -38,8 +38,8 @@ switches:
 tests: []
 docs:
   - impl-texset-index.md#2-the-compact-texture-set-memo
-  - plan-linux-deck.md#spin-compact-texture-memo-and-the-task-split-2026-11-04
-  - study-deck-patch-audit.md#2-scores
+  - plan-linux-deck/plan-linux-deck-48-spin-compact-texture-memo.md
+  - study-deck-patch-audit/study-deck-patch-audit-04-scores.md
 depends_on:
   - "[[lineage-texture-set-memo]]"
   - "[[texset-region-stamps]]"

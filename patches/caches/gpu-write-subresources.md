@@ -23,7 +23,7 @@ switches:
   - GOW3_GPU_WRITE_SUBRESOURCES
 tests: []
 docs:
-  - plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
+  - plan-linux-deck/plan-linux-deck-60-hilltop-mausoleum-lighting-pool-pages.md
 depends_on: []
 related:
   - "[[pool-kept-pages]]"

@@ -26,7 +26,7 @@ switches: []
 tests: []
 docs:
   - impl-deck-cpu-bundle.md#g-static-gpu-library-on-linux-gow3_static_gpu-98dca62
-  - plan-linux-deck.md#static-vs-shared-gpu-library-2026-11-06-build-d2f145f-shared2-log-datadeck-shared-1log
+  - plan-linux-deck/plan-linux-deck-57-stage-a-per-packet-a1.md#static-vs-shared-gpu-library-2026-11-06-build-d2f145f-shared2-log-datadeck-shared-1log
 depends_on: []
 related:
   - "[[D1-tls]]"

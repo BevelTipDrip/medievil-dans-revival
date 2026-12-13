@@ -46,9 +46,9 @@ switches:
 tests:
   - dan-min-step-test
 docs:
-  - study-dan-stuck-p19.md#11-fix-b-dans-30-fps-minimum-steps-gow3_dan_min_step-fix-built
-  - study-dan-stuck-p19.md#12-run-t10-b1-judders-on-stairs-b1-redesigned-as-a-retry-fix-built
-  - study-dan-stuck-p19.md#10-runs-t7--t8-2026-11-27
+  - study-dan-stuck-p19/study-dan-stuck-p19-13-fix.md
+  - study-dan-stuck-p19/study-dan-stuck-p19-14-run-t10-b1-judders.md
+  - study-dan-stuck-p19/study-dan-stuck-p19-12-runs-t7-t8.md
 depends_on: []
 related:
   - "[[dan-unstick]]"

@@ -22,8 +22,8 @@ symbols:
 tests:
   - N-8
 docs:
-  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
-  - plan-frame-pacing.md#n-8-panning-hitches-the-stream-class-table-and-logging-cost-2026-10-28-launched-by-the-user
+  - fix-inventory/fix-inventory-03-draw-translation-cost.md
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-8-panning-hitches-the-stream-class-table-and-logging-cost-2026-10-28-launched-by-the-user
 depends_on:
   - "[[S2]]"
 related:

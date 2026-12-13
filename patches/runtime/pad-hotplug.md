@@ -22,8 +22,8 @@ symbols:
 switches: []
 tests: []
 docs:
-  - study-forks-survey.md#9-worth-porting-shortlist
-  - study-forks-survey.md#22-other-porticus-branches
+  - study-forks-survey/study-forks-survey-10-worth-porting-shortlist.md
+  - study-forks-survey/study-forks-survey-03-porticus.md#22-other-porticus-branches
 depends_on: []
 related:
   - "[[upstream-audio-input]]"

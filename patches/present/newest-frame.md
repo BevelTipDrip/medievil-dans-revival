@@ -36,8 +36,8 @@ switches:
 tests:
   - T-L5
 docs:
-  - plan-stage-b-split.md#t-l5-newest-frame-mode-gow3_newest_frame1-the-users-proposal
-  - fix-inventory.md#10-tried-and-dropped
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-l5-newest-frame-mode-gow3_newest_frame1-the-users-proposal
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
 depends_on:
   - "[[precise-limiter]]"
 related:

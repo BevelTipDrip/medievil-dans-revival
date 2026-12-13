@@ -31,9 +31,9 @@ tests:
   - T-V120h
   - T-P120
 docs:
-  - fix-inventory.md#6-frame-pacing-and-present
-  - plan-stage-b-split.md#t-p120-the-configuration-that-holds-the-cap-2026-10-23-0300-the-user-launcher-settings
-  - plan-stage-b-split.md#ablation-of-the-t-p120-settings-2026-10-23-evening-traces-research-dataflip-trace-18csv-to--24csv
+  - fix-inventory/fix-inventory-07-frame-pacing-and-present.md
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-p120-the-configuration-that-holds-the-cap-2026-10-23-0300-the-user-launcher-settings
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#ablation-of-the-t-p120-settings-2026-10-23-evening-traces-research-dataflip-trace-18csv-to--24csv
 depends_on: []
 related:
   - "[[precise-tick]]"

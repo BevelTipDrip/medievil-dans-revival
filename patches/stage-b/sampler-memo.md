@@ -32,8 +32,8 @@ switches:
 tests:
   - N-31
 docs:
-  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
-  - plan-frame-pacing.md#n-31-sampler-handle-memo-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-sampler-1log-build-5c752e8-lto-bulk-copy-on
+  - fix-inventory/fix-inventory-03-draw-translation-cost.md
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-31-sampler-handle-memo-ab-inside-one-launch-2026-10-30-launched-by-claude-with-the-users-go-t-sampler-1log-build-5c752e8-lto-bulk-copy-on
 depends_on:
   - "[[upstream-texture-gc]]"
 conflicts_with: []

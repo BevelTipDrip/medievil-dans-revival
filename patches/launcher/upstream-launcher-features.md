@@ -32,7 +32,7 @@ switches: []
 tests:
   - N-27
 docs:
-  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - fix-inventory/fix-inventory-09-derived-and-inherited.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
   - study-upstream-commits.md#semantic-hazards-in-files-that-auto-merge-mt
 depends_on: []
 related:

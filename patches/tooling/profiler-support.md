@@ -35,9 +35,9 @@ tests:
   - N-2
   - N-5
 docs:
-  - fix-inventory.md#9-diagnostics-worth-taking
+  - fix-inventory/fix-inventory-10-diagnostics-worth-taking.md
   - building-and-tools.md#profiling-and-crashes
-  - plan-frame-pacing.md#n-1-nsight-systems-gpu-busy-vs-working-hard-in-the-fight-2026-10-27-launched-by-the-user-report-research-datansysnsys-fight-1-1nsys-rep-log-datansys-fight-1log
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-1-nsight-systems-gpu-busy-vs-working-hard-in-the-fight-2026-10-27-launched-by-the-user-report-research-datansysnsys-fight-1-1nsys-rep-log-datansys-fight-1log
 depends_on: []
 related:
   - "[[narrow-image-stages]]"

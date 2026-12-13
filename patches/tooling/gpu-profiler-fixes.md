@@ -37,10 +37,10 @@ tests:
   - N-20
   - N-23
 docs:
-  - fix-inventory.md#9-diagnostics-worth-taking
-  - plan-stage-b-split.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames
+  - fix-inventory/fix-inventory-10-diagnostics-worth-taking.md
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-f1-what-makes-the-fights-frames-slow-2026-10-25-logs-t-p960-gpu-profile-5-t-p960-slow-frames
   - study-upstream-commits.md#3-conflicts-with-ours
-  - plan-frame-pacing.md#n-19-what-the-fights-slow-frames-are-per-pass-2026-10-29-launched-by-claude-with-the-users-go-t-prof1-fight-burstslog
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-19-what-the-fights-slow-frames-are-per-pass-2026-10-29-launched-by-claude-with-the-users-go-t-prof1-fight-burstslog
 depends_on: []
 related:
   - "[[effects-resolution]]"

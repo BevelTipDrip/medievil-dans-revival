@@ -45,11 +45,11 @@ switches:
   - GOW3_RESTART_COMMAND
 tests: []
 docs:
-  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
-  - plan-linux-deck.md#11-what-exists-code
-  - plan-linux-deck.md#13-stale-or-dead-pieces-code
-  - plan-linux-deck.md#14-known-linux-problems-on-lab
-  - plan-linux-deck.md#15-what-was-tested-by-whom
+  - fix-inventory/fix-inventory-09-derived-and-inherited.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - plan-linux-deck/plan-linux-deck-02-current-state-of-linux.md#11-what-exists-code
+  - plan-linux-deck/plan-linux-deck-02-current-state-of-linux.md#13-stale-or-dead-pieces-code
+  - plan-linux-deck/plan-linux-deck-02-current-state-of-linux.md#14-known-linux-problems-on-lab
+  - plan-linux-deck/plan-linux-deck-02-current-state-of-linux.md#15-what-was-tested-by-whom
 depends_on: []
 related:
   - "[[linux-build-lab]]"

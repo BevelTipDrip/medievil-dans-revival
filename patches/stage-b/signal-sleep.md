@@ -37,8 +37,8 @@ switches:
 tests:
   - Launch 15
 docs:
-  - plan-linux-deck.md#cpu-cuts-at-a-60-cap-2026-11-06-tooling-7379aa0-signal-waits-2a6efea-not-run
-  - plan-linux-deck.md#launch-15-results-2026-11-06-2050-2128-build-2a6efea-signal-a-new-arena-with-a-guaranteed-heavy-view-the-old-spot-cannot-be-found-under-a-cap-gpu-auto-log-datadeck-launch15log-traces-research-datadeckdeck-cap60-signalcap60-cutsuncap-cuts-
+  - plan-linux-deck/plan-linux-deck-59-cpu-cuts-at-a-60.md
+  - plan-linux-deck/plan-linux-deck-59-cpu-cuts-at-a-60.md#launch-15-results-2026-11-06-2050-2128-build-2a6efea-signal-a-new-arena-with-a-guaranteed-heavy-view-the-old-spot-cannot-be-found-under-a-cap-gpu-auto-log-datadeck-launch15log-traces-research-datadeckdeck-cap60-signalcap60-cutsuncap-cuts-
 depends_on:
   - "[[lineage-recorder-fences]]"
 conflicts_with: []

@@ -40,9 +40,9 @@ switches:
   - GOW3_FRAME_CAPTURE_KEY
 tests: []
 docs:
-  - plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
-  - plan-baseline-issues.md#v1-shadows-sometimes-drawn-as-a-big-box-the-user-2026-10-18
-  - fix-inventory.md#9-diagnostics-worth-taking
+  - plan-linux-deck/plan-linux-deck-60-hilltop-mausoleum-lighting-pool-pages.md
+  - plan-baseline-issues/plan-baseline-issues-12-v1-shadows-sometimes-drawn.md
+  - fix-inventory/fix-inventory-10-diagnostics-worth-taking.md
 depends_on: []
 related:
   - "[[mausoleum-diagnostics]]"

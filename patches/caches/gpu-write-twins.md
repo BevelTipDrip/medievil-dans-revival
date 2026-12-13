@@ -41,9 +41,9 @@ tests:
   - T-T1
   - N-13
 docs:
-  - fix-inventory.md#3-memory-sync-uploads-and-readbacks
-  - plan-stage-b-split.md#t-t1-gpu-write-twins-2026-10-19-2310-2316-launched-by-claude-with-the-users-go-build-2a40666-log-datat-t1-twinslog
-  - plan-frame-pacing.md#n-13-the-map-oscillations-waits-2026-10-28-launched-by-the-user--by-claude-at-the-users-request
+  - fix-inventory/fix-inventory-04-memory-sync-uploads-and-readbacks.md
+  - plan-stage-b-split/plan-stage-b-split-11-t-t1-gpu-write-twins.md
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-13-the-map-oscillations-waits-2026-10-28-launched-by-the-user--by-claude-at-the-users-request
 depends_on:
   - "[[D3]]"
 related:

@@ -35,8 +35,8 @@ switches:
 tests: []
 docs:
   - impl-deck-build-sched-pool.md#8-nice-for-stage-b-and-the-vblank-thread-gow3_thread_nice
-  - plan-linux-deck.md#thread-nice-live-2026-11-06-build-5ab1a24-nicelive-logs-datadeck-nicelive-1log-datadeck-nicelive-1400log
-  - plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
+  - plan-linux-deck/plan-linux-deck-57-stage-a-per-packet-a1.md#thread-nice-live-2026-11-06-build-5ab1a24-nicelive-logs-datadeck-nicelive-1log-datadeck-nicelive-1400log
+  - plan-linux-deck/plan-linux-deck-57-stage-a-per-packet-a1.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
 depends_on: []
 related:
   - "[[core-sched]]"

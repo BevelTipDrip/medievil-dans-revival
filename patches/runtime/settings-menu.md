@@ -90,12 +90,12 @@ tests:
   - T-SM15
   - T-SM16
 docs:
-  - plan-settings-menu.md#10-the-users-decisions-on-the-report-2026-11-13-fix-built-not-run
-  - plan-settings-menu.md#9-the-reorganisation-2026-11-13-fix-built-not-run
-  - plan-settings-menu.md#2-design
-  - plan-settings-menu.md#22-controls
-  - plan-settings-menu.md#4-test-plan-for-the-user-each-launch-needs-the-users-go
-  - plan-settings-menu.md#5-decisions-for-the-user
+  - plan-settings-menu/plan-settings-menu-10-the-users-decisions.md
+  - plan-settings-menu/plan-settings-menu-09-the-reorganisation.md
+  - plan-settings-menu/plan-settings-menu-02-design.md
+  - plan-settings-menu/plan-settings-menu-02-design.md#22-controls
+  - plan-settings-menu/plan-settings-menu-04-test-plan-for-the-user.md
+  - plan-settings-menu/plan-settings-menu-05-decisions-for-the-user.md
 depends_on:
   - "[[load-list-details]]"
   - "[[button-prompts]]"

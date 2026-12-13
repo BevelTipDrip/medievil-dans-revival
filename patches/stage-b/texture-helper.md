@@ -30,7 +30,7 @@ tests: []
 docs:
   - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
   - docs/parallel_gpu.md
-  - plan-baseline-issues.md#i2-frame-times-oscillating-50--120-fps-gpu-not-saturated
+  - plan-baseline-issues/plan-baseline-issues-03-i2-frame-times-oscillating-50.md
 depends_on: []
 related:
   - "[[lineage-texture-set-memo]]"

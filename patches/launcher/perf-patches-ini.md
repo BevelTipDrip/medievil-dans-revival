@@ -67,8 +67,8 @@ tests:
   - T-H3b
   - T-0102-4
 docs:
-  - plan-stage-b-split.md#launcher-performance-patch-toggles-2026-10-21
-  - plan-stage-b-split.md#in-game-menu-and-the-launcher-share-the-settings-2026-10-22
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#launcher-performance-patch-toggles-2026-10-21
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#in-game-menu-and-the-launcher-share-the-settings-2026-10-22
   - study-live-switches.md#summary
   - study-live-switches.md#found-on-the-way
 depends_on: []

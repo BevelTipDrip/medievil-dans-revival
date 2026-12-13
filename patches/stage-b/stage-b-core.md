@@ -27,10 +27,10 @@ switches:
 tests:
   - T-HZ4h
 docs:
-  - plan-stage-b-split.md#t-hz4f--t-hz4g--t-hz4h-where-the-remaining-spikes-come-from-2026-10-20-2157-2225-launched-by-claude-with-the-users-go
-  - fix-inventory.md#10-tried-and-dropped
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-hz4f--t-hz4g--t-hz4h-where-the-remaining-spikes-come-from-2026-10-20-2157-2225-launched-by-claude-with-the-users-go
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
   - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
-  - plan-linux-deck.md#cpu-clocks-and-the-power-cap-2026-11-0405-log-datadeck-epp-perf-1log-datadeck-dedicated-1log
+  - plan-linux-deck/plan-linux-deck-49-cpu-clocks-and-the-power.md
 depends_on:
   - "[[lineage-draw-pipe]]"
 conflicts_with: []

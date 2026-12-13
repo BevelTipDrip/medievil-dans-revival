@@ -19,9 +19,9 @@ symbols:
 switches:
   - GOW3_BARRIER_MERGE
 docs:
-  - fix-inventory.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
+  - fix-inventory/fix-inventory-09-derived-and-inherited.md#from-upstream-medievil-133-138-bc160201983-and-contributors-merged-into-lab
   - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
-  - study-deck-patch-audit.md#13-barriers-sync-and-readbacks
+  - study-deck-patch-audit/study-deck-patch-audit-03-inventory.md#13-barriers-sync-and-readbacks
 related:
   - "[[upstream-barrier-batch-limit]]"
   - "[[upstream-safe-gpu-mode]]"

@@ -18,7 +18,7 @@ docs:
   - study-frame-cost-2026-10-29.md#4-dropped-ideas-do-not-re-propose
   - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
   - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
-  - fix-inventory.md#10-tried-and-dropped
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
 depends_on: []
 related:
   - "[[frames-queued-2]]"

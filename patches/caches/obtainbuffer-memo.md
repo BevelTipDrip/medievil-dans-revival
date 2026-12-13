@@ -27,7 +27,7 @@ docs:
   - study-deck-rescore-rejected.md#c-analysed-gated-or-ranked-never-built
   - study-frame-cost-2026-10-29.md#4-dropped-ideas-do-not-re-propose
   - study-stage-b-native.md#3-candidates
-  - fix-inventory.md#10-tried-and-dropped
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
 depends_on: []
 related:
   - "[[S2]]"

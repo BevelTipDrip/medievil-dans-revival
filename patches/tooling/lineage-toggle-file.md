@@ -41,7 +41,7 @@ tests:
   - N-32
   - Launch 14
 docs:
-  - fix-inventory.md#for-other-ports-how-to-read-this
+  - fix-inventory/fix-inventory-01-for-other-ports-how.md
   - study-live-switches.md#how-live-works-today-three-mechanisms
 depends_on: []
 related:

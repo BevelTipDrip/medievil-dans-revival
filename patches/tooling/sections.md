@@ -44,10 +44,10 @@ tests:
   - N-28
   - Native run 3
 docs:
-  - fix-inventory.md#from-the-bloodborne-port-credited-in-the-commits
-  - plan-stage-b-split.md#t-s1-stage-bs-time-per-packet-2026-10-19-2333-2341-launched-by-claude-with-the-users-go-build-c4bf2dc-gow3_sections1-log-datat-s1-sectionslog
-  - plan-stage-b-split.md#t-s3-record-calls-and-ordered-tasks-2026-10-1920-2357-0002-launched-by-claude-with-the-users-go-build-ba9c433-log-datat-s3-record-taskslog
-  - plan-linux-deck.md#native-run-3-stage-b-by-part-2026-11-03-appimage-of-56e323b-gow3_frame_stats1-gow3_sections1-gow3_slow_frames14-log-datadeck-native-3log
+  - fix-inventory/fix-inventory-09-derived-and-inherited.md#from-the-bloodborne-port-credited-in-the-commits
+  - plan-stage-b-split/plan-stage-b-split-13-t-s1-stage-bs-time.md
+  - plan-stage-b-split/plan-stage-b-split-15-t-s3-record-calls.md
+  - plan-linux-deck/plan-linux-deck-20-native-run-3-stage-b.md
 depends_on: []
 related:
   - "[[slow-frames]]"

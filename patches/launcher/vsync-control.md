@@ -40,7 +40,7 @@ switches:
 tests:
   - T-F27
 docs:
-  - plan-stage-b-split.md#t-f27-the-capped-mode-that-works-and-the-launcher-consolidation-2026-10-25
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-f27-the-capped-mode-that-works-and-the-launcher-consolidation-2026-10-25
 depends_on:
   - "[[presentation-settings]]"
 related:

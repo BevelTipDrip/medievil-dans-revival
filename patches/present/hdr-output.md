@@ -235,7 +235,7 @@ Route A in [study-hdr.md](../../docs/study-hdr.md): the game's own UE4 HDR10 out
 
 ## Evidence
 
-Runs H1-H13 in [study-hdr.md](../../docs/study-hdr.md#runs-2026-11-17-release-build-of-the-uncommitted-step-1--2-code-4k-windows-hdr-on)
+Runs H1-H13 in [study-hdr.md](../../docs/study-hdr/study-hdr-06-runs.md)
 (2026-11-17): the switch works (game buffers `0x88740000`, colorimetry 12). Black UI traced through the frame map,
 a shader dump, the image watch by address, a dropped-draw log and a RenderDoc capture (`research-data/hdr-ui-20261117`,
 LUT all zero) to the dropped LUT draw; with the whole-draw sync compile the UI shows with the right colours, about

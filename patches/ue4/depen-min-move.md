@@ -33,9 +33,9 @@ switches:
 tests:
   - depen-min-move-test
 docs:
-  - study-dan-stuck-p19.md#2-penetration-resolution-in-this-build-confirmed
-  - study-dan-stuck-p19.md#4-fixes
-  - study-dan-stuck-p19.md#8-fix-b-and-the-dan-trace-s1-fix-built-2026-11-26
+  - study-dan-stuck-p19/study-dan-stuck-p19-03-penetration-resolution-in-this-build.md
+  - study-dan-stuck-p19/study-dan-stuck-p19-05-fixes.md
+  - study-dan-stuck-p19/study-dan-stuck-p19-09-fix-b-and-the-dan.md
 depends_on: []
 related:
   - "[[dan-trace]]"

@@ -26,9 +26,9 @@ symbols:
 switches:
   - toggle:RecorderFences
 docs:
-  - fix-inventory.md#1-gpu-sync-barriers-and-render-pass-breaks
+  - fix-inventory/fix-inventory-02-gpu-sync-barriers-and-render.md
   - gpu-threading-reference.md#2-invariants-must-hold-after-every-change
-  - study-deck-patch-audit.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil
+  - study-deck-patch-audit/study-deck-patch-audit-03-inventory.md#11-draw-pipeline-and-helper-threads-inherited-lineage-docsparallel_gpumd-measured-on-the-base-ports-game-not-medievil
   - docs/parallel_gpu.md
 depends_on:
   - "[[lineage-draw-pipe]]"

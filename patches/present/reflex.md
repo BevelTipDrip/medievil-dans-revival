@@ -47,10 +47,10 @@ tests:
   - T-F26
   - T-F27
 docs:
-  - fix-inventory.md#6-frame-pacing-and-present
-  - plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
-  - plan-stage-b-split.md#t-f27-the-capped-mode-that-works-and-the-launcher-consolidation-2026-10-25
-  - study-deck-patch-audit.md#16-presentation-and-pacing
+  - fix-inventory/fix-inventory-07-frame-pacing-and-present.md
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-f27-the-capped-mode-that-works-and-the-launcher-consolidation-2026-10-25
+  - study-deck-patch-audit/study-deck-patch-audit-03-inventory.md#16-presentation-and-pacing
 depends_on: []
 related:
   - "[[precise-limiter]]"

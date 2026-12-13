@@ -59,11 +59,11 @@ tests:
   - T-F2
   - N-23
 docs:
-  - fix-inventory.md#9-diagnostics-worth-taking
-  - plan-frame-pacing.md#t-d1b-the-downloads-are-guest-write-faults-2026-10-19-1749-1753-launched-by-claude-with-the-users-go-build-057afc6-log-datat-d1b-unmap-discardlog
-  - plan-frame-pacing.md#n-3-where-the-drains-come-from-by-code-site-2026-10-27-launched-by-the-user-gow3_perf_diag1-log-datat-b1-barrier-siteslog
-  - plan-frame-pacing.md#n-12-why-the-maps-bone-page-counts-as-gpu-written-2026-10-28-launched-by-the-user-t-map1-gpu-writerlog-gow3_perf_diag1
-  - plan-stage-b-split.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
+  - fix-inventory/fix-inventory-10-diagnostics-worth-taking.md
+  - plan-frame-pacing/plan-frame-pacing-05-stages.md#t-d1b-the-downloads-are-guest-write-faults-2026-10-19-1749-1753-launched-by-claude-with-the-users-go-build-057afc6-log-datat-d1b-unmap-discardlog
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-3-where-the-drains-come-from-by-code-site-2026-10-27-launched-by-the-user-gow3_perf_diag1-log-datat-b1-barrier-siteslog
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-12-why-the-maps-bone-page-counts-as-gpu-written-2026-10-28-launched-by-the-user-t-map1-gpu-writerlog-gow3_perf_diag1
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-f2-which-barriers-break-the-passes-log-t-f2-barrier-breaks-trace-33
 depends_on: []
 related:
   - "[[D1]]"

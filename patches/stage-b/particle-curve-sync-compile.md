@@ -23,8 +23,8 @@ symbols:
   - RefreshGraphicsStages
   - PipelineSelection::sync_all
 docs:
-  - study-forks-survey.md#9-worth-porting-shortlist
-  - study-forks-survey.md#unverified--open
+  - study-forks-survey/study-forks-survey-10-worth-porting-shortlist.md
+  - study-forks-survey/study-forks-survey-11-unverified-open.md
 related:
   - "[[lineage-draw-preparation]]"
   - "[[particle-bounds]]"

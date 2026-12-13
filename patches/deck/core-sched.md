@@ -25,8 +25,8 @@ switches:
 tests: []
 docs:
   - impl-deck-build-sched-pool.md#7-core-scheduling-cookie-on-stage-b-gow3_stage_b_core_sched1
-  - plan-linux-deck.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
-  - study-deck-apu-deep-dive.md#13-smt-and-stage-b
+  - plan-linux-deck/plan-linux-deck-57-stage-a-per-packet-a1.md#round-1-results-gpu-clock-auto-2026-11-05-ini-logging-67-uncapped-launched-by-the-user
+  - study-deck-apu-deep-dive/study-deck-apu-deep-dive-02-the-core-and-memory-seen.md#13-smt-and-stage-b
 depends_on: []
 related:
   - "[[thread-nice]]"

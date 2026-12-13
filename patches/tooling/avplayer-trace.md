@@ -38,7 +38,7 @@ switches: []
 tests:
   - T-D2d
 docs:
-  - plan-frame-pacing.md#upload-audit-what-is-copied-from-system-ram-to-the-gpu-2026-10-19-logs-only-no-launch
+  - plan-frame-pacing/plan-frame-pacing-05-stages.md#upload-audit-what-is-copied-from-system-ram-to-the-gpu-2026-10-19-logs-only-no-launch
   - study-intro-movie.md#summary
 depends_on: []
 related:

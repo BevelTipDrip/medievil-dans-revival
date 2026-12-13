@@ -24,8 +24,8 @@ switches:
 tests:
   - Native run 9
 docs:
-  - plan-linux-deck.md#gate-2-ab-attempt-2026-11-03-f97479f-reverted-in-ba95907
-  - plan-linux-deck.md#native-run-9-fence-lag-2026-11-03-appimage-579c9d2-67-log-datadeck-native-9log
+  - plan-linux-deck/plan-linux-deck-30-gate-2-a-b-attempt.md
+  - plan-linux-deck/plan-linux-deck-29-native-run-9-fence-lag.md
   - impl-gpu-ordered-fences.md
 depends_on:
   - "[[lineage-recorder-fences]]"

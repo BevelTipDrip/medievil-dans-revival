@@ -42,8 +42,8 @@ docs:
   - plan-0102.md#the-ports-0100-only-sites-mapped
   - plan-0102.md#first-launch-by-the-user-2026-10-31-1430-launcher-userlast_runlog
   - plan-0102.md#t-0102-1-2026-10-31-1431-1453-launched-by-claude-with-the-users-go-build-3cf6d69--nostats-log-datat-0102-1log
-  - fix-inventory.md#7-medievil-specific-ue4-config-eboot-patches-hooks
-  - fix-inventory.md#caveats-in-the-evidence
+  - fix-inventory/fix-inventory-08-medievil-specific.md
+  - fix-inventory/fix-inventory-12-caveats-in-the-evidence.md
 depends_on:
   - "[[upstream-0102-eu-support]]"
 related:

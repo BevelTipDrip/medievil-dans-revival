@@ -27,9 +27,9 @@ switches: []
 tests:
   - Native run 1
 docs:
-  - plan-linux-deck.md#1-current-state-of-linux
-  - plan-linux-deck.md#native-run-1-2026-11-03-appimage-of-8072f54-gow3_frame_stats1-log-datadeck-native-1log-partial
-  - plan-linux-deck.md#branch-deck-lab-2026-11-03-the-user
+  - plan-linux-deck/plan-linux-deck-02-current-state-of-linux.md
+  - plan-linux-deck/plan-linux-deck-18-native-run-1.md
+  - plan-linux-deck/plan-linux-deck-17-branch-deck-lab.md
 depends_on: []
 related:
   - "[[upstream-linux-build]]"

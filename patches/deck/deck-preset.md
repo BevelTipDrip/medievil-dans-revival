@@ -44,9 +44,9 @@ symbols:
 switches: []
 tests: []
 docs:
-  - plan-linux-deck.md#a-flat-60-on-the-deck-the-user-2026-11-05
-  - plan-linux-deck.md#deck-optimized-preset-2026-11-05-launcher-built-not-run
-  - plan-linux-deck.md#thread-nice-live-2026-11-06-build-5ab1a24-nicelive-logs-datadeck-nicelive-1log-datadeck-nicelive-1400log
+  - plan-linux-deck/plan-linux-deck-54-a-flat-60.md
+  - plan-linux-deck/plan-linux-deck-55-deck-optimized-preset.md
+  - plan-linux-deck/plan-linux-deck-57-stage-a-per-packet-a1.md#thread-nice-live-2026-11-06-build-5ab1a24-nicelive-logs-datadeck-nicelive-1log-datadeck-nicelive-1400log
 depends_on:
   - "[[early-frame-eop]]"
   - "[[decode-pacing]]"

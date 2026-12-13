@@ -32,14 +32,14 @@ tests:
   - N-15
   - N-25
 docs:
-  - plan-frame-pacing.md#gpu-wait-sites-2026-10-18-1420-gow3_perf_diag1-current-build-without-r4a-run-perfdiag-heavy
-  - plan-stage-b-split.md#t-w1-frames-queued-2-2026-10-19-2112-2116-launched-by-claude-with-the-users-go-build-3b30fe9-log-datat-w1-frames-queuedlog
-  - plan-stage-b-split.md#t-s5--t-q2-the-remaining-spikes-frames-queued-2-2026-10-21-2210-2222-launched-by-claude-with-the-users-go-50-slow-frames--sections-logs-datat-s5-spikeslog-datat-q2-frames-queued-2log
-  - plan-frame-pacing.md#n-25-preshadows-as-a-live-switch-2026-10-30-launched-by-claude-with-the-users-go-t-park3-clean-preshadows-offlog-t-pre2-live-switchlog
+  - plan-frame-pacing/plan-frame-pacing-02-lead-r-render-target-readbacks.md#gpu-wait-sites-2026-10-18-1420-gow3_perf_diag1-current-build-without-r4a-run-perfdiag-heavy
+  - plan-stage-b-split/plan-stage-b-split-06-t-w1-frames-queued-2.md
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-s5--t-q2-the-remaining-spikes-frames-queued-2-2026-10-21-2210-2222-launched-by-claude-with-the-users-go-50-slow-frames--sections-logs-datat-s5-spikeslog-datat-q2-frames-queued-2log
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-25-preshadows-as-a-live-switch-2026-10-30-launched-by-claude-with-the-users-go-t-park3-clean-preshadows-offlog-t-pre2-live-switchlog
   - study-deck-rescore-rejected.md#a-switches-that-already-exist-no-build
-  - plan-linux-deck.md#clock-push-pull-at-gpu-auto-2026-11-06-the-users-model-tooling-5ead842-not-run
+  - plan-linux-deck/plan-linux-deck-58-clock-push-pull-at-gpu.md
   - study-eop-wait-site.md#4-consequences-for-the-hybrid-u5
-  - fix-inventory.md#10-tried-and-dropped
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
 related:
   - "[[early-frame-eop]]"
   - "[[decode-pacing]]"

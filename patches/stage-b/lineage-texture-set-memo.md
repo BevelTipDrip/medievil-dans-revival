@@ -32,8 +32,8 @@ tests:
   - T-S1b
   - T-texset-both-off
 docs:
-  - fix-inventory.md#2-draw-translation-cost-stage-b-per-draw
-  - study-deck-patch-audit.md#12-stage-b-per-draw-caches-and-memos
+  - fix-inventory/fix-inventory-03-draw-translation-cost.md
+  - study-deck-patch-audit/study-deck-patch-audit-03-inventory.md#12-stage-b-per-draw-caches-and-memos
   - docs/parallel_gpu.md
 depends_on:
   - "[[lineage-draw-preparation]]"

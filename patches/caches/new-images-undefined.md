@@ -30,10 +30,10 @@ tests:
   - N-11
   - N-14
 docs:
-  - fix-inventory.md#3-memory-sync-uploads-and-readbacks
-  - plan-frame-pacing.md#n-11-render-targets-uploaded-before-being-rendered-into-the-map-oscillations-writer-2026-10-28-launched-by-the-user
-  - plan-frame-pacing.md#n-10-what-the-image-upload-bursts-are-2026-10-28-launched-by-the-user-t-up1-refresh-siteslog-gow3_texcache_stats1
-  - plan-linux-deck.md#hilltop-mausoleum-lighting-pool-pages-leaked-on-linux-2026-11-0607-fixed-7246f88--f74e1a1
+  - fix-inventory/fix-inventory-04-memory-sync-uploads-and-readbacks.md
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-11-render-targets-uploaded-before-being-rendered-into-the-map-oscillations-writer-2026-10-28-launched-by-the-user
+  - plan-frame-pacing/plan-frame-pacing-06-cpu-oscillation-waits-and-hitches.md#n-10-what-the-image-upload-bursts-are-2026-10-28-launched-by-the-user-t-up1-refresh-siteslog-gow3_texcache_stats1
+  - plan-linux-deck/plan-linux-deck-60-hilltop-mausoleum-lighting-pool-pages.md
 depends_on:
   - "[[C3]]"
 related:

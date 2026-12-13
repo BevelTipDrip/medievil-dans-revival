@@ -15,8 +15,8 @@ symbols: []
 switches: []
 tests: []
 docs:
-  - plan-frame-pacing.md#panning-stall-anatomy-2026-10-19-pan-1etl-no-launch
-  - fix-inventory.md#10-tried-and-dropped
+  - plan-frame-pacing/plan-frame-pacing-05-stages.md#panning-stall-anatomy-2026-10-19-pan-1etl-no-launch
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
 depends_on: []
 related:
   - "[[4k-memory]]"

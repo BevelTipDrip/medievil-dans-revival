@@ -34,8 +34,8 @@ tests:
   - T-F26
   - T-F27
 docs:
-  - fix-inventory.md#6-frame-pacing-and-present
-  - plan-stage-b-split.md#t-f27-the-capped-mode-that-works-and-the-launcher-consolidation-2026-10-25
+  - fix-inventory/fix-inventory-07-frame-pacing-and-present.md
+  - plan-stage-b-split/plan-stage-b-split-21-t-hz4-hzb-remap.md#t-f27-the-capped-mode-that-works-and-the-launcher-consolidation-2026-10-25
   - study-vrr-present-pacing.md
 depends_on:
   - "[[frame-limit-parse]]"

@@ -37,8 +37,8 @@ docs:
   - impl-decode-pacing.md#what-it-is-for
   - impl-decode-pacing.md#heap-safety-argument
   - impl-decode-pacing.md#deck-results-2026-11-04-build-fb62432-logs-datadeck-decode-d0log-datadeck-decode-d1log-d2-on-the-deck
-  - plan-linux-deck.md#u2-ab-early-frame-eop-and-the-submission-gates-2026-11-04
-  - plan-linux-deck.md#decode-pacing-d0-d2-2026-11-04-appimage-fb62432-67-auto-clocks-helpers-auto-no-dedicated-core-logs-datadeck-decode-d012log
+  - plan-linux-deck/plan-linux-deck-38-u2-a-b-early-frame.md
+  - plan-linux-deck/plan-linux-deck-39-decode-pacing-d0-d2.md
 depends_on:
   - "[[lineage-draw-pipe]]"
   - "[[lineage-recorder-fences]]"

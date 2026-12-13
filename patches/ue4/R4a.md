@@ -18,8 +18,8 @@ switches: []
 tests:
   - R4a
 docs:
-  - plan-frame-pacing.md#r4a-result-2026-10-18-1405-1415-launched-by-claude-with-the-users-go-rejected
-  - fix-inventory.md#10-tried-and-dropped
+  - plan-frame-pacing/plan-frame-pacing-02-lead-r-render-target-readbacks.md#r4a-result-2026-10-18-1405-1415-launched-by-claude-with-the-users-go-rejected
+  - fix-inventory/fix-inventory-11-tried-and-dropped.md
 depends_on: []
 related:
   - "[[hzb-remap]]"
