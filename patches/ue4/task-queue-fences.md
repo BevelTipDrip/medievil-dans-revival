@@ -22,11 +22,13 @@ switches: []
 tests: []
 docs:
   - study-sv-hotspots.md
-  - plan-work-queue.md (P18)
+  - plan-work-queue.md
 depends_on: []
 related:
   - "[[nav-purge-nofence]]"
   - "[[rhi-pending-deletes-nofence]]"
+issues:
+  - "[[sv-frame-time-waves]]"
 ---
 ## What it does
 
@@ -50,6 +52,12 @@ the RHI patch; restart-only. Renamed from "... (CPU, experimental)": a saved sel
   ~3,300 fence groups: do not generalise.
 - Experimental: turn on by default only after runs with no hang, crash or missing work (tasks lost would show as
   stalls or objects not updating). (overturned 2026-11-25: on by default since v2.5.0, 0143b1e, after run 5)
+
+## Interactions
+
+- One of the three P18 fence patches with [[nav-purge-nofence]] and [[rhi-pending-deletes-nofence]] (launcher:
+  Performance, after the RHI patch); each is a byte patch at its own sites, restart-only. Run 5 measured it together
+  with the RHI patch (Evidence). Issue: [[sv-frame-time-waves]].
 
 ## Evidence
 

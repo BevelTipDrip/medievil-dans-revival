@@ -23,10 +23,12 @@ switches: []
 tests: []
 docs:
   - study-sv-hotspots.md
-  - plan-work-queue.md (P18)
+  - plan-work-queue.md
 depends_on: []
 related:
   - "[[nav-purge-nofence]]"
+issues:
+  - "[[sv-frame-time-waves]]"
 ---
 ## What it does
 
@@ -45,6 +47,12 @@ default since v2.5.0 (launcher: Performance, after the navigation purge); restar
 - Only these sites: each matched with the following `mov dword [rdi+0xc], 0; lock or` (MarkedForDelete); the same
   9 bytes occur elsewhere in other code.
 - `Original` bytes checked per line (both real eboots: no mismatch, 2026-11-25).
+
+## Interactions
+
+- One of the three P18 fence patches with [[nav-purge-nofence]] and [[task-queue-fences]] (launcher: Performance,
+  after the navigation purge); each is a byte patch at its own sites, restart-only. Run 5 measured it together with
+  task-queue-fences (Evidence). Issue: [[sv-frame-time-waves]].
 
 ## Evidence
 

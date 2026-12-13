@@ -113,6 +113,25 @@ UE4 streaming groups re-created, buffer invalidations, or descriptor pools).
   collect (`WaitDiagnostics::Enabled` reads only `GOW3_PERF_DIAG`). `GOW3_FRAME_ROWS=0` in the extra variables
   brings it back.
 
+## Evidence
+
+- 2026-12-12 04:55 run (dev build, Sleeping Village): 61,600 rows written at exit (`frame-stats-20261212-045538.csv`);
+  `frame_rows.py` showed the 160-FPS dips there were stage B over budget with more draws, and bursts every 61 s
+  with the GPU idle for submits (issue [[ue4-gc-61s]]). The user: "the new trace setup seemed to work well".
+- 2026-12-12 05:20 run with `GOW3_SECTIONS=1`: 47 stage B part columns per row.
+- 2026-12-12 06:03 run: the companion tables written too (`-stageb.csv` 120,152 rows, `-hzb.csv` 119,994 rows); the
+  log had no periodic lines.
+
+## History and pitfalls
+
+- 2026-12-12 fix built (31616a3): the first run still printed four other periodic reports keyed on the stats switch
+  (render state memo, texture helper, HZB shadow / remap; ~1 line a second on stage A): `Gow3Stats::reports` added
+  and every periodic report gated on it; the 05:20 run showed "WriteData targets" every 5 s on stage B, gated too.
+- 2026-12-12: companion tables `-stageb` (one row per game frame at stage B's flip, draws and time by render-target
+  class) and `-hzb` (one row per HZB results map, age split into not queued / in flight).
+- 2026-12-13 (found in the GPU-profiling skill audit): with frame rows on, the driver's 5 s block is off, and with it
+  the `GOW3_PERF_DIAG` report (Interactions; card [[perf-diag]]). Proposed: move perf-diag to rows too.
+
 ## Next
 
 - Move the other periodic reports (perf-diag's 5 s report, `GOW3_SLOW_FRAMES`, texture cache stats) to tables of

@@ -27,7 +27,7 @@ switches: []
 tests: []
 docs:
   - study-perf-deepdive-20261123.md
-  - plan-work-queue.md (P6)
+  - plan-work-queue.md
 depends_on: []
 related:
   - "[[quiet-log]]"
@@ -55,6 +55,14 @@ streams stay unbuffered.
 - A line is written whole: two threads printing at once no longer interleave mid-line.
 - `puts` / `fputs` / `fwrite` already wrote once per call (measured); not wrapped.
 - Linux / Deck: not built (glibc writes once per call).
+
+## Interactions
+
+- [[quiet-log]]: with no periodic log lines by default, the per-character cost remained only on save traces, loads,
+  movie events and GPU warnings (Evidence); [[dev-tools-build]]: the dev build's periodic diagnostics paid it on every
+  line before the wrappers.
+- The wrappers are linked into `medievil-runtime` only (`-Wl,--wrap=...`); other streams must never reach a
+  `__real_` function (History: the LTO crash).
 
 ## Evidence
 
