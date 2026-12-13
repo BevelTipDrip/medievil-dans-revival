@@ -5,8 +5,8 @@ digest: Once-drawn programs (particle curve injection, HDR UI LUT) must be in Mu
 area: stage-b
 status: active
 platforms: all
-default_windows: n/a
-default_deck: n/a
+default_windows: on
+default_deck: on
 origin: "upstream PR #52 (Porticus 40d105e)"
 class: M
 commits:
@@ -22,6 +22,8 @@ symbols:
   - MustCompileSync
   - RefreshGraphicsStages
   - PipelineSelection::sync_all
+switches:
+  - GOW3_CURVE_SYNC
 docs:
   - study-forks-survey/study-forks-survey-10-worth-porting-shortlist.md
   - study-forks-survey/study-forks-survey-11-unverified-open.md
@@ -35,11 +37,11 @@ checked: 2026-11-17
 ---
 ## What it does
 
-On branch `upstream-ports` (from `deck-lab` `e2594e3`, 2026-11-12, for 2.3.0): `dd14bd3`, re-applied from `fork-ports`'s `f130b8d` unchanged. Upstream merged the same change on 2026-11-10 (PR #52, `e688328`); its file is identical to ours. Fix built, not run. Earlier: only on branch **`fork-ports`**. Its write-up is
+On branch `upstream-ports` (from `deck-lab` `e2594e3`, 2026-11-12, for 2.3.0): `dd14bd3`, re-applied from `fork-ports`'s `f130b8d` unchanged. Upstream merged the same change on 2026-11-10 (PR #52, `e688328`); its file is identical to ours. Fix built, not run (overturned 2026-11-12: T-UP1 run, verified by the user; History). `dd14bd3` is on `deck-lab`'s first-parent line from 2026-11-12 (v2.3.0 and later) and so on every branch from it; not on `lab`. Earlier: only on branch **`fork-ports`**. Its write-up is
 `research/docs/impl-fork-ports.md` section 2, which is on that branch only. `MustCompileSync(pgm_hash)` is true
 for UE4's particle curve injection programs (vs `0x113f0c20873a7659`, ps `0x1b1e7c76d6a281d3`). For them,
 `GetProgram` compiles on the spot instead of queueing, and `GetGraphicsPipeline` skips the async path for any
-selection that uses one. Everything else stays async. `GOW3_CURVE_SYNC=0` (on that branch) puts both back on the
+selection that uses one. Everything else stays async. `GOW3_CURVE_SYNC=0` (every branch with it) puts both back on the
 async path. Each run prints `gow3: curve injection program 0x... ready synchronously (N ms)` once per program
 compiled that way.
 
@@ -67,11 +69,9 @@ log line is now `gow3: listed|same-draw program 0x... ready synchronously (N ms)
 
 ## Interactions
 
-- Defaults: n/a in the front matter because `lab` and `deck-lab` builds (the user's Windows and Deck builds) do
-  not contain it; in a `fork-ports` build it is on (`GOW3_CURVE_SYNC` unset or anything but `0`). Whether the bug shows
-  there on a cold cache is unverified (survey, "Unverified / open"). Cherry-pick onto `deck-lab`: the file differs
-  from `fork-ports` only by publish-graphics-empty's early return in `PublishGraphics` (git diff, 2026-11-07), so
-  it should apply cleanly. Not tried.
+- Defaults: on, Windows and Deck (`GOW3_CURVE_SYNC` unset or anything but `0`; it acts only with async shaders on,
+  the default). On `deck-lab` since 2026-11-12 (`dd14bd3`; releases from v2.3.0) and every branch from it; `lab`
+  lacks it.
 - particle-bounds, particle-flip-guard and single-particle-pass are the other GPU-particle fixes. Flames missing
   on a cold cache is a separate cause from the single pass's frozen torch.
 
@@ -81,6 +81,8 @@ log line is now `gow3: listed|same-draw program 0x... ready synchronously (N ms)
   without a flame (a dark smudge) before and with a flame after, in PR screenshots. Not tested on Windows.
 - Ours: built on Windows, **not run in game, not verified** (impl-fork-ports.md status, 2026-11-05). Test plan R2:
   cold cache (rename `user\cache`, never the rest of `user\`), crypt start, `GOW3_CURVE_SYNC=0` then the default.
+  (overturned 2026-11-12: T-UP1, PC, shader cache renamed away, both programs "ready synchronously"
+  (docs/data/upstream-ports-t-up1.log), the torch flames back; verified by the user; History)
 
 ## History and pitfalls
 
@@ -101,4 +103,10 @@ log line is now `gow3: listed|same-draw program 0x... ready synchronously (N ms)
 - Risk: a level-load hitch of a few to tens of ms on a cold cache only. On the Deck every new build starts cold
   (inferred), so the Deck is where it matters.
 - `GOW3_CURVE_SYNC` is not in `_facts/switches.tsv` (facts are taken from `deck-lab`), so it is named here and
-  not in the switches field.
+  not in the switches field. (overturned 2026-11-12: `deck-lab` has it since `dd14bd3`; in switches.tsv now, and
+  in the switches field since 2026-12-13)
+- 2026-12-13: Interactions "Defaults: n/a ... because `lab` and `deck-lab` builds ... do not contain it" (with the
+  cherry-pick note "Not tried" and "whether the bug shows there on a cold cache is unverified") and the front
+  matter's `default_windows` / `default_deck` n/a corrected to on: `dd14bd3` on deck-lab since 2026-11-12, tag
+  v2.3.0 (`git branch --contains`; vk_pipeline_cache.cpp `MustCompileSync` on gpu-profiling and deck-lab), and T-UP1
+  showed the bug on a cold cache and the fix (Evidence).

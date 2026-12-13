@@ -112,7 +112,10 @@ Stage B's `Consumed(at)` reads `drain_target` once per packet and wakes only a r
 
 ## History and pitfalls
 
-- Wake latency is 51 us on average (1.5 ms max) against an early wake about 13 us of stage B work ahead. After a
+- Wake latency is 51 us on average (1.5 ms max; Deck, `deck-perdraw-1`, heavy view, all per-draw cuts on) against an
+  early wake about 13 us of stage B work ahead. It varies by run and window: over the 3,404 "wake latency" windows
+  of the Deck logs in docs/data the per-window average has median ~43 us, 95th percentile ~74, max ~109 (read
+  2026-12-13). After a
   sleeping drain, stage B usually runs dry for about 40 us (impl-stage-a-decode.md section 2). Waking 6 ahead did
   not help (drain-wake-ahead-6).
 - At a 60 cap the saved CPU became idle time at full clock and voltage, not watts (Launch 15).

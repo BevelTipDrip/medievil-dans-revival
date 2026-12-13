@@ -49,8 +49,9 @@ had. The recommit at that address sets the new protection as before (`host_view_
 
 - **Assumption (class C):** the game never touches pool memory it has decommitted. On the PS4 (and with the switch off)
   such an access faults; here a read returns stale bytes and a write succeeds silently. Worse, kept pages can be
-  handed to another address (second loop of `pool_take_locked`, M1's open leak): a stray write through the old,
-  still-writable view would then corrupt the other allocation with no fault to show it.
+  handed to another address (second loop of `pool_take_locked`; zeroed first since `8d4607e`, on by default since
+  `dac94f4`, M1), while the old view keeps its access until the next commit at its own address: a stray write through
+  it would then corrupt the other allocation with no fault to show it.
 - `region_changed` in `host_keep_view` must stay before the early `return 0`: the GPU threads' region caches (L2)
   must see the decommit even though the host mapping does not change.
 - The decommit still queues `HOOK_UNMAP` and enters the range as reserved; only the host protection is left alone.
@@ -86,3 +87,6 @@ had. The recommit at that address sets the new protection as before (`host_view_
   the fault.
 - If a game is found to read decommitted memory (wrong data instead of a crash), this is the first switch to turn off.
 - T-M1 / T-M2 / T-M3 here are the stage-b-split tests of 2026-10-21, not the frame-pacing T-M1 of M1.
+- 2026-12-13: Invariants "(second loop of `pool_take_locked`, M1's open leak)" corrected to zeroed first since
+  `8d4607e` / `dac94f4` (M1); the stray-write risk stays: `pool_take_locked`'s second loop leaves the kept view mapped
+  (src/runtime_memory.c, gpu-profiling).

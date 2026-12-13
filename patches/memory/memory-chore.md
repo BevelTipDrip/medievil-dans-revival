@@ -59,6 +59,9 @@ checked: 2026-11-07
   branch of `gpu/CMakeLists.txt`, or `$CC` in build.sh with static off; Windows CMake has no runtime-test). Built on
   Windows, case 2 would fail (read from the code, not run): M1's kept views mark decommitted pages `POOL_KEPT`
   (`pool_give_locked`), `pool_take_locked`'s second loop hands them to another address, and
-  `pool_zero_foreign_locked` is Linux-only, so the second range would read 0xA5.
+  `pool_zero_foreign_locked` is Linux-only, so the second range would read 0xA5. (overturned 2026-11-07: `8d4607e`
+  made `pool_owner` / `pool_zero_foreign_locked` shared and Windows' `pool_hand_over_locked` zeroes such pages, on by
+  default since `dac94f4` (2026-11-09; pool-kept-pages, M1); by the code case 2 would now fail on Windows only with
+  `GOW3_POOL_ZERO_FOREIGN=0`. Still not built or run on Windows)
 - The full `runtime-test` run stops earlier (posix_mutexes' destroy-while-locked check, comment in `main`), so
   `--pool-pages` and `--backing-copies` (A1) are only reached through their own flags.

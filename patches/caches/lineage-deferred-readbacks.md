@@ -5,7 +5,7 @@ digest: Stale readbacks need deferred ones and rely on readback-first-wait, hzb-
 area: caches
 status: active
 platforms: all
-default_windows: mixed
+default_windows: on
 default_deck: on
 origin: upstream 1.3.2
 class: C
@@ -103,8 +103,9 @@ Relaxed / 2 Precise) is the separate buffer readback mode.
 - gpu-write-subresources, upstream-texture-gc: resolve readbacks before GPU writes / evictions.
 - uffd: in stale mode only write watches remain (uffd's part), except a first copy's read watch with
   `GOW3_READBACK_FIRST_WAIT`; non-stale read watches stay mprotect.
-- `default_windows` mixed: deferred is on. Stale is 0 in the launcher's `INI_DEFAULTS` (`ac900f8`, no reason
-  given) but 1 in graphics_options' fallback and in the user's ini. `DECK_PRESET` sets both to 1.
+- `default_windows` on: deferred and stale are both 1 in the launcher's `INI_DEFAULTS` (stale since `8600b28`,
+  2026-11-07; 0 from the import `ac900f8` before), in graphics_options' `DEFAULTS` and in `DECK_PRESET`; older inis
+  with stale 0 get 1 once (`SETTINGS_STEPS` step 2). A user's later 0 stays.
 
 ## Evidence
 
@@ -120,3 +121,6 @@ Relaxed / 2 Precise) is the separate buffer readback mode.
 - From the God of War III port (`7c1db31`, `cc3563a`: launcher checkbox on), present at the fork base. Stale
   CPU reads do not fault, so "CPU accesses while pending" counts writes only (P0). Each watch / unwatch is an
   mprotect (`VirtualProtect`), part of stage B's protect cost.
+- 2026-12-13: Interactions "`default_windows` mixed: ... Stale is 0 in the launcher's `INI_DEFAULTS`" and the front
+  matter's `default_windows: mixed` corrected to on (`8600b28` above; `INI_DEFAULTS` and `DEFAULTS` have
+  `stale_readback` 1 on gpu-profiling and deck-lab, launcher/medievil_launcher.py, scripts/graphics_options.py).

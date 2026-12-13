@@ -97,4 +97,6 @@ counters as before, then `Gow3SignalWait::Notify` wakes sleepers only if `sleepe
   sleeper only when the counter reaches its own target (per-waiter target or a counter-indexed word), so a slept
   wait is woken once, not ~12 times.
 - Wake latency on the Deck is ~70 us (stage A's drain line): a few such waits a frame cost stage B time whenever it is
-  the limit.
+  the limit. (2026-12-13: plan-linux-deck-59 names no run for the ~70 us; drain-hybrid's 51 us is `deck-perdraw-1`'s
+  heavy view. Different runs, not a conflict: the drain line's per-window average in the Deck logs of docs/data has
+  median ~43 us, 95th percentile ~74, max ~109; launch 14 (`deck-pushpull-1`) mean 59.7 us)

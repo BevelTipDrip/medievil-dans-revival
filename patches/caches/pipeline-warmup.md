@@ -108,12 +108,14 @@ checked:
   fits the "exploded vertex" seen on the map screen consistently for a few days (the user, 2026-12-10). Both warm-up
   paths took the stage order; the blocking load could also carry a failed pipeline's stages into the next.
 
-- Resolved 2026-12-11: the remaining wedge was the eboot patch "GPU particle fixed step in the single pass"
-  (removed, card particle-single-fixed), not a skipped draw. Was (2026-12-10, the user): one "exploded vertex" (a stretched object or effect) remains on the map screen,
+- 2026-12-10 (the user): one "exploded vertex" (a stretched object or effect) remains on the map screen,
   months old, also with the warm-up off, almost every time; it often stays away after a long wait on the menu. Not
   this patch. Candidate: a once-only draw skipped while its pipeline compiles in the background (as the particle
   curve injection and the HDR UI LUT, `MustCompileSync`). Tests: "Compile new shaders in the background" off (gone
   = a skipped draw), then a dev launch with `GOW3_DROP_LOG=1` for the program pairs skipped on the way into the map.
+  (overturned 2026-12-11: the wedge was the eboot patch "GPU particle fixed step in the single pass" (the user: five
+  launches without it, never; with it, at once), removed in `07038ba` (particle-single-fixed), not a skipped draw.
+  The wedge returned 2026-12-12 without that patch, cause open: particle-single-fixed History)
 
 ## Evidence
 
@@ -125,4 +127,6 @@ checked:
 
 - Fix built 2026-12-09 00:27 (release and dev, translator `0xe6086f7cb86b7270`); launcher tests pass. Not run yet with
   the fingerprint: the first start rebuilds the cache (no "translator" entry yet), the second should warm up from it
-  with no post-load blips and correct fog.
+  with no post-load blips and correct fog. (overturned 2026-12-09: run; the rebuilding start was fine, the second
+  launch lost the fog again: History 2026-12-09; the cause was the warmed pipelines' fetch shader, its fix's run is
+  the entry above)

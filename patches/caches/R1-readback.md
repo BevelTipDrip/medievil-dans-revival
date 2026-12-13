@@ -49,9 +49,10 @@ copy is then submitted right after the work it reads instead of at the frame's e
 ## Invariants
 
 - It acts only with precise readbacks (`stale_readback=0`). In stale mode the flag is never set, so the code is
-  inert. `stale_readback=1` is the default in `graphics_options.py` `DEFAULTS` and in `DECK_PRESET`, but the
-  launcher's own `INI_DEFAULTS` has `stale_readback=0` (since the import `ac900f8`): a launcher save of an ini
-  without the key writes 0, so a fresh Windows launcher install runs precise readbacks and this card acts there.
+  inert. `stale_readback=1` is the default in `graphics_options.py` `DEFAULTS`, in `DECK_PRESET` and, since
+  `8600b28` (2026-11-07), in the launcher's own `INI_DEFAULTS` (0 from the import `ac900f8` until then); older inis
+  with 0 get 1 once (`SETTINGS_STEPS` step 2, 2026-11-13). So it acts only where a user turned stale readbacks off,
+  or with `GOW3_STALE_READBACK=0`.
 - The flush must happen outside `readback_mutex` and `download_images_mutex`. It runs after
   `texture_cache.ProcessDownloadImages()` has returned, and a submission can wait for host copies whose fault
   paths take `readback_mutex`.
@@ -87,3 +88,6 @@ copy is then submitted right after the work it reads instead of at the frame's e
   double-buffers the results outside UE4 and serves the newest finished copy.
 - Kept because it is harmless and helps any precise-readback consumer. To remove it, check first that nothing runs
   with `stale_readback=0` (`GOW3_STALE_READBACK=0` tests do).
+- 2026-12-13: Invariants "the launcher's `INI_DEFAULTS` has `stale_readback=0` ... a fresh Windows launcher install
+  runs precise readbacks and this card acts there" corrected to `INI_DEFAULTS` 1 since `8600b28` (2026-11-07,
+  LANDMINES item 15, lineage-deferred-readbacks History; launcher/medievil_launcher.py on gpu-profiling and deck-lab).

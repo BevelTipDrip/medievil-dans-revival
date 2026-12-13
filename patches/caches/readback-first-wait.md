@@ -13,6 +13,7 @@ commits:
   - e383f7ec49
   - db9b933906
   - "1097324745"
+  - 869f794299
 files:
   - gpu/shadps4/video_core/texture_cache/texture_cache.cpp
   - gpu/shadps4/video_core/texture_cache/texture_cache.h
@@ -88,7 +89,11 @@ flatter than intended).
 ## History and pitfalls
 
 - `db9b933` made it default on, `1097324` off again with tiny-target-readback ("frame cost on the Deck; did not fix
-  the Mausoleum"). On Linux the Mausoleum was the pool leak (pool-kept-pages), so this switch changed nothing there
-  and was filed as a dead end. The Windows Hall of Heroes / Mausoleum lighting was this stale first read.
+  the Mausoleum") (overturned 2026-11-09: on by default again, next entry). On Linux the Mausoleum was the pool leak
+  (pool-kept-pages), so this switch changed nothing there and was filed as a dead end. The Windows Hall of Heroes /
+  Mausoleum lighting was this stale first read.
+- 2026-11-09: on by default again (`869f794`, the Hall of Heroes / white-wall lighting; verified by the user, Evidence),
+  tiny-target-readback still off. Code: texture_cache.h `readback_first_wait = stale_readbacks && !(GOW3_READBACK_FIRST_WAIT
+  starts with 0)` (gpu-profiling). Entry and commit added 2026-12-13 (the History had ended at `1097324`).
 - Lesson: a nondeterministic lighting fault that changes per level load points at a value computed once per load.
   `GOW3_READBACK_LOG` shows whether the read comes before the publish.

@@ -58,14 +58,16 @@ zeroes the pages it gives back (`f74e1a1`).
 
 ## Interactions
 
-- M1 is the Windows mechanism (kept views); this card is its Linux equivalent without views. Windows still
-  hands kept pages to another address un-zeroed once free pages run out (second loop of `pool_take_locked`,
-  medium confidence, fix pending for `lab`).
+- M1 is the Windows mechanism (kept views); this card is its Linux equivalent without views. Windows zeroes kept
+  pages it hands to another address once free pages run out (second loop of `pool_take_locked`) with the same
+  `pool_owner` / `pool_zero_foreign_locked` since `8d4607e`, on by default since 2026-11-09 (`dac94f4`;
+  `GOW3_POOL_ZERO_FOREIGN=0` hands them over un-zeroed). Not on `lab`.
 - The texture cache's undefined-image paths (C3, new images undefined, park unmapped) skip uploads only for
   render-target first uses; every other first use uploads guest memory, so they depend on this invariant.
 - Pool size: the Deck runs ~5,568 MiB DMEM at 720p (`GOW3_PS4_MEMORY` / `perf_4k_memory` only act above 1080p,
   so the preset's `perf_4k_memory=0` changes nothing there; see 4k-memory). A smaller pool means more reuse, so a
-  leak shows sooner; on Windows above 1080p the extra 1.5 GiB delays the remaining Windows leak.
+  leak shows sooner; on Windows above 1080p the extra 1.5 GiB delays the hand-over of kept pages (zeroed by
+  default since `dac94f4`, M1).
 
 ## Evidence
 
@@ -87,3 +89,6 @@ zeroes the pages it gives back (`f74e1a1`).
   address's own bytes, so kept pages replaced it.
 - `GOW3_POOL_KEEP_PAGES=0` restores the leak. Under memory pressure a recommit can get zeros instead of its own
   bytes (safe, not identical to the PS4); watch `kept_misses` in the "Guest pool faults" line.
+- 2026-12-13: Interactions "Windows still hands kept pages to another address un-zeroed ... fix pending for `lab`"
+  and "the remaining Windows leak" corrected to zeroed since `8d4607e`, on by default since `dac94f4` (2026-11-09),
+  not on `lab` (this card's History, M1; src/runtime_memory.c `pool_hand_over_locked`, gpu-profiling).

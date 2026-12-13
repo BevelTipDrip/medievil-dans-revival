@@ -71,11 +71,10 @@ in slot `key % slots` or its neighbour `^ 1`, and the less recently used one is 
   a stale set bind a freed or replaced image's view.
 - Region counters only grow (`fetch_add` on `u32`s, summed into a `u64`), so an unchanged sum means no region of
   the set changed. A decrement, or a reset of `region_gens`, would break that.
-- `RegisterImage` / `UnregisterImage` raise `registry_generation` before they call `BumpRegions`, and
-  `BindTexturesFromSetIn` reads the generation before it sums the stamps. A lookup running beside a
-  (un)registration could see the new generation with the old stamps and confirm a stale set for good. That is safe
-  only while images are (un)registered on the thread that binds (or with it idle); swapping the two lines in both
-  functions would make it safe regardless [from the code; concurrency of every path not checked].
+- `RegisterImage` / `UnregisterImage` call `BumpRegions` before they raise `registry_generation` (`c44a640`), and
+  `BindTexturesFromSetIn` reads the generation before it sums the stamps. Keep that order: the other way round, a
+  lookup running beside an (un)registration could see the new generation with the old stamps and confirm a stale
+  set for good [from the code; concurrency of every path not checked].
 - A set is kept only if no image was (un)registered during its own bind (`RegistryGeneration() == bind_generation`
   in `BindTextures` when regions are on). Otherwise the stamp could be taken after a change it missed.
 - The stamps cover the T#'s guest range as well as the bound image's. A new image appearing under a T# that resolved
@@ -113,3 +112,6 @@ in slot `key % slots` or its neighbour `^ 1`, and the less recently used one is 
   conflicts. It is kept as harmless.
 - The lesson of T-W3d: at ~175-185 FPS single feel runs differ by about as much as such changes. Judge small stage
   B changes by logged same-route or same-launch A/Bs.
+- 2026-12-13: Invariants "raise `registry_generation` before they call `BumpRegions` ... swapping the two lines
+  would make it safe" corrected to the `c44a640` order, stamps first (texture_cache.cpp `RegisterImage` /
+  `UnregisterImage` on gpu-profiling; LANDMINES item 11).

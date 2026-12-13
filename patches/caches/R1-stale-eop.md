@@ -49,8 +49,9 @@ that stale mode only write-protects pending readback pages, so upload workers ca
 - Today that wait is W2's targeted form: `ProcessDownloadImages` collects the `pending_readbacks` ranges and the
   `download_images` ranges under the locks, then `WaitHostCopiesFor` each one, outside the locks.
   `GOW3_EOP_TARGETED=0` (also `perf_gpu_data_no_waits=0`) or toggle bit 60 (`IdleEopSkip`) falls back to the full
-  `WaitHostCopies`. The only skip left is P2's opt-in `GOW3_IDLE_EOP_SKIP=1`, and only when there is no image to
-  download and no copy ready to retire. Stale mode does not make the wait optional.
+  `WaitHostCopies`. Two skips are left, both only when the wait would protect nothing: P2's opt-in
+  `GOW3_IDLE_EOP_SKIP=1` (no image to download, no copy ready to retire) and W2's P5 return (`aa3d304`, 2026-11-24;
+  W2 on: no download pending and no readback queued, ready or not). Stale mode does not make the wait optional.
 - The assumption that failed (class C): "a copy thread reading a page while `RetireReadbacks` writes it only sees
   newer GPU output". The docs never showed the exact race. They only showed that the visual bug comes and goes
   with the switch.
@@ -83,3 +84,5 @@ that stale mode only write-protects pending readback pages, so upload workers ca
 - To retry, the wait would have to cover every copy that reads the retired or newly protected ranges (W2 already
   does this). On top of that, a gain would have to show at the same draw counts. With stage B no longer the limit
   after the skip, none did.
+- 2026-12-13: Invariants "The only skip left is P2's opt-in `GOW3_IDLE_EOP_SKIP=1`" corrected to P2's and W2's P5
+  return (`aa3d304`; texture_cache.cpp `ProcessDownloadImages` on gpu-profiling; W2 card).
