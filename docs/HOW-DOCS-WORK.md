@@ -1,22 +1,29 @@
 # How the project's documentation works
 
 The source of truth for where knowledge lives and which source wins when two disagree. Short on purpose; update it
-whenever the system changes. State: 2026-12-13 (knowledge-base pilot, step 0 of the plan below).
+whenever the system changes. State: 2026-12-13 (pilot hooks on; the knowledge base on its own branch, steps 0-1 of the
+plan below).
+
+**Where it is:** branch `kb` of the repo, checked out once at `C:\Users\Ty\MediEvil\kb\` (`patches/`, `docs/`, `tools/`;
+history since the first doc kept). Every code branch and worktree reads this one copy; on the code branches
+`research/patches` and `research/docs` are stubs pointing here (frozen 2026-12-13), `research/tools/patchmap.py` runs
+this `tools/patchmap.py` against that checkout, and run logs go to `docs/data/`. Edit and commit knowledge here, code
+on the code branches. Paths below are relative to `C:\Users\Ty\MediEvil\kb\`.
 
 ## Where each kind of knowledge lives
 
 | What | Where | Canonical for |
 |---|---|---|
-| Patch / feature / diagnostic cards | `research/patches/<area>/<id>.md`, one per change (260) | what a piece of code does, what must stay true (Invariants), what was tried and rejected (History and pitfalls), its switches and defaults |
-| Card index, tests index | `research/patches/INDEX.md`, `TESTS.md` (generated: `patchmap.py index`) | finding a card by name, status, switch, test ID |
-| Landmines | `research/patches/LANDMINES.md` (hand-written, numbered) | past measurements and A/Bs that may be wrong; read before trusting an old result |
-| Work queue | `research/docs/plan-work-queue.md` | what is next and in which order (the user's order) |
-| Plans, studies, reviews | `research/docs/plan-*.md`, `study-*.md`, `review-*.md` | the narrative and the evidence behind a decision; written as logs, so an early statement can be overturned further down |
-| Build, run and tool usage | `research/docs/building-and-tools.md`, the project skills in `.claude/skills/` (build-ab, frame-jitter-capture, hang-crash-capture, native-diagnostics, renderdoc-replay) | how to build, launch, measure and capture |
-| Analysis tools | `research/tools/*.py` (patchmap, etw_*, flip_*, frame_rows, renderdoc/) | each tool's usage is in its docstring (`py -3.14 <tool> --help` or the file head) |
-| Run data | `research/docs/data/` (small logs), `research-data/` and `D:\MediEvil-archive` (captures, traces, exports) | raw evidence |
+| Patch / feature / diagnostic cards | `patches/<area>/<id>.md`, one per change (260) | what a piece of code does, what must stay true (Invariants), what was tried and rejected (History and pitfalls), its switches and defaults |
+| Card index, tests index | `patches/INDEX.md`, `TESTS.md` (generated: `patchmap.py index`) | finding a card by name, status, switch, test ID |
+| Landmines | `patches/LANDMINES.md` (hand-written, numbered) | past measurements and A/Bs that may be wrong; read before trusting an old result |
+| Work queue | `docs/plan-work-queue.md` | what is next and in which order (the user's order) |
+| Plans, studies, reviews | `docs/plan-*.md`, `study-*.md`, `review-*.md` | the narrative and the evidence behind a decision; written as logs, so an early statement can be overturned further down |
+| Build, run and tool usage | `docs/building-and-tools.md`, the project skills in the code repo's `.claude/skills/` (build-ab, frame-jitter-capture, hang-crash-capture, native-diagnostics, renderdoc-replay) | how to build, launch, measure and capture |
+| Tools | `tools/patchmap.py`, `tools/issue2card.py` here; the analysis tools in the code repo's `research/tools/` (etw_*, flip_*, frame_rows, renderdoc/) | each tool's usage is in its docstring (`py -3.14 <tool> --help` or the file head) |
+| Run data | `docs/data/` (small logs), the code repo's `research-data/` and `D:\MediEvil-archive` (captures, traces, exports) | raw evidence |
 | Agent memory | `C:\Users\Ty\.claude\projects\c--Users-Ty-MediEvil\memory\` | the user's rules and preferences for how to work; not project facts |
-| Entry point | `research/docs/START-HERE.md` | reading order (being rewritten: parts are stale) |
+| Entry point | `docs/START-HERE.md` | reading order (being rewritten: parts are stale) |
 
 When sources disagree: a card's dated History beats a plan or study paragraph; the work queue beats older plans on
 order; the code beats every document (and the document is then corrected). Never repeat a claim about history from
@@ -49,7 +56,7 @@ The mapping is today's card front matter (`files:` and `symbols:`) plus a functi
 
 ## Looking things up
 
-`py -3.14 research/tools/patchmap.py` with `file <path>` (cards on a file), `show <id>`, `find <text>` (card titles
+`py -3.14 C:/Users/Ty/MediEvil/kb/tools/patchmap.py` (or `research/tools/patchmap.py` from a code checkout) with `file <path>` (cards on a file), `show <id>`, `find <text>` (card titles
 and bodies), `switch <NAME>`, `commit <hash>`, `test <id>`, `doc <file.md>` (a doc's outline with anchors),
 `check` (validate cards against the code).
 
@@ -60,10 +67,11 @@ clean (31 errors, some false); most commits since late November have no card; se
 read (plan-frame-pacing, plan-linux-deck, plan-work-queue); START-HERE and some memory files are stale; the map fog
 wedge ("exploded vertex") history is split over five places.
 
-Plan (proposal accepted 2026-12-13): 0 pilot hooks (this page) -> 1 the knowledge base on its own branch `kb`,
-checked out once at `C:\Users\Ty\MediEvil\kb\` so every branch and worktree reads the same copy -> 2 a `kb` tool
+Plan (proposal accepted 2026-12-13): 0 pilot hooks (done) -> 1 the knowledge base on its own branch `kb` (done
+2026-12-13; origin as its own branch, each push with the user's go) -> 2 a `kb` tool
 (build, branch-aware check, `at <file:line>`, `why <file:line>`, drift; a `Card: <id>` commit trailer) -> 3 a card
 pass (one-line `digest:` per card, invariants tagged with the functions they guard, dated history) -> 4 one issue
 record per investigation (`issues/<id>.md`: Now / Ruled out / Timeline; the work queue generated from them) -> 5
-large docs split into dated sections, START-HERE rewritten -> 6 memory keeps rules only. A UI for browsing and
-editing the cards is being evaluated.
+large docs split into dated sections, START-HERE rewritten -> 6 memory keeps rules only. UI (the user, 2026-12-13):
+Obsidian on this folder, after the cards' front matter is converted to Obsidian's YAML form (file name = id, links as
+`"[[id]]"`) and an acceptance test on a copy (an edit changes only its line in `git diff`).
