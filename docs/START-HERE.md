@@ -1,5 +1,9 @@
 # START HERE: MediEvil port work
 
+> **First: [HOW-DOCS-WORK.md](HOW-DOCS-WORK.md)** (2026-12-13): where each kind of knowledge lives, which source
+> wins, how the pilot hooks surface cards when code is read or edited, and the writing rules. Parts of this page
+> are stale (card counts, branch names, the state table) until its rewrite (step 5 of the plan there).
+
 Entry point for every session. **Keep it current:** when a stage lands, update
 [plan-roadmap.md](plan-roadmap.md)'s Progress table and, if the state below changes, this page.
 
