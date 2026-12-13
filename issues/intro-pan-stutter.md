@@ -2,9 +2,9 @@
 id: intro-pan-stutter
 kind: issue
 title: "Intro cutscene stutter on a fixed 60 Hz display: uneven frame starts, camera a frame behind (issue #5)"
-state: in progress
+state: open
 opened: 2026-11-30
-updated: 2026-12-06
+updated: 2026-12-13
 aliases:
   - "issue #5"
 cards:
@@ -17,14 +17,11 @@ docs:
   - design-stale-read-detector.md
   - study-delta-time-alternation.md
 ---
-## Now (2026-12-06)
+## Now (2026-12-13)
 
-Cause found (2026-12-01): with VSync on the game's frame intervals ran in a 6-frame cycle (5-35 ms); its camera moves
-by game time but turns a frame late, so the view jumped and wobbled; the movie's out-of-order frames appeared only
-under that rhythm. Display lock verified on a fixed 60 Hz display with VSync on (2026-12-02). The queue left open
-VSync off (mailbox) snapping and a 2:1 alternation of the camera's step at a steady 60; the DeltaTime bank (fix B)
-then ran 2026-12-02 with Mailbox and Fifo at 60 Hz, pans even to 0.009-0.011 px (card dt-bank), on by default
-2026-12-06. Not confirmed with the reporter.
+The intro pan is clean at a stable frame rate (the user, 2026-12-13; display lock and the DeltaTime bank, card
+dt-bank). Left open: in the game, turning and forward movement update asynchronously, and unstable frame rates make
+that behave strangely. Unknown whether it affects other parts of the game. Not yet traced.
 
 ## Evidence
 
@@ -40,3 +37,4 @@ then ran 2026-12-02 with Mailbox and Fifo at 60 Hz, pans even to 0.009-0.011 px 
 - 2026-12-02: DeltaTime bank (=1) fix built 23:05, run 23:24 (Mailbox, 60 cap) and 23:50 (Fifo): game dt one value,
   step change max 0.009-0.011 px (card dt-bank).
 - 2026-12-06: the bank on by default (the user).
+- 2026-12-13 (the user): intro pan clean with a stable frame rate; turning / forward movement happen asynchronously in the game and unstable frame rates make them behave strangely; unknown whether other areas are affected.

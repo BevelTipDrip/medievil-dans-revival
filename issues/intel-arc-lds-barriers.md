@@ -2,22 +2,18 @@
 id: intel-arc-lds-barriers
 kind: issue
 title: "Intel Arc 130V: dark horizontal bands on Dan's body (issue #10)"
-state: in progress
+state: open
 opened: 2026-11-30
-updated: 2026-12-01
+updated: 2026-12-13
 aliases:
   - "issue #10"
 cards:
   - "[[lds-barriers-non64]]"
 ---
-## Now (2026-12-01)
+## Now (2026-12-13)
 
-Cause confirmed (the user, 2026-11-30: `GOW3_LDS_BARRIERS=0` on the 4090 brought the same bands): upstream shadPS4
-#4941's barrier pass for compute shaders built for one 64-thread wave ran only on NVIDIA / KosmicKrisp, so GPUs
-narrower than 64 (Intel Arc: 32) raced. Fix built: the pass on for every GPU without 64-wide subgroups (card
-lds-barriers-non64). To confirm with the reporter. The code commit (ecc0b06) is on the gpu-profiling line, not in a
-release tag (git, 2026-12-13). Upstream #5429 / #5285 are not ported: not needed for MediEvil unless a report shows
-them (the user, 2026-12-01).
+Fix built (ecc0b06: the barrier pass on for every GPU without 64-wide subgroups; card lds-barriers-non64), not in a
+release yet. Open until it is tested on an Intel GPU (the user, 2026-12-13: no Intel device has tested it).
 
 ## Evidence
 
@@ -30,3 +26,4 @@ them (the user, 2026-12-01).
   fix built.
 - 2026-12-01: upstream #5429 and #5285 not ported unless a report shows their symptoms (the user; card
   lds-barriers-non64).
+- 2026-12-13 (the user): still open: no Intel device has tested it.

@@ -2,21 +2,19 @@
 id: quit-menu-recorder-hang
 kind: issue
 title: "Hang at \"quit to main menu\": a recorder fault waits on the GPU command thread (one occurrence)"
-state: open
+state: parked
 opened: 2026-11-08
-updated: 2026-11-15
+updated: 2026-12-13
 aliases: []
 cards:
   - "[[deferred-copy-backing]]"
   - "[[copy-fault-trace]]"
 ---
-## Now (2026-11-15)
+## Now (2026-12-13)
 
-One occurrence (2026-11-08, run u1-frame-map, render scale 80): a small guest copy replayed on `gow3:VkRecorder`
-read-faulted; the recorder is not a GPU-side thread, so the fault waits on the GPU command thread, which waits for
-stage B to drain, which waits for the recorder; UE4's watchdog ended the game after 120 s. The queue: "found; fix to
-propose". The same wait chain was the 200 % hang of 2026-11-15, whose fix 3a84125 (deferred copies read the backing
-view) is built and run; whether it covers this case is not recorded.
+Parked: one occurrence (2026-11-08), not seen since. The user (2026-12-13): the 200 % deadlock and the deadlocks
+above 100 % / under memory pressure are resolved; this hang has the same wait chain that fix 3a84125 (deferred
+copies read the backing view) removed. Reopen if a hang at "quit to main menu" is seen again.
 
 ## Evidence
 
@@ -27,3 +25,4 @@ view) is built and run; whether it covers this case is not recorded.
 
 - 2026-11-08: found (not the frame map: not on any stack).
 - 2026-11-15: the same chain in the 200 % hang; fix built 3a84125, run (card deferred-copy-backing).
+- 2026-12-13 (the user): the 200 % deadlock and deadlocks above 100 % or under high memory pressure are resolved.

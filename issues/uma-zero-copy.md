@@ -2,9 +2,9 @@
 id: uma-zero-copy
 kind: issue
 title: "Handheld fixes for shared memory: zero-copy memory sync on UMA (Steam Deck)"
-state: open
+state: done
 opened: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-13
 aliases:
   - QoL 9
 cards:
@@ -15,12 +15,9 @@ docs:
   - design-u5-deck-memory.md
   - impl-u2-direct-arena-writes.md
 ---
-## Now (2026-11-03)
+## Now (2026-12-13)
 
-On UMA the GPU memory is host visible, so memory sync copies between guest and GPU memory may become zero-copy. The
-queue row says "open, after 10" and was not updated since 2026-11-03; the Deck work since (deck-lab) has cards U2
-(direct arena writes; kept, off on both measured platforms) and U5 (guest memory as GPU-visible memory, not built).
-What is left of this item is not recorded.
+Done: resolved as far as the user knows (2026-12-13, review-issues-20261213 item 3); reopen if seen again.
 
 ## Evidence
 
@@ -29,3 +26,4 @@ What is left of this item is not recorded.
 ## Timeline
 
 - 2026-11-03: listed; after item 10 (Linux builds).
+- 2026-12-13 (the user): good as far as they know (review item 3).

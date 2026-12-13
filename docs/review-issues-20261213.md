@@ -1,5 +1,10 @@
 # Issue records to confirm with the user (2026-12-13)
 
+**Answered by the user 2026-12-13; applied to the records the same day** (cursor done, mouse navigation in menus
+open; s1-boot-crash done; intro pan: async turn / move under unstable frame rates open; items 3 done; HDR items done,
+test patterns dropped; quit-menu hang parked; 200 % still out of memory; renderdoc-black-start parked; Intel fix
+awaiting a test; DeltaTime bank on by default).
+
 When the work queue's live rows became issue records (commit 648df1b), these looked closed, moot or contradictory
 in the record. Each needs the user's decision; then update the record's `state` and Now, and run
 `py -3.14 tools/patchmap.py queue`.

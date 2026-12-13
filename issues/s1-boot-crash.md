@@ -2,9 +2,9 @@
 id: s1-boot-crash
 kind: issue
 title: "S1 boot crash (~1 in 8 launches): pthread_mutex_lock on a garbage mutex"
-state: in progress
+state: done
 opened: 2026-10-18
-updated: 2026-11-30
+updated: 2026-12-13
 aliases:
   - S1
 cards:
@@ -13,13 +13,12 @@ cards:
 docs:
   - plan-baseline-issues.md
 ---
-## Now (2026-11-30)
+## Now (2026-12-13)
 
-The queue (2026-11-17): last seen 2026-11-15 15:58, 27 clean launches since; likely rarer after e12ffaa, not fixed.
-Not in the queue: code commit 8e4b78d (2026-11-25, "S1 boot crash: GuestMutex spans the PS4 mutex struct's first 0x40
-bytes"; the same day 604fc6d, "Guest mutex / condition destroy claims the handle atomically"), and the 2.5.2
-pre-release notes list an "S1 crash fix" (4b1a958, 2026-11-30). No card covers them. Whether it is verified
-(crash-free launches since) is not recorded.
+Done (the user, 2026-12-13): several causes were found and fixed (e12ffaa; 8e4b78d GuestMutex spans the PS4 mutex
+struct's first 0x40 bytes; 604fc6d destroy claims the handle atomically) and boot crashes essentially no longer happen
+("99.9% fixed by the patch"). This record was a catch-all for boot crashes of unknown cause: a new boot crash gets
+a new record. No card covers 8e4b78d / 604fc6d yet (coverage gap).
 
 ## Evidence
 
@@ -34,3 +33,4 @@ pre-release notes list an "S1 crash fix" (4b1a958, 2026-11-30). No card covers t
 - 2026-11-16: 27 clean launches since (to 23:27); best guess e12ffaa made the race rarer.
 - 2026-11-25: 8e4b78d (git log): fix built (no card).
 - 2026-11-30: 2.5.2 pre-release notes: "S1 crash fix".
+- 2026-12-13 (the user): several boot crash causes solved; it never really happens now; s1-boot-crash was a catch-all for unknown-cause boot crashes, about 99.9% of them fixed by the patch.

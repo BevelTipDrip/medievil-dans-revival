@@ -19,6 +19,7 @@ cards:
   - "[[pipeline-warmup]]"
   - "[[hzb-remap]]"
   - "[[queue-priority]]"
+  - "[[dt-bank]]"
 ---
 ## Now (2026-12-13)
 
@@ -28,7 +29,9 @@ near 230 until about 2026-12-11; since then a persistent jitter of frames just o
 map, in places that were flat. Present with the release exes of faa5eb8 (built 2026-12-11 22:27) and 07038ba
 (2026-12-11 02:49); not with the 2.5.0 release (the user, three runs). Cause open. The user's lead: a change in the
 render pipeline (barriers, drains, transfers, shader cache warm-up / streaming, readbacks, occlusion) making a part of
-rendering slower than before. Next: profiling (per-pass GPU timing; the CPU side looked at more deeply than one 4 s
+rendering slower than before. A second lead (the user, 2026-12-13): the DeltaTime bank
+([[dt-bank]], [[deltatime-bank-vrr]]), on by default since 2026-12-06 (ef6c374); it was on in every run since
+2026-12-09, the flat ones included, and its code has not changed since, so profiling has to show it. Next: profiling (per-pass GPU timing; the CPU side looked at more deeply than one 4 s
 window).
 
 ## Ruled out (and how far)

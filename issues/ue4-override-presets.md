@@ -2,9 +2,9 @@
 id: ue4-override-presets
 kind: issue
 title: "ue4_override.py High / Ultra presets: shadow values overwritten by the shadow tables"
-state: open
+state: done
 opened: 2026-10-30
-updated: 2026-10-30
+updated: 2026-12-13
 aliases: []
 cards:
   - "[[graphics-quality-sync]]"
@@ -12,12 +12,9 @@ cards:
 docs:
   - study-live-switches.md
 ---
-## Now (2026-10-30)
+## Now (2026-12-13)
 
-`r.Shadow.MaxResolution`, `r.Shadow.DistanceScale` and `r.Shadow.CSM.MaxCascades` from the High / Ultra presets are
-overwritten later by the local / sun shadow tables (study-live-switches.md): the presets do not do what they say. The
-row was not updated; card graphics-quality-sync (quality and its 18 settings in sync) and live-graphics-options
-("Preset removed") came later, so this may be moot: not recorded.
+Done: resolved as far as the user knows (2026-12-13, review-issues-20261213 item 3); reopen if seen again.
 
 ## Evidence
 
@@ -26,3 +23,4 @@ row was not updated; card graphics-quality-sync (quality and its 18 settings in 
 ## Timeline
 
 - 2026-10-30: found (study-live-switches.md).
+- 2026-12-13 (the user): good as far as they know (review item 3).

@@ -2,22 +2,19 @@
 id: renderdoc-black-start
 kind: issue
 title: Black start with blue highlights in RenderDoc runs on a warm shader cache
-state: open
+state: parked
 opened: 2026-11-14
-updated: 2026-12-10
+updated: 2026-12-13
 aliases: []
 cards:
   - "[[pipeline-warmup]]"
   - "[[renderdoc-capture]]"
 ---
-## Now (2026-12-10)
+## Now (2026-12-13)
 
-Every incident was a RenderDoc run with a warm cache; cold-cache RenderDoc runs clean (4 of 4) and normal runs never
-showed it. Under RenderDoc the driver's pipeline binaries are hidden, so the start takes the cache warm-up path, which
-upstream noted "drew levels black with red outlines". Also a player risk: any driver without VK_KHR_pipeline_binary
-takes that path. Since then (card pipeline-warmup, 2026-12-08..10) the warm-up got a translator fingerprint and the
-fetch-shader fix, and the card says these incidents may be the same stale-cache effect. No RenderDoc re-test is
-recorded.
+Parked: not seen in a while, unknown whether resolved (the user, 2026-12-13). The warm-up fixes since
+(translator fingerprint, fetch-shader fix; card pipeline-warmup) may have removed it; a RenderDoc run on a warm cache
+would settle it.
 
 ## Ruled out
 
@@ -36,3 +33,4 @@ recorded.
 - 2026-11-21: cache backups deleted at the user's request.
 - 2026-12-08 / 09: warm-up on by default with a translator fingerprint (card pipeline-warmup).
 - 2026-12-10: warmed pipelines keep the vertex stage's fetch shader (7fe332b, fix built, run).
+- 2026-12-13 (the user): not seen in a while; unknown whether resolved.

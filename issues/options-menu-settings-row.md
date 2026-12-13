@@ -2,10 +2,10 @@
 id: options-menu-settings-row
 kind: issue
 title: "Live settings in the game's own menu: a row in the Options menu itself (structural pak edit, S7)"
-state: open
+state: done
 priority: low
 opened: 2026-11-03
-updated: 2026-11-12
+updated: 2026-12-13
 aliases:
   - QoL 5
 cards:
@@ -16,13 +16,9 @@ docs:
   - study-pc-settings-entry.md
   - plan-live-switches.md
 ---
-## Now (2026-11-12)
+## Now (2026-12-13)
 
-The queue (2026-11-12): the settings menu in the game's look, usable with a pad alone (branch menu-redesign,
-`GOW3_MENU_PAD`), built, not run; the pause menu's hidden button shown as "PC Settings", opening it
-(`pc_settings_entry`, default on), fix built, not run. Waiting: a row in the Options menu itself (a structural package
-edit, S7). The cards settings-menu and pc-settings-entry are active and on by default, so the "not run" states look
-stale; the open part is the Options-menu row. Low priority.
+Done: resolved as far as the user knows (2026-12-13, review-issues-20261213 item 3); reopen if seen again.
 
 ## Evidence
 
@@ -35,3 +31,4 @@ stale; the open part is the Options-menu row. Low priority.
   game's look.
 - 2026-11-12: the settings menu redesign built (branch menu-redesign); the "PC Settings" pause-menu item fix built;
   the Options-menu row waits on S7.
+- 2026-12-13 (the user): good as far as they know (review item 3).

@@ -4,7 +4,7 @@ kind: issue
 title: "Render scale above 100 % at 4K: the framebuffer pool runs out on a level load (issue #2, a feature request)"
 state: open
 opened: 2026-11-15
-updated: 2026-11-30
+updated: 2026-12-13
 aliases:
   - "issue #2"
 cards:
@@ -14,13 +14,11 @@ cards:
   - "[[deferred-copy-backing]]"
   - "[[copy-fault-trace]]"
 ---
-## Now (2026-11-30)
+## Now (2026-12-13)
 
-Relabelled a feature request (issue #2, 2026-11-30). (1) 4K 200 % (a tester, RTX 5090): UE4 runs out of its 512 MB
-framebuffer pool on a level load (LowLevelFatalError); confirmed as UE4 running out of VRAM; larger pools above 4K
-need GBs more; a 1 GB pool variant is feasible, not built (8K internal judged not worth it, the user). (2) The 200 %
-hang here (a recorder fault deadlock): fix built 3a84125, run (200 % at 4K three times, no hang; card
-deferred-copy-backing), not verified by the user.
+The deadlock part is resolved (fix 3a84125; the user, 2026-12-13: deadlocks above 100 % and under memory pressure
+are gone). Still open (feature request, issue #2): 4K at 200 % runs out of UE4's 512 MB framebuffer pool on a level
+load; a 1 GB pool variant is feasible, not built.
 
 ## Evidence
 
@@ -35,3 +33,4 @@ deferred-copy-backing), not verified by the user.
 - 2026-11-15: fix built 3a84125 (deferred copies read the backing view), run: no recorder fault, no hang; the pool
   runs out instead. The 4K 75 % A/B against the baseline inconclusive.
 - 2026-11-30: issue #2 relabelled a feature request (the user).
+- 2026-12-13 (the user): deadlocks resolved; 200 % still runs out of memory.

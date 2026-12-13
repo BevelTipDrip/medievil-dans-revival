@@ -2,9 +2,9 @@
 id: hdr-tonemapper-grain
 kind: issue
 title: "HDR: drop the tonemapper grain (8-bit dither on 10-bit PQ)"
-state: open
+state: done
 opened: 2026-11-21
-updated: 2026-11-22
+updated: 2026-12-13
 aliases: []
 cards:
   - "[[hdr-output]]"
@@ -12,12 +12,9 @@ docs:
   - study-hdr.md
   - plan-hdr-final.md
 ---
-## Now (2026-11-22)
+## Now (2026-12-13)
 
-Idea (2026-11-21): `r.Tonemapper.GrainQuantization`'s 8-bit dither lands on 10-bit PQ as ~+-2 codes; patch it out in
-the recompiler pass as its own run (H38). The x100 pass it was to share is not carried into plan-hdr-final (our own
-tonemapper pass instead; the map screen's variant keeps film grain, no dither); the plan's step 6 still lists "grain /
-FXAA luma".
+Done: resolved (the user, 2026-12-13); the HDR work shipped in 2.5.0 (plan-hdr-final).
 
 ## Evidence
 
@@ -27,3 +24,4 @@ FXAA luma".
 
 - 2026-11-21: idea (H38).
 - 2026-11-22: plan-hdr-final step 6 lists grain / FXAA luma for later.
+- 2026-12-13 (the user): resolved (review item 4).

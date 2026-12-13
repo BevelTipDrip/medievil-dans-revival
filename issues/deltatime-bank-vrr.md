@@ -5,7 +5,7 @@ title: "DeltaTime bank under VRR: on by default; display lock under VRR and a re
 state: in progress
 order: 1
 opened: 2026-12-03
-updated: 2026-12-06
+updated: 2026-12-13
 aliases:
   - frame pacing and DeltaTime
   - dt-bank-vrr
@@ -17,14 +17,12 @@ docs:
   - design-display-lock.md
   - study-delta-time-alternation.md
 ---
-## Now (2026-12-06)
+## Now (2026-12-13)
 
-The smoothed bank (`GOW3_DT_BANK=2`) is built (with its exit summary through the runtime's exit paths, 2026-12-04),
-run (2026-12-05: on-screen judder 37-38 % -> 13-14 % of frames; the user: "felt good, everything seemed smooth") and
-on by default since 2026-12-06 (card dt-bank: the launcher's "Even camera motion", =2 with VRR, =1 without). The
-queue's "its default: later" (2026-12-05) is overtaken by the card. Still open from the queue (2026-12-04): display
-lock standing aside under VRR (it locks to our own presents), and the display lock / bank retest under VRR with data
-and no background video.
+The DeltaTime bank is on by default (since 2026-12-06, ef6c374; the user confirmed 2026-12-13). Open: the display
+lock under VRR (it locks to our own presents) and a retest of lock and bank under VRR without background video.
+The user (2026-12-13) asks whether the bank's work is partly behind the jitter in [[graveyard-static-jitter]]: it
+was on in every run since 2026-12-09, flat ones included, and its code has not changed since ef6c374.
 
 ## Evidence
 
@@ -47,3 +45,4 @@ and no background video.
 - 2026-12-05 00:53: `=2` run: rendered steps even, on-screen judder 37-38 % -> 13-14 % of frames; the user: "felt
   good, everything seemed smooth". Its default left for later (queue).
 - 2026-12-06: on by default (the user; card dt-bank).
+- 2026-12-13 (the user): the bank is on by default; asked whether its work could be partly at fault for the jitter regression.

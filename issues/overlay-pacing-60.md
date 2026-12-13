@@ -2,9 +2,9 @@
 id: overlay-pacing-60
 kind: issue
 title: "Uneven pacing at a 60 FPS lock: the overlays (which one, and the 237 case) (P20)"
-state: open
+state: done
 opened: 2026-11-26
-updated: 2026-11-29
+updated: 2026-12-13
 aliases:
   - P20
 cards:
@@ -15,13 +15,9 @@ docs:
   - study-p20-60fps-pacing.md
   - research-dxgi-layer-2026-11-29.md
 ---
-## Now (2026-11-29)
+## Now (2026-12-13)
 
-Confirmed 2026-11-28: the overlays caused the uneven pacing at a 60 FPS lock (overlays off: on-screen sd 0.038 ms, 1 %
-low 59.5, 0.1 % low 59.0; our presents flat in both). The queue leaves open which overlay and the 237 case. Since then
-(cards and git, not the queue): the graphics queue at LOW global priority on Windows + NVIDIA (card queue-priority,
-2026-11-29: the DXGI layer's copy 1.97 -> 0.26 ms per flip, HDR10 1 % low 160 -> 209, confirmed; verified through the
-launcher setting), and the Reflex marker work retired. Whether that closes the 237 case: the user to decide.
+Done: resolved as far as the user knows (2026-12-13, review-issues-20261213 item 3); reopen if seen again.
 
 ## Evidence
 
@@ -35,3 +31,4 @@ launcher setting), and the Reflex marker work retired. Whether that closes the 2
 - 2026-11-28: study; F1 runs of early display release rejected (card early-label); confirmed: the overlays cause it.
 - 2026-11-29: graphics queue at LOW priority (card queue-priority): confirmed, then verified through the launcher
   setting; Reflex marker work retired (e078578).
+- 2026-12-13 (the user): good as far as they know (review item 3).
