@@ -36,6 +36,8 @@ def main():
             proc = p[2]
             if name == 'QueuePacket/win:Start' and len(p) >= 17:
                 ctx, ptype, size, present = p[9], p[10], p[12], p[15]
+                if present not in ('true', 'false'):  # a wait / signal packet: p[10] is its SubmitSequence
+                    ptype, size, present = 'sync', '-', '-'
                 owner.setdefault(ctx, proc)
                 if t0 <= t <= t1:
                     queued[ctx] += 1

@@ -8,7 +8,7 @@ eboot at out/eboot.elf).
   (FScriptName 12 bytes, pointers 8). Cooked UFunction layout: None, int, Super, children count N, N refs, then the
   bytecode size and storage size. Uses research/tools/uasset_props.py.
 - `dis.py`: capstone disassembly of the 01.02 eboot at an image offset.
-- `scan.py`: scans every umap in the paks for a property name (uses research/tools/ue4_override.py's pak index).
+- `scan.py`: scans every umap in the paks for a property name (uses scripts/ue4_override.py's pak index).
 
 The study's dumps (BP_CameraManager, the Free / Suggest / base camera areas, Dan's ubergraph, the 01.00 decompile and
 01.02 disassembly of MedievilSpringArm.ComputeCameraSimple) are in research-data/camera-kismet-20261202/ (D:, not in

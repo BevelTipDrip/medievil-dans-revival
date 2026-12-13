@@ -24,7 +24,8 @@
 #   -Labels       debug labels on the port's transfers and barrier batches (GOW3_VK_HOST_MARKERS, dev build;
 #                 branch gpu-profiling), named in Nsight; -Labels Guest adds the game's markers (they drain the draw pipe)
 #   -Game dir     the game folder (default: the launcher's E:\MediEvil\CUSA11227-0102)
-#   Profiling runs: add -NoStats (GOW3_FRAME_STATS logs every 5 s otherwise).
+#   Profiling runs: add -NoStats (the frame-stats counters cost time on hot paths; dev builds since 2026-12-12 keep
+#   their rows in memory with GOW3_FRAME_ROWS instead of printing every 5 s).
 param([switch]$Validation, [switch]$Samples, [switch]$TextureHelper, [switch]$Ps4Memory, [switch]$NoStats,
       [switch]$Nsys, [switch]$NsysLight, [switch]$Ngfx, [switch]$Dev, [string]$Labels = '',
       [string]$Game = 'E:\MediEvil\CUSA11227-0102',

@@ -6,7 +6,8 @@
 Each export re-reads the whole ETL (~1 min per 3 GB). Sizes: ~1 GB per 10 s with the built-in CPU profile,
 ~60 MB per second with wpr-jitter.wprp. A WPR ring keeps only the last ~75-90 s of events although the header
 spans the whole session: an export before that holds nothing; during a -stop the samples go on without
-switches or stacks. Write exports to the scratchpad, not the repo, and delete them when done.
+switches or stacks. Write exports under D:\MediEvil-archive\research-data\wpr\exports (C: is nearly full; ~60 MB per second of
+capture), not the repo, and delete them when done.
 """
 import os
 import sys

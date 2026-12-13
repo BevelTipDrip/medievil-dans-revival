@@ -1,4 +1,4 @@
-"""APU clock / power trace beside a running game, on the Steam Deck (deck.sh apu-trace; no root).
+"""APU clock / power trace beside a running game, on the Steam Deck (deck.sh trace; no root).
 
 Every --interval ms (default 4) one CSV row: CLOCK_MONOTONIC ns (the clock of the game's flip trace,
 GOW3_FLIP_TRACE, so frame_clocks.py lines the two up), then from the amdgpu metrics table
