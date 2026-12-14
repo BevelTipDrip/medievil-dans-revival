@@ -92,6 +92,16 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   the GPU taking longer for the same frame (4.82 against 4.23 ms; 27 of 2,349 frames over 4.7 ms); stage B's extra
   time in them is one kernel wait a frame that starts 0.07 ms after the flip and is ended from an interrupt (the
   wait for the GPU): 0.71 ms in short frames, ~1.0 ms in long ones.
+- Dev run 21:44 (92ecae3, switch off, `GOW3_SECTIONS=1`, stage B parts per game frame; diagnostics inflate stage B
+  to ~3.9 ms): the user saw 0.1% lows of ~160, then ~230, then sporadic jitter, with no input. Arrival (69-78 s):
+  uploads 5-7.3 MB a frame, stage B 4.3-4.5 ms busy, ~60 us idle. After it, 3 s blocks alternate between flat
+  (stage B 3.86 ms busy) and sporadic (4.06 ms) with identical counts (per-pass draws, 36 submits, 247 pass ends,
+  2.77 MB uploads, 12 protect calls): +140 us of the +200 is the wait for a GPU tick at the flip
+  (`wait_gpu_ticks_us` 144 -> 284, `Scheduler::Wait`, the frames-ahead limit), +50 us draws; the wait for the
+  recorder at the flip is 1-2 us, the WRITE_DATA wait 52 -> 58 us. Per game frame, long frames have every draw
+  part 30-40% slower at the same per-pass draws (core sharing, above). Non-draw work on stage B is 450-600 us a
+  frame (flip 235-370, submit 86, end of pipe 58, WRITE_DATA 52, end of shader 7; DMA, occlusion, readback
+  waits 0).
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
