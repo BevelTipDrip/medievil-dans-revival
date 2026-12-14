@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-261 cards.
+262 cards.
 
 ## memory
 
@@ -40,7 +40,7 @@ _loader, HLE libraries, threads, locks, files, audio, input (src/ outside memory
 | [load-list-details](runtime/load-list-details.md) | active | on / on | deck-lab |  | Load list: per-save details, level picture and level list (Square), in the game's Options menu look |
 | [mouse-input](runtime/mouse-input.md) | active | off / n/a | deck-lab | GOW3_MOUSE, GOW3_MOUSE_BUTTONS, GOW3_MOUSE_LOG | Mouse input through the game's own sceMouse path, from a batched Raw Input reader (GOW3_MOUSE=1, Windows) |
 | [movie-end-event](runtime/movie-end-event.md) | active | on / on | deck-lab | GOW3_MOVIE_END_EVENT | A movie that plays to its end also sends WAR_LOOPING_BACK (UE4 PlaybackEndReached; the Best ending's second movie) |
-| [pad-hotplug](runtime/pad-hotplug.md) | active | on / on | deck-lab |  | Pads plugged in after start: SDL hotplug hints (fork port, #64) |
+| [pad-hotplug](runtime/pad-hotplug.md) | active | on / on | deck-lab | GOW3_PAD_HOTPLUG | Pads plugged in after start: SDL hotplug hints (fork port, #64) |
 | [quiet-log](runtime/quiet-log.md) | active | off / off | deck-lab | GOW3_FPS_LOG | GOW3_FPS_LOG gates the periodic log lines (FPS line, particle guard summary); default off, =1 on |
 | [R2](runtime/R2.md) | active | on / on | lab |  | Runtime: rwlock handles validated through an open-addressing hash set, not a list walk |
 | [rwlock-fast-path](runtime/rwlock-fast-path.md) | active | on / on | deck-lab |  | Guest rwlocks without a global lock or heap allocation per operation: lock-free handle lookup, per-thread ownership, SRW locks on Windows |
@@ -102,7 +102,7 @@ _draw recording, rasterizer, pipelines, descriptors, recorder, fences, drains_
 | [O2-O3](stage-b/O2-O3.md) | superseded | off / off | lab | GOW3_OCCLUSION, GOW3_OCCLUSION_SUBMIT_US | Real occlusion query results (O2), submitted when their render pass ends, rate-limited (O3) |
 | [own-target-texsets](stage-b/own-target-texsets.md) | rejected | n/a / n/a | - |  | Texture sets that contain the draw's own target made memoizable (study item 4, not built) |
 | [parallel-recording](stage-b/parallel-recording.md) | rejected | n/a / n/a | - |  | Parallel Vulkan recording (several recorder threads, Bloodborne 0.3-0.4; not built) |
-| [particle-curve-sync-compile](stage-b/particle-curve-sync-compile.md) | active | n/a / n/a | deck-lab |  | Compile once-drawn programs synchronously: UE4 particle curve injection (torch flames, fork port #52), HDR UI composite LUT |
+| [particle-curve-sync-compile](stage-b/particle-curve-sync-compile.md) | active | on / on | deck-lab | GOW3_CURVE_SYNC | Compile once-drawn programs synchronously: UE4 particle curve injection (torch flames, fork port #52), HDR UI composite LUT |
 | [pool-small-copies](stage-b/pool-small-copies.md) | rejected | off / off | - | toggle:PoolSmallCopies | Small host copies off the recorder to the copy threads in batches (toggle bit 19 PoolSmallCopies) |
 | [prep-priority](stage-b/prep-priority.md) | active | off / n/a | lab | GOW3_PREP_PRIORITY | GOW3_PREP_PRIORITY=below: draw-preparation scanner and workers below normal instead of idle (Windows) |
 | [record-skip-identical](stage-b/record-skip-identical.md) | rejected | n/a / n/a | - |  | Skip identical setVertexInputEXT / pushConstants records; one ChunkGuard per block (not built) |
@@ -115,6 +115,7 @@ _draw recording, rasterizer, pipelines, descriptors, recorder, fences, drains_
 | [signal-sleep](stage-b/signal-sleep.md) | rejected | off / off | deck-lab | GOW3_SIGNAL_SLEEP, GOW3_SIGNAL_SPIN_US, toggle2:SignalSleepOff | Recorder waits (deferred signals, host copies) as a short spin then a futex sleep |
 | [stage-b-core](stage-b/stage-b-core.md) | rejected | off / off | lab | GOW3_STAGE_B_CORE | Stage B on a dedicated core (SMT sibling kept free), Windows and Linux |
 | [stage-b-spin](stage-b/stage-b-spin.md) | rejected | off / off | deck-lab | GOW3_STAGE_B_SPIN, GOW3_STAGE_B_SPIN_US, toggle2:StageBSpin | Deck #4: stage B spins up to GOW3_STAGE_B_SPIN_US before it blocks |
+| [submit-split](stage-b/submit-split.md) | active | off / off | - | GOW3_SUBMIT_SPLIT | GOW3_SUBMIT_SPLIT: stage B submits what it has recorded once during the frame (experiment) |
 | [T1](stage-b/T1.md) | active | on / on | deck-lab | toggle2:NoImageFastPath | Texture binds of stages without images skip the slow path's set-up |
 | [T2](stage-b/T2.md) | active | off / on | deck-lab | GOW3_TEXSET_WIDE, toggle2:TextureSetWide | Wide texture-set memo: sets of 17-32 images and stages without a prepared draw (draws only) |
 | [texset-compact](stage-b/texset-compact.md) | active | on / on | deck-lab | toggle2:TextureSetLegacy | Texture-set memo in a compact layout (64-byte index per slot, images apart) |
@@ -147,7 +148,7 @@ _texture cache, buffer cache, readbacks, page tracking, uploads/downloads_
 | [gpu-write-subresources](caches/gpu-write-subresources.md) | rejected | off / off | deck-lab | GOW3_GPU_WRITE_SUBRESOURCES | GPU writes inside an image (not at its base) mark the image GPU dirty (opt-in) |
 | [gpu-write-twins](caches/gpu-write-twins.md) | active | on / on | lab | GOW3_GPU_WRITE_TWINS, GOW3_GPU_WRITE_TWINS_MAX, perf_gpu_data_no_waits | GPU write twins: guest writes into a page with unfinished GPU bytes keep a twin, no download (limit 16 KiB) |
 | [hot-pages](caches/hot-pages.md) | rejected | off / off | - | GOW3_HOT_PAGES, toggle:HotPages | Hot pages: pages written again and again stay writable and count as always CPU-modified (GOW3_HOT_PAGES) |
-| [lineage-deferred-readbacks](caches/lineage-deferred-readbacks.md) | active | mixed / on | deck-lab | GOW3_DEFERRED_READBACK, GOW3_STALE_READBACK, GOW3_READBACK_LINEAR … | Deferred GPU readbacks and stale readbacks (image downloads published when the GPU passes them; reads see the last copy) |
+| [lineage-deferred-readbacks](caches/lineage-deferred-readbacks.md) | active | on / on | deck-lab | GOW3_DEFERRED_READBACK, GOW3_STALE_READBACK, GOW3_READBACK_LINEAR … | Deferred GPU readbacks and stale readbacks (image downloads published when the GPU passes them; reads see the last copy) |
 | [micro-mip-targets](caches/micro-mip-targets.md) | active | on / on | lab | GOW3_MICRO_MIP_TARGETS | HZB small mips rendered: a 1D-thin render target for a micro-tiled mip is a view of the parent (N-22) |
 | [new-images-undefined](caches/new-images-undefined.md) | active | on / on | lab | GOW3_NEW_IMAGES_UNDEFINED, toggle:UndefinedTargets | Every new image is Undefined until first use; first use as a render / depth target skips the upload (N-11) |
 | [obtainbuffer-memo](caches/obtainbuffer-memo.md) | rejected | n/a / n/a | - |  | ObtainBuffer memo (S4): (addr, size) -> arena binding for repeated large vertex buffers (not built) |
@@ -236,10 +237,10 @@ _UE4 config overrides, eboot patches, game hooks, particles, render scale, boot 
 | [preshadows-live](ue4/preshadows-live.md) | active | off / on | lab |  | Preshadows (r.Shadow.Preshadows) as a live switch through the game's console variable |
 | [R4a](ue4/R4a.md) | rejected | off / off | - |  | r.NumBufferedOcclusionQueries=2 (rejected) |
 | [refraction-scale](ue4/refraction-scale.md) | active | on / on | deck-lab |  | UE4 distortion (refraction) shift scaled to the PS4's 1080p share of the screen (Sleeping Village water) |
-| [rhi-pending-deletes-nofence](ue4/rhi-pending-deletes-nofence.md) | active | on / on | - |  | RHI pending-delete check without the two mfences per NumRefs read (FRHIResource::FlushPendingDeletes) |
+| [rhi-pending-deletes-nofence](ue4/rhi-pending-deletes-nofence.md) | active | on / on | deck-lab |  | RHI pending-delete check without the two mfences per NumRefs read (FRHIResource::FlushPendingDeletes) |
 | [S1-streaming](ue4/S1-streaming.md) | rejected | off / off | - |  | r.Streaming.AmortizeCPUToGPUCopy to split the panning bursts (streaming test S1) |
 | [single-particle-pass](ue4/single-particle-pass.md) | active | on / on | lab | perf_particle_single_pass, GOW3_PARTICLE_FIXED_STEP, toggle2:ParticleFixedStep | Single GPU particle pass (r.GPUParticle.FixDeltaSeconds=0): on by default with the flip guard, live switch |
-| [task-queue-fences](ue4/task-queue-fences.md) | active | on / on | - |  | Task queue reads without extra fences: UE4's lock-free FIFO Pop / Push keep one mfence per pass |
+| [task-queue-fences](ue4/task-queue-fences.md) | active | on / on | deck-lab |  | Task queue reads without extra fences: UE4's lock-free FIFO Pop / Push keep one mfence per pass |
 | [ue4-dlaa](ue4/ue4-dlaa.md) | diagnostic | off / n/a | deck-lab | GOW3_UE4_DLSS, GOW3_UE4_UPSCALER, GOW3_UE4_HOOKS … | DLSS in place of UE4's TAA - DLAA at render scale 100 (U3), upscaling at the TAAU dispatch below it (U4); F9 switches live |
 | [ue4-fsr](ue4/ue4-fsr.md) | diagnostic | off / off | - | GOW3_FSR | AMD FSR 3.1 in place of UE4's TAA - native AA at render scale 100, upscaling below it; an Ue4Upscaler backend |
 | [ue4-motion-vectors](ue4/ue4-motion-vectors.md) | diagnostic | off / off | deck-lab | GOW3_UE4_MOTION_VIEW | UE4 motion vectors (U2): the game's velocity, else camera motion from depth and ClipToPrevClip, with a debug view (F10) |
@@ -307,8 +308,8 @@ _diagnostics, tracing, capture, stats, research tools (no gameplay effect)_
 | [dev-tools-build](tooling/dev-tools-build.md) | active | on / on | deck-lab | GOW3_DEV_TOOLS, GOW3_BUILD, GOW3_APPIMAGE_DEV … | Release and dev builds (GOW3_DEV_TOOLS): the release build has the diagnostics compiled out; the launcher runs it unless Development build is ticked |
 | [draw-classes](tooling/draw-classes.md) | diagnostic | off / off | deck-lab | GOW3_FRAME_STATS | N0: recorded draws per frame by class; particle sim on the previous run's target |
 | [fence-stats](tooling/fence-stats.md) | diagnostic | off / off | deck-lab | GOW3_FRAME_STATS | Deck gate 2 stats: guest fence waits, submission lock, cache actions, faults by PS4 type, fence lag, invalidations |
-| [flip-trace](tooling/flip-trace.md) | diagnostic | off / off | lab | GOW3_FLIP_TRACE, GOW3_FLIP_TRACE_GPU_READY, present_frame_trace | GOW3_FLIP_TRACE: per-flip timestamps from submit to the game's flip event, gpu_ready, present_start, WPR clock origin |
-| [frame-rows](tooling/frame-rows.md) | diagnostic | off / off | - | GOW3_FRAME_ROWS, GOW3_FRAME_STATS | Frame rows: the frame-stats counters as one row per flip, kept in memory and written at exit (no log lines while the game runs) |
+| [flip-trace](tooling/flip-trace.md) | diagnostic | off / off | lab | GOW3_FLIP_TRACE, GOW3_FLIP_TRACE_GPU_READY, GOW3_FLIP_TRACE_SUBMITS … | GOW3_FLIP_TRACE: per-flip timestamps from submit to the game's flip event, gpu_ready, present_start, WPR clock origin |
+| [frame-rows](tooling/frame-rows.md) | diagnostic | off / off | gpu-profiling | GOW3_FRAME_ROWS, GOW3_FRAME_STATS | Frame rows: the frame-stats counters as one row per flip, kept in memory and written at exit (no log lines while the game runs) |
 | [frame-stats-lines](tooling/frame-stats-lines.md) | diagnostic | off / off | lab | GOW3_FRAME_STATS | GOW3_FRAME_STATS lines: upload rates, WriteData targets, fault handler time, frame pacing lows |
 | [gpu-profiler-fixes](tooling/gpu-profiler-fixes.md) | diagnostic | off / off | lab | GOW3_GPU_PROFILE, GOW3_GPU_PROFILE_SLOW | GOW3_GPU_PROFILE fixes: frames end at the display pass, one frame per display pass, timestamps read without waiting, slow passes by growth |
 | [host-map-stats](tooling/host-map-stats.md) | diagnostic | off / n/a | lab | GOW3_HOST_MAP_STATS | GOW3_HOST_MAP_STATS: host mapping counts, table edits (bytes moved, time), lock hold time, pool commit / decommit time |
