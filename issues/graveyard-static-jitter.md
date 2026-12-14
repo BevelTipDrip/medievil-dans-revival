@@ -102,6 +102,17 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   part 30-40% slower at the same per-pass draws (core sharing, above). Non-draw work on stage B is 450-600 us a
   frame (flip 235-370, submit 86, end of pipe 58, WRITE_DATA 52, end of shader 7; DMA, occlusion, readback
   waits 0).
+- Nsight light captures 22:04 / 22:06 (dev 92ecae3 without stats, switch off, `nsysl-gy-phases-1/2`, 9 s and 30 s,
+  flat and jittery 2 s blocks in both): the GPU's work per frame is constant (SMs active 3.14 ms, SM issue 1.32 ms,
+  pixel 0.755 ms, the same in every block and in frames up to 4.9 ms); the engine is busy ~4.14 ms a frame against
+  the 4.22 ms cap. What grows with the presented frame's length is engine idle: 0.08 ms (frames under 4.3 ms),
+  0.32 (4.3-4.6), 0.57 (4.6-4.9), 0.76 (4.9-5.3), 1.09 (over 5.3); busy time only rises above 4.9 ms (+0.1-0.3).
+  1,541 idle gaps of >= 150 us in 30 s (median 450 us, 26.8 ms/s): 77% start before stage B reaches the flip
+  (median 303 us before, p10 843), all end ~23 us after a draw submission, 100-300 us after the flip; a gap starts
+  4.17 ms after the previous frame's submission. So in the slow frames the GPU has finished the previous frame and
+  waits for the next one, which stage B submits whole at the flip: stage B's lateness becomes GPU idle one for one,
+  with ~80 us of GPU headroom a frame to win it back. Flat and jittery blocks differ in idle (0.09 against 0.16 ms
+  a frame), not in GPU work. (Corrects the 21:44 reading that the GPU finishes later in the sporadic blocks.)
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
