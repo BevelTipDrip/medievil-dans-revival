@@ -113,6 +113,15 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   waits for the next one, which stage B submits whole at the flip: stage B's lateness becomes GPU idle one for one,
   with ~80 us of GPU headroom a frame to win it back. Flat and jittery blocks differ in idle (0.09 against 0.16 ms
   a frame), not in GPU work. (Corrects the 21:44 reading that the GPU finishes later in the sporadic blocks.)
+- Wait and readback report (dev 92ecae3, `GOW3_PERF_DIAG=1`, 5 s reports, 22:21 run; timing perturbed, used as an
+  inventory; 1,168 frames a report): the only GPU wait with time in it is the frames-ahead wait
+  (`vk_presenter.cpp:834`, once a frame, 0.29-0.31 ms on average, max 1.0-1.7 ms); `buffer.cpp:287` 2.1 calls a
+  frame, 0 ms. Host copy waits: the WRITE_DATA one (`liverpool.cpp:2466`), 0.9 a frame, ~10 us. Readbacks: 2 queued
+  a frame (one 256x256, two 1x1 on alternate frames), no demand waits, no CPU access while pending. Buffer
+  downloads that wait for the GPU: none; ~10 write-fault downloads a second on one 64 KiB page, twinned. Submission
+  lock: no waits. Pass ends per frame ~248: 179 target switches, 61 `FlushBarriers`, 4 compute dispatches, 1.8
+  `CopyBuffer`, 4 others; passes reopened on the same targets ~2.1 a frame (1.1 after a buffer upload copy, 1.0
+  after a compute barrier). So the upload copies cost about one avoidable pass break a frame, not one per copy.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
