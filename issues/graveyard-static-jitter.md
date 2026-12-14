@@ -150,6 +150,15 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   an improvement". Steady stretch 70-150 s against the 23:01 run's 120-245 s: stage B frames over 4.6 ms 0-2.8%
   of each 10 s block (was 2.2-5.8%), presents over 5.0 ms 0-0.13% (was 0-0.51%), 0.1% lows 201-232 (was 180-229).
   One run each, views not timed, so a tendency, not a measurement of the patch alone.
+- Write tracking by source (dev f411d2f, 01:17 run, `GOW3_HOT_PROBE=1`, steady heavy view, per frame): 1.0
+  write-fault exception, ~10 pages opened by its window; 683 protected pages marked by ranges in 4.7 unprotect
+  calls (~145 pages, ~580 KiB each); 9.8 protect calls over 1,396 pages; 2.78 MB uploaded. The ranges are guest
+  unmaps: UE4 decommits pool memory every frame (`Rasterizer::UnmapMemory` -> `ReadMemory`'s unmap branch marks the
+  range CPU-modified, comment there). The level-select menu (53 draws) already has 490 pages and 2.0 MB a frame.
+  Hot probe: pages marked 3 times or more grow to 80,381 (314 MB) in 150 s, and binds cover 22,900 of them a
+  frame (750 binds). So "keep constantly rewritten pages writable and compare / re-upload on bind" is not viable
+  here (33 times today's upload volume): the pages are not rewritten in place, the allocator cycles through a large
+  area. This overturns the design proposed on 2026-12-14 (change A).
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
