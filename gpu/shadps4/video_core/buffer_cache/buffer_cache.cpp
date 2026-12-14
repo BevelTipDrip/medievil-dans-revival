@@ -18,6 +18,7 @@
 #include <optional>
 #include <string>
 #include <magic_enum/magic_enum.hpp>
+#include "gow3_fault_rows.h"
 #include "gow3_copy.h"
 #include "gow3_decode_pacing.h"
 #include "gow3_sections.h"
@@ -1339,7 +1340,10 @@ std::pair<const Buffer*, u64> BufferCache::ObtainBuffer(VAddr device_addr, u32 s
         stats ? Gow3Stats::buffer_upload_bytes.load(std::memory_order_relaxed) : 0;
     {
         GOW3_SECTION(ObtSync);
+        // gow3 fault rows (dev build, frame rows on): the uploads below belong to this binding.
+        Gow3FaultRows::SetUploadSite(caller.file_name(), caller.line(), device_addr, size, is_written);
         SynchronizeMemory(arena, device_addr, size, is_written, is_texel_buffer);
+        Gow3FaultRows::ClearUploadSite();
     }
     if (arena_mappings) {
         // gow3 U2: whatever the caller records with this binding uses the range at the current
@@ -1917,6 +1921,14 @@ bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 
             // gow3 U2: copies into blocks the GPU is done with go straight into the arena.
             if (arena_mappings && !copies.empty()) {
                 total_size_bytes = UploadDirect(copies, total_size_bytes);
+            }
+            for (const auto& copy : copies) { // gow3 fault rows (dev build): bytes by binding, unchanged pages
+                // ReadBacking: through the backing view, never a fault (card gpu-write-twins).
+                Gow3FaultRows::NoteUpload(copy.dstOffset, copy.size, [](u64 addr, u8* dst, u64 n) {
+                    if (!Core::Memory::Instance()->ReadBacking(addr, dst, n)) {
+                        std::memset(dst, 0, n);
+                    }
+                });
             }
             src_buffer = UploadCopies(arena, copies, total_size_bytes);
         });

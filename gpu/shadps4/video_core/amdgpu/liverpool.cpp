@@ -8,6 +8,7 @@
 #include <sys/resource.h>
 #endif
 #include <time.h>
+#include "gow3_fault_rows.h"
 #include "gow3_copy.h"
 #include "gow3_sampler.h"
 #include "gow3_decode_pacing.h"
@@ -693,6 +694,7 @@ void RecordStageBFrame(Gow3FrameRows::Table* table) {
     }
     last_busy = busy;
     last_tsc = tsc;
+    Gow3FaultRows::FlushUploads(); // dev build: this game frame's uploads by binding site
     if (last_ns) table->Add(row.data());
     last_ns = now_ns;
 }
