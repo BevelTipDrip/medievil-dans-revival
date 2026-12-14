@@ -1,0 +1,36 @@
+
+== layout: private (1 view)
+  1 VirtualProtect    1 page(s):    0.35 us a call,  0.350 us a page
+  1 VirtualProtect   32 page(s):    0.80 us a call,  0.025 us a page
+  1 VirtualProtect 1024 page(s):   16.01 us a call,  0.016 us a page
+  2 write fault, handler opens  1 page(s):   2.17 us a fault mean,   2.15 best
+  2 write fault, handler opens 64 page(s):  30.96 us a fault mean,  30.86 best
+  3 one frame of the pattern (11 protect calls, 1,408 pages, 22.0 faults):   715.9 us
+  4 other threads' throughput against idle: pattern at 237 frames/s (5214 faults/s) | unthrottled, 1299 frames/s (28583 faults/s)
+      compute    +0.3% |   +0.0%   (idle drift +1.2%)
+      walk       -0.1% |   -3.1%   (idle drift +1.4%)
+      reader     -0.3% |   -1.7%   (idle drift -0.2%)
+
+== layout: section, read-write (1 view)
+  1 VirtualProtect    1 page(s):    0.36 us a call,  0.362 us a page
+  1 VirtualProtect   32 page(s):    0.92 us a call,  0.029 us a page
+  1 VirtualProtect 1024 page(s):   20.52 us a call,  0.020 us a page
+  2 write fault, handler opens  1 page(s):   2.19 us a fault mean,   2.16 best
+  2 write fault, handler opens 64 page(s):  31.36 us a fault mean,  31.21 best
+  3 one frame of the pattern (11 protect calls, 1,408 pages, 22.0 faults):   722.7 us
+  4 other threads' throughput against idle: pattern at 237 frames/s (5214 faults/s) | unthrottled, 1292 frames/s (28414 faults/s)
+      compute    -2.1% |   -1.2%   (idle drift -1.5%)
+      walk       -0.5% |   -5.0%   (idle drift +1.2%)
+      reader     -0.9% |   -3.2%   (idle drift +1.3%)
+
+== layout: runtime-like (executable 6 GB section, placeholder views, backing view) (64 views)
+  1 VirtualProtect    1 page(s):    0.37 us a call,  0.367 us a page
+  1 VirtualProtect   32 page(s):    0.93 us a call,  0.029 us a page
+  1 VirtualProtect 1024 page(s):   20.40 us a call,  0.020 us a page
+  2 write fault, handler opens  1 page(s):   2.22 us a fault mean,   2.19 best
+  2 write fault, handler opens 64 page(s):  31.46 us a fault mean,  30.53 best
+  3 one frame of the pattern (11 protect calls, 1,408 pages, 22.0 faults):   724.1 us
+  4 other threads' throughput against idle: pattern at 237 frames/s (5214 faults/s) | unthrottled, 1285 frames/s (28279 faults/s)
+      compute    -0.8% |   -0.8%   (idle drift -1.2%)
+      walk       -0.6% |   -3.7%   (idle drift -0.4%)
+      reader     +1.0% |   -2.6%   (idle drift -0.6%)
