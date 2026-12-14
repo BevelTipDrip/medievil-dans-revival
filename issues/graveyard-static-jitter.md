@@ -159,6 +159,16 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   frame (750 binds). So "keep constantly rewritten pages writable and compare / re-upload on bind" is not viable
   here (33 times today's upload volume): the pages are not rewritten in place, the allocator cycles through a large
   area. This overturns the design proposed on 2026-12-14 (change A).
+- Design history for the pool churn: M1 (pool views kept across a decommit, 2026-10-18) and decommit-keep-access
+  (`perf_cheap_frees`, default since 2026-10-21) already make the guest's decommit a bookkeeping step with no host
+  protection change; UE4 decommits and recommits the same pages 5-6 times a frame (~1,100 a second, T-M1 table
+  stats). What is left per frame: the recommit's `VirtualProtect`, the tracker's unprotect at the unmap mark (4.7
+  calls) and stage B's protect after the upload (9.8 calls, ~82 us).
+- Overturned (2026-12-14): "the game thread enters the kernel once per page on its first write (~0.33 ms a
+  frame)". membench shows that cost for its own protect / write pattern, but Windows' counter for the game
+  (17:01 run, `\Process\Page Faults/sec`, 198 s) reads 2-600 faults a second in steady play, jittery or flat
+  (correlation with the late-frame share -0.06), with rare bursts (11,000, 164,000, 424,000 while loading). So the
+  game does not take per-page faults in steady state, and page faults do not track the jitter.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
