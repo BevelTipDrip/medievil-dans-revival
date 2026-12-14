@@ -26,6 +26,7 @@
 #include <chrono>
 #include <thread>
 #include <vector>
+#include <xxhash.h>
 #include <SDL3/SDL.h>
 #include "../gow3gpu.h"
 #include "common/elf_info.h"
@@ -188,6 +189,26 @@ void MemoryManager::CopySparseMemory(VAddr source, u8* dest, u64 size, bool back
         const u64 offset = i * Chunk;
         CopySparseSerial(source + offset, dest + offset, std::min(Chunk, size - offset), backing);
     });
+}
+bool MemoryManager::HashGuestPages(VAddr address, u64 size, u64* hashes) {
+#ifdef _WIN32
+    // The same lookup as CopySparseSerial's guest-mapping read (Windows keeps pool views mapped).
+    for (VAddr at = address, end_all = address + size; at < end_all;) {
+        uintptr_t start = 0, end = 0;
+        int mapped = 0;
+        if (!runtime_memory_region(at, &start, &end, &mapped) || !mapped) {
+            return false;
+        }
+        at = std::min<u64>(end_all, end);
+    }
+    for (u64 offset = 0; offset < size; offset += 4096) {
+        hashes[offset >> 12] = XXH3_64bits(reinterpret_cast<const void*>(address + offset), 4096);
+    }
+    return true;
+#else
+    (void)address; (void)size; (void)hashes;
+    return false;
+#endif
 }
 bool MemoryManager::ReadBacking(VAddr address, void* data, u64 size) {
     return runtime_memory_read_backing(address, data, size) != 0;

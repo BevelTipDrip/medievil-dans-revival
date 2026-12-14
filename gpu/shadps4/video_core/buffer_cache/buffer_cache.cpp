@@ -18,6 +18,7 @@
 #include <optional>
 #include <string>
 #include <magic_enum/magic_enum.hpp>
+#include <xxhash.h>
 #include "gow3_fault_rows.h"
 #include "gow3_copy.h"
 #include "gow3_decode_pacing.h"
@@ -806,6 +807,142 @@ static const bool deferred_copy_backing = [] {
     const char* env = std::getenv("GOW3_DEFERRED_COPY_BACKING");
     return !(env && env[0] == '0');
 }();
+// gow3 GOW3_UPLOAD_HASH=1 (prototype, off by default; issue graveyard-static-jitter, card
+// upload-hash). UE4 decommits and recommits pool memory every frame; each decommit marks the range
+// CPU-modified (unmap discard), so its next binding uploads it again: 2.7 MB a frame at the
+// Graveyard, 95-98% of it the bytes the arena already holds. With the switch on, each page that
+// is uploaded gets the XXH3-64 of the bytes that went into the staging buffer stored in a fixed
+// direct-mapped table; a later upload of a CPU-marked page whose guest bytes hash the same is
+// dropped. A slot is valid only while nothing else has written that page of the arena: GPU-written
+// bindings, precise CPU writes, twin uploads, texel buffers filled from images and written
+// bindings forget it (ForgetUploadHashes). Each slot has a generation: the upload decision takes
+// a new one, and the copy stores the hash only if it is still current, so a store that lost a
+// race with a later decision or a forget is dropped. Windows only (the guest mapping is read).
+namespace {
+bool UploadHashWanted() {
+#ifdef _WIN32
+    static const bool on = [] {
+        const char* env = std::getenv("GOW3_UPLOAD_HASH");
+        const bool wanted = env && env[0] == '1';
+        if (wanted) {
+            std::printf("Upload hash: on (GOW3_UPLOAD_HASH=1): unchanged pages are not uploaded again\n");
+        }
+        return wanted;
+    }();
+    return on;
+#else
+    return false;
+#endif
+}
+constexpr u64 UploadHashSlotCount = 1ULL << 18; // 1 GiB of 4 KiB pages before two share a slot
+struct UploadHashSlot {
+    std::atomic<u64> page{0}; ///< the guest page address the hash belongs to; 0: none
+    std::atomic<u64> hash{0};
+    std::atomic<u32> gen{0};
+};
+UploadHashSlot& UploadHashSlotOf(VAddr page) {
+    static UploadHashSlot* const slots = new UploadHashSlot[UploadHashSlotCount]; // never freed
+    return slots[(page >> 12) & (UploadHashSlotCount - 1)];
+}
+/// The arena's copy of these pages is about to change by another path, or already has.
+void ForgetUploadHashes(VAddr addr, u64 size) {
+    if (!UploadHashWanted() || size == 0) {
+        return;
+    }
+    const VAddr first = addr & ~VAddr{4095};
+    const VAddr last = (addr + size - 1) & ~VAddr{4095};
+    for (VAddr page = first; page <= last; page += 4096) {
+        UploadHashSlot& slot = UploadHashSlotOf(page);
+        slot.gen.fetch_add(1, std::memory_order_seq_cst);
+        if (slot.page.load(std::memory_order_seq_cst) == page) {
+            slot.page.store(0, std::memory_order_seq_cst);
+        }
+    }
+}
+/// After a page's bytes are in the staging buffer: its hash, unless the slot moved on meanwhile.
+void StoreUploadHash(VAddr page, const u8* bytes, u32 gen) {
+    UploadHashSlot& slot = UploadHashSlotOf(page);
+    if (slot.gen.load(std::memory_order_seq_cst) != gen) {
+        return;
+    }
+    slot.hash.store(XXH3_64bits(bytes, 4096), std::memory_order_seq_cst);
+    slot.page.store(page, std::memory_order_seq_cst);
+    if (slot.gen.load(std::memory_order_seq_cst) != gen) {
+        slot.page.store(0, std::memory_order_seq_cst); // a decision or a forget came in between
+    }
+}
+/// Drops the pages of `copies` whose guest bytes hash as last uploaded; `tokens` gets one slot
+/// generation per page kept. The pages are write-protected again at this point (the tracker
+/// cleared and protected them before it reported them), so the bytes hashed here are stable
+/// until a write fault marks the page again.
+void FilterUnchangedUploads(Core::MemoryManager* memory,
+                            boost::container::small_vector<vk::BufferCopy, 4>& copies,
+                            size_t& total_size_bytes, std::vector<u32>& tokens) {
+    for (const auto& copy : copies) {
+        if ((copy.dstOffset | copy.size) & 4095) {
+            // Not whole pages (never from the tracker alone): upload as it is, hashes unknown.
+            for (const auto& c : copies) {
+                ForgetUploadHashes(c.dstOffset, c.size);
+            }
+            tokens.clear();
+            return;
+        }
+    }
+    boost::container::small_vector<vk::BufferCopy, 4> kept;
+    boost::container::small_vector<u64, 64> hashes;
+    u64 offset = 0, skipped = 0, checked = 0;
+    for (const auto& copy : copies) {
+        const u64 pages = copy.size >> 12;
+        hashes.resize(pages);
+        const bool hashed = memory->HashGuestPages(copy.dstOffset, copy.size, hashes.data());
+        checked += copy.size;
+        for (u64 i = 0; i < pages; ++i) {
+            const VAddr page = copy.dstOffset + (i << 12);
+            UploadHashSlot& slot = UploadHashSlotOf(page);
+            if (hashed && slot.page.load(std::memory_order_seq_cst) == page &&
+                slot.hash.load(std::memory_order_seq_cst) == hashes[i] &&
+                slot.page.load(std::memory_order_seq_cst) == page) {
+                skipped += 4096;
+                continue;
+            }
+            slot.page.store(0, std::memory_order_seq_cst);
+            tokens.push_back(slot.gen.fetch_add(1, std::memory_order_seq_cst) + 1);
+            if (!kept.empty() && kept.back().dstOffset + kept.back().size == page) {
+                kept.back().size += 4096;
+            } else {
+                kept.push_back({offset, page, 4096});
+            }
+            offset += 4096;
+        }
+    }
+    Gow3Stats::Add(Gow3Stats::upload_hash_skipped_bytes, skipped);
+    Gow3Stats::Add(Gow3Stats::upload_hash_checked_bytes, checked);
+    copies.assign(kept.begin(), kept.end());
+    total_size_bytes = offset;
+}
+struct HashedCopyContext {
+    BufferCache* cache;
+    std::vector<u32> tokens; ///< one per page of the item
+};
+} // namespace
+
+/// A guest copy of whole pages into staging that stores each page's hash (GOW3_UPLOAD_HASH): the
+/// page goes through a local buffer so that the bytes hashed are the bytes uploaded.
+void BufferCache::RunHashedGuestCopy(const Gow3Copy::Item& item) {
+    auto* context = static_cast<HashedCopyContext*>(item.context);
+    BufferCache* cache = context->cache;
+    auto* dst = reinterpret_cast<u8*>(item.destination);
+    alignas(64) u8 page_bytes[4096];
+    for (u64 offset = 0, i = 0; offset < item.size; offset += 4096, ++i) {
+        cache->memory->CopySparseMemory(item.source + offset, page_bytes, 4096, deferred_copy_backing);
+        std::memcpy(dst + offset, page_bytes, 4096);
+        StoreUploadHash(item.source + offset, page_bytes, context->tokens[i]);
+    }
+    auto* buffer = reinterpret_cast<Buffer*>(item.extra);
+    buffer->Flush(dst - buffer->mapped_data.data(), item.size);
+    delete context;
+}
+
 void BufferCache::RunGuestCopy(const Gow3Copy::Item& item) {
     auto* cache = static_cast<BufferCache*>(item.context);
     auto* dst = reinterpret_cast<u8*>(item.destination);
@@ -1366,6 +1503,7 @@ std::pair<const Buffer*, u64> BufferCache::ObtainBuffer(VAddr device_addr, u32 s
             }
         }
         gpu_modified_ranges.Add(device_addr, size);
+        ForgetUploadHashes(device_addr, size); // GOW3_UPLOAD_HASH: the GPU writes the arena here
         runtime_memory_mark_gpu_written(device_addr, size, 1);
         WriteTicks().Note(device_addr, size, scheduler.CurrentTick());
     }
@@ -1623,6 +1761,7 @@ void BufferCache::ProcessCpuWritesLocked() {
     cpu_writes.clear();
     for (const auto& [addr, data] : writes) {
         const u64 size = data.size();
+        ForgetUploadHashes(addr, size); // GOW3_UPLOAD_HASH: these bytes reach the arena on their own
         texture_cache.InvalidateMemory(addr, size);
         if (TwinsEnabled()) {
             std::scoped_lock lk{twins_mutex};
@@ -1878,6 +2017,8 @@ bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 
     boost::container::small_vector<vk::BufferCopy, 4> copies;
     size_t total_size_bytes{};
     const Buffer* src_buffer{};
+    bool twinned = false;
+    std::vector<u32> hash_tokens; // GOW3_UPLOAD_HASH: one per page kept (no allocation when off)
     memory_tracker->ForEachUploadRange(
         device_addr, size, is_written,
         [&](u64 addr, u64 size) {
@@ -1916,6 +2057,22 @@ bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 
                     }
                     copies.assign(kept.begin(), kept.end());
                     total_size_bytes = offset;
+                    twinned = true;
+                }
+            }
+            // gow3 GOW3_UPLOAD_HASH: pages whose bytes are the ones last uploaded are dropped.
+            // Not for a written binding (the GPU changes the arena after this), twin uploads
+            // (partial pages) or direct arena writes (U2).
+            if (UploadHashWanted() && !copies.empty()) {
+                if (is_written || twinned || arena_mappings) {
+                    for (const auto& copy : copies) {
+                        ForgetUploadHashes(copy.dstOffset, copy.size);
+                    }
+                } else {
+                    FilterUnchangedUploads(memory, copies, total_size_bytes, hash_tokens);
+                    if (copies.empty()) {
+                        return;
+                    }
                 }
             }
             // gow3 U2: copies into blocks the GPU is done with go straight into the arena.
@@ -1930,7 +2087,8 @@ bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 
                     }
                 });
             }
-            src_buffer = UploadCopies(arena, copies, total_size_bytes);
+            src_buffer = UploadCopies(arena, copies, total_size_bytes,
+                                      hash_tokens.empty() ? nullptr : &hash_tokens);
         });
 
     if (src_buffer) {
@@ -1954,13 +2112,15 @@ bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 
         }
     }
     if (is_texel_buffer && !is_written) {
+        ForgetUploadHashes(device_addr, size); // GOW3_UPLOAD_HASH: an image may be copied into the arena
         return SynchronizeMemoryFromImage(arena, device_addr, size);
     }
     return false;
 }
 
 const Buffer* BufferCache::UploadCopies(const Buffer* arena, std::span<vk::BufferCopy> copies,
-                                        size_t total_size_bytes) {
+                                        size_t total_size_bytes,
+                                        const std::vector<u32>* hash_tokens) {
     if (copies.empty()) {
         return nullptr;
     }
@@ -1975,6 +2135,34 @@ const Buffer* BufferCache::UploadCopies(const Buffer* arena, std::span<vk::Buffe
     // gow3: the guest memory is copied into staging on the copy threads, started now in
     // groups of about 1 MiB; submission and guest-visible fences wait for them
     // (Scheduler::WaitHostCopies).
+    if (hash_tokens && !Gow3Toggle::Disabled(Gow3Toggle::DeferredUploads)) {
+        // GOW3_UPLOAD_HASH: every copy here is whole pages; each stores its pages' hashes. Small
+        // ones join the calling thread's batch as below, larger ones go to the copy threads.
+        u64 page = 0;
+        for (auto& copy : copies) {
+            const u64 pages = copy.size >> 12;
+            auto* context = new HashedCopyContext{
+                this, std::vector<u32>(hash_tokens->begin() + page, hash_tokens->begin() + page + pages)};
+            page += pages;
+            const Gow3Copy::Item item{
+                .run = &RunHashedGuestCopy,
+                .context = context,
+                .source = copy.dstOffset,
+                .destination = reinterpret_cast<u64>(staging.mapped + copy.srcOffset),
+                .size = copy.size,
+                .extra = reinterpret_cast<u64>(staging.buffer),
+            };
+            if (total_size_bytes < 1_MB) {
+                SmallGuestCopy(item);
+            } else {
+                scheduler.NoteHostCopySource(item.source, item.size);
+                Gow3Copy::Async([item] { item.run(item); });
+            }
+            copy.srcOffset += staging.offset;
+            copy.dstOffset -= arena->cpu_addr;
+        }
+        return staging.buffer;
+    }
     if (!Gow3Toggle::Disabled(Gow3Toggle::DeferredUploads) && total_size_bytes < 1_MB) {
         // Small uploads join the calling thread's batch.
         for (auto& copy : copies) {

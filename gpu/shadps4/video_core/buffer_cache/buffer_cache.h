@@ -9,6 +9,7 @@
 #include <array>
 #include <deque>
 #include <source_location>
+#include <vector>
 #include <boost/container/small_vector.hpp>
 
 #include "common/interval_set.h"
@@ -172,8 +173,12 @@ private:
     static void RunGuestCopy(const Gow3Copy::Item& item);
     void SmallGuestCopy(const Gow3Copy::Item& item);
 
+    /// `hash_tokens` (GOW3_UPLOAD_HASH): one slot generation per 4 KiB page of `copies`, in order;
+    /// the copy stores each page's hash under it once the bytes are in the staging buffer.
     const Buffer* UploadCopies(const Buffer* arena, std::span<vk::BufferCopy> copies,
-                               size_t total_size_bytes);
+                               size_t total_size_bytes,
+                               const std::vector<u32>* hash_tokens = nullptr);
+    static void RunHashedGuestCopy(const Gow3Copy::Item& item);
 
     /// gow3 U2 (GOW3_ARENA_HOST_VISIBLE): direct arena writes. The reason [addr, addr + size)
     /// cannot be written through the arena mapping now (Gow3Stats::ArenaFallback), or

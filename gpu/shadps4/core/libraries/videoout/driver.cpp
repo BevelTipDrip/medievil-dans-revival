@@ -411,6 +411,8 @@ const RowSource kRowSources[] = {
     GOW3_ROW("images_recreated", Gow3Stats::images_recreated.load(), Count),
     GOW3_ROW("image_upload_kib", Gow3Stats::image_upload_bytes.load(), KiB),
     GOW3_ROW("buffer_upload_kib", Gow3Stats::buffer_upload_bytes.load(), KiB),
+    GOW3_ROW("upload_hash_skipped_kib", Gow3Stats::upload_hash_skipped_bytes.load(), KiB),
+    GOW3_ROW("upload_hash_checked_kib", Gow3Stats::upload_hash_checked_bytes.load(), KiB),
     GOW3_ROW("resident_us", Gow3Stats::t_resident.load(), Us),
     GOW3_ROW("protect_us", Gow3Stats::t_protect.load(), Us),
     GOW3_ROW("image_create_us", Gow3Stats::t_image_create.load(), Us),

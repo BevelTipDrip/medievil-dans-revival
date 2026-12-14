@@ -28,6 +28,10 @@ public:
     bool StoreLabel(void* address, u64 value, u32 size, bool backing);
     /// gow3: reads guest memory past the GPU side's page protection (the backing view).
     bool ReadBacking(VAddr address, void* data, u64 size);
+    /// gow3 GOW3_UPLOAD_HASH: XXH3-64 of each 4 KiB page of [address, address + size) (both page
+    /// aligned), read from the guest mapping. False when part of the range is not mapped (or off
+    /// Windows, where the guest mapping must not be read this way): nothing is written then.
+    bool HashGuestPages(VAddr address, u64 size, u64* hashes);
     /// CPU wrote guest memory outside page tracking (e.g. decoded video frames).
     void InvalidateMemory(VAddr address, u64 size);
     Vulkan::Rasterizer* GetRasterizer() const { return rasterizer; }

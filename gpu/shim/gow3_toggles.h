@@ -226,6 +226,9 @@ inline bool HotProbe() {
 inline std::atomic<std::uint64_t> images_registered{0};
 inline std::atomic<std::uint64_t> image_upload_bytes{0};
 inline std::atomic<std::uint64_t> buffer_upload_bytes{0};
+/// GOW3_UPLOAD_HASH: bytes of CPU-marked pages not uploaded because they hash as last uploaded, and
+/// bytes it looked at.
+inline std::atomic<std::uint64_t> upload_hash_skipped_bytes{0}, upload_hash_checked_bytes{0};
 /// Small read-only buffers (BufferCache::ObtainBuffer, GOW3_STREAM_CLEAN): bound from the arena
 /// (clean), uploaded once outside a render pass (promoted), copied into the stream buffer, and
 /// promoted ranges found CPU-written again (dynamic: streamed from then on).
