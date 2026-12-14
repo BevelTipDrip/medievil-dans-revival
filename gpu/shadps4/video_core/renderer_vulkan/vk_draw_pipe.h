@@ -12,6 +12,7 @@
 #pragma once
 
 #include <cstdlib>
+#include "gow3_submit_split.h"
 #include "gow3_threads.h"
 
 #include <array>
@@ -312,6 +313,10 @@ private:
         if (const char* env = std::getenv("GOW3_STAGE_B_CORE"); env && env[0] == '1' &&
             !Gow3Threads::DedicateCore("Stage B")) {
             std::printf("Stage B: no core dedicated (CPU sets unavailable)\n");
+        }
+        if (Gow3SubmitSplit::Percent() != 0) {
+            std::printf("Submit split: once a frame at %u%% of the previous frame's draws (GOW3_SUBMIT_SPLIT)\n",
+                        Gow3SubmitSplit::Percent());
         }
         on_stage_b = true;
         stage_b_tid.store(static_cast<u32>(gettid()), std::memory_order_release);

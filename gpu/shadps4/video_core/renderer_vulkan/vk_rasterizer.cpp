@@ -35,6 +35,7 @@
 #include "video_core/renderer_vulkan/vk_pipeline_cache.h"
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
 #include "video_core/renderer_vulkan/vk_gpu_profiler.h"
+#include "gow3_submit_split.h"
 #include "gow3_threads.h"
 #include "gow3_stale_detect.h"
 #include "video_core/renderer_vulkan/vk_runtime.h"
@@ -1053,6 +1054,14 @@ void Rasterizer::RunDrawPacket(void* context, const u8* data, u32 size) {
             Gow3Sections::NoteTask(reinterpret_cast<const void*>(task.task), __rdtsc() - task_start);
         }
         return;
+    }
+    // gow3 GOW3_SUBMIT_SPLIT (gow3_submit_split.h): once a frame, between draws and only while no
+    // render pass is open (a barrier flush, a dispatch or a copy closed it), what is recorded so
+    // far is submitted. Every draw records its own pipeline, vertex, index and descriptor binds
+    // and Flush invalidates the dynamic state, so nothing carries over the command buffer change.
+    if (Gow3SubmitSplit::Percent() != 0 && Gow3SubmitSplit::Due() && !self.scheduler.IsRendering()) {
+        Gow3SubmitSplit::NoteSplit();
+        self.scheduler.Flush();
     }
     const auto& packet = *reinterpret_cast<const DrawPacket*>(data);
     const u8* in = data + sizeof(DrawPacket);

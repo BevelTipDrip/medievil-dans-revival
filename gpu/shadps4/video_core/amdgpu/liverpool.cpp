@@ -15,6 +15,7 @@
 #include "gow3_fence_stats.h"
 #include "gow3_gpu_fences.h"
 #include "gow3_sections.h"
+#include "gow3_submit_split.h"
 #include "gow3_toggles.h"
 #include "gow3_frame_rows.h"
 #include "gow3_draw_classes.h"
@@ -718,6 +719,9 @@ void RecordStageBFrame(Gow3FrameRows::Table* table) {
 
 void SignalFlip(Vulkan::Rasterizer& rasterizer, const u8*) {
     GOW3_SECTION(TaskFlip);
+    if (Gow3SubmitSplit::Percent() != 0) {
+        Gow3SubmitSplit::NoteFlip(); // gow3 GOW3_SUBMIT_SPLIT: the next frame's split point
+    }
     if (Gow3FrameRows::Table* rows = StageBFrameRows()) {
         RecordStageBFrame(rows);
     }
