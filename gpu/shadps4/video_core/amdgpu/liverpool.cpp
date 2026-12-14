@@ -656,6 +656,12 @@ Gow3FrameRows::Table* StageBFrameRows() {
         };
         for (const char* cls : Gow3DrawClasses::Names) columns.push_back(name("d_", cls));
         for (const char* cls : Gow3DrawClasses::Names) columns.push_back(name("us_", cls));
+        // GOW3_SECTIONS=1: stage B's time by part for this game frame (gow3_sections.h; nested
+        // sections count in their parents too). The row is written at the start of the flip, so
+        // the flip's own waits (flip_signals, flip_present) fall in the next row, as in frame_us.
+        if (Gow3Sections::Enabled()) {
+            for (const char* section : Gow3Sections::Names) columns.push_back(name("s_", section));
+        }
         return Gow3FrameRows::CreateCompanion("stageb", std::move(columns));
     }();
     return table;
@@ -670,7 +676,9 @@ void RecordStageBFrame(Gow3FrameRows::Table* table) {
     const u64 busy = Gow3Stats::stage_b_busy_cycles.load(std::memory_order_relaxed);
     constexpr std::size_t classes = Gow3DrawClasses::Count;
     static std::array<u64, classes> last_draws{}, last_cycles{};
-    std::array<s64, 3 + kStageBFrameCount + 2 * classes> row{};
+    constexpr std::size_t sections = Gow3Sections::Count;
+    static std::array<u64, sections> last_sections{};
+    std::array<s64, 3 + kStageBFrameCount + 2 * classes + sections> row{};
     row[0] = now_ns;
     row[1] = last_ns ? (now_ns - last_ns) / 1000 : 0;
     row[2] = last_tsc && tsc > last_tsc
@@ -691,6 +699,14 @@ void RecordStageBFrame(Gow3FrameRows::Table* table) {
             s64(double(cyc >= last_cycles[c] ? cyc - last_cycles[c] : cyc) * us_per_cycle);
         last_draws[c] = n;
         last_cycles[c] = cyc;
+    }
+    if (Gow3Sections::Enabled()) {
+        for (std::size_t i = 0; i < sections; ++i) {
+            const u64 cyc = Gow3Sections::cycles[i].load(std::memory_order_relaxed);
+            row[3 + kStageBFrameCount + 2 * classes + i] =
+                s64(double(cyc >= last_sections[i] ? cyc - last_sections[i] : cyc) * us_per_cycle);
+            last_sections[i] = cyc;
+        }
     }
     last_busy = busy;
     last_tsc = tsc;

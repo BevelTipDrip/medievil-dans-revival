@@ -23,6 +23,7 @@
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <unordered_map>
@@ -92,7 +93,11 @@ inline thread_local UploadSite upload_site{};
 
 inline Gow3FrameRows::Table* UploadTable() {
     static Gow3FrameRows::Table* table = [] {
-        if (!Gow3Stats::FrameRowsWanted()) return static_cast<Gow3FrameRows::Table*>(nullptr);
+        // GOW3_UPLOAD_ROWS=1: the page hashing costs stage B time, so it is not on with every frame-rows run.
+        const char* env = std::getenv("GOW3_UPLOAD_ROWS");
+        if (!Gow3Stats::FrameRowsWanted() || !env || env[0] != '1') {
+            return static_cast<Gow3FrameRows::Table*>(nullptr);
+        }
         return Gow3FrameRows::CreateCompanion(
             "uploads", {"time_ns", "site", "bin_addr", "written", "calls", "bound_max", "upload_bytes",
                         "sampled_pages", "unchanged_pages"});
