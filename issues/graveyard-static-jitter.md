@@ -49,23 +49,34 @@ frame, the GPU idles until the next submission (gaps end ~20 us after it): those
 2.5.2 pre-release shows the jitter too (the user, 12:45 run), although the user knows of testing with it and later
 builds in this area without it: what tipped the balance (CPU side slower, GPU side faster, or the system) is open.
 
-Found (2026-12-13 17:45-18:12 runs, Evidence): what pushes the frame over budget is a write-fault storm. During a
-jitter phase the game rewrites ~3.4 MB a frame (~850 page marks, ~2.7x the flat rate) of memory that had just held
-2048x2048 D16 shadow maps (registered / unregistered by our texture cache moments before); the writes start when the
-shadow-map image is unregistered and stop ~20 s later, and the jitter with them. The writer is game code at guest
-0x23c21b6-0x23c2263: a loop writing two 80-byte vertices per step (U advancing, V 0 / 1), the layout of UE4's
-FParticleBeamTrailVertex: a beam / trail / ribbon particle effect filling its vertex buffer, which UE4's pool placed
-in that memory (identified by layout, not by symbol). The buffer cache write-protects every page the GPU reads as
-buffer data after each upload, to see the next CPU write (RegionManager; the shadow-map history is incidental), so
-a buffer the CPU rewrites every frame faults page by page every frame (~685 page marks a frame already when flat): faults on the game thread (19x the fault time), unprotect / re-upload / re-protect on stage B (+0.5 ms),
-staged copies and barriers on the GPU (+0.57 ms busy, +25 % PCIe), late submissions (GPU idle gaps). CPU clocks,
-IPC of the work itself and QoS are unchanged (JitterPmc); paging, disk, memory compression, VRAM placement, PCIe link,
-other processes and the system's fault / protect cost (benchmark: 2.2 us a fault, no cross-core effect) ruled out.
+Baseline on record (plan-gpu-profiling.md, this spot, 2026-12-05 / 06): release with Reflex 4.37 ms median, p99
+4.66, max 4.91 (229 FPS, evenly lower), no GPU gaps (0.004 ms idle in the slowest 1 %), staged uploads 2.78 MB a
+frame "steady over 80 s", 104,500 BAR1 writes a frame. Today's flat phases match it (uploads ~2.8 MB, ~106,000 BAR1
+writes). So the regression, stated in measured terms: episodes in which the buffer cache uploads 1.5-2.7x as much
+per frame (4-7.7 MB), stage B falls behind and the GPU runs dry at the frame boundary (the 15:35 finding above; the
+whole-frame submission and frames_queued = 1 were the same on 12-05, so they pass an overload on as a swing but are
+not what changed).
 
-Next: a fix proposal (no fault per page and frame for buffer memory the CPU rewrites every frame; card hot-pages was
-the rejected first try), and the earlier-submission design (the lockstep makes any overload
-swing). Old flip traces and run logs are not used for conclusions: they lack the spot and what the user was testing
-(the user, 2026-12-13).
+Measured in those episodes (2026-12-13 17:45-18:12, Evidence): ~1.5-2.7x the write-protected page marks and
+protection work at the same draws; one game thread with 19x the page-fault time, faulting in game code at guest
+0x23c21b6-0x23c2249 (a loop storing two 80-byte records per step); in the 18:11 run the game's per-frame writes
+are a ring of ~17-18 MB rewritten every ~6 frames (~2.7 MB a frame) that moves through memory over minutes
+(0x2047 / 0x204b -> 0x206a / 0x206c -> 0x2012 / 0x201f), with ~1,020 page marks a frame while it sat at
+0x206a / 0x206c (250-272 s, jitter; but 274-282 s there was flat at ~690) against ~685 elsewhere. CPU clocks, IPC,
+QoS, paging, disk, memory compression, VRAM placement, PCIe link, other processes and the cost of a fault on this PC
+are ruled out as differences (Evidence).
+
+Not established (overturned 2026-12-13, the user's screenshots and review): that the writer is a "beam / trail
+effect" active only in the jitter (the trail is on screen in flat phases too; the capture shows where that code
+faults, not when it writes); that former shadow-map memory matters; any role of the save file or the game state;
+that the 2.5.2 run (once, fresh cache folder, today's settings) clears the code. Open: which binding makes the
+buffer cache upload the extra data, whether those bytes changed, and why 2.5.2 shows it now.
+
+Next: one dev run with `GOW3_SECTIONS=1` (stage B's time by part) and the `-uploads.csv` table (uploads per game
+frame by binding site and 16 MB bin, with the share of sampled pages byte-identical to their previous upload).
+Unchanged bytes uploaded again = our cache; changed bytes = the game writes more. Old flip traces and run logs
+are not used for conclusions: they lack the spot and what the user was testing (the user, 2026-12-13); the
+gpu-profiling plan's runs are used because their spot and setup were written down at the time.
 
 ## Ruled out (and how far)
 
@@ -183,4 +194,4 @@ swing). Old flip traces and run logs are not used for conclusions: they lack the
   KB5135565 / KB5137299 (12-11 reboot) and KB5143899 (12-12 reboot) are the system changes since the flat 12-06
   session; the user does not want them rolled back.
 - 2026-12-13 17:01-18:12: counters run, JitterPmc run, fault / image tables (afafb06): the jitter phases are a
-  write-fault storm from a beam / trail vertex fill into memory that held shadow maps.
+  write-fault storm; the "beam / trail into former shadow-map memory" reading was overturned the same day (Now).
