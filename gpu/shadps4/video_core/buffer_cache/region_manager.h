@@ -123,6 +123,14 @@ public:
         if (add.None()) {
             return;
         }
+        if (Gow3Stats::enabled) { // dev: pages the window opened; they count for the hot probe too
+            for (size_t page = start_page; page < end_page; ++page) {
+                if (add.Get(page)) {
+                    Gow3Stats::wf_window_pages.fetch_add(1, std::memory_order_relaxed);
+                    ProbeMark(page);
+                }
+            }
+        }
         cpu |= add;
         UpdateProtection<false, false>();
     }
@@ -244,6 +252,8 @@ private:
                 continue; // not protected: no fault
             }
             Gow3Stats::Add(Gow3Stats::tracker_faults, 1);
+            Gow3Stats::Add(end_page - start_page <= 2 ? Gow3Stats::wf_marks_fault : Gow3Stats::wf_marks_range, 1);
+            ProbeMark(page);
             Gow3FaultRows::NoteFault(cpu_addr + page * TRACKER_BYTES_PER_PAGE); // dev build, frame rows on
             if (!hot_enabled) {
                 continue;
@@ -263,6 +273,36 @@ private:
         }
     }
 
+    // GOW3_HOT_PROBE=1 (dev): which pages are marked again and again, without changing anything.
+    void ProbeMark(size_t page) {
+        if (!Gow3Stats::HotProbe() || probe_hot.Get(page)) {
+            return;
+        }
+        if (++probe_marks[page] >= 3) {
+            probe_hot.Set(page);
+            Gow3Stats::hot_probe_pages.fetch_add(1, std::memory_order_relaxed);
+        }
+    }
+
+public:
+    /// GOW3_HOT_PROBE=1 (dev): the probe's hot pages inside a bound range (read without the lock).
+    void ProbeBind(u64 offset, u64 size) const {
+        const size_t start_page = SanitizeAddress(offset) / TRACKER_BYTES_PER_PAGE;
+        const size_t end_page =
+            std::min<size_t>(Common::DivCeil(SanitizeAddress(offset + size), TRACKER_BYTES_PER_PAGE),
+                             NUM_PAGES_PER_REGION);
+        if (start_page >= end_page || !probe_hot.AnyInRange(start_page, end_page)) {
+            return;
+        }
+        u64 n = 0;
+        for (size_t page = start_page; page < end_page; ++page) {
+            n += probe_hot.Get(page);
+        }
+        Gow3Stats::hot_probe_bound.fetch_add(n, std::memory_order_relaxed);
+        Gow3Stats::hot_probe_binds.fetch_add(1, std::memory_order_relaxed);
+    }
+
+private:
     void KeepHotPagesModified(size_t start_page, size_t end_page) {
         if (num_hot == 0) {
             return;
@@ -280,6 +320,8 @@ private:
     }
 
     std::array<u8, NUM_PAGES_PER_REGION> write_faults{};
+    std::array<u8, NUM_PAGES_PER_REGION> probe_marks{};
+    RegionBits probe_hot{};
     RegionBits hot{};
     u32 num_hot = 0;
     std::chrono::steady_clock::time_point hot_since{};

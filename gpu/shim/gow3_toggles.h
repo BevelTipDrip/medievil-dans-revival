@@ -204,6 +204,24 @@ namespace Gow3Stats {
 /// Guest writes caught by page protection, and pages currently left unprotected as hot.
 inline std::atomic<std::uint64_t> tracker_faults{0};
 inline std::atomic<std::int64_t> hot_pages{0};
+/// Write tracking by source (dev build, frame rows; issue graveyard-static-jitter): write-fault
+/// exceptions that reached the rasterizer; protected pages marked by a fault (ranges of 1-2
+/// pages) and by a range (unmaps, invalidations); pages a fault window opened besides.
+inline std::atomic<std::uint64_t> wf_signals{0}, wf_marks_fault{0}, wf_marks_range{0}, wf_window_pages{0};
+/// GOW3_HOT_PROBE=1 (dev): pages marked 3 times or more ("would be hot"), counted without
+/// changing behaviour: how many there are, and per bind how many of them lie in the bound range.
+inline std::atomic<std::uint64_t> hot_probe_pages{0}, hot_probe_bound{0}, hot_probe_binds{0};
+inline bool HotProbe() {
+#if GOW3_DEV_TOOLS
+    static const bool on = [] {
+        const char* env = std::getenv("GOW3_HOT_PROBE");
+        return env && env[0] == '1';
+    }();
+    return on;
+#else
+    return false;
+#endif
+}
 /// Stall diagnostics (GOW3_FRAME_STATS): per-frame deltas printed for frames over 40 ms.
 inline std::atomic<std::uint64_t> images_registered{0};
 inline std::atomic<std::uint64_t> image_upload_bytes{0};

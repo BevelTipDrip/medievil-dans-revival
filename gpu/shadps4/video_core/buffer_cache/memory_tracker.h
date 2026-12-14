@@ -102,6 +102,9 @@ public:
                             auto&& on_upload) {
         IteratePages<true>(query_cpu_range, query_size,
                            [&func, is_written](RegionManager* manager, u64 offset, size_t size) {
+                               if (Gow3Stats::HotProbe()) {
+                                   manager->ProbeBind(offset, size);
+                               }
                                // gow3: read-only bindings skip the region lock when no page
                                // in range is CPU-modified. A guest write sets its bit in the
                                // fault handler before the store, and the draw that uses the

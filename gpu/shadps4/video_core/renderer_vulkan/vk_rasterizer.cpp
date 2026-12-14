@@ -4620,6 +4620,7 @@ bool Rasterizer::PreciseCpuWrite(VAddr addr, const void* src, int value, u64 siz
 
 bool Rasterizer::OnWriteFault(VAddr addr, bool assume_locks) {
     Gow3Stats::DownloadReasonScope reason{Gow3Stats::WriteFault};
+    Gow3Stats::Add(Gow3Stats::wf_signals, 1);
     DrainDrawPipe();
     if (!InvalidateMemory(addr, 8, assume_locks)) {
         return false;
