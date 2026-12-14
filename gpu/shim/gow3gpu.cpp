@@ -196,7 +196,7 @@ bool MemoryManager::HashGuestPages(VAddr address, u64 size, u64* hashes) {
     for (VAddr at = address, end_all = address + size; at < end_all;) {
         uintptr_t start = 0, end = 0;
         int mapped = 0;
-        if (!runtime_memory_region(at, &start, &end, &mapped) || !mapped) {
+        if (!runtime_memory_region(at, &start, &end, &mapped) || !mapped || end <= at) {
             return false;
         }
         at = std::min<u64>(end_all, end);
