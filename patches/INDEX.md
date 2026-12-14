@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-263 cards.
+264 cards.
 
 ## memory
 
@@ -166,6 +166,7 @@ _texture cache, buffer cache, readbacks, page tracking, uploads/downloads_
 | [trim-vertex-bindings](caches/trim-vertex-bindings.md) | rejected | n/a / n/a | - |  | Trim vertex bindings to the draw's index range (not built) |
 | [U2](caches/U2.md) | active | off / off | deck-lab | GOW3_ARENA_HOST_VISIBLE, toggle2:ArenaDirectWrites | Direct arena writes on unified memory: uploads and precise writes straight into a mapped DEVICE_LOCAL\|HOST_VISIBLE arena |
 | [uffd](caches/uffd.md) | rejected | n/a / off | - | GOW3_UFFD | userfaultfd write protection instead of signals (GOW3_UFFD) |
+| [upload-hash](caches/upload-hash.md) | active | off / off | - | GOW3_UPLOAD_HASH | GOW3_UPLOAD_HASH: a CPU-marked page whose bytes hash as last uploaded is not uploaded again (prototype) |
 | [upstream-texture-gc](caches/upstream-texture-gc.md) | active | on / on | lab | GOW3_GC_BUDGET_MB, GOW3_GC_TOTAL_MB, GOW3_GC_STARTUP_RULE | Upstream texture GC limits from the driver's memory budget; slot reuse and sampler destruction fixes |
 | [upstream-volume-views](caches/upstream-volume-views.md) | active | on / on | lab | GOW3_VOLUME_VIEWS, GOW3_NO_2D_VIEW_OF_3D | Upstream volume 2D-array views and exact ClearVolumeSlices; attachment-only 2D-of-3D without the extension |
 | [V3](caches/V3.md) | active | on / on | lab | toggle:VolumeSliceViews, GOW3_VOLUME_VIEWS | Volumes rendered through attachment-only 2D array views instead of ResolveOverlap rebuilds |

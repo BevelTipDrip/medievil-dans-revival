@@ -1,0 +1,99 @@
+---
+id: upload-hash
+title: "GOW3_UPLOAD_HASH: a CPU-marked page whose bytes hash as last uploaded is not uploaded again (prototype)"
+digest: "Prototype, off: a slot is valid only while no other path wrote that arena page; every new arena writer must call ForgetUploadHashes; built 2026-12-14, not run"
+area: caches
+status: active
+platforms: windows
+default_windows: off
+default_deck: off
+origin: ours
+class: C
+commits:
+  - c0500b2ee5
+  - bbab10e73a
+files:
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
+  - gpu/shadps4/video_core/buffer_cache/buffer_cache.h
+  - gpu/shim/gow3gpu.cpp
+  - gpu/shim/core/memory.h
+symbols:
+  - UploadHashWanted
+  - UploadHashSlot
+  - ForgetUploadHashes
+  - StoreUploadHash
+  - FilterUnchangedUploads
+  - RunHashedGuestCopy
+  - HashGuestPages
+switches:
+  - GOW3_UPLOAD_HASH
+tests: []
+docs: []
+depends_on:
+  - "[[D1]]"
+  - "[[M1]]"
+conflicts_with: []
+supersedes: []
+related:
+  - "[[hot-pages]]"
+  - "[[S2]]"
+  - "[[gpu-write-twins]]"
+  - "[[D2]]"
+  - "[[U2]]"
+  - "[[decommit-keep-access]]"
+  - "[[frame-rows]]"
+checked: 2026-12-14
+---
+## What it does
+
+`GOW3_UPLOAD_HASH=1` (read once; unset: off; Windows only). In `BufferCache::SynchronizeMemory`, after the tracker
+reported the CPU-modified page runs of a binding, `FilterUnchangedUploads` hashes each page from the guest mapping
+(`MemoryManager::HashGuestPages`, XXH3-64) and drops those whose slot in a fixed direct-mapped table (2^18 slots,
+keyed by the guest page address) holds the same hash. Pages kept go through `UploadCopies` with one slot generation
+each; `RunHashedGuestCopy` copies a page into a local buffer, then into staging, and stores the hash of those bytes
+(`StoreUploadHash`) if the slot's generation is still the one the decision took. With it on the log has "Upload
+hash: on". Frame rows (dev): `upload_hash_skipped_kib`, `upload_hash_checked_kib`.
+
+Purpose (issue [[graveyard-static-jitter]]): UE4 decommits and recommits pool memory every frame (M1,
+decommit-keep-access); each decommit marks the range CPU-modified (D1's unmap branch), so the next binding uploads it
+again: 2.7 MB a frame at the Graveyard static view, 95-98% of sampled pages byte-identical to their previous upload
+(`-uploads.csv`, 2026-12-13); 2.0 MB a frame already in the level-select menu.
+
+## Invariants
+
+- A valid slot means: the arena's copy of that page is the bytes that hashed to it. Every path that writes the
+  arena another way must call `ForgetUploadHashes` for the range: written bindings (`ObtainBuffer`, where
+  `gpu_modified_ranges` is set), precise CPU writes (`ProcessCpuWritesLocked`), a written binding's own uploads,
+  twin uploads (partial pages), texel buffers that may be filled from an image (`SynchronizeMemoryFromImage`), and
+  all uploads while direct arena writes (U2, `arena_mappings`) are on. A new arena writer without it draws stale
+  bytes (class C).
+- The hash stored is of the bytes copied into staging, not of what stage B hashed for the decision: the guest may
+  write the page between the two (the page is write-protected then, so that write faults and marks it again).
+- Slot generations: a decision that keeps a page clears the slot and takes `gen + 1`; a forget also bumps it; a
+  store with an older generation is dropped. Two pages sharing a slot only lose each other's entry.
+- Hashes are compared, not bytes: a 64-bit collision on a changed page would keep stale bytes (not checked by a
+  byte compare in this prototype).
+- The table is fixed-size (the S2 pitfall: no per-address table that grows or is cleared on stage B).
+- Residency only grows and arena migration rebinds the same memory, so the arena keeps a page's bytes for the run.
+- Off Windows `HashGuestPages` returns false (Linux unmaps pool pages on a decommit: the guest mapping must not be
+  read from stage B) and the switch does nothing.
+
+## Interactions
+
+- D1 (unmap discard) and M1 / decommit-keep-access produce the marks this answers; the tracker still clears and
+  write-protects the pages before they are hashed, so a later real write is seen as before.
+- hot-pages (rejected): the 2026-12-14 probe showed pages marked again and again are not rewritten in place (80,381
+  pages in 150 s, 22,900 page binds a frame), so keeping them writable does not work; this compares at the upload.
+- S2: small read-only ranges that take the stream copy never reach this path.
+- Cost: the hash runs on stage B (about 2.7 MB a frame at the Graveyard); what it saves is the staging copy, the
+  copy commands and the GPU's copies. Whether stage B comes out ahead is the first thing to measure.
+
+## Evidence
+
+- Built 2026-12-14 18:44 (release and dev). Not run.
+
+## History and pitfalls
+
+- 2026-12-14: prototype agreed with the user; judge by the picture first (stale vertex data would show as broken
+  geometry), then `upload_hash_skipped_kib`, stage B's upload time (`s_obt_sync`, `s_obt_upload`), GPU busy time per
+  frame and the lows.

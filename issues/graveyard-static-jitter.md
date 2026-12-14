@@ -169,6 +169,9 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   (17:01 run, `\Process\Page Faults/sec`, 198 s) reads 2-600 faults a second in steady play, jittery or flat
   (correlation with the late-frame share -0.06), with rare bursts (11,000, 164,000, 424,000 while loading). So the
   game does not take per-page faults in steady state, and page faults do not track the jitter.
+- `GOW3_UPLOAD_HASH=1` (card upload-hash): fix built 2026-12-14 18:44 (release and dev), not run. A CPU-marked
+  page whose guest bytes hash as the bytes last uploaded is not uploaded again; aimed at the 2.7 MB a frame of
+  unchanged uploads the pool churn causes. On for the next run through `extra-env.txt`, with the split.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
