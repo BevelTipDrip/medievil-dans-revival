@@ -50,6 +50,41 @@ inline std::uint64_t SpinNs() {
     return ns;
 }
 
+/// gow3 GOW3_SIGNAL_PAUSE_US (issue graveyard-static-jitter, 2026-12-14): the default wait (no
+/// GOW3_SIGNAL_SLEEP) yields in a loop, one system call a turn; stage B spent 2-3% of its time in
+/// the kernel there and each yield lets the scheduler move the thread. For this long the wait
+/// pauses in user mode first. Default 200 with 12 or more hardware threads (as the recorder's
+/// spin), else 0 (the yield loop from the start: no core to spare for a spin); 0 switches it off.
+inline std::uint64_t PauseNs(unsigned hardware_threads) {
+    static const std::uint64_t ns = [hardware_threads] {
+        const char* env = std::getenv("GOW3_SIGNAL_PAUSE_US");
+        const long us = env && *env ? std::strtol(env, nullptr, 10) : (hardware_threads >= 12 ? 200 : 0);
+        return std::uint64_t(std::clamp<long>(us, 0, 2000)) * 1000;
+    }();
+    return ns;
+}
+
+/// Pauses until done() holds or `ns` have passed; true when done() holds.
+template <typename Done>
+bool PauseUntil(Done&& done, std::uint64_t ns) {
+    if (done()) {
+        return true;
+    }
+    if (ns == 0) {
+        return false;
+    }
+    const std::uint64_t until = Gow3DrainWait::NowNs() + ns;
+    for (std::uint32_t spins = 1;; ++spins) {
+        __builtin_ia32_pause();
+        if (done()) {
+            return true;
+        }
+        if (!(spins & 63) && Gow3DrainWait::NowNs() >= until) {
+            return false;
+        }
+    }
+}
+
 /// The word sleepers wait on (raised for each wake) and how many sleep or are about to.
 inline std::atomic<std::uint32_t> generation{0};
 inline std::atomic<std::uint32_t> sleepers{0};

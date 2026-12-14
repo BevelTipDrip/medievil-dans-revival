@@ -520,10 +520,14 @@ void Scheduler::WaitDeferredSignals() {
         return;
     }
     const u64 start_ns = Gow3Stats::enabled ? Gow3DrainWait::NowNs() : 0;
-    while (!done()) {
-        // Helps the copy threads the signals wait for.
-        Gow3Copy::WaitAsync();
-        std::this_thread::yield();
+    // Helps the copy threads the signals wait for, then pauses in user mode before yielding
+    // (GOW3_SIGNAL_PAUSE_US, gow3_signal_wait.h).
+    Gow3Copy::WaitAsync();
+    if (!Gow3SignalWait::PauseUntil(done, Gow3SignalWait::PauseNs(Gow3Threads::Available()))) {
+        while (!done()) {
+            Gow3Copy::WaitAsync();
+            std::this_thread::yield();
+        }
     }
     if (Gow3Stats::enabled) {
         Gow3SignalWait::waits.fetch_add(1, std::memory_order_relaxed);
@@ -615,8 +619,11 @@ void Scheduler::WaitHostCopies(std::source_location caller) {
             Gow3SignalWait::Wait(done, Gow3Stats::enabled);
         } else {
             const u64 start_ns = Gow3Stats::enabled ? Gow3DrainWait::NowNs() : 0;
-            while (!done()) {
-                std::this_thread::yield();
+            // GOW3_SIGNAL_PAUSE_US: pauses in user mode before yielding.
+            if (!Gow3SignalWait::PauseUntil(done, Gow3SignalWait::PauseNs(Gow3Threads::Available()))) {
+                while (!done()) {
+                    std::this_thread::yield();
+                }
             }
             if (Gow3Stats::enabled) {
                 Gow3SignalWait::waits.fetch_add(1, std::memory_order_relaxed);
