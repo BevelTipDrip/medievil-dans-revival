@@ -146,6 +146,10 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   fault opens a 64-page window, the first write to each other page still enters the kernel (31 us a window,
   ~0.48 us a page): one frame of the pattern (1,408 pages) costs the writing thread ~0.72 ms. No baseline from
   before the update for these numbers.
+- `GOW3_SIGNAL_PAUSE_US` default (200 us) with the split on (release 206e4e9, 00:36 run): the user: "appears to be
+  an improvement". Steady stretch 70-150 s against the 23:01 run's 120-245 s: stage B frames over 4.6 ms 0-2.8%
+  of each 10 s block (was 2.2-5.8%), presents over 5.0 ms 0-0.13% (was 0-0.51%), 0.1% lows 201-232 (was 180-229).
+  One run each, views not timed, so a tendency, not a measurement of the patch alone.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
