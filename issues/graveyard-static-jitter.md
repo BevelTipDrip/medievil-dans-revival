@@ -122,6 +122,30 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   lock: no waits. Pass ends per frame ~248: 179 target switches, 61 `FlushBarriers`, 4 compute dispatches, 1.8
   `CopyBuffer`, 4 others; passes reopened on the same targets ~2.1 a frame (1.1 after a buffer upload copy, 1.0
   after a compute barrier). So the upload copies cost about one avoidable pass break a frame, not one per copy.
+- 2026-12-13 / 14, what changed on the PC. The user: 2.5.2 downloaded from GitHub jitters in this view today and
+  was flat on 12-06, so it is not our code. Update history (event log): 26300.10075 since 12-04 (flat on 12-06),
+  KB5135566 (26300.10248, the December security update: new `ntoskrnl.exe` / `hvax64.exe`) at the 12-11 10:32
+  reboot, KB5143899 (.10253) on 12-12. Unchanged: microcode (BIOS revision), BIOS, memory at 6000, NVIDIA 616.92,
+  the graphics interrupts (12-06 capture: 1,449/s, 38 ms/s, CPU 0, as today), Defender's CPU use, view_distance = 1.
+  The hypervisor and VBS run (Credential Guard; memory integrity off), as before. Research report
+  (`C:\Users\Ty\MediEvil\reports\Windows December update game jitter.md`): Microsoft documents no scheduler,
+  memory or gaming change; the update carries 54 Hyper-V and 34 kernel fixes with no behaviour notes; no public
+  stutter reports yet.
+- Jitter against placement across 82 one-second blocks of the 17:48 capture: interrupt work landing under stage B
+  correlates +0.64 with its late frames (18 us a frame in the flattest third, 70 us in the most jittery), stage A
+  on that core -0.59; instructions per frame unchanged. 12-06 capture (`blips-graveyard`, view not recorded): stage
+  B 68% and the recorder 69% of a core against 86-90% today; by module the game's own code +3-16%, our runtime
+  +16-29%, the NVIDIA user-mode driver +35-41% (so not an even slowdown of all code).
+- `GOW3_SUBMIT_SPLIT=50` (release fd0770a, 23:01, after a restart at 23:00): the user: no persistent jitter, random
+  spikes every few seconds, sensitive to load. Steady stretch: 954 stage B frames over 4.6 ms, 105 presents over
+  4.6 ms; a stage B frame of 4.6-4.8 ms is followed by a late present 3% of the time, 5.0-5.3 ms 19%, over
+  5.8 ms 71%; 79% of the presents over 5.0 ms follow a stage B frame of 4.8 ms or more.
+- membench (`research/tools/membench`, 2026-12-14, hypervisor on): protection and fault costs are the same in
+  private memory, a plain section and the runtime's layout (VirtualProtect 0.36 us for 1 page, 0.02 us a page for
+  1,024; fault round trip 2.2 us); other threads lose under 2% against the pattern at 237 frames a second. After a
+  fault opens a 64-page window, the first write to each other page still enters the kernel (31 us a window,
+  ~0.48 us a page): one frame of the pattern (1,408 pages) costs the writing thread ~0.72 ms. No baseline from
+  before the update for these numbers.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
