@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-262 cards.
+263 cards.
 
 ## memory
 
@@ -112,6 +112,7 @@ _draw recording, rasterizer, pipelines, descriptors, recorder, fences, drains_
 | [S3-split-descriptors](stage-b/S3-split-descriptors.md) | rejected | n/a / n/a | - |  | S3 split descriptor sets: images + samplers in a cached set per memo entry, only buffers pushed (not built) |
 | [sampler-memo](stage-b/sampler-memo.md) | active | on / on | lab | toggle2:SamplerMemo, perf_lean_binding, GOW3_LEAN_BINDING | Sampler handle memo: per-thread direct-mapped memo reuses GetSampler handles within a GC period |
 | [separate-mips](stage-b/separate-mips.md) | active | on / on | - | GOW3_SEPARATE_MIPS | A target sampled only in other mips is not a feedback loop (UE4's HZB build): one barrier batch a mip instead of two |
+| [signal-pause](stage-b/signal-pause.md) | active | mixed / off | - | GOW3_SIGNAL_PAUSE_US | GOW3_SIGNAL_PAUSE_US: the recorder waits pause in user mode before they yield |
 | [signal-sleep](stage-b/signal-sleep.md) | rejected | off / off | deck-lab | GOW3_SIGNAL_SLEEP, GOW3_SIGNAL_SPIN_US, toggle2:SignalSleepOff | Recorder waits (deferred signals, host copies) as a short spin then a futex sleep |
 | [stage-b-core](stage-b/stage-b-core.md) | rejected | off / off | lab | GOW3_STAGE_B_CORE | Stage B on a dedicated core (SMT sibling kept free), Windows and Linux |
 | [stage-b-spin](stage-b/stage-b-spin.md) | rejected | off / off | deck-lab | GOW3_STAGE_B_SPIN, GOW3_STAGE_B_SPIN_US, toggle2:StageBSpin | Deck #4: stage B spins up to GOW3_STAGE_B_SPIN_US before it blocks |
