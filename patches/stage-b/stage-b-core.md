@@ -91,6 +91,12 @@ settings: "Dedicated core for the GPU thread" (`stage_b_core`) and "Draw prepara
   an unnamed reference; baseline 1's 74.2 at 1,241 is ~7% more draws/s), stage B busy 96 -> 89%, GPU 98% busy at
   1,024 MHz.
 
+- 2026-12-13 (issue [[graveyard-static-jitter]], release faa5eb8, Graveyard static view): counters show stage B at
+  8.80 M instructions/ms with its SMT sibling idle and 5.20 M with it busy, and its long frames on CPU 0 (the
+  graphics interrupt core) or beside a busy sibling. With the switch on (dedicated core 14, sibling 15 free) stage
+  B's run time is steady (3.37-3.74 ms) and the user sees the jitter "improved, not eliminated"; no large stutters
+  were reported in these two runs. The remaining slow frames are GPU-side. Not re-tested in gameplay.
+
 ## History and pitfalls
 
 - Rescore A3 (study-deck-rescore-rejected.md) predicted stage B -0.7 to -1.7 ms and net FPS -2% to +8% on the Deck;

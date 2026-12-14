@@ -80,6 +80,8 @@ pass ends, state / texture-set misses, uploads, stage B busy); `-hzb.csv`, one r
 rows are cut at the present and can hold zero or two game frames; per-frame questions use the stage B table.
 
 Since afafb06 (2026-12-13, issue [[graveyard-static-jitter]]) two more companion tables, `gow3_fault_rows.h`: `-faults.csv`, every 8th write-protected page marked CPU-modified by a write fault (`RegionManager::CountWriteFaults`, the `tracker_faults` counter: page marks, not fault signals), time and page address; `-images.csv`, every image the texture cache registers or unregisters (address, size, dimensions, mips, layers, vk format, tiled). Lining the fault addresses up with the images tells texture data from buffers. Volume: ~1 MB of rows a second at 450k page marks a second (5.35 M rows in a 6-minute run).
+
+Since 4253f1a (2026-12-13) a third, `-uploads.csv`: per game frame, per `ObtainBuffer` call site (file id * 100000 + line) and 16 MB address bin, the bytes `SynchronizeMemory` uploaded, the calls, the largest bound range, and of the pages sampled (1 in 8, FNV-1a over the backing view, `ReadBacking`, so the read cannot fault) how many were byte-identical to their previous upload. The hashing costs stage B time while frame rows are on: frame times of such a run are diagnostic only.
 Read it with `py -3.14 research/tools/frame_rows.py <file> [--by stage_b_busy_us] [--from S --to S]`: the slowest
 frames beside the medians, only the columns that grew.
 

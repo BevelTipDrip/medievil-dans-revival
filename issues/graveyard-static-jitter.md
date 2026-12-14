@@ -72,11 +72,35 @@ faults, not when it writes); that former shadow-map memory matters; any role of 
 that the 2.5.2 run (once, fresh cache folder, today's settings) clears the code. Open: which binding makes the
 buffer cache upload the extra data, whether those bytes changed, and why 2.5.2 shows it now.
 
-Next: one dev run with `GOW3_SECTIONS=1` (stage B's time by part) and the `-uploads.csv` table (uploads per game
-frame by binding site and 16 MB bin, with the share of sampled pages byte-identical to their previous upload).
-Unchanged bytes uploaded again = our cache; changed bytes = the game writes more. Old flip traces and run logs
-are not used for conclusions: they lack the spot and what the user was testing (the user, 2026-12-13); the
-gpu-profiling plan's runs are used because their spot and setup were written down at the time.
+Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the numbers):
+- Uploads (dev run 19:12, `-uploads.csv`): steady ~2.8 MB a frame, all large ones from the vertex-buffer binding
+  (`vk_rasterizer.cpp:2362`), 95-98% of sampled pages byte-identical to their previous upload. Redundant, but
+  already 2.78 MB on 12-05, so not shown to be the regression. Per game frame, uploads and page marks are the same
+  in slow and normal frames (corr +0.04): they set the level, not the swing.
+- Stage B does the same instructions in jitter and flat (30.6 M vs 30.2 M a frame, capture 3 of 17:48); it runs
+  slower when it shares its physical core. (a) The graphics interrupts (~145 ms of interrupt + DPC work a second)
+  land on CPU 0: frames with stage B on CPU 0 are >= 4.8 ms 46-47% of the time against 3-5% elsewhere; in capture 3
+  stage B's share of CPU 0 goes 42% -> 24% -> 1% as the jitter fades. (b) Its SMT sibling: 8.80 M instructions/ms
+  with the sibling idle, 5.20 M with it busy (-41%), same curve in three captures; the sibling is busy 22% of stage
+  B's run time in short frames, 50-59% in long ones; two thirds of that is the pipeline's own threads, the rest the
+  idle-priority draw-preparation helpers (bursts of 9-14 game threads running).
+- Affinity without CPU 0 / 1 (the user, 20:17 captures): interrupts stay on CPU 0, none land under stage B, frames
+  >= 4.8 ms 13.4% -> 6.6%; jitter still there (the user).
+- `GOW3_STAGE_B_CORE=1` (card stage-b-core; 20:44 and 20:56 runs): "improved, not eliminated" (the user); stage B's
+  run time is then steady (3.37-3.74 ms, IPC 1.90-1.81, sibling idle 94%), 0.1% lows ~195-200 (the user). In the
+  21:01 capture the GPU's main queue executes for 100% of every frame (no idle), and the remaining slow frames are
+  the GPU taking longer for the same frame (4.82 against 4.23 ms; 27 of 2,349 frames over 4.7 ms); stage B's extra
+  time in them is one kernel wait a frame that starts 0.07 ms after the flip and is ended from an interrupt (the
+  wait for the GPU): 0.71 ms in short frames, ~1.0 ms in long ones.
+- Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
+  between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
+  On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
+
+Next: propose the redundant-upload fix (skip uploading pages whose bytes match the last upload; cards S2,
+gpu-write-twins, D2, hot-pages) and a core placement for stage B without the priority raise; then per-range GPU
+timing (Nsight) for the frames the GPU takes longer on. Old flip traces and run logs are not used for conclusions:
+they lack the spot and what the user was testing (the user, 2026-12-13); the gpu-profiling plan's runs are used
+because their spot and setup were written down at the time.
 
 ## Ruled out (and how far)
 
