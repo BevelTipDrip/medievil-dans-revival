@@ -167,13 +167,15 @@ def set_section(text, section, values):
     return head + sep + '\n'.join(body + lines[section_end:])
 
 
-def set_values(ini, values, engine=None):
-    """Sets keys in [SystemSettings] (console variables) and [/Script/Engine.Engine]."""
+def set_values(ini, values, engine=None, slate=None):
+    """Sets keys in [SystemSettings] (console variables), [/Script/Engine.Engine] and [SlateRenderer]."""
     text = ini.decode('utf-8-sig').replace('\r\n', '\n')
     if values:
         text = set_section(text, 'SystemSettings', values)
     if engine:
         text = set_section(text, '/Script/Engine.Engine', engine)
+    if slate:
+        text = set_section(text, 'SlateRenderer', slate)
     return text.replace('\n', '\r\n').encode('utf-8')
 
 
@@ -638,14 +640,25 @@ def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_
             extra[name.strip()] = value.strip()
     values.update(extra)
     engine = frame_rate_range(fps) if fps > 60 else {}
+    # Experiment (card slate-prealloc): the UI vertex buffer's minimum size. BaseEngine.ini has 50000 (2 MB of
+    # vertices + 200 KB of indices), and the game's buffer lock allocates a whole new block of the buffer's size
+    # on every lock, once a frame. The buffer still grows to what the UI needs. 100..1000000 (the engine's clamp).
+    slate = {}
+    slate_vertices = os.environ.get('GOW3_SLATE_VERTICES', '').strip()
+    if slate_vertices.isdigit() and 100 <= int(slate_vertices) <= 1000000:
+        slate['NumPreallocatedVertices'] = str(int(slate_vertices))
+        print(f'UI vertex buffer: NumPreallocatedVertices={int(slate_vertices)} (GOW3_SLATE_VERTICES; the game has '
+              '50000)', flush=True)
+    elif slate_vertices:
+        print(f'UI vertex buffer: GOW3_SLATE_VERTICES={slate_vertices} ignored (100..1000000)', flush=True)
     import ue4_glyphs
     if glyphs not in ue4_glyphs.STYLES or glyphs == 'playstation':
         glyphs = ''
-    if (not values and not engine and not debug_menu and not infinite_ammo and not voice and not glyphs
+    if (not values and not engine and not slate and not debug_menu and not infinite_ammo and not voice and not glyphs
             and not pc_settings and not hit_fx_once and not grinder_fix and not pushable_fix):
         pak.unlink(missing_ok=True)
         return '1920x1080 output, render scale 100%, console quality, 60 FPS'
-    files = {CONFIG: set_values(read_file(game, CONFIG), values, engine)}
+    files = {CONFIG: set_values(read_file(game, CONFIG), values, engine, slate)}
     # Native output: the base PS4 renderer makes its buffers at the display size at start and only
     # a live r.SetRes changes them; the runtime sets it (GOW3_UE4_SETRES), and the debug menu's
     # first resolution button follows the setting.
