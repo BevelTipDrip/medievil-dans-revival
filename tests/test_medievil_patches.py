@@ -12,6 +12,7 @@ HZB = 'Finer occlusion culling (low render resolutions, Steam Deck)'
 NAV = 'Navigation path purge without fences (CPU)'
 RHI = 'RHI pending-delete check without fences (CPU)'
 TASKQ = 'Task queue reads without extra fences (CPU)'
+TEMP = 'Keep temporary GPU memory blocks longer (experiment)'
 SEGMENTS = [(0, 0x6000000)]
 
 
@@ -93,6 +94,15 @@ class MedievilPatchTests(unittest.TestCase):
         self.assertEqual(compile_patches(XML, [NAV], '01.00', SEGMENTS), [(0x2c91ddf, value)])
         self.assertEqual(compile_patches(XML, [NAV], '01.02', SEGMENTS), [(0x2c94b9f, value)])
         self.assertIn(NAV, selected_patches(XML, '01.02', ''))  # on by default since v2.5.0 (P18)
+
+    def test_temp_pool_keep(self):
+        # The temp-block pool's idle limit: cmp edx, 6 -> cmp edx, 0x7f at three sites; 01.02 only, off by default.
+        value = bytes.fromhex('83fa7f')
+        self.assertEqual(compile_patches(XML, [TEMP], '01.02', SEGMENTS),
+                         [(0x68b42f, value), (0x68b4cf, value), (0x68b576, value)])
+        with self.assertRaises(ValueError):  # 01.00 has no entry: selecting it there is refused
+            compile_patches(XML, [TEMP], '01.00', SEGMENTS)
+        self.assertNotIn(TEMP, selected_patches(XML, '01.02', ''))
 
     def test_original_bytes_checked(self):
         # A one-segment ELF (file offset 0x1000, vaddr 0x1530000) holding the 01.02 BuildHZB bytes.

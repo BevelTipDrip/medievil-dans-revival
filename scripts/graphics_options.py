@@ -230,6 +230,24 @@ def nav_purge_environment(env):
     return env
 
 
+TEMP_POOL_PATCH = 'Keep temporary GPU memory blocks longer (experiment)'
+
+
+def temp_pool_environment(env):
+    """GOW3_TEMP_POOL_KEEP=1 adds the "Keep temporary GPU memory blocks longer" patch (the RHI temp-block pool's
+    idle limit 6 -> 127 frames, 01.02 only; card temp-pool-keep) to GOW3_PATCHES, =0 removes it; unset, the
+    launcher's Patches page decides (off by default)."""
+    switch = env.get('GOW3_TEMP_POOL_KEEP')
+    if switch not in ('0', '1'):
+        return env
+    selected = [n for n in env.get('GOW3_PATCHES', '').split(';') if n and n != TEMP_POOL_PATCH]
+    if switch == '1':
+        selected.append(TEMP_POOL_PATCH)
+        print('Temporary GPU blocks: kept 127 frames (GOW3_TEMP_POOL_KEEP=1)', flush=True)
+    env['GOW3_PATCHES'] = ';'.join(selected)
+    return env
+
+
 # The single render_resolution of earlier versions: output size, scene scale.
 LEGACY_RESOLUTION = {'native': ('1920x1080', 100), '480p': ('1920x1080', 50), '720p': ('1920x1080', 67),
                      '1440p': ('1920x1080', 133), '1800p': ('1920x1080', 167), '4K': ('1920x1080', 200),

@@ -275,6 +275,26 @@
             <Line Type="bytes" Address="0x03094b9f" Value="8b4008660f1f440000" Original="0faef08b40080faef0"/>
         </PatchList>
     </Metadata>
+    <!-- Experiment (card temp-pool-keep, 2026-12-15): the Gnm RHI's temp-block pool (01.02 0x68b360, called at frame
+         end) frees a block that has been idle for more than 5 frames (three "cmp edx, 6; jb keep"); the per-frame
+         temp ring buffers then ask for an 8 MiB block again a few frames later (about 12 commits of 8 MiB a second
+         in the Graveyard, each release also marks its pages changed for the port's buffer cache). 127 frames
+         instead. Off unless GOW3_TEMP_POOL_KEEP=1 (run.py, extra-env.txt). 01.02 only: 01.00 not analysed. -->
+    <Metadata Title="MediEvil"
+              Name="Keep temporary GPU memory blocks longer (experiment)"
+              Note="Experiment: the game frees its temporary graphics memory blocks after 5 idle frames and then needs them again. This keeps them for 127 frames. A little more memory stays in use."
+              Author="medievil_pc"
+              PatchVer="1.0"
+              AppVer="01.02"
+              AppElf="eboot.bin"
+              isEnabled="false">
+        <PatchList>
+            <!-- cmp edx, 6 -> cmp edx, 0x7f (three sites) -->
+            <Line Type="bytes" Address="0x00a8b42f" Value="83fa7f" Original="83fa06"/>
+            <Line Type="bytes" Address="0x00a8b4cf" Value="83fa7f" Original="83fa06"/>
+            <Line Type="bytes" Address="0x00a8b576" Value="83fa7f" Original="83fa06"/>
+        </PatchList>
+    </Metadata>
     <!-- UE 4.21's FRHIResource::FlushPendingDeletes (render thread; 01.02 0xf7c1d8 / 0xf7c348 / 0xf7c498,
          01.00 0xf79558 / 0xf796c8 / 0xf79818, image offsets): for each resource in the pending-delete list it
          reads NumRefs; 0: delete it, else MarkedForDelete = 0 and a full barrier (lock or, kept). The PS4
