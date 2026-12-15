@@ -12,6 +12,7 @@ class: C
 commits:
   - c0500b2ee5
   - bbab10e73a
+  - 3bd088b
 files:
   - gpu/shadps4/video_core/buffer_cache/buffer_cache.cpp
   - gpu/shadps4/video_core/buffer_cache/buffer_cache.h
@@ -27,6 +28,8 @@ symbols:
   - HashGuestPages
 switches:
   - GOW3_UPLOAD_HASH
+  - GOW3_UPLOAD_HASH_AUDIT
+  - GOW3_POOL_CALLERS
 tests: []
 docs: []
 depends_on:
@@ -58,6 +61,13 @@ Purpose (issue [[graveyard-static-jitter]]): UE4 decommits and recommits pool me
 decommit-keep-access); each decommit marks the range CPU-modified (D1's unmap branch), so the next binding uploads it
 again: 2.7 MB a frame at the Graveyard static view, 95-98% of sampled pages byte-identical to their previous upload
 (`-uploads.csv`, 2026-12-13); 2.0 MB a frame already in the level-select menu.
+
+Dev build checks (2026-12-14): `GOW3_UPLOAD_HASH_AUDIT=1` copies one skipped page in 32 (at most 2 a binding, 512
+slots) from the arena into a host-readable buffer (`AuditSkippedUploads`) and compares it with the guest bytes when
+the GPU has run the copy: "Upload hash audit: MISMATCH at ..." in the log (first 40) and frame rows
+`upload_hash_audit_ok` / `_bad` / `_dropped`. Each audit ends a render pass: a checking run, not a timing run.
+`GOW3_POOL_CALLERS=1` (`src/runtime_memory.c`) counts pool commits and decommits by guest call chain (the caller and
+up to 4 return addresses scanned from its stack) and prints "Pool caller: ..." lines at exit.
 
 ## Invariants
 
