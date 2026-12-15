@@ -229,6 +229,9 @@ inline std::atomic<std::uint64_t> buffer_upload_bytes{0};
 /// GOW3_UPLOAD_HASH: bytes of CPU-marked pages not uploaded because they hash as last uploaded, and
 /// bytes it looked at.
 inline std::atomic<std::uint64_t> upload_hash_skipped_bytes{0}, upload_hash_checked_bytes{0};
+/// GOW3_UPLOAD_HASH_AUDIT=1 (dev): skipped pages read back from the arena and compared with the
+/// guest bytes: equal, different, and audits dropped for want of a free slot.
+inline std::atomic<std::uint64_t> upload_hash_audit_ok{0}, upload_hash_audit_bad{0}, upload_hash_audit_dropped{0};
 /// Small read-only buffers (BufferCache::ObtainBuffer, GOW3_STREAM_CLEAN): bound from the arena
 /// (clean), uploaded once outside a render pass (promoted), copied into the stream buffer, and
 /// promoted ranges found CPU-written again (dynamic: streamed from then on).

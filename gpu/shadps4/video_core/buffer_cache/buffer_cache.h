@@ -179,6 +179,9 @@ private:
                                size_t total_size_bytes,
                                const std::vector<u32>* hash_tokens = nullptr);
     static void RunHashedGuestCopy(const Gow3Copy::Item& item);
+    /// GOW3_UPLOAD_HASH_AUDIT=1 (dev): reads skipped pages back from the arena and compares them
+    /// with the guest bytes once the GPU has made the copy.
+    void AuditSkippedUploads(const Buffer* arena, std::span<const VAddr> pages);
 
     /// gow3 U2 (GOW3_ARENA_HOST_VISIBLE): direct arena writes. The reason [addr, addr + size)
     /// cannot be written through the arena mapping now (Gow3Stats::ArenaFallback), or

@@ -834,6 +834,22 @@ bool UploadHashWanted() {
     return false;
 #endif
 }
+/// GOW3_UPLOAD_HASH_AUDIT=1 (dev build): one skipped page in 32, at most 2 a binding, is copied
+/// from the arena into a host-readable buffer and compared with the guest's bytes when the GPU
+/// has run the copy. A difference means the arena did not hold what the slot said: a path that
+/// writes the arena without ForgetUploadHashes, or a hash collision. Each audit ends a render
+/// pass, so a run with it on is for checking, not for timing.
+bool UploadHashAudit() {
+#if GOW3_DEV_TOOLS
+    static const bool on = [] {
+        const char* env = std::getenv("GOW3_UPLOAD_HASH_AUDIT");
+        return env && env[0] == '1';
+    }();
+    return on;
+#else
+    return false;
+#endif
+}
 constexpr u64 UploadHashSlotCount = 1ULL << 18; // 1 GiB of 4 KiB pages before two share a slot
 struct UploadHashSlot {
     std::atomic<u64> page{0}; ///< the guest page address the hash belongs to; 0: none
@@ -877,7 +893,8 @@ void StoreUploadHash(VAddr page, const u8* bytes, u32 gen) {
 /// until a write fault marks the page again.
 void FilterUnchangedUploads(Core::MemoryManager* memory,
                             boost::container::small_vector<vk::BufferCopy, 4>& copies,
-                            size_t& total_size_bytes, std::vector<u32>& tokens) {
+                            size_t& total_size_bytes, std::vector<u32>& tokens,
+                            boost::container::small_vector<VAddr, 2>* audit) {
     for (const auto& copy : copies) {
         if ((copy.dstOffset | copy.size) & 4095) {
             // Not whole pages (never from the tracker alone): upload as it is, hashes unknown.
@@ -903,6 +920,12 @@ void FilterUnchangedUploads(Core::MemoryManager* memory,
                 slot.hash.load(std::memory_order_seq_cst) == hashes[i] &&
                 slot.page.load(std::memory_order_seq_cst) == page) {
                 skipped += 4096;
+                if (audit && audit->size() < 2) {
+                    static std::atomic<u32> turn{0};
+                    if ((turn.fetch_add(1, std::memory_order_relaxed) & 31) == 0) {
+                        audit->push_back(page);
+                    }
+                }
                 continue;
             }
             slot.page.store(0, std::memory_order_seq_cst);
@@ -925,6 +948,59 @@ struct HashedCopyContext {
     std::vector<u32> tokens; ///< one per page of the item
 };
 } // namespace
+
+void BufferCache::AuditSkippedUploads(const Buffer* arena, std::span<const VAddr> pages) {
+    static constexpr u32 Slots = 512;
+    static std::array<std::atomic<bool>, Slots> busy{};
+    static u32 next = 0;
+    static Buffer* const readback =
+        new Buffer(instance, 0, u64{Slots} * 4096, MemoryType::HostCached, "upload hash audit"); // never freed
+    for (const VAddr page : pages) {
+        u32 slot = Slots;
+        for (u32 i = 0; i < Slots; ++i) {
+            const u32 candidate = (next + i) % Slots;
+            if (!busy[candidate].load(std::memory_order_acquire)) {
+                slot = candidate;
+                break;
+            }
+        }
+        if (slot == Slots) {
+            Gow3Stats::Add(Gow3Stats::upload_hash_audit_dropped, 1);
+            continue;
+        }
+        next = slot + 1;
+        busy[slot].store(true, std::memory_order_release);
+        // The page is write-protected again here, so these are the bytes that were hashed.
+        auto guest = std::make_shared<std::array<u8, 4096>>();
+        memory->CopySparseMemory(page, guest->data(), 4096);
+        const vk::BufferCopy copy{page - arena->cpu_addr, u64{slot} * 4096, 4096};
+        runtime.CopyBuffer(arena, readback, std::span{&copy, 1}, "upload hash audit");
+        scheduler.DeferOperation([page, slot, guest] {
+            readback->Invalidate(u64{slot} * 4096, 4096);
+            const u8* got = readback->mapped_data.data() + u64{slot} * 4096;
+            if (std::memcmp(got, guest->data(), 4096) == 0) {
+                Gow3Stats::Add(Gow3Stats::upload_hash_audit_ok, 1);
+            } else {
+                Gow3Stats::Add(Gow3Stats::upload_hash_audit_bad, 1);
+                static std::atomic<u32> logged{0};
+                if (logged.fetch_add(1, std::memory_order_relaxed) < 40) {
+                    u32 differ = 0, first = 4096;
+                    for (u32 i = 0; i < 4096; ++i) {
+                        if (got[i] != (*guest)[i]) {
+                            ++differ;
+                            first = std::min(first, i);
+                        }
+                    }
+                    std::printf("Upload hash audit: MISMATCH at 0x%llx: %u bytes differ, first at +0x%x "
+                                "(arena %02x, guest %02x)\n",
+                                static_cast<unsigned long long>(page), differ, first, got[first],
+                                (*guest)[first]);
+                }
+            }
+            busy[slot].store(false, std::memory_order_release);
+        });
+    }
+}
 
 /// A guest copy of whole pages into staging that stores each page's hash (GOW3_UPLOAD_HASH): the
 /// page goes through a local buffer so that the bytes hashed are the bytes uploaded.
@@ -2069,7 +2145,13 @@ bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 
                         ForgetUploadHashes(copy.dstOffset, copy.size);
                     }
                 } else {
-                    FilterUnchangedUploads(memory, copies, total_size_bytes, hash_tokens);
+                    boost::container::small_vector<VAddr, 2> audit_pages;
+                    FilterUnchangedUploads(memory, copies, total_size_bytes, hash_tokens,
+                                           UploadHashAudit() && scheduler.OwnsRecording() ? &audit_pages
+                                                                                          : nullptr);
+                    if (!audit_pages.empty()) {
+                        AuditSkippedUploads(arena, audit_pages);
+                    }
                     if (copies.empty()) {
                         return;
                     }

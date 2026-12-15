@@ -1480,9 +1480,80 @@ static int32_t pool_decommit_unlocked(uintptr_t start, uintptr_t end) { (void)st
 static void pool_map_lock(void) {}
 static void pool_map_unlock(void) {}
 #endif
+/* gow3 GOW3_POOL_CALLERS=1 (dev build; issue graveyard-static-jitter): which game code commits and
+ * decommits pool memory. Each call is counted under its guest call chain: the caller, then up to 4
+ * more return addresses found by scanning the caller's stack for values inside the game image (a
+ * scan, not an unwind: an entry can be a stale return address, but a call site gives the same
+ * chain every time). Printed by runtime_memory_report at exit; offsets are from the image base,
+ * as in the save trace and the crash lines. */
+#if GOW3_DEV_TOOLS
+typedef struct {
+    uintptr_t chain[5];
+    uint64_t commits, decommits, commit_bytes, decommit_bytes;
+    uintptr_t lo, hi;
+} PoolCaller;
+static PoolCaller pool_callers[192];
+static int pool_caller_count, pool_callers_lock; /* lock: atomic flag */
+static uint64_t pool_callers_missed;
+static int pool_callers_enabled(void) {
+    static int on=-1;
+    if (on<0) { const char *e=getenv("GOW3_POOL_CALLERS"); on=e && e[0]=='1'; }
+    return on;
+}
+static void pool_caller_note(uintptr_t caller, const uintptr_t *stack, uintptr_t address, uint64_t size, int commit) {
+    const uintptr_t image=(uintptr_t)runtime_image_base();
+    uintptr_t chain[5]={caller-image,0,0,0,0};
+    int n=1;
+    if (image) for (int i=0; i<64 && n<5; ++i) {
+        const uintptr_t v=stack[i];
+        if (v-image<0x20000000 && v-image>0x1000 && v-image!=chain[n-1]) chain[n++]=v-image;
+    }
+    while (__atomic_exchange_n(&pool_callers_lock,1,__ATOMIC_ACQUIRE)) {}
+    PoolCaller *c=NULL;
+    for (int i=0; i<pool_caller_count; ++i) if (!memcmp(pool_callers[i].chain,chain,sizeof chain)) { c=&pool_callers[i]; break; }
+    if (!c && pool_caller_count<(int)(sizeof pool_callers/sizeof pool_callers[0])) {
+        c=&pool_callers[pool_caller_count++];
+        memcpy(c->chain,chain,sizeof chain); c->lo=address; c->hi=address+size;
+    }
+    if (c) {
+        if (commit) { ++c->commits; c->commit_bytes+=size; } else { ++c->decommits; c->decommit_bytes+=size; }
+        if (address<c->lo) c->lo=address;
+        if (address+size>c->hi) c->hi=address+size;
+    } else ++pool_callers_missed;
+    __atomic_store_n(&pool_callers_lock,0,__ATOMIC_RELEASE);
+}
+static void pool_callers_report(void) {
+    if (!pool_callers_enabled() || !pool_caller_count) return;
+    printf("Pool callers (GOW3_POOL_CALLERS): %d call chains, %" PRIu64 " calls not counted (table full)\n",
+           pool_caller_count,pool_callers_missed);
+    for (int shown=0; shown<40; ++shown) {
+        PoolCaller *best=NULL;
+        for (int i=0; i<pool_caller_count; ++i)
+            if (pool_callers[i].commits+pool_callers[i].decommits &&
+                (!best || pool_callers[i].commit_bytes+pool_callers[i].decommit_bytes>best->commit_bytes+best->decommit_bytes))
+                best=&pool_callers[i];
+        if (!best) break;
+        printf("Pool caller: commits %" PRIu64 " (%" PRIu64 " MiB), decommits %" PRIu64 " (%" PRIu64 " MiB), range 0x%llx-0x%llx, chain",
+               best->commits,best->commit_bytes>>20,best->decommits,best->decommit_bytes>>20,
+               (unsigned long long)best->lo,(unsigned long long)best->hi);
+        for (int k=0; k<5 && best->chain[k]; ++k) printf("%s guest+0x%llx",k ? " <" : "",(unsigned long long)best->chain[k]);
+        printf("\n");
+        best->commits=best->decommits=0;
+    }
+}
+#define POOL_CALLER_NOTE(address,size,commit) do {                                               \
+        if (pool_callers_enabled())                                                             \
+            pool_caller_note((uintptr_t)__builtin_return_address(0),                            \
+                             (const uintptr_t *)__builtin_frame_address(0)+2,(uintptr_t)(address),(size),(commit)); \
+    } while (0)
+#else
+static void pool_callers_report(void) {}
+#define POOL_CALLER_NOTE(address,size,commit) ((void)0)
+#endif
 static int32_t pool_commit_impl(void *address, uint64_t size, int type, int prot);
 static ABI int32_t pool_commit(void *address, uint64_t size, int type, int prot, int flags) {
     (void)flags;
+    POOL_CALLER_NOTE(address,size,1);
     if (!host_stats_enabled()) return pool_commit_impl(address,size,type,prot);
     const uint64_t t0=host_now_ns();
     const int32_t r=pool_commit_impl(address,size,type,prot);
@@ -1543,6 +1614,7 @@ static int32_t pool_commit_impl(void *address, uint64_t size, int type, int prot
 static int32_t pool_decommit_impl(void *address, uint64_t size);
 static ABI int32_t pool_decommit(void *address, uint64_t size, int flags) {
     (void)flags;
+    POOL_CALLER_NOTE(address,size,0);
     if (!host_stats_enabled()) return pool_decommit_impl(address,size);
     const uint64_t t0=host_now_ns();
     const int32_t r=pool_decommit_impl(address,size);
@@ -2476,5 +2548,6 @@ void runtime_memory_report(void) {
     printf("Runtime: flexible maps=%zu, in use=%" PRIu64 ", protects=%zu, regions=%zu\n",
            flexible_maps, flexible_bytes, protects, vma_count);
     if (runtime_fault_stats_enabled()) printf("Runtime: memory queries=%zu\n", queries);
+    pool_callers_report();
 }
 
