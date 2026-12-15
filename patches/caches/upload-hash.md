@@ -85,8 +85,10 @@ up to 4 return addresses scanned from its stack) and prints "Pool caller: ..." l
   byte compare in this prototype).
 - The table is fixed-size (the S2 pitfall: no per-address table that grows or is cleared on stage B).
 - Residency only grows and arena migration rebinds the same memory, so the arena keeps a page's bytes for the run.
-- Off Windows `HashGuestPages` returns false (Linux unmaps pool pages on a decommit: the guest mapping must not be
-  read from stage B) and the switch does nothing.
+- Guest bytes are read only through the backing view (`HashGuestPages` -> `runtime_memory_backing_run`, the audit
+  through `ReadBacking`): the guest mapping can be read-protected (a pending readback) and a fault on stage B inside
+  the buffer cache resolves readbacks re-entrantly (the 20:45 stop). The binding's ranges get `ResolveReadbacks`
+  before they are hashed. The switch is still Windows only (`UploadHashWanted`), not tried on Linux.
 
 ## Interactions
 
@@ -106,6 +108,14 @@ up to 4 return addresses scanned from its stack) and prints "Pool caller: ..." l
   uploads 128-199 KiB a frame; audits 34,402 equal, 0 different, 0 dropped. In levels 0 bytes were checked: with
   any twin present every upload counted as a twin upload (`twinned` set by the twin pass itself). Fix built 20:44:
   only a binding that holds a twin run counts. So the levels are not tested yet.
+- Dev run 20:45 (034027f): stopped after 53 s on the level-select map while moving between levels: "GPU [Debug]
+  <Critical> vk_staging_buffer_pool.cpp:160 FreeDeferred: Assertion Failed! FreeDeferred on an allocation that is
+  not held", exit code 23, no dump; not in any archived run. The map has twins (so the filter was off there in the
+  20:33 run) and a readback every frame. Cause [inferred from the code, the next run tests it]: the filter and the
+  audit read guest pages through the guest mapping; a page with a readback pending is read-protected, so stage B
+  faulted inside `SynchronizeMemory` and resolved readbacks re-entrantly. Fix built 20:50: in-place hashing through
+  the backing view (`runtime_memory_backing_run`), the audit's snapshot through `ReadBacking`, and
+  `ResolveReadbacks` on the binding's ranges before hashing.
 
 ## History and pitfalls
 
