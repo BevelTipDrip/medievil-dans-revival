@@ -100,7 +100,12 @@ up to 4 return addresses scanned from its stack) and prints "Pool caller: ..." l
 
 ## Evidence
 
-- Built 2026-12-14 18:44 (release and dev). Not run.
+- Built 2026-12-14 18:44 (release and dev).
+- Dev run 20:33 (3bd088b, audit on, 8.5 min: level-select menu, the whole Graveyard, part of another level; the
+  user saw no problems): the filter ran only in the menu (first 60 s): 2.3-2.5 MB checked a frame, 93% skipped,
+  uploads 128-199 KiB a frame; audits 34,402 equal, 0 different, 0 dropped. In levels 0 bytes were checked: with
+  any twin present every upload counted as a twin upload (`twinned` set by the twin pass itself). Fix built 20:44:
+  only a binding that holds a twin run counts. So the levels are not tested yet.
 
 ## History and pitfalls
 
