@@ -199,6 +199,11 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   frames-ahead wait at the flip (stage B held to the GPU's finish of the previous frame) is what turns stage B's
   and the GPU's small variations into the swing in this view; 2 hides it at the cost of up to a frame of latency
   when the GPU is the limit. (0 / unlimited: card frames-queued-2 says never, 12.5 / 25 ms alternation at 80 FPS.)
+- 2026-12-15, the user's working configuration on the PC (release ff81330): frames queued 2, `GOW3_UPLOAD_HASH=1`,
+  `GOW3_STAGE_B_CORE=1`, split off, GTSyncType 1 line still active, bank off. Played the Graveyard and Cemetery Hill:
+  with the dedicated core the blips were "reduced for sure", with "one or two extra high amplitude stutters in
+  gameplay" the user does not think exist with it off (the October rejection's symptom, milder). The user: these
+  settings are the best on this system. Not defaults: each is a mask or a prototype.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
