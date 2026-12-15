@@ -172,6 +172,11 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
 - `GOW3_UPLOAD_HASH=1` (card upload-hash): fix built 2026-12-14 18:44 (release and dev), not run. A CPU-marked
   page whose guest bytes hash as the bytes last uploaded is not uploaded again; aimed at the 2.7 MB a frame of
   unchanged uploads the pool churn causes. On for the next run through `extra-env.txt`, with the split.
+- Run conditions to keep in mind when comparing: the DeltaTime bank is off in every run from 2026-12-13 17:37 on
+  (the user: it hides the underlying behaviour); the runs before that on 12-13 had it on (mode 2, mode 1 at
+  11:11). HZB occlusion off (the user, 2026-12-14 evening, release): the heavy view holds the same frame rate and
+  0.1% lows once the jitter has passed; in the 20:51 dev run HZB hid 62-124 of 510-640 tested objects a frame
+  there (a hilltop: little is hidden), so its saving is small in this view.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
