@@ -213,6 +213,20 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   `pool-churn-source` from ff81330. Start: static analysis of the two allocator functions the pool caller table
   named (commit returns to guest+0x8f812d, decommit to guest+0x8f890f < guest+0x8f85a7); outputs in
   `research-data\ghidra\pool`.
+- Static analysis of the 01.02 eboot (2026-12-15, `research-data\ghidra\pool`; the old Ghidra project is 01.00, a
+  new one `pool\proj` holds 01.02; function names are the analyst's): the PS4 layer's region allocator (CPU
+  0x1000000000 8 GiB, GPU Garlic 0x2000000000 8 GiB, GPU Onion 0x3000000000 1 GiB) commits in 0x8f7f00 (call at
+  0x8f8128) and decommits in 0x8f8790 (call at 0x8f890a) with no condition but the region type. On top, the Gnm
+  RHI's GPU block allocator (allocate 0x8e4440, free 0x8e4530, process frees 0x8e4680): blocks of 32 KiB or less
+  come from 64 KiB chunks that are never released; larger ones are committed on allocation and, once freed, are
+  decommitted at the next frame end after the GPU passed the frame they were freed in. No cache, no threshold, no
+  console variable on that path. Lowest free address is reused first. Likely source of the churn [inferred, not
+  counted]: write-locks of vertex / index / structured buffers (0x687a40 and the create-and-lock slots 0x6906c0 /
+  0x690ca0), which allocate a new block of the buffer's full size and free the old one on every lock. So the game
+  does rewrite that data every frame; removing the decommit alone would turn range marks into writes on tracked
+  pages, not remove the uploads. Patch candidates on record there (not applied): skip the kernel release for
+  Garlic (5 bytes at 0x8f88aa) or for all pools (5 bytes at 0x8f890a), or the same in the runtime; each needs a
+  commit of an already committed range to succeed.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
