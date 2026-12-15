@@ -1481,19 +1481,21 @@ static void pool_map_lock(void) {}
 static void pool_map_unlock(void) {}
 #endif
 /* gow3 GOW3_POOL_CALLERS=1 (dev build; issue graveyard-static-jitter): which game code commits and
- * decommits pool memory. Each call is counted under its guest call chain: the caller, then up to 4
- * more return addresses found by scanning the caller's stack for values inside the game image (a
- * scan, not an unwind: an entry can be a stale return address, but a call site gives the same
- * chain every time). Printed by runtime_memory_report at exit; offsets are from the image base,
+ * decommits pool memory. Each call is counted under its guest call chain: the caller, then up to 6
+ * more return addresses found by scanning the caller's stack for values inside the game's code
+ * (below guest+0x3c80000 in build 01.02: read-only data follows in the same segment). A scan, not
+ * an unwind: an entry can be a stale return address, but a call site gives the same chain every
+ * time. For a GPU block the chain is guest+0x8f812d < 0x8f7c1d < 0x8e44db < the RHI function that
+ * allocated < its caller (research-data/ghidra/pool, 2026-12-15). Printed by runtime_memory_report at exit; offsets are from the image base,
  * as in the save trace and the crash lines. */
 void runtime_pool_callers_report(void);
 #if GOW3_DEV_TOOLS
 typedef struct {
-    uintptr_t chain[5];
+    uintptr_t chain[7];
     uint64_t commits, decommits, commit_bytes, decommit_bytes;
     uintptr_t lo, hi;
 } PoolCaller;
-static PoolCaller pool_callers[192];
+static PoolCaller pool_callers[768];
 static int pool_caller_count, pool_callers_lock; /* lock: atomic flag */
 static uint64_t pool_callers_missed;
 static int pool_callers_enabled(void) {
@@ -1503,11 +1505,11 @@ static int pool_callers_enabled(void) {
 }
 static void pool_caller_note(uintptr_t caller, const uintptr_t *stack, uintptr_t address, uint64_t size, int commit) {
     const uintptr_t image=(uintptr_t)runtime_image_base();
-    uintptr_t chain[5]={caller-image,0,0,0,0};
+    uintptr_t chain[7]={caller-image,0,0,0,0,0,0};
     int n=1;
-    if (image) for (int i=0; i<64 && n<5; ++i) {
+    if (image) for (int i=0; i<128 && n<7; ++i) {
         const uintptr_t v=stack[i];
-        if (v-image<0x20000000 && v-image>0x1000 && v-image!=chain[n-1]) chain[n++]=v-image;
+        if (v-image<0x3c80000 && v-image>0x1000 && v-image!=chain[n-1]) chain[n++]=v-image;
     }
     while (__atomic_exchange_n(&pool_callers_lock,1,__ATOMIC_ACQUIRE)) {}
     if (!pool_caller_count) atexit(runtime_pool_callers_report);
@@ -1531,7 +1533,7 @@ void runtime_pool_callers_report(void) {
     if (!pool_callers_enabled() || !pool_caller_count || __atomic_exchange_n(&printed,1,__ATOMIC_RELAXED)) return;
     printf("Pool callers (GOW3_POOL_CALLERS): %d call chains, %" PRIu64 " calls not counted (table full)\n",
            pool_caller_count,pool_callers_missed);
-    for (int shown=0; shown<40; ++shown) {
+    for (int shown=0; shown<70; ++shown) {
         PoolCaller *best=NULL;
         for (int i=0; i<pool_caller_count; ++i)
             if (pool_callers[i].commits+pool_callers[i].decommits &&
@@ -1541,7 +1543,7 @@ void runtime_pool_callers_report(void) {
         printf("Pool caller: commits %" PRIu64 " (%" PRIu64 " MiB), decommits %" PRIu64 " (%" PRIu64 " MiB), range 0x%llx-0x%llx, chain",
                best->commits,best->commit_bytes>>20,best->decommits,best->decommit_bytes>>20,
                (unsigned long long)best->lo,(unsigned long long)best->hi);
-        for (int k=0; k<5 && best->chain[k]; ++k) printf("%s guest+0x%llx",k ? " <" : "",(unsigned long long)best->chain[k]);
+        for (int k=0; k<7 && best->chain[k]; ++k) printf("%s guest+0x%llx",k ? " <" : "",(unsigned long long)best->chain[k]);
         printf("\n");
         best->commits=best->decommits=0;
     }
