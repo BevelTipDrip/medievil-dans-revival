@@ -192,6 +192,13 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   those runs too: `GOW3_SUBMIT_SPLIT` 0 / 25 / 50, flip sync on and off, display lock, and at the end
   `frames_queued=2` and `perf_dt_bank=1` in the ini. Early frame EOP off could not be judged (start-up stops).
   A pair with the trace on and one change is still to do.
+- 2026-12-15: two release runs (16:24, 16:28) with identical settings (GTSyncType 1 on in both: the "off" run was
+  not off), `frames_queued=2`, upload hash on, split off, bank off: steady blocks at 0.23% / 0.24% of presents over
+  4.6 ms, 0.1% low 203 / 202 (most 10 s blocks 223-232), stage B frames over 4.6 ms 3.9% / 3.2%. The user then
+  switched frames queued alone: at 1 the jitter is there, at 2 or unlimited "just an occasional blip". So the
+  frames-ahead wait at the flip (stage B held to the GPU's finish of the previous frame) is what turns stage B's
+  and the GPU's small variations into the swing in this view; 2 hides it at the cost of up to a frame of latency
+  when the GPU is the limit. (0 / unlimited: card frames-queued-2 says never, 12.5 / 25 ms alternation at 80 FPS.)
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
