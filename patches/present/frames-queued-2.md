@@ -67,6 +67,10 @@ value 2 (one more frame of slack and of latency). It was measured and not made t
   on the entry that leaves exactly `frames_ahead` behind, so no frame is waited for twice.
 - 0 clears `recent_frame_ticks` and removes the bound: the code comment records 12.5 / 25 ms alternation at 80 FPS
   without it. Never use 0.
+  (2026-12-15, the user: that figure may be from the Steam Deck or predate a couple of hundred hours of
+  development; at the Graveyard static view on the PC, at the 237 cap with GPU headroom, unlimited behaved like 2,
+  "just an occasional blip". Whether 0 misbehaves in GPU-bound play in the current build is not tested: an
+  inherited caution, not a measured rule.)
 - The wait is part of stage B's "busy" time in the section stats (T-P4's profile, quoted with T-S5: ~27% of stage B in this wait at 1); it is
   slack when stage A waits on stage B, but real stage B time when stage B is saturated (the Deck question).
 
