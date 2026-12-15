@@ -66,6 +66,8 @@ block every frame: pool commit, decommit, range marked written, upload.
   Pool callers: the UI vertex lock (0x194a5f3) 25,944 commits of 64 KiB (1,621 MiB) against 23,807 of 1.92 MiB
   (44,370 MiB) at 17:33; the 256 KiB per-frame commits are gone (an index block of 32 KiB or less is never
   released); decommits 112,436 -> 55,155 MiB. So the UI needed at most about 1,600 vertices on that route.
+  The user, same run, at the usual heavy Graveyard view: no noticeable jitter, little to no blips, the first-look
+  spikes minimal, 0.1% lows held 230-233 (dev build; frames queued 2, dedicated core, hashing on).
   Left: temp-block pool 15,002 MiB (about 380 KiB a frame on average), 1,188 commits of about 2.2 MiB with the
   caller cut off.
 
