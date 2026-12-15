@@ -204,6 +204,15 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   with the dedicated core the blips were "reduced for sure", with "one or two extra high amplitude stutters in
   gameplay" the user does not think exist with it off (the October rejection's symptom, milder). The user: these
   settings are the best on this system. Not defaults: each is a mask or a prototype.
+- Checkpoint (the user, 2026-12-15): the working state is marked known good. Code gpu-profiling ff81330, local tag
+  `checkpoint-20261215-known-good`; the exes (release 12-14 20:49, dev 20:50), `medievil.ini`, `extra-env.txt` and
+  the launcher's settings are copied to `C:\Users\Ty\MediEvil\baselines\checkpoint-20261215-ff81330`. Settings:
+  frames queued 2, `GOW3_UPLOAD_HASH=1`, `GOW3_STAGE_B_CORE=1`, `GOW3_SUBMIT_SPLIT=0`, bank off, Reflex at 237, HZB
+  occlusion on.
+- Next (the user's choice): stop the pool commit / decommit churn at its source in the game ("level 2"), on branch
+  `pool-churn-source` from ff81330. Start: static analysis of the two allocator functions the pool caller table
+  named (commit returns to guest+0x8f812d, decommit to guest+0x8f890f < guest+0x8f85a7); outputs in
+  `research-data\ghidra\pool`.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
