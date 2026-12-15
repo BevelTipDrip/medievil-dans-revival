@@ -185,6 +185,13 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   of 12-01 02:13, 12-02 02:37 and 12-13 11:12 (8-9 s in each). So early_frame_eop off does not crash the game; an
   intermittent start-up device loss does, more often tonight (quick relaunches, or the new build: not known). It
   has no issue record of its own yet.
+- The user's frame-sync runs (2026-12-14 22:31-23:01, release ff81330, no flip traces: `present_frame_trace=0`):
+  `r.GTSyncType=2` (with `GOW3_FLIP_SYNC=1`, slack 2 and 4): "some bad stutters". `r.GTSyncType=1`: "appears to
+  help a lot", best with `rhi.SyncSlackMS=6` (the user; the frame-sync study has the slack read only by mode 2's
+  flip-offset code, so an effect under mode 1 is not expected and not checked). Other settings changed across
+  those runs too: `GOW3_SUBMIT_SPLIT` 0 / 25 / 50, flip sync on and off, display lock, and at the end
+  `frames_queued=2` and `perf_dt_bank=1` in the ini. Early frame EOP off could not be judged (start-up stops).
+  A pair with the trace on and one change is still to do.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
