@@ -116,6 +116,18 @@ up to 4 return addresses scanned from its stack) and prints "Pool caller: ..." l
   faulted inside `SynchronizeMemory` and resolved readbacks re-entrantly. Fix built 20:50: in-place hashing through
   the backing view (`runtime_memory_backing_run`), the audit's snapshot through `ReadBacking`, and
   `ResolveReadbacks` on the binding's ranges before hashing.
+- Dev run 20:51 (ff81330, audit on, 2 min 24 s: main menu, the map screen with level changes, the Graveyard; the
+  user: no apparent issues; exit code 0): the filter ran everywhere. Per frame: 2.0-3.4 MB checked, 81-97% skipped,
+  63-637 KiB uploaded (2.5-3.7 MB in the 20:33 run's levels). Audits: 89,626 pages equal, 0 different, 0 dropped
+  (~3 a frame). Stage B busy 3.29-3.63 ms at 1,360-1,520 draws with the audit's pass ends in it: about level
+  with the 01:17 dev run (3.40-3.79 ms at 1,435-1,650 draws); protection calls unchanged (the tracker still
+  re-protects). Not yet: other levels, combat, a long session, a release run for the frame pacing.
+- Pool callers (same run): every commit comes from one game function (return address guest+0x8f812d) and every
+  decommit from another (guest+0x8f890f < guest+0x8f85a7); the rest of each chain is data addresses (pool
+  descriptors near guest+0x5a10808 / 0x5a10878 / 0x5a108e8), not callers. The pool at 0x2000000000 took 132,686
+  commits and 130,763 decommits in 133 s (~1,000 a second each, ~0.8 MiB each, ~3.4 MiB a frame); 0x1000000000
+  9,766 / 4,878; 0x3000000000 4,809 / 4,708. So the stack scan stops at the allocator: it does not tell engine
+  systems apart (a real unwind from those two functions' callers would be needed).
 
 ## History and pitfalls
 
