@@ -1900,6 +1900,23 @@ static void atomic_max_u64(uint64_t *at, uint64_t v) {
     uint64_t old=__atomic_load_n(at,__ATOMIC_RELAXED);
     while (v>old && !__atomic_compare_exchange_n(at,&old,v,1,__ATOMIC_RELAXED,__ATOMIC_RELAXED)) {}
 }
+/* gow3 GOW3_UPLOAD_HASH: where the backing view holds a mapped guest range, and how many of the
+ * `size` bytes follow there in one region; NULL when `address` is not mapped. For reading guest
+ * bytes in place without a fault (the guest mapping may be read- or write-protected by the GPU
+ * side). The pointer stays valid (the backing view is never unmapped); what it shows can change
+ * if the range is decommitted after the lock is dropped, as for any reader of guest memory. */
+const unsigned char *runtime_memory_backing_run(uintptr_t address, uint64_t size, uint64_t *run) {
+    const unsigned char *at=NULL;
+    read_lock();
+    size_t i=vma_index(address);
+    if (i!=vma_count && vmas[i].start<=address && vmas[i].kind!=KIND_RESERVED) {
+        const uintptr_t end=address+size;
+        *run=(vmas[i].end<end ? vmas[i].end : end)-address;
+        at=backing_base+vmas[i].phys+(address-vmas[i].start);
+    }
+    read_unlock();
+    return at;
+}
 int runtime_memory_read_backing(uintptr_t address, void *data, uint64_t size) {
     const int stats=runtime_fault_stats_enabled();
     const uint64_t t0=stats ? host_now_ns() : 0;

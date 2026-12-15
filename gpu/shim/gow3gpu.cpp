@@ -51,6 +51,7 @@ int runtime_memory_copy_backing(uintptr_t address, void* data, uint64_t size);
 int runtime_memory_copy_backing_deferred(uintptr_t address, void* data, uint64_t size);
 uint64_t runtime_memory_clamp(uintptr_t address, uint64_t size);
 int runtime_memory_region(uintptr_t address, uintptr_t* start, uintptr_t* end, int* mapped);
+const unsigned char* runtime_memory_backing_run(uintptr_t address, uint64_t size, uint64_t* run); // GOW3_UPLOAD_HASH
 void runtime_memory_gpu_protect(uintptr_t address, uint64_t size, int read, int write);
 typedef void (*RuntimeGpuRange)(uintptr_t address, uint64_t size);
 // runtime_kernel.c: one clock for guest and GPU timestamps
@@ -191,24 +192,21 @@ void MemoryManager::CopySparseMemory(VAddr source, u8* dest, u64 size, bool back
     });
 }
 bool MemoryManager::HashGuestPages(VAddr address, u64 size, u64* hashes) {
-#ifdef _WIN32
-    // The same lookup as CopySparseSerial's guest-mapping read (Windows keeps pool views mapped).
-    for (VAddr at = address, end_all = address + size; at < end_all;) {
-        uintptr_t start = 0, end = 0;
-        int mapped = 0;
-        if (!runtime_memory_region(at, &start, &end, &mapped) || !mapped || end <= at) {
+    // Through the backing view, never the guest mapping: a page with a readback pending is
+    // read-protected, and a read fault on this thread would resolve readbacks from inside the
+    // buffer cache (the 20:45 run of 2026-12-14 ended in the staging pool's FreeDeferred assert).
+    for (u64 done = 0; done < size;) {
+        u64 run = 0;
+        const unsigned char* bytes = runtime_memory_backing_run(address + done, size - done, &run);
+        if (!bytes || run == 0 || (run & 4095)) {
             return false;
         }
-        at = std::min<u64>(end_all, end);
-    }
-    for (u64 offset = 0; offset < size; offset += 4096) {
-        hashes[offset >> 12] = XXH3_64bits(reinterpret_cast<const void*>(address + offset), 4096);
+        for (u64 offset = 0; offset < run; offset += 4096) {
+            hashes[(done + offset) >> 12] = XXH3_64bits(bytes + offset, 4096);
+        }
+        done += run;
     }
     return true;
-#else
-    (void)address; (void)size; (void)hashes;
-    return false;
-#endif
 }
 bool MemoryManager::ReadBacking(VAddr address, void* data, u64 size) {
     return runtime_memory_read_backing(address, data, size) != 0;

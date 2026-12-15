@@ -817,7 +817,8 @@ static const bool deferred_copy_backing = [] {
 // bindings, precise CPU writes, twin uploads, texel buffers filled from images and written
 // bindings forget it (ForgetUploadHashes). Each slot has a generation: the upload decision takes
 // a new one, and the copy stores the hash only if it is still current, so a store that lost a
-// race with a later decision or a forget is dropped. Windows only (the guest mapping is read).
+// race with a later decision or a forget is dropped. Guest bytes are read through the backing
+// view (no fault). Windows only for now (not tried on Linux).
 namespace {
 bool UploadHashWanted() {
 #ifdef _WIN32
@@ -972,7 +973,10 @@ void BufferCache::AuditSkippedUploads(const Buffer* arena, std::span<const VAddr
         busy[slot].store(true, std::memory_order_release);
         // The page is write-protected again here, so these are the bytes that were hashed.
         auto guest = std::make_shared<std::array<u8, 4096>>();
-        memory->CopySparseMemory(page, guest->data(), 4096);
+        if (!memory->ReadBacking(page, guest->data(), 4096)) { // the backing view: never a fault
+            busy[slot].store(false, std::memory_order_release);
+            continue;
+        }
         const vk::BufferCopy copy{page - arena->cpu_addr, u64{slot} * 4096, 4096};
         runtime.CopyBuffer(arena, readback, std::span{&copy, 1}, "upload hash audit");
         scheduler.DeferOperation([page, slot, guest] {
@@ -2147,6 +2151,12 @@ bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 
                         ForgetUploadHashes(copy.dstOffset, copy.size);
                     }
                 } else {
+                    // As UploadCopies does before it reads guest memory: readbacks into these
+                    // ranges land first, so the bytes hashed are the ones an upload would take.
+                    for (const auto& copy : copies) {
+                        texture_cache.ResolveReadbacks(copy.dstOffset, copy.size, true,
+                                                       ReadbackSource::BufferUpload);
+                    }
                     boost::container::small_vector<VAddr, 2> audit_pages;
                     FilterUnchangedUploads(memory, copies, total_size_bytes, hash_tokens,
                                            UploadHashAudit() && scheduler.OwnsRecording() ? &audit_pages
