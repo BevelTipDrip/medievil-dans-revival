@@ -177,6 +177,14 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   11:11). HZB occlusion off (the user, 2026-12-14 evening, release): the heavy view holds the same frame rate and
   0.1% lows once the jitter has passed; in the 20:51 dev run HZB hid 62-124 of 510-640 tested objects a frame
   there (a hilltop: little is hidden), so its saving is small in this view.
+- Not this issue, found while the user tested the Deck switches (2026-12-14 21:27-21:47, release ff81330): 5 of 14
+  launches stopped 7-9 s into start-up with "vk_scheduler.cpp:1145 SubmitExecution: Assertion Failed! Device lost
+  during submit", right after the HDR swapchain line, exit code 23. It hit every switch set tried, twice with all
+  seven on; the one launch with early_frame_eop off that got past start-up ran 1 min 12 s and exited normally
+  (21:41:54), as did one with early_frame_eop and decode_pacing both off (21:39:58). The same stop is in the logs
+  of 12-01 02:13, 12-02 02:37 and 12-13 11:12 (8-9 s in each). So early_frame_eop off does not crash the game; an
+  intermittent start-up device loss does, more often tonight (quick relaunches, or the new build: not known). It
+  has no issue record of its own yet.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
