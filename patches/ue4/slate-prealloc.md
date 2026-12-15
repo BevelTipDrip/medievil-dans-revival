@@ -1,7 +1,7 @@
 ---
 id: slate-prealloc
 title: "UI vertex buffer: GOW3_SLATE_VERTICES lowers Slate's preallocated vertices in the override pak (experiment)"
-digest: "Experiment, off unless set: the game locks a 50,000-vertex UI buffer once a frame and each lock allocates the whole buffer anew (2.2 MB commit + release + upload); a lower minimum lets the buffer be only as large as the UI has needed. Built, not run."
+digest: "Experiment, off unless set: the game locks a 50,000-vertex UI buffer once a frame and each lock allocates the whole buffer anew (2.2 MB commit + release + upload); a lower minimum lets the buffer be only as large as the UI has needed. Run once (2026-12-15): menu upload checks 2,000 -> 43 KiB a frame, level 2,750 -> 900."
 area: ue4
 status: experiment
 platforms: all
@@ -57,7 +57,17 @@ block every frame: pool commit, decommit, range marked written, upload.
 
 - Static: research-data/ghidra/pool/dec-7.txt .. dec-9.txt. Run 2026-12-15 17:33 (dev f3015fd): 23,807 write-lock
   commits averaging 1.92 MiB from guest+0x194a5f3, about one a frame.
-- Not run yet with the switch on.
+- Run 2026-12-15 17:57 (dev 725790f, GOW3_SLATE_VERTICES=100; menu, map, Graveyard, 2 min 45 s; log line present,
+  exit 0, the user reported no problem). Against the 2026-12-14 20:51 dev run (same route, hashing + audit on in
+  both; views not matched, so level figures are indicative):
+  main menu: bytes the hashing had to check 2,000 -> 43 KiB a frame, pages marked by ranges 490 -> 1;
+  Graveyard steady: checked 2,750-3,000 -> 850-930 KiB a frame, range marks 680-730 -> 200-220 pages,
+  protect pages 1,385-1,490 -> 440-500 a frame.
+  Pool callers: the UI vertex lock (0x194a5f3) 25,944 commits of 64 KiB (1,621 MiB) against 23,807 of 1.92 MiB
+  (44,370 MiB) at 17:33; the 256 KiB per-frame commits are gone (an index block of 32 KiB or less is never
+  released); decommits 112,436 -> 55,155 MiB. So the UI needed at most about 1,600 vertices on that route.
+  Left: temp-block pool 15,002 MiB (about 380 KiB a frame on average), 1,188 commits of about 2.2 MiB with the
+  caller cut off.
 
 ## History and pitfalls
 

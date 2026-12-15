@@ -246,6 +246,9 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   Patch ideas not applied: lower NumPreallocatedVertices through the override pak; temp-pool idle threshold 6 -> 127
   (bytes at 0x68b431, 0x68b4d1, 0x68b578); lock allocating only the locked range (0x687a78, medium risk); Slate-only
   in-place lock (unsafe while stage B lags the game).
+- 2026-12-15 17:57 dev run with GOW3_SLATE_VERTICES=100 (card slate-prealloc): the per-frame UI buffer commits fell
+  from 1.92 MiB + 256 KiB to 64 KiB; bytes to check per frame 2,000 -> 43 KiB in the menu and about 2,750 -> 900 KiB
+  in the Graveyard; range marks 680 -> 210 pages a frame. Not a pacing measurement (dev build, views not matched).
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
