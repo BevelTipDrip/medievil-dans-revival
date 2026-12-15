@@ -1486,6 +1486,7 @@ static void pool_map_unlock(void) {}
  * scan, not an unwind: an entry can be a stale return address, but a call site gives the same
  * chain every time). Printed by runtime_memory_report at exit; offsets are from the image base,
  * as in the save trace and the crash lines. */
+void runtime_pool_callers_report(void);
 #if GOW3_DEV_TOOLS
 typedef struct {
     uintptr_t chain[5];
@@ -1509,6 +1510,7 @@ static void pool_caller_note(uintptr_t caller, const uintptr_t *stack, uintptr_t
         if (v-image<0x20000000 && v-image>0x1000 && v-image!=chain[n-1]) chain[n++]=v-image;
     }
     while (__atomic_exchange_n(&pool_callers_lock,1,__ATOMIC_ACQUIRE)) {}
+    if (!pool_caller_count) atexit(runtime_pool_callers_report);
     PoolCaller *c=NULL;
     for (int i=0; i<pool_caller_count; ++i) if (!memcmp(pool_callers[i].chain,chain,sizeof chain)) { c=&pool_callers[i]; break; }
     if (!c && pool_caller_count<(int)(sizeof pool_callers/sizeof pool_callers[0])) {
@@ -1522,8 +1524,11 @@ static void pool_caller_note(uintptr_t caller, const uintptr_t *stack, uintptr_t
     } else ++pool_callers_missed;
     __atomic_store_n(&pool_callers_lock,0,__ATOMIC_RELEASE);
 }
-static void pool_callers_report(void) {
-    if (!pool_callers_enabled() || !pool_caller_count) return;
+/* Also called from the GPU library's exit paths (gow3gpu.cpp): the game's exit does not come
+ * back through runtime_memory_report. Prints once. */
+void runtime_pool_callers_report(void) {
+    static int printed;
+    if (!pool_callers_enabled() || !pool_caller_count || __atomic_exchange_n(&printed,1,__ATOMIC_RELAXED)) return;
     printf("Pool callers (GOW3_POOL_CALLERS): %d call chains, %" PRIu64 " calls not counted (table full)\n",
            pool_caller_count,pool_callers_missed);
     for (int shown=0; shown<40; ++shown) {
@@ -1547,7 +1552,7 @@ static void pool_callers_report(void) {
                              (const uintptr_t *)__builtin_frame_address(0)+2,(uintptr_t)(address),(size),(commit)); \
     } while (0)
 #else
-static void pool_callers_report(void) {}
+void runtime_pool_callers_report(void) {}
 #define POOL_CALLER_NOTE(address,size,commit) ((void)0)
 #endif
 static int32_t pool_commit_impl(void *address, uint64_t size, int type, int prot);
@@ -2548,6 +2553,6 @@ void runtime_memory_report(void) {
     printf("Runtime: flexible maps=%zu, in use=%" PRIu64 ", protects=%zu, regions=%zu\n",
            flexible_maps, flexible_bytes, protects, vma_count);
     if (runtime_fault_stats_enabled()) printf("Runtime: memory queries=%zu\n", queries);
-    pool_callers_report();
+    runtime_pool_callers_report();
 }
 

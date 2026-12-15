@@ -2117,6 +2117,9 @@ bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 
                     for (const auto& copy : copies) {
                         ForEachTwinRun(copy.dstOffset, copy.dstOffset + copy.size,
                                        [&](VAddr from, VAddr to, TwinRun run) {
+                                           if (run != TwinRun::None) {
+                                               twinned = true; // GOW3_UPLOAD_HASH: partial pages
+                                           }
                                            if (run == TwinRun::Unchanged) {
                                                return;
                                            }
@@ -2133,7 +2136,6 @@ bool BufferCache::SynchronizeMemory(const Buffer* arena, VAddr device_addr, u32 
                     }
                     copies.assign(kept.begin(), kept.end());
                     total_size_bytes = offset;
-                    twinned = true;
                 }
             }
             // gow3 GOW3_UPLOAD_HASH: pages whose bytes are the ones last uploaded are dropped.

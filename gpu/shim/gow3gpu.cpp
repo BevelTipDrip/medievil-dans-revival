@@ -362,9 +362,11 @@ extern "C" void runtime_physx_queries_write(void); // src/runtime_physx_queries.
 extern "C" void runtime_physx_queries_tick(void);  // its CPU-per-thread sample, once a second
 #endif
 extern "C" void runtime_dt_bank_report(void); // src/runtime_dt_bank.c: GOW3_DT_BANK summary, once (both builds)
+extern "C" void runtime_pool_callers_report(void); // src/runtime_memory.c: GOW3_POOL_CALLERS (empty in release)
 extern "C" void gow3gpu_flip_trace_write(void) {
     Gow3FlipTrace::Write();
     Gow3FrameRows::WriteAll(); // GOW3_FRAME_ROWS
+    runtime_pool_callers_report(); // GOW3_POOL_CALLERS (dev)
 }
 
 extern "C" int gow3gpu_init(const Gow3GpuConfig* config) {
@@ -400,6 +402,7 @@ extern "C" int gow3gpu_init(const Gow3GpuConfig* config) {
         LOG_INFO(Frontend, "Window closed by user");
         Gow3FlipTrace::Write(); // _Exit skips atexit
         Gow3FrameRows::WriteAll(); // GOW3_FRAME_ROWS (_Exit skips atexit)
+        runtime_pool_callers_report(); // GOW3_POOL_CALLERS (dev)
         Gow3StaleDetect::Report(); // GOW3_STALE_DETECT (likewise)
         runtime_dt_bank_report();  // GOW3_DT_BANK (likewise; nothing when off)
 #if GOW3_DEV_TOOLS
