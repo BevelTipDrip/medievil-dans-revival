@@ -227,6 +227,25 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   pages, not remove the uploads. Patch candidates on record there (not applied): skip the kernel release for
   Garlic (5 bytes at 0x8f88aa) or for all pools (5 bytes at 0x8f890a), or the same in the runtime; each needs a
   commit of an already committed range to succeed.
+- 2026-12-15 17:33 dev run (pool-churn-source f3015fd, pool caller table, 147 s: menu, map, Graveyard; table full at
+  768 chains, 105,203 calls not counted, so totals are lower bounds). Measured, commits by the RHI function that
+  allocated: buffer write-lock (return 0x687a8e) 23,807 calls / 44,643 MiB, 44,370 MiB of it from one caller
+  guest+0x194a5f3, about one per frame; temp-block pool (0x697ca0) 4,651 calls / 14,100 MiB, mostly 8 MiB blocks;
+  22,600 calls of 256 KiB with the caller cut off; engine malloc 2,592 MiB; surface memory about 1,750 MiB.
+  Decommits: 153,292 calls from the frame-end free processing.
+- 2026-12-15 static analysis of the 01.02 image (outputs research-data/ghidra/pool/dec-7..9.txt). Code shows:
+  guest+0x194a5f3 is the Slate (UI) vertex and index buffer update command (0x194a5b0, queued by 0x1939cc0 =
+  FSlateRHIRenderingPolicy::UpdateVertexAndIndexBuffers); it write-locks the vertex buffer (count x 40 bytes) and
+  the index buffer (count x 4) once per Slate draw with any geometry. The shared lock 0x687a40 ignores the
+  requested size and allocates a new block of the buffer's full size (0x687a78) on every lock. The buffer is
+  grow-only, minimum from `[SlateRenderer] NumPreallocatedVertices` (clamped 100..1,000,000).
+  Measured from the game's paks: `Engine/Config/BaseEngine.ini` sets NumPreallocatedVertices=50000, i.e. 2,000,000
+  bytes of vertices and 200,000 bytes of indices (256 KiB block): both match the run's sizes. Inferred (counts and
+  sizes, no stack proof): the 256 KiB commits are the same command's index lock.
+  Temp-block pool: blocks are freed when idle for more than 5 frames (three `cmp edx,6` in 0x68b360).
+  Patch ideas not applied: lower NumPreallocatedVertices through the override pak; temp-pool idle threshold 6 -> 127
+  (bytes at 0x68b431, 0x68b4d1, 0x68b578); lock allocating only the locked range (0x687a78, medium risk); Slate-only
+  in-place lock (unsafe while stage B lags the game).
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
