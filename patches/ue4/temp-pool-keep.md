@@ -1,7 +1,7 @@
 ---
 id: temp-pool-keep
 title: "Temp-block pool: GOW3_TEMP_POOL_KEEP keeps the game's temporary GPU blocks 127 frames instead of 6 (experiment)"
-digest: "Experiment, off unless set, 01.02 only: three cmp immediates in the RHI temp-block pool's frame-end sweep (6 -> 0x7f) so idle 8 MiB temp blocks are not freed and re-committed a few frames later. Built, not run."
+digest: "Experiment, off unless set, 01.02 only: three cmp immediates in the RHI temp-block pool's frame-end sweep (6 -> 0x7f) so idle 8 MiB temp blocks are not freed and re-committed a few frames later. Run once (2026-12-15): temp-pool commits 47 -> 3.3 a second, no memory stop in 13 min."
 area: ue4
 status: experiment
 platforms: all
@@ -58,7 +58,11 @@ blocks.
 - Static: research-data/ghidra/pool/dec-7.txt. Original bytes checked against out/eboot.elf (`83 fa 06` at the
   three sites). Runs 2026-12-15 17:33 / 17:57: 4,651 / 7,785 temp-pool commits (14,100 / 15,002 MiB), about 380 KiB
   a frame on average.
-- Not run yet with the patch on.
+- Run 2026-12-15 18:38 (dev 6789bcb, 12 min 54 s: menu, map, Graveyard; both log lines present, exit 0, no audit
+  mismatch, no out-of-memory stop). Temp-pool commits 2,533 (1,569 MiB) in 774 s = 3.3 a second and 2 MiB/s,
+  against 7,785 (15,002 MiB) in 165 s = 47 a second and 91 MiB/s at 17:57. Heavy Graveyard view held 600 s:
+  stage B game frames over 4.6 ms 0.0-0.3% per 10 s block, stage B busy about 3.27 ms at 1,655 draws. The user: a
+  further improvement. Caller table full (492,399 calls not counted): totals are lower bounds.
 
 ## History and pitfalls
 

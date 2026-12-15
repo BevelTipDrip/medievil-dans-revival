@@ -73,4 +73,10 @@ block every frame: pool commit, decommit, range marked written, upload.
 
 ## History and pitfalls
 
+- 2026-12-15 18:38 run (13 min, same switches plus temp-pool-keep): the UI vertex lock averaged 314 KiB (164,395
+  commits, 50,415 MiB) and a second per-frame block of about 98 KiB appeared (159,675 commits, caller cut off:
+  inferred the index buffer, now over the 32 KiB keep limit). The buffer is grow-only, so one heavy UI screen raises
+  the per-frame cost for the rest of the session. Steady heavy view: 1,090 KiB a frame to check, 262 pages marked,
+  against 850-930 / 200-220 in the shorter 17:57 run. Still well under the original 2,750-3,000 KiB.
+
 - Not established: how many vertices the game's UI needs at its peak (map screen, inventory).
