@@ -3,13 +3,14 @@ id: temp-pool-keep
 title: "Temp-block pool: GOW3_TEMP_POOL_KEEP keeps the game's temporary GPU blocks 127 frames instead of 6 (experiment)"
 digest: "Experiment, off unless set, 01.02 only: three cmp immediates in the RHI temp-block pool's frame-end sweep (6 -> 0x7f) so idle 8 MiB temp blocks are not freed and re-committed a few frames later. Run once (2026-12-15): temp-pool commits 47 -> 3.3 a second, no memory stop in 13 min."
 area: ue4
-status: experiment
+status: active
 platforms: all
-default_windows: off
-default_deck: off
+default_windows: on
+default_deck: on
 origin: ours
 class: M
 commits:
+  - 0c790557
   - 6789bcb
 files:
   - patches/MediEvil.xml
@@ -29,9 +30,13 @@ related:
   - "[[upload-hash]]"
   - "[[M1]]"
   - "[[decommit-keep-access]]"
-checked: 2026-12-15
+checked: 2026-12-16
 ---
 ## What it does
+
+**Default since 2026-12-16 (0c790557, the user's decision):** the patch is `isEnabled="true"` under the name
+"Temporary GPU memory blocks kept longer (CPU)" and shown on the launcher's Performance page (BUILTIN_PATCH_ROWS).
+`GOW3_TEMP_POOL_KEEP=0 / 1` still forces it. 01.02 only; it applies on the Deck too and was not run there.
 
 Eboot patch "Keep temporary GPU memory blocks longer (experiment)" (patches/MediEvil.xml, 01.02 only, off by
 default; it is listed on the launcher's Patches page like every XML patch). `GOW3_TEMP_POOL_KEEP=1` / `0` in

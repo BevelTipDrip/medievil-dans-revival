@@ -3,13 +3,14 @@ id: heightfield-stride
 title: "Landscape description buffer: GOW3_HEIGHTFIELD_STRIDE makes the heightfield descriptions buffer a tenth of its size (experiment)"
 digest: "Experiment, off unless set, 01.02 only: one byte in the buffer's static initialiser (stride 10 -> 1). UE 4.21 sizes the buffer stride x capacity x 16 bytes although capacity already counts vectors, and relocks it whole on every distance-field pass (256 KiB commit + release + upload, about 86 a second). Run once (2026-12-16, 3 levels, 17 min): its commits are gone, audit clean, no visible issue."
 area: ue4
-status: experiment
+status: active
 platforms: all
-default_windows: off
-default_deck: off
+default_windows: on
+default_deck: on
 origin: ours
 class: M
 commits:
+  - 0c790557
   - 52f2d0ae
 files:
   - patches/MediEvil.xml
@@ -32,6 +33,10 @@ related:
 checked: 2026-12-16
 ---
 ## What it does
+
+**Default since 2026-12-16 (0c790557, the user's decision):** the patch is `isEnabled="true"` under the name
+"Landscape description buffer at its written size (CPU)" and shown on the launcher's Performance page.
+`GOW3_HEIGHTFIELD_STRIDE=0 / 1` still forces it. 01.02 only; it applies on the Deck too and was not run there.
 
 Eboot patch "Smaller landscape description buffer (experiment)" (patches/MediEvil.xml, 01.02 only, off by default).
 `GOW3_HEIGHTFIELD_STRIDE=1` / `0` in extra-env.txt forces it (`graphics_options.heightfield_stride_environment`,

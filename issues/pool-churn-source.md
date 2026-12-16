@@ -26,8 +26,11 @@ Three source fixes are built, off by default, and on in the user's setup (extra-
 `checkpoint-20261215-pool-churn`) and the run with all three "very very good, almost always holding the cap in the
 0.1% lows except when new shaders were being cached" (dev build). Branch `pool-churn-source`.
 
+2026-12-16 (0c790557): the three fixes, upload hashing and frames queued 2 are defaults (the user's decision); the
+switches are on the launcher's Performance page. Built, release and dev exes 02:13; not run yet in that form.
+
 Left:
-1. Decide the defaults (each is a switch today) and how they ship: the two eboot patches have 01.02 addresses only;
+1. (Done: defaults, see above.) Was: decide the defaults (each is a switch today) and how they ship: the two eboot patches have 01.02 addresses only;
    01.00 is not analysed. `GOW3_SLATE_VERTICES` is an ini value and works on both.
 2. A release-build run with the frame trace on for numbers (all judging so far was in the dev build).
 3. Not tested on the Deck / Linux.

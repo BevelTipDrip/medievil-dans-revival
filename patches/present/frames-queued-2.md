@@ -1,15 +1,16 @@
 ---
 id: frames-queued-2
-title: "Frames queued 2: stage B's flip stops waiting for the GPU to finish the previous frame"
-digest: "Rejected as default: 2 adds a frame of latency and hurt lows in PC A/Bs (1 keeps tests honest); never 0; unsafe with in-place read work; untested on the Deck."
+title: "Frames queued 2 (default): stage B's flip stops waiting for the GPU to finish the previous frame"
+digest: "Default 2 on Windows since 2026-12-16 (the user: at 1 the pacing jitters at the cap when GPU and stage B are both near the frame time; 2 or unlimited do not); the Deck preset keeps 1; the October A/Bs that rejected 2 were GPU-bound on an older pipeline and are not repeated yet; unsafe with in-place read work."
 area: present
-status: rejected
+status: active
 platforms: all
-default_windows: off
+default_windows: on
 default_deck: off
 origin: upstream 1.0.0
 class: G
-commits: []
+commits:
+  - 0c790557
 files:
   - gpu/shadps4/video_core/renderer_vulkan/vk_presenter.cpp
   - gpu/shim/gow3_graphics.h
@@ -51,6 +52,11 @@ related:
 checked: 2026-11-07
 ---
 ## What it does
+
+**Default 2 since 2026-12-16 (0c790557, the user's decision; issue graveyard-static-jitter):** launcher INI default,
+the runtime's default and `ParseFramesQueued`'s fallback are 2; `settings_version` step 3 raises an existing 1 to 2
+once on Windows (a 1 chosen afterwards stays); the Steam Deck preset keeps 1. Not yet compared where the GPU is the
+limit: issue frames-queued-default.
 
 The inherited "Frames queued" setting (`frames_queued` in medievil.ini, in-game menu > Performance, live;
 `GOW3_FRAMES_AHEAD` at start) bounds how far stage B runs ahead of the GPU. At the end of `PrepareFrame` (on

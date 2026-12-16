@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-264 cards.
+268 cards.
 
 ## memory
 
@@ -166,7 +166,7 @@ _texture cache, buffer cache, readbacks, page tracking, uploads/downloads_
 | [trim-vertex-bindings](caches/trim-vertex-bindings.md) | rejected | n/a / n/a | - |  | Trim vertex bindings to the draw's index range (not built) |
 | [U2](caches/U2.md) | active | off / off | deck-lab | GOW3_ARENA_HOST_VISIBLE, toggle2:ArenaDirectWrites | Direct arena writes on unified memory: uploads and precise writes straight into a mapped DEVICE_LOCAL\|HOST_VISIBLE arena |
 | [uffd](caches/uffd.md) | rejected | n/a / off | - | GOW3_UFFD | userfaultfd write protection instead of signals (GOW3_UFFD) |
-| [upload-hash](caches/upload-hash.md) | active | off / off | - | GOW3_UPLOAD_HASH, GOW3_UPLOAD_HASH_AUDIT, GOW3_POOL_CALLERS | GOW3_UPLOAD_HASH: a CPU-marked page whose bytes hash as last uploaded is not uploaded again (prototype) |
+| [upload-hash](caches/upload-hash.md) | active | on / off | - | GOW3_UPLOAD_HASH, GOW3_UPLOAD_HASH_AUDIT, GOW3_POOL_CALLERS | GOW3_UPLOAD_HASH: a CPU-marked page whose bytes hash as last uploaded is not uploaded again (default on Windows) |
 | [upstream-texture-gc](caches/upstream-texture-gc.md) | active | on / on | lab | GOW3_GC_BUDGET_MB, GOW3_GC_TOTAL_MB, GOW3_GC_STARTUP_RULE | Upstream texture GC limits from the driver's memory budget; slot reuse and sampler destruction fixes |
 | [upstream-volume-views](caches/upstream-volume-views.md) | active | on / on | lab | GOW3_VOLUME_VIEWS, GOW3_NO_2D_VIEW_OF_3D | Upstream volume 2D-array views and exact ClearVolumeSlices; attachment-only 2D-of-3D without the extension |
 | [V3](caches/V3.md) | active | on / on | lab | toggle:VolumeSliceViews, GOW3_VOLUME_VIEWS | Volumes rendered through attachment-only 2D array views instead of ResolveOverlap rebuilds |
@@ -182,7 +182,7 @@ _presentation, frame pacing, limiters, vblank, Reflex, VSync, overlay_
 | [display-trace](present/display-trace.md) | rejected | off / off | lab | GOW3_DISPLAY_TRACE | Display times through VK_KHR_present_wait (GOW3_DISPLAY_TRACE) |
 | [early-label](present/early-label.md) | rejected | off / off | - | GOW3_EARLY_LABEL | Display buffer freed when the next flip is released, not after its present (GOW3_EARLY_LABEL, P20) |
 | [frame-limit-parse](present/frame-limit-parse.md) | active | on / on | lab |  | Any frame limit 20-1000 accepted (an unlisted value such as 119 had become unlimited); 119 / 200 / 237 in the menus |
-| [frames-queued-2](present/frames-queued-2.md) | rejected | off / off | - | GOW3_FRAMES_AHEAD | Frames queued 2: stage B's flip stops waiting for the GPU to finish the previous frame |
+| [frames-queued-2](present/frames-queued-2.md) | active | on / off | - | GOW3_FRAMES_AHEAD | Frames queued 2 (default): stage B's flip stops waiting for the GPU to finish the previous frame |
 | [hdr-output](present/hdr-output.md) | active | off / off | - | GOW3_HDR, GOW3_HDR_GAME, GOW3_UE4_GRADE … | HDR10 output through the game's own UE4 path (route A): log lines, GOW3_HDR_GAME reports an HDR display and sets the pak cvars, a 10-bit frame image, the UI composite LUT compiled on the spot, the overlay in HDR, UI brightness and colour grading in the menu |
 | [hdr-present-path-tests](present/hdr-present-path-tests.md) | diagnostic | off / off | - | GOW3_FULLSCREEN_EXCLUSIVE, GOW3_HDR_SWAPCHAIN | Diagnostics: exclusive fullscreen (GOW3_FULLSCREEN_EXCLUSIVE) and an scRGB HDR swapchain (GOW3_HDR_SWAPCHAIN=scrgb), to keep HDR off NVIDIA's DXGI layer (P20) |
 | [inline-present](present/inline-present.md) | active | on / on | lab | present_inline, GOW3_PRESENT_THREAD | Present on the vblank thread instead of a swap thread (default) |
@@ -223,10 +223,12 @@ _UE4 config overrides, eboot patches, game hooks, particles, render scale, boot 
 | [game-update-0102](ue4/game-update-0102.md) | active | on / on | lab |  | MediEvil 01.02 (US update): every 01.00-only hook mapped by masked instruction search; t.MaxFPS 30/60 lifted |
 | [graphics-quality-sync](ue4/graphics-quality-sync.md) | active | on / on | deck-lab |  | Graphics quality and its 18 settings in sync; Console is the PS4's exactly (shadows included) |
 | [gs-nan-position](ue4/gs-nan-position.md) | reverted | off / off | gpu-profiling |  | Geometry shader vertices with a NaN position go outside the view volume (the map screen's fog wedge, "exploded vertex") |
+| [heightfield-stride](ue4/heightfield-stride.md) | active | on / on | - | GOW3_HEIGHTFIELD_STRIDE | Landscape description buffer: GOW3_HEIGHTFIELD_STRIDE makes the heightfield descriptions buffer a tenth of its size (experiment) |
 | [hzb-remap](ue4/hzb-remap.md) | active | on / on | lab | GOW3_HZB_REMAP, perf_hzb_occlusion | HZB occlusion through a remap hook: serve the newest finished HZB readback by (PrimitiveId, CustomIndex) |
 | [I1](ue4/I1.md) | active | on / on | lab | GOW3_UE4_SETRES | Boot at the output size (4K as a PS4 Pro on a 4K TV, other sizes by the boot display rect) instead of a live r.SetRes |
 | [light-grid-scale](ue4/light-grid-scale.md) | active | on / on | deck-lab |  | UE4 forward light grid lookup scaled in separate translucency below 100% (Dan's Crypt water) |
 | [live-graphics-options](ue4/live-graphics-options.md) | active | on / on | lab |  | Live graphics options: the settings switched in the game through their console variables (Preset removed 2026-11-08) |
+| [lock-range](ue4/lock-range.md) | experiment | off / off | - | GOW3_LOCK_RANGE | Buffer lock: GOW3_LOCK_RANGE makes the game's write-lock allocate only the locked range (experiment) |
 | [movie-suspend](ue4/movie-suspend.md) | active | on / on | lab | GOW3_MOVIE_SUSPEND | Intro movie still playing at a level change is paused (OpenLevel hook, AvPlayer pause) |
 | [nav-purge-nofence](ue4/nav-purge-nofence.md) | active | on / on | deck-lab |  | Navigation path purge without the two mfences per refcount read (GOW3_NAV_PURGE_NOFENCE) |
 | [no-decal-prepass](ue4/no-decal-prepass.md) | active | on / on | lab | perf_no_decal_prepass, GOW3_DECAL_PREPASS | r.DBuffer=0 + r.EarlyZPass=1: no forced full depth prepass for invisible DBuffer decals |
@@ -242,7 +244,9 @@ _UE4 config overrides, eboot patches, game hooks, particles, render scale, boot 
 | [rhi-pending-deletes-nofence](ue4/rhi-pending-deletes-nofence.md) | active | on / on | deck-lab |  | RHI pending-delete check without the two mfences per NumRefs read (FRHIResource::FlushPendingDeletes) |
 | [S1-streaming](ue4/S1-streaming.md) | rejected | off / off | - |  | r.Streaming.AmortizeCPUToGPUCopy to split the panning bursts (streaming test S1) |
 | [single-particle-pass](ue4/single-particle-pass.md) | active | on / on | lab | perf_particle_single_pass, GOW3_PARTICLE_FIXED_STEP, toggle2:ParticleFixedStep | Single GPU particle pass (r.GPUParticle.FixDeltaSeconds=0): on by default with the flip guard, live switch |
+| [slate-prealloc](ue4/slate-prealloc.md) | active | on / on | - | GOW3_SLATE_VERTICES | UI vertex buffer: GOW3_SLATE_VERTICES lowers Slate's preallocated vertices in the override pak (experiment) |
 | [task-queue-fences](ue4/task-queue-fences.md) | active | on / on | deck-lab |  | Task queue reads without extra fences: UE4's lock-free FIFO Pop / Push keep one mfence per pass |
+| [temp-pool-keep](ue4/temp-pool-keep.md) | active | on / on | - | GOW3_TEMP_POOL_KEEP | Temp-block pool: GOW3_TEMP_POOL_KEEP keeps the game's temporary GPU blocks 127 frames instead of 6 (experiment) |
 | [ue4-dlaa](ue4/ue4-dlaa.md) | diagnostic | off / n/a | deck-lab | GOW3_UE4_DLSS, GOW3_UE4_UPSCALER, GOW3_UE4_HOOKS … | DLSS in place of UE4's TAA - DLAA at render scale 100 (U3), upscaling at the TAAU dispatch below it (U4); F9 switches live |
 | [ue4-fsr](ue4/ue4-fsr.md) | diagnostic | off / off | - | GOW3_FSR | AMD FSR 3.1 in place of UE4's TAA - native AA at render scale 100, upscaling below it; an Ue4Upscaler backend |
 | [ue4-motion-vectors](ue4/ue4-motion-vectors.md) | diagnostic | off / off | deck-lab | GOW3_UE4_MOTION_VIEW | UE4 motion vectors (U2): the game's velocity, else camera motion from depth and ClipToPrevClip, with a debug view (F10) |

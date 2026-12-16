@@ -3,13 +3,14 @@ id: slate-prealloc
 title: "UI vertex buffer: GOW3_SLATE_VERTICES lowers Slate's preallocated vertices in the override pak (experiment)"
 digest: "Experiment, off unless set: the game locks a 50,000-vertex UI buffer once a frame and each lock allocates the whole buffer anew (2.2 MB commit + release + upload); a lower minimum lets the buffer be only as large as the UI has needed. Run once (2026-12-15): menu upload checks 2,000 -> 43 KiB a frame, level 2,750 -> 900."
 area: ue4
-status: experiment
+status: active
 platforms: all
-default_windows: off
-default_deck: off
+default_windows: on
+default_deck: on
 origin: ours
 class: M
 commits:
+  - 0c790557
   - 725790f
 files:
   - scripts/ue4_override.py
@@ -26,9 +27,14 @@ related:
   - "[[ue4-cvars-tool]]"
   - "[[M1]]"
   - "[[decommit-keep-access]]"
-checked: 2026-12-15
+checked: 2026-12-16
 ---
 ## What it does
+
+**Default since 2026-12-16 (0c790557, the user's decision):** launcher Performance "Small UI vertex buffer"
+(`perf_ui_buffer`, on by default; `graphics_options.PERF_ON_SWITCHES` sets `GOW3_SLATE_VERTICES=100`, run.py passes it to
+`ue4_override.apply`). Off: nothing is written. Applies on every platform and both game versions; not run on the
+Deck or on 01.00.
 
 `GOW3_SLATE_VERTICES=<100..1000000>` (extra-env.txt) makes `ue4_override.apply` write
 `[SlateRenderer] NumPreallocatedVertices=<n>` into the override pak's `Engine/Config/PS4/PS4Engine.ini`. The run log

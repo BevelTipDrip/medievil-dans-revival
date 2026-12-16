@@ -1,15 +1,16 @@
 ---
 id: upload-hash
-title: "GOW3_UPLOAD_HASH: a CPU-marked page whose bytes hash as last uploaded is not uploaded again (prototype)"
-digest: "Prototype, off: a slot is valid only while no other path wrote that arena page; every new arena writer must call ForgetUploadHashes; built 2026-12-14, not run"
+title: "GOW3_UPLOAD_HASH: a CPU-marked page whose bytes hash as last uploaded is not uploaded again (default on Windows)"
+digest: "On by default on Windows since 2026-12-16 (GOW3_UPLOAD_HASH=0 / launcher perf_upload_hash off): a slot is valid only while no other path wrote that arena page; every new arena writer must call ForgetUploadHashes; audits clean (about 565,000 pages) except 2 mismatches with the lock-range experiment on."
 area: caches
 status: active
 platforms: windows
-default_windows: off
+default_windows: on
 default_deck: off
 origin: ours
 class: C
 commits:
+  - 0c790557
   - c0500b2ee5
   - bbab10e73a
   - 3bd088b
@@ -48,6 +49,10 @@ related:
 checked: 2026-12-14
 ---
 ## What it does
+
+**Default since 2026-12-16 (0c790557, the user's decision):** on unless `GOW3_UPLOAD_HASH=0` (Windows only; Linux
+unchanged: off). Launcher Performance "Skip unchanged uploads" (`perf_upload_hash`; off sets the variable to 0).
+The audit stays a dev switch. Open follow-ups: issue upload-hash-followups.
 
 `GOW3_UPLOAD_HASH=1` (read once; unset: off; Windows only). In `BufferCache::SynchronizeMemory`, after the tracker
 reported the CPU-modified page runs of a binding, `FilterUnchangedUploads` hashes each page from the guest mapping
