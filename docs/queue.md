@@ -4,10 +4,12 @@ The live items, one issue record each (`issues/<id>.md`: Now, Ruled out, Evidenc
 the user's current order (`order`), then priority, then the newest update. Change a record, then run
 `py -3.14 tools/patchmap.py queue`. The queue before 2026-12-13: [plan-work-queue.md](plan-work-queue.md).
 
-83 issue records: 8 in progress, 53 open, 4 queued, 8 parked (10 done, 0 dropped: not listed).
+90 issue records: 10 in progress, 57 open, 5 queued, 8 parked (10 done, 0 dropped: not listed).
 
-## In progress (8)
+## In progress (10)
 
+- [graveyard-static-jitter](../issues/graveyard-static-jitter.md) [order 0, high]: Persistent frame-time jitter in views that were flat (static Graveyard view: 0.1% lows ~230 -> ~180-195) (in progress, updated 2026-12-16; aliases: jitter regression, static view jitter)
+- [pool-churn-source](../issues/pool-churn-source.md) [order 0, high]: Pool churn at its source: the game re-locks over-sized buffers every frame (UI, temp blocks, landscape, particles) (in progress, updated 2026-12-16; aliases: level 2, pool churn, slate prealloc)
 - [deltatime-bank-vrr](../issues/deltatime-bank-vrr.md) [order 1]: DeltaTime bank under VRR: on by default; display lock under VRR and a retest with data left (in progress, updated 2026-12-13; aliases: frame pacing and DeltaTime, dt-bank-vrr)
 - [gpu-lows-at-cap](../issues/gpu-lows-at-cap.md) [order 1]: The 1 % / 0.1 % lows at the cap: GPU time lost to drains, pass breaks and first-use work (in progress, updated 2026-12-10; aliases: the 1 % / 0.1 % lows, gpu-profiling)
 - [ue4-frame-sync-cvars](../issues/ue4-frame-sync-cvars.md) [order 1]: UE4 frame sync: r.GTSyncType=2 flip sync runs; r.GTSyncType=1 and r.OneFrameThreadLag=0 benchmarks (in progress, updated 2026-12-04; aliases: r.GTSyncType, gtsync2-flip-sync)
@@ -17,13 +19,17 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [camera-options](../issues/camera-options.md): Camera options: Free mode in scripted areas (later) (in progress, updated 2026-11-11; aliases: QoL 4)
 - [controller-glyphs](../issues/controller-glyphs.md): Controller glyphs: optional G5 / G6 and the port's own Load list prompts (in progress, updated 2026-11-11; aliases: QoL 12)
 
-## Open (53)
+## Open (57)
 
-- [graveyard-static-jitter](../issues/graveyard-static-jitter.md) [order 0, high]: Persistent frame-time jitter in views that were flat (static Graveyard view: 0.1% lows ~230 -> ~180-195) (open, updated 2026-12-13; aliases: jitter regression, static view jitter)
 - [main-menu-blips](../issues/main-menu-blips.md) [order 1]: Main-menu frame blips at the 237 cap (222 -> 215-218, no pattern) (open, updated 2026-12-04)
 - [mouse-pan-pacing](../issues/mouse-pan-pacing.md) [order 1]: Mouse pans: pacing with GOW3_MOUSE=1 (counts per frame) (open, updated 2026-12-04)
 - [fault-drain-no-gpu-work](../issues/fault-drain-no-gpu-work.md) [order 2]: Guest faults that need no GPU work drain the draw pipe (P8) (open, updated 2026-12-04; aliases: P8)
 - [memory-small-items](../issues/memory-small-items.md) [order 2]: Smaller memory items (P14): copy-thread guest reads, grade blocks, staging trim, IsMapped (open, updated 2026-12-04; aliases: P14)
+- [startup-device-lost](../issues/startup-device-lost.md) [high]: Start-up stop "Device lost during submit" 7-9 s into a launch (5 of 14 launches on 2026-12-14) (open, updated 2026-12-16; aliases: device lost at start)
+- [frames-queued-default](../issues/frames-queued-default.md): Frames queued: 1 jitters at the cap, 2 or unlimited do not; choose the default (or an adaptive bound) (open, updated 2026-12-16)
+- [launcher-icon-copyright](../issues/launcher-icon-copyright.md): The launcher ships the official MediEvil PS4 app icon (launcher/medievil.png, .ico) (issue #15) (open, updated 2026-12-16; aliases: issue #15)
+- [pumpkin-gorge-crash-amd](../issues/pumpkin-gorge-crash-amd.md): Crash in Pumpkin Gorge after the growing mushrooms (AMD RX 9070, 2.5.1) (issue #13) (open, updated 2026-12-16; aliases: issue #13)
+- [recomplauncher-support](../issues/recomplauncher-support.md): RecompLauncher support: a recomplauncher.json in the releases (issue #14) (open, updated 2026-12-16; aliases: issue #14)
 - [intel-arc-lds-barriers](../issues/intel-arc-lds-barriers.md): Intel Arc 130V: dark horizontal bands on Dan's body (issue #10) (open, updated 2026-12-13; aliases: issue #10)
 - [intro-pan-stutter](../issues/intro-pan-stutter.md): Intro cutscene stutter on a fixed 60 Hz display: uneven frame starts, camera a frame behind (issue #5) (open, updated 2026-12-13; aliases: issue #5)
 - [map-fog-wedge](../issues/map-fog-wedge.md): Map screen: a pale fog wedge with hard edges ("exploded vertex"), cause open (open, updated 2026-12-13; aliases: exploded vertex, fog wedge, flickering transparent exploded vector)
@@ -73,10 +79,11 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [hdr-review-leftovers](../issues/hdr-review-leftovers.md) [low]: HDR review leftovers (H35): overlay pipeline per UI-brightness value, guest-memory grading reads, shader rebuilds (open, updated 2026-12-13; aliases: H35)
 - [shadow-occlusion-queries](../issues/shadow-occlusion-queries.md) [low]: Real results for the ~20 remaining shadow occlusion queries (open, updated 2026-10-30; aliases: pending fix 12)
 
-## Queued (4)
+## Queued (5)
 
 - [transfer-audit](../issues/transfer-audit.md) [order 2]: Transfer audit: uploads and copies back that need not happen (dead readbacks, redundant uploads) (queued, updated 2026-12-05; aliases: transfer audit)
 - [ue4-gc-61s](../issues/ue4-gc-61s.md) [order 3]: UE4 garbage collection every 61 s: bursts of ~5.5 ms frames in the Sleeping Village (queued, updated 2026-12-13; aliases: gc.TimeBetweenPurgingPendingKillObjects)
+- [upload-hash-followups](../issues/upload-hash-followups.md): Upload hashing (GOW3_UPLOAD_HASH): time it, decide the default, maybe move it to the recorder (queued, updated 2026-12-16; aliases: hash timer, hash on the recorder)
 - [fixed-60hz-tv](../issues/fixed-60hz-tv.md): 60 Hz TV without VRR: drops to 57-59, video freezes, audio dropouts (issue #9) (queued, updated 2026-11-30; aliases: issue #9)
 - [ultrawide-21-9](../issues/ultrawide-21-9.md): Ultrawide 21:9 (3440x1440): gameplay pillarboxed (issue #4) (queued, updated 2026-11-30; aliases: issue #4)
 

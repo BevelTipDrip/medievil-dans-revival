@@ -2,11 +2,11 @@
 id: graveyard-static-jitter
 kind: issue
 title: "Persistent frame-time jitter in views that were flat (static Graveyard view: 0.1% lows ~230 -> ~180-195)"
-state: open
+state: in progress
 priority: high
 order: 0
 opened: 2026-12-12
-updated: 2026-12-13
+updated: 2026-12-16
 aliases:
   - jitter regression
   - static view jitter
@@ -21,7 +21,28 @@ cards:
   - "[[queue-priority]]"
   - "[[dt-bank]]"
 ---
-## Now (2026-12-13)
+## Now (2026-12-16)
+
+In the user's current setup the view holds the cap in the 0.1% lows again (the user, 2026-12-16, dev build: "almost
+always holding the cap in the .1% lows except when new shaders were being cached"). What that setup is, against the
+shipped defaults: `frames_queued=2` (the largest single difference, the user's switch test), `GOW3_STAGE_B_CORE=1`,
+`GOW3_UPLOAD_HASH=1`, and the three pool-churn fixes (`GOW3_SLATE_VERTICES=100`, `GOW3_TEMP_POOL_KEEP=1`,
+`GOW3_HEIGHTFIELD_STRIDE=1`); the user-mode pause ([[signal-pause]]) is on by default.
+
+Mechanism as measured: the GPU needs about 4.14 ms of a 4.22 ms frame here, stage B has little slack, the whole frame
+is submitted at the flip, and at one frame queued the two are locked together, so any lateness of stage B (core
+sharing, interrupts on its core, the upload episodes) becomes GPU idle. Not established: what changed on the machine
+between 2026-12-06 and 2026-12-11 (the same 2.5.2 binary was flat before and jitters after; the one OS change in that
+window is the security update KB5135566).
+
+Nothing of this is a default yet. The follow-ups have their own records: [pool-churn-source](pool-churn-source.md),
+[frames-queued-default](frames-queued-default.md), [upload-hash-followups](upload-hash-followups.md),
+[startup-device-lost](startup-device-lost.md). Also open from this work: the split submission ([[submit-split]],
+off in the user's setup; next step "submit when the GPU is about to run dry"), the dedicated core without the
+priority raise ([[stage-b-core]]; the user saw one or two larger stutters with it), and r.GTSyncType=2 with flip
+sync stutters badly (the user, 2026-12-14; card flip-sync not yet updated).
+
+## Log from 2026-12-13 (the earlier "Now", with dated entries to 2026-12-16)
 
 The static Graveyard view the user tests most (4K, DLSS 75%, 237 FPS cap, RTX 4090, GPU at ~100%) held 0.1% lows
 near 230 until about 2026-12-11; since then a persistent jitter of frames just over the cap (RTSS 2026-12-13 08:32:
