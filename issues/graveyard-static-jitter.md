@@ -252,6 +252,12 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
 - 2026-12-15 18:38 dev run with GOW3_TEMP_POOL_KEEP=1 added (card temp-pool-keep): temp-pool commits 47 -> 3.3 a
   second; heavy view held 10 minutes with 0.0-0.3% of stage B frames over 4.6 ms. The UI buffer grew during the
   session (lock blocks averaging 314 KiB): the slate-prealloc gain shrinks after a heavy UI screen.
+- Checkpoint 2026-12-15, second (the user: a good state): code `pool-churn-source` 6789bcb, local tag
+  `checkpoint-20261215-pool-churn`; exes (release 12-14 20:49 = ff81330, dev 12-15 17:28), `medievil.ini`,
+  `extra-env.txt` and the launcher's settings copied to `C:\Users\Ty\MediEvil\baselines\checkpoint-20261215-6789bcb`.
+  On top of the first checkpoint: `GOW3_SLATE_VERTICES=100` (card slate-prealloc) and `GOW3_TEMP_POOL_KEEP=1`
+  (card temp-pool-keep), both script / patch-file changes, no exe change. Tested by the user in dev runs only
+  (17:57, 18:38); known: the UI buffer grows with the heaviest menu shown.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
