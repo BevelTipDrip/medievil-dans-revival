@@ -248,6 +248,24 @@ def temp_pool_environment(env):
     return env
 
 
+HEIGHTFIELD_STRIDE_PATCH = 'Smaller landscape description buffer (experiment)'
+
+
+def heightfield_stride_environment(env):
+    """GOW3_HEIGHTFIELD_STRIDE=1 adds the "Smaller landscape description buffer" patch (the heightfield
+    descriptions buffer's stride 10 -> 1, 01.02 only; card heightfield-stride) to GOW3_PATCHES, =0 removes it;
+    unset, the launcher's Patches page decides (off by default)."""
+    switch = env.get('GOW3_HEIGHTFIELD_STRIDE')
+    if switch not in ('0', '1'):
+        return env
+    selected = [n for n in env.get('GOW3_PATCHES', '').split(';') if n and n != HEIGHTFIELD_STRIDE_PATCH]
+    if switch == '1':
+        selected.append(HEIGHTFIELD_STRIDE_PATCH)
+        print('Landscape description buffer: a tenth of its size (GOW3_HEIGHTFIELD_STRIDE=1)', flush=True)
+    env['GOW3_PATCHES'] = ';'.join(selected)
+    return env
+
+
 LOCK_RANGE_PATCH = 'Buffer locks take only the memory they ask for (experiment)'
 
 

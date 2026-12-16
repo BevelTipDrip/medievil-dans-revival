@@ -321,6 +321,27 @@
             <Line Type="bytes" Address="0x00a90e1b" Value="4187c8" Original="4189c8"/>
         </PatchList>
     </Metadata>
+    <!-- Experiment (card heightfield-stride, 2026-12-16): UE 4.21's heightfield descriptions buffer (resource
+         g+0x5b67e68, filled by UploadHeightfieldDescriptions 0x11be9e0 for the distance-field passes) is created
+         with stride x capacity x 16 bytes (0x117be00), but its capacity already counts the 16-byte vectors (the
+         array's Num x 5 / 4) and the stride is 10 vectors a component: ten times what is written. It is locked
+         whole and rewritten every time such a pass runs (256 KiB committed and released about 86 times a second
+         in the Graveyard / Sleeping Village). Stride 1: the buffer is capacity x 16 bytes, at or under the
+         allocator's 32 KiB keep limit here. The static initialiser's "movabs rax, 0xa00000001" (format 1,
+         stride 10). Off unless GOW3_HEIGHTFIELD_STRIDE=1 (run.py, extra-env.txt). 01.02 only. -->
+    <Metadata Title="MediEvil"
+              Name="Smaller landscape description buffer (experiment)"
+              Note="Experiment: the game makes the buffer that describes the landscape to its lighting ten times larger than what it writes into it, and rewrites it every frame. This makes it the size that is written."
+              Author="medievil_pc"
+              PatchVer="1.0"
+              AppVer="01.02"
+              AppElf="eboot.bin"
+              isEnabled="false">
+        <PatchList>
+            <!-- movabs rax, 0xa00000001 -> movabs rax, 0x100000001 -->
+            <Line Type="bytes" Address="0x01603bd8" Value="48b80100000001000000" Original="48b8010000000a000000"/>
+        </PatchList>
+    </Metadata>
     <!-- UE 4.21's FRHIResource::FlushPendingDeletes (render thread; 01.02 0xf7c1d8 / 0xf7c348 / 0xf7c498,
          01.00 0xf79558 / 0xf796c8 / 0xf79818, image offsets): for each resource in the pending-delete list it
          reads NumRefs; 0: delete it, else MarkedForDelete = 0 and a full barrier (lock or, kept). The PS4

@@ -13,6 +13,7 @@ NAV = 'Navigation path purge without fences (CPU)'
 RHI = 'RHI pending-delete check without fences (CPU)'
 TASKQ = 'Task queue reads without extra fences (CPU)'
 TEMP = 'Keep temporary GPU memory blocks longer (experiment)'
+HEIGHTFIELD = 'Smaller landscape description buffer (experiment)'
 LOCK = 'Buffer locks take only the memory they ask for (experiment)'
 SEGMENTS = [(0, 0x6000000)]
 
@@ -104,6 +105,12 @@ class MedievilPatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):  # 01.00 has no entry: selecting it there is refused
             compile_patches(XML, [TEMP], '01.00', SEGMENTS)
         self.assertNotIn(TEMP, selected_patches(XML, '01.02', ''))
+
+    def test_heightfield_stride(self):
+        # The heightfield descriptions buffer's stride in its static initialiser: 10 -> 1; 01.02 only, off by default.
+        self.assertEqual(compile_patches(XML, [HEIGHTFIELD], '01.02', SEGMENTS),
+                         [(0x1203bd8, bytes.fromhex('48b80100000001000000'))])
+        self.assertNotIn(HEIGHTFIELD, selected_patches(XML, '01.02', ''))
 
     def test_lock_range(self):
         # The buffer write-lock's block size (mov esi, [r13+0x14] -> lea esi, [rcx+r8]) and the two render-thread
