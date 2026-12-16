@@ -13,7 +13,6 @@ NAV = 'Navigation path purge without fences (CPU)'
 RHI = 'RHI pending-delete check without fences (CPU)'
 TASKQ = 'Task queue reads without extra fences (CPU)'
 TEMP = 'Keep temporary GPU memory blocks longer (experiment)'
-LOCK = 'Buffer locks take only the memory they ask for (experiment)'
 SEGMENTS = [(0, 0x6000000)]
 
 
@@ -104,11 +103,6 @@ class MedievilPatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):  # 01.00 has no entry: selecting it there is refused
             compile_patches(XML, [TEMP], '01.00', SEGMENTS)
         self.assertNotIn(TEMP, selected_patches(XML, '01.02', ''))
-
-    def test_lock_range(self):
-        # The buffer write-lock's block size: mov esi, [r13+0x14] -> lea esi, [rcx+r8]; 01.02 only, off by default.
-        self.assertEqual(compile_patches(XML, [LOCK], '01.02', SEGMENTS), [(0x687a78, bytes.fromhex('428d3401'))])
-        self.assertNotIn(LOCK, selected_patches(XML, '01.02', ''))
 
     def test_original_bytes_checked(self):
         # A one-segment ELF (file offset 0x1000, vaddr 0x1530000) holding the 01.02 BuildHZB bytes.

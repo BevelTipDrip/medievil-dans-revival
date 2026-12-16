@@ -295,25 +295,6 @@
             <Line Type="bytes" Address="0x00a8b576" Value="83fa7f" Original="83fa06"/>
         </PatchList>
     </Metadata>
-    <!-- Experiment (card lock-range, 2026-12-15): the Gnm RHI's buffer write-lock (01.02 0x687a40, vertex and index
-         buffers through the thunks 0x690c70 / 0x6879f0; r8d = offset, ecx = size, both still intact here) gives the
-         buffer a new block on every lock and sizes it by the whole buffer ("mov esi, [r13+0x14]"), whatever range
-         was asked for. "lea esi, [rcx+r8]": the block covers offset + size only. The UI (Slate) locks its vertex
-         and index buffers once a frame; a block of 32 KiB or less is never released by the game's allocator.
-         Off unless GOW3_LOCK_RANGE=1 (run.py, extra-env.txt). 01.02 only: 01.00 not analysed. -->
-    <Metadata Title="MediEvil"
-              Name="Buffer locks take only the memory they ask for (experiment)"
-              Note="Experiment: when the game rewrites part of a vertex or index buffer it takes a new memory block as large as the whole buffer every time. This takes only the part asked for."
-              Author="medievil_pc"
-              PatchVer="1.0"
-              AppVer="01.02"
-              AppElf="eboot.bin"
-              isEnabled="false">
-        <PatchList>
-            <!-- mov esi, [r13+0x14] -> lea esi, [rcx+r8] -->
-            <Line Type="bytes" Address="0x00a87a78" Value="428d3401" Original="418b7514"/>
-        </PatchList>
-    </Metadata>
     <!-- UE 4.21's FRHIResource::FlushPendingDeletes (render thread; 01.02 0xf7c1d8 / 0xf7c348 / 0xf7c498,
          01.00 0xf79558 / 0xf796c8 / 0xf79818, image offsets): for each resource in the pending-delete list it
          reads NumRefs; 0: delete it, else MarkedForDelete = 0 and a full barrier (lock or, kept). The PS4

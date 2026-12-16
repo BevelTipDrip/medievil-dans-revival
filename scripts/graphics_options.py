@@ -248,24 +248,6 @@ def temp_pool_environment(env):
     return env
 
 
-LOCK_RANGE_PATCH = 'Buffer locks take only the memory they ask for (experiment)'
-
-
-def lock_range_environment(env):
-    """GOW3_LOCK_RANGE=1 adds the "Buffer locks take only the memory they ask for" patch (the RHI buffer
-    write-lock allocates offset + size, not the whole buffer; 01.02 only; card lock-range) to GOW3_PATCHES, =0
-    removes it; unset, the launcher's Patches page decides (off by default)."""
-    switch = env.get('GOW3_LOCK_RANGE')
-    if switch not in ('0', '1'):
-        return env
-    selected = [n for n in env.get('GOW3_PATCHES', '').split(';') if n and n != LOCK_RANGE_PATCH]
-    if switch == '1':
-        selected.append(LOCK_RANGE_PATCH)
-        print('Buffer locks: only the locked range is allocated (GOW3_LOCK_RANGE=1)', flush=True)
-    env['GOW3_PATCHES'] = ';'.join(selected)
-    return env
-
-
 # The single render_resolution of earlier versions: output size, scene scale.
 LEGACY_RESOLUTION = {'native': ('1920x1080', 100), '480p': ('1920x1080', 50), '720p': ('1920x1080', 67),
                      '1440p': ('1920x1080', 133), '1800p': ('1920x1080', 167), '4K': ('1920x1080', 200),
