@@ -73,13 +73,21 @@ The allocator never releases a block of 32 KiB or less.
 
 ## History and pitfalls
 
-- Rejected 2026-12-15 and removed from patches/MediEvil.xml, graphics_options.py, run.py and the tests (the
-  commit after 4e2e33e on pool-churn-source). Cause not established. Two candidates, neither tested: (a) some
-  caller draws vertices outside the range it locked, which the whole-buffer block used to cover; (b) blocks of
-  32 KiB or less are never released and are reused at once, so the game rewrites a block before stage B has
-  copied the previous frame's data from it (the same hazard as an in-place lock), which would also explain the
-  audit mismatches. The earlier launches of dev 07d3494 (19:41-19:43) crashed in the dev caller table's stack
-  scan, not in this patch.
+- Rejected as built 2026-12-15 and removed from patches/MediEvil.xml, graphics_options.py, run.py and the tests
+  (da33c2f on pool-churn-source). The earlier launches of dev 07d3494 (19:41-19:43) crashed in the dev caller
+  table's stack scan, not in this patch.
+- Cause found (static, 2026-12-15; both thunks disassembled again by Claude): five thunks reach the lock 0x687a40.
+  The two that the first analysis checked (0x690c70 vertex, 0x6879f0 index; RHI slots +0x160 / +0x148; 10 call
+  sites, Slate among them) arrive with ecx = Size, r8d = Offset. The render-thread variants (0x68c380 vertex, slot
+  +0x468, 59 call sites; 0x690e10 index, slot +0x498, 11 call sites; arguments cmdlist, buffer, Offset = ecx,
+  Size = r8d, Mode = r9d) do `mov r8d, ecx`: Size is thrown away and both registers hold Offset, which is 0 at
+  every site found. So the patch asked for a block of 0 bytes there; the allocator 0x8e4440 gives an 8-byte slot
+  in a shared 64 KiB chunk for size 0, and the caller wrote its whole buffer over the neighbouring blocks. That
+  explains the damaged meshes, wrong quads, partial full-screen passes and the audit mismatches.
+- A corrected patch (not built): the same instruction at 0x687a78 plus `xchg r8d, ecx` (`41 87 c8` for `41 89 c8`)
+  at 0x68c38b and 0x690e1b, all three together. Still open: whether any of the about 80 call sites writes or
+  draws past the range it locks (none found passing 0 or a count as Size; not proven for each), and whether the
+  port reads a buffer's full size past the locked range. Call sites: research-data/ghidra/pool/locksites.txt.
 
 - An in-place lock for the Slate buffers (the +0x61 skip flag) was considered and not built: the game would
   overwrite vertex data that stage B has not copied yet.
