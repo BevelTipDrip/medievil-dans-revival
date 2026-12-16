@@ -1,9 +1,9 @@
 ---
 id: lock-range
-title: "Buffer lock: GOW3_LOCK_RANGE makes the game's write-lock allocate only the locked range (experiment)"
-digest: "Experiment, off unless set, 01.02 only: one instruction in the RHI buffer write-lock (block size = offset + size, not the whole buffer), so the per-frame UI vertex / index locks stop committing and releasing a buffer-sized block. Touches every buffer write-lock. Built, not run."
+title: "Rejected: buffer lock: GOW3_LOCK_RANGE makes the game's write-lock allocate only the locked range (experiment)"
+digest: "Experiment, off unless set, 01.02 only: one instruction in the RHI buffer write-lock (block size = offset + size, not the whole buffer), so the per-frame UI vertex / index locks stop committing and releasing a buffer-sized block. Rejected 2026-12-15: a screen-filling wrong triangle and flicker in the main menu; removed from the patch file. Do not retry as built."
 area: ue4
-status: experiment
+status: rejected
 platforms: all
 default_windows: off
 default_deck: off
@@ -66,9 +66,20 @@ The allocator never releases a block of 32 KiB or less.
 ## Evidence
 
 - Static only: research-data/ghidra/pool/dec-7.txt; original bytes `41 8b 75 14` checked against out/eboot.elf.
-- Not run yet.
+- Run 2026-12-15 23:08 (dev 4e2e33e, main menu only, 55 s): the user saw violent flicker; screenshot
+  `Base Profile Screenshot 2026.12.15 - 23.09.09.27.jxr` shows the 3D scene intact and one large translucent
+  triangle from the top-left corner to mid-screen (half of a screen-space quad with wrong vertices). Two
+  "Upload hash audit: MISMATCH" lines (0x2000865000, 0x200086f000). Switch removed from extra-env.txt after it.
 
 ## History and pitfalls
+
+- Rejected 2026-12-15 and removed from patches/MediEvil.xml, graphics_options.py, run.py and the tests (the
+  commit after 4e2e33e on pool-churn-source). Cause not established. Two candidates, neither tested: (a) some
+  caller draws vertices outside the range it locked, which the whole-buffer block used to cover; (b) blocks of
+  32 KiB or less are never released and are reused at once, so the game rewrites a block before stage B has
+  copied the previous frame's data from it (the same hazard as an in-place lock), which would also explain the
+  audit mismatches. The earlier launches of dev 07d3494 (19:41-19:43) crashed in the dev caller table's stack
+  scan, not in this patch.
 
 - An in-place lock for the Slate buffers (the +0x61 skip flag) was considered and not built: the game would
   overwrite vertex data that stage B has not copied yet.

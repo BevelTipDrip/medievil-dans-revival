@@ -258,6 +258,8 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   On top of the first checkpoint: `GOW3_SLATE_VERTICES=100` (card slate-prealloc) and `GOW3_TEMP_POOL_KEEP=1`
   (card temp-pool-keep), both script / patch-file changes, no exe change. Tested by the user in dev runs only
   (17:57, 18:38); known: the UI buffer grows with the heaviest menu shown.
+- 2026-12-15 23:08: GOW3_LOCK_RANGE=1 (card lock-range) rejected: a screen-filling wrong triangle and flicker in the
+  main menu, two upload hash audit mismatches. Patch removed; extra-env.txt back to the second checkpoint's.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
