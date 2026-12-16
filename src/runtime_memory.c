@@ -1498,6 +1498,14 @@ typedef struct {
 static PoolCaller pool_callers[768];
 static int pool_caller_count, pool_callers_lock; /* lock: atomic flag */
 static uint64_t pool_callers_missed;
+/* A second, small table that cannot fill up with stack-scan variants: each call under its "owner", the two
+ * code addresses that follow the GPU block allocate's return address (guest+0x8e44db in 01.02) on the stack,
+ * i.e. the RHI function that asked and its caller; without that address, the first two that are not inside
+ * the allocator (0x8e4000-0x8e5000, 0x8f7000-0x8f9000). */
+typedef struct { uintptr_t owner[2]; uint64_t commits, decommits, commit_bytes, decommit_bytes, max_size; } PoolOwner;
+static PoolOwner pool_owners[512];
+static int pool_owner_count;
+static uint64_t pool_owners_missed;
 static int pool_callers_enabled(void) {
     static int on=-1;
     if (on<0) { const char *e=getenv("GOW3_POOL_CALLERS"); on=e && e[0]=='1'; }
@@ -1511,8 +1519,35 @@ static void pool_caller_note(uintptr_t caller, const uintptr_t *stack, uintptr_t
         const uintptr_t v=stack[i];
         if (v-image<0x3c80000 && v-image>0x1000 && v-image!=chain[n-1]) chain[n++]=v-image;
     }
+    uintptr_t owner[2]={0,0};
+    if (image) {
+        uintptr_t code[32]; int m=0, anchor=-1;
+        code[m++]=caller-image;
+        for (int i=0; i<256 && m<32; ++i) {
+            const uintptr_t v=stack[i]-image;
+            if (v<0x3c80000 && v>0x100000 && v!=code[m-1]) { if (v==0x8e44db && anchor<0) anchor=m; code[m++]=v; }
+        }
+        int k=0;
+        for (int i=anchor<0 ? 0 : anchor+1; i<m && k<2; ++i) {
+            const uintptr_t v=code[i];
+            if (anchor<0 && ((v>=0x8e4000 && v<0x8e5000) || (v>=0x8f7000 && v<0x8f9000))) continue;
+            owner[k++]=v;
+        }
+    }
     while (__atomic_exchange_n(&pool_callers_lock,1,__ATOMIC_ACQUIRE)) {}
     if (!pool_caller_count) atexit(runtime_pool_callers_report);
+    {
+        PoolOwner *o=NULL;
+        for (int i=0; i<pool_owner_count; ++i)
+            if (pool_owners[i].owner[0]==owner[0] && pool_owners[i].owner[1]==owner[1]) { o=&pool_owners[i]; break; }
+        if (!o && pool_owner_count<(int)(sizeof pool_owners/sizeof pool_owners[0])) {
+            o=&pool_owners[pool_owner_count++]; o->owner[0]=owner[0]; o->owner[1]=owner[1];
+        }
+        if (o) {
+            if (commit) { ++o->commits; o->commit_bytes+=size; } else { ++o->decommits; o->decommit_bytes+=size; }
+            if (size>o->max_size) o->max_size=size;
+        } else ++pool_owners_missed;
+    }
     PoolCaller *c=NULL;
     for (int i=0; i<pool_caller_count; ++i) if (!memcmp(pool_callers[i].chain,chain,sizeof chain)) { c=&pool_callers[i]; break; }
     if (!c && pool_caller_count<(int)(sizeof pool_callers/sizeof pool_callers[0])) {
@@ -1533,6 +1568,19 @@ void runtime_pool_callers_report(void) {
     if (!pool_callers_enabled() || !pool_caller_count || __atomic_exchange_n(&printed,1,__ATOMIC_RELAXED)) return;
     printf("Pool callers (GOW3_POOL_CALLERS): %d call chains, %" PRIu64 " calls not counted (table full)\n",
            pool_caller_count,pool_callers_missed);
+    printf("Pool owners: %d, %" PRIu64 " calls not counted\n",pool_owner_count,pool_owners_missed);
+    for (int shown=0; shown<48; ++shown) {
+        PoolOwner *best=NULL;
+        for (int i=0; i<pool_owner_count; ++i)
+            if (pool_owners[i].commits+pool_owners[i].decommits &&
+                (!best || pool_owners[i].commit_bytes+pool_owners[i].decommit_bytes>best->commit_bytes+best->decommit_bytes))
+                best=&pool_owners[i];
+        if (!best) break;
+        printf("Pool owner: commits %" PRIu64 " (%" PRIu64 " KiB), decommits %" PRIu64 " (%" PRIu64 " KiB), largest %" PRIu64
+               " KiB, guest+0x%llx < guest+0x%llx\n",best->commits,best->commit_bytes>>10,best->decommits,
+               best->decommit_bytes>>10,best->max_size>>10,(unsigned long long)best->owner[0],(unsigned long long)best->owner[1]);
+        best->commits=best->decommits=0;
+    }
     for (int shown=0; shown<70; ++shown) {
         PoolCaller *best=NULL;
         for (int i=0; i<pool_caller_count; ++i)
