@@ -1,15 +1,16 @@
 ---
 id: lock-range
-title: "Rejected: buffer lock: GOW3_LOCK_RANGE makes the game's write-lock allocate only the locked range (experiment)"
-digest: "Experiment, off unless set, 01.02 only: one instruction in the RHI buffer write-lock (block size = offset + size, not the whole buffer), so the per-frame UI vertex / index locks stop committing and releasing a buffer-sized block. Rejected 2026-12-15: a screen-filling wrong triangle and flicker in the main menu; removed from the patch file. Do not retry as built."
+title: "Buffer lock: GOW3_LOCK_RANGE makes the game's write-lock allocate only the locked range (experiment)"
+digest: "Experiment, off unless set, 01.02 only, second version built and not run: block size = offset + size in the RHI buffer write-lock PLUS xchg in the two render-thread lock thunks; the three writes only together (the first version without the thunks gave zero-size blocks and corrupted everything). Touches about 80 lock sites."
 area: ue4
-status: rejected
+status: experiment
 platforms: all
 default_windows: off
 default_deck: off
 origin: ours
 class: M
 commits:
+  - 99a48f10
   - 07d3494
 files:
   - patches/MediEvil.xml
@@ -84,7 +85,8 @@ The allocator never releases a block of 32 KiB or less.
   every site found. So the patch asked for a block of 0 bytes there; the allocator 0x8e4440 gives an 8-byte slot
   in a shared 64 KiB chunk for size 0, and the caller wrote its whole buffer over the neighbouring blocks. That
   explains the damaged meshes, wrong quads, partial full-screen passes and the audit mismatches.
-- A corrected patch (not built): the same instruction at 0x687a78 plus `xchg r8d, ecx` (`41 87 c8` for `41 89 c8`)
+- Second version built 2026-12-16 (99a48f10, not run): direct jumps to 0x687a40 are exactly the five thunks and no table
+  stores its address (checked in the image). The corrected patch: the same instruction at 0x687a78 plus `xchg r8d, ecx` (`41 87 c8` for `41 89 c8`)
   at 0x68c38b and 0x690e1b, all three together. Still open: whether any of the about 80 call sites writes or
   draws past the range it locks (none found passing 0 or a count as Size; not proven for each), and whether the
   port reads a buffer's full size past the locked range. Call sites: research-data/ghidra/pool/locksites.txt.
