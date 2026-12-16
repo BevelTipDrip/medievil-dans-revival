@@ -1,7 +1,7 @@
 ---
 id: lock-range
 title: "Buffer lock: GOW3_LOCK_RANGE makes the game's write-lock allocate only the locked range (experiment)"
-digest: "Experiment, off unless set, 01.02 only, second version built and not run: block size = offset + size in the RHI buffer write-lock PLUS xchg in the two render-thread lock thunks; the three writes only together (the first version without the thunks gave zero-size blocks and corrupted everything). Touches about 80 lock sites."
+digest: "Experiment, off unless set, 01.02 only, second version run once in the release build, picture right per the user, not yet audited: block size = offset + size in the RHI buffer write-lock PLUS xchg in the two render-thread lock thunks; the three writes only together (the first version without the thunks gave zero-size blocks and corrupted everything). Touches about 80 lock sites."
 area: ue4
 status: experiment
 platforms: all
@@ -71,6 +71,10 @@ The allocator never releases a block of 32 KiB or less.
   `Base Profile Screenshot 2026.12.15 - 23.09.09.27.jxr` shows the 3D scene intact and one large translucent
   triangle from the top-left corner to mid-screen (half of a screen-space quad with wrong vertices). Two
   "Upload hash audit: MISMATCH" lines (0x2000865000, 0x200086f000). Switch removed from extra-env.txt after it.
+
+- Run 2026-12-15 23:33 (second version, 99a48f1; RELEASE exe 12-14 20:49, 2 min 20 s, exit 0; log: 63 patch
+  writes, "Buffer locks: only the locked range is allocated"): the user: "it looks like that worked" (picture
+  right). No audit, caller table or frame rows in a release run, and no frame trace was written: no numbers yet.
 
 ## History and pitfalls
 
