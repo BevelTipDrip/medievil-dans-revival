@@ -818,24 +818,29 @@ static const bool deferred_copy_backing = [] {
 // bindings forget it (ForgetUploadHashes). Each slot has a generation: the upload decision takes
 // a new one, and the copy stores the hash only if it is still current, so a store that lost a
 // race with a later decision or a forget is dropped. Guest bytes are read through the backing
-// view (no fault). Windows only for now (not tried on Linux).
+// view (no fault). On by default on Windows; on Linux only with GOW3_UPLOAD_HASH=1 (first tests).
 namespace {
 bool UploadHashWanted() {
-#ifdef _WIN32
     static const bool on = [] {
+        const char* env = std::getenv("GOW3_UPLOAD_HASH");
+#ifdef _WIN32
         // On by default since 2026-12-16 (the user; launcher Performance "Skip unchanged uploads",
         // perf_upload_hash); GOW3_UPLOAD_HASH=0 switches it off.
-        const char* env = std::getenv("GOW3_UPLOAD_HASH");
         const bool wanted = !(env && env[0] == '0');
         if (!wanted) {
             std::printf("Upload hash: off (GOW3_UPLOAD_HASH=0): every changed-marked page is uploaded\n");
         }
+#else
+        // Linux / Steam Deck: only when asked (GOW3_UPLOAD_HASH=1), for the first tests there
+        // (2026-12-16). The guest bytes come through the backing view on both systems.
+        const bool wanted = env && env[0] == '1';
+        if (wanted) {
+            std::printf("Upload hash: on (GOW3_UPLOAD_HASH=1): unchanged pages are not uploaded again\n");
+        }
+#endif
         return wanted;
     }();
     return on;
-#else
-    return false;
-#endif
 }
 /// GOW3_UPLOAD_HASH_AUDIT=1 (dev build): one skipped page in 32, at most 2 a binding, is copied
 /// from the arena into a host-readable buffer and compared with the guest's bytes when the GPU
