@@ -76,6 +76,16 @@ The allocator never releases a block of 32 KiB or less.
   writes, "Buffer locks: only the locked range is allocated"): the user: "it looks like that worked" (picture
   right). No audit, caller table or frame rows in a release run, and no frame trace was written: no numbers yet.
 
+- Run 2026-12-15 23:26 (second version, DEV exe 19:44, 6 min 49 s: menu, map, Graveyard, map, Sleeping Village;
+  archived as run-20261215-233332; before the release run above). Audit: 88,624 equal, 2 different
+  (0x2014673000: 2,133 bytes from +0x0, Graveyard; 0x2025783000: 47 bytes from +0x400, Sleeping Village); the
+  runs without this patch had 0 different in about 180,000. Not established whether those are stale uploads (the
+  hashing and small blocks that share pages) or an audit artefact. Pool owners (new table, nothing dropped): the
+  Slate lock is no longer among the commits; the largest write-lock commits are guest+0xfb13d0 (103,094 commits,
+  27.3 GiB, largest 1,664 KiB) and guest+0x11befc1 (35,155 commits of 256 KiB), not identified. Hash skip rate
+  fell: in the Graveyard 200-410 KiB skipped of 870-1,890 checked a frame (about 92% skipped before), so
+  670-1,480 KiB a frame was uploaded there; views not matched with earlier runs (the heavy view was not held).
+
 ## History and pitfalls
 
 - Rejected as built 2026-12-15 and removed from patches/MediEvil.xml, graphics_options.py, run.py and the tests
