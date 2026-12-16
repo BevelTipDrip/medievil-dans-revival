@@ -1,7 +1,7 @@
 ---
 id: heightfield-stride
 title: "Landscape description buffer: GOW3_HEIGHTFIELD_STRIDE makes the heightfield descriptions buffer a tenth of its size (experiment)"
-digest: "Experiment, off unless set, 01.02 only: one byte in the buffer's static initialiser (stride 10 -> 1). UE 4.21 sizes the buffer stride x capacity x 16 bytes although capacity already counts vectors, and relocks it whole on every distance-field pass (256 KiB commit + release + upload, about 86 a second). Built, not run."
+digest: "Experiment, off unless set, 01.02 only: one byte in the buffer's static initialiser (stride 10 -> 1). UE 4.21 sizes the buffer stride x capacity x 16 bytes although capacity already counts vectors, and relocks it whole on every distance-field pass (256 KiB commit + release + upload, about 86 a second). Run once (2026-12-16, 3 levels, 17 min): its commits are gone, audit clean, no visible issue."
 area: ue4
 status: experiment
 platforms: all
@@ -64,7 +64,10 @@ patch makes it `0x100000001`.
 
 - Static: research-data/ghidra/pool/dec-10.txt, dec-11.txt; original bytes checked against out/eboot.elf.
 - Run 2026-12-15 23:26 (owner table): 35,155 commits of 256 KiB from guest+0x11befc1 in 409 s.
-- Not run yet with the patch on.
+- Run 2026-12-16 01:18 (dev exe 19:44, source 52f2d0a, 17 min 41 s: menu, map, the Graveyard and the Hilltop
+  Mausoleum start to finish, part of Pumpkin Gorge; log line present, exit 0). The user: no issues seen.
+  Audit 386,943 equal, 0 different, 0 dropped. Owner table (481 owners, nothing dropped): no commit from
+  guest+0x11befc1 at all (35,155 of 256 KiB in the 409 s run before). Gameplay, not a held view: no pacing figure.
 
 ## History and pitfalls
 

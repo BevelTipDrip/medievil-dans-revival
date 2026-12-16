@@ -277,6 +277,11 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
     the byte at 0x1203bde 0a -> 01 (buffer = capacity x 16 bytes, about 26 KiB here: under the allocator's 32 KiB
     keep limit).
   - guest+0x687c62, 0x680780, 0x687abd in the owner table are stale stack values, not callers.
+- 2026-12-16 01:18 dev run with GOW3_HEIGHTFIELD_STRIDE=1 (card heightfield-stride; 17 min, three levels): the
+  256 KiB landscape buffer commits are gone, audit 386,943 equal / 0 different, no issue seen by the user.
+  Largest write-lock owners left in that run: guest+0x10dd4b7 (130,074 commits of 1,024 KiB, not identified),
+  guest+0xfb13d0 (global dynamic vertex pool, 255,771 commits, average 254 KiB), guest+0x194a5f3 (Slate, 234,278
+  of 64 KiB), guest+0xfb1b2b (global dynamic index pool, 145,206 of 64 KiB).
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
