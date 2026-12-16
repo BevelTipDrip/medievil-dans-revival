@@ -260,6 +260,23 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   (17:57, 18:38); known: the UI buffer grows with the heaviest menu shown.
 - 2026-12-15 23:08: GOW3_LOCK_RANGE=1 (card lock-range) rejected: a screen-filling wrong triangle and flicker in the
   main menu, two upload hash audit mismatches. Patch removed; extra-env.txt back to the second checkpoint's.
+- 2026-12-16 static analysis of the remaining write-lock commits (owner table of the 23:26 dev run; outputs
+  research-data/ghidra/pool/dec-10.txt, dec-11.txt):
+  - guest+0xfb13d0 (about 250 commits a second, average 277 KiB, up to 1,664 KiB) is in 0xfb1190 =
+    FGlobalDynamicVertexBuffer::Allocate: each pool buffer is locked whole on its first use per frame. Users found:
+    the occlusion query batcher (0x1536910) and particle emitter rendering (inferred). Real per-frame data.
+  - guest+0xfb1b2b (64 KiB commits) is in 0xfb18c0 = FGlobalDynamicIndexBuffer::Allocate, caller 0x23ad5f0
+    (trail / beam emitters, inferred). Real per-frame data. A 32 KiB pool granularity patch is possible (6 writes),
+    not built.
+  - guest+0x11befc1 (about 86 commits a second, each 256 KiB) is in 0x11be9e0 = UploadHeightfieldDescriptions
+    (distance-field passes; landscape component descriptions, 10 vectors of 16 bytes a component). Code read by
+    Claude too: the buffer (resource g+0x5b67e68) is created with stride x capacity x 16 bytes (0x117be00), but
+    capacity already counts vectors (the array's Num x 5 / 4, 0x11bef50-0x11bef73), and stride is 10 (initialiser
+    0x1203bd8: movabs rax, 0xa00000001), so the buffer is ten times what is written (Num x 16 bytes, 0x11befc1).
+    It is locked whole and rewritten every time such a pass runs, with no change check. Patch idea, not built:
+    the byte at 0x1203bde 0a -> 01 (buffer = capacity x 16 bytes, about 26 KiB here: under the allocator's 32 KiB
+    keep limit).
+  - guest+0x687c62, 0x680780, 0x687abd in the owner table are stale stack values, not callers.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
