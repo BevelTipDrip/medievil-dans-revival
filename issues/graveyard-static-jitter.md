@@ -282,6 +282,17 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   Largest write-lock owners left in that run: guest+0x10dd4b7 (130,074 commits of 1,024 KiB, not identified),
   guest+0xfb13d0 (global dynamic vertex pool, 255,771 commits, average 254 KiB), guest+0x194a5f3 (Slate, 234,278
   of 64 KiB), guest+0xfb1b2b (global dynamic index pool, 145,206 of 64 KiB).
+- 2026-12-16 static analysis of the 1,024 KiB write-lock commits (outputs research-data/ghidra/pool/dec-12.txt,
+  dec-13.txt; not re-read by Claude): guest+0x10dd4b7 is a stale stack value (return address inside the
+  set-render-targets helper 0x10dd370), not the caller. Every 1,024 KiB commit fits one buffer: the GPU particle
+  simulation's scratch vertex buffer (resource g+0x5c16908, size global g+0x5c16840 = max(0x10000, 512 x 512 x 4),
+  set in the static initialiser at 0x23cf6d6, a compile-time constant). Users, each locking it whole when it has
+  work: the simulation step 0x23658c0 (tiles x 8 bytes), two inject functions 0x236c6f0 / 0x236d330 (new
+  particles x 72), and 0x233f9a0 (sum x 4, no cap against the buffer size, not identified). The data is real
+  per-frame data, a few hundred bytes to a few KiB in a 1 MiB block. No console variable or ini value. A patch to
+  32 KiB exists on paper (0x23cf6d9, 0x23cf6e6) and is NOT safe as it stands: 0x233f9a0 would write past the
+  buffer above 8,192 entries. Which user owns the 130,074 commits: not determined (the lock's real return address
+  is 0x80 bytes above the stack slot holding 0x687a8e; the owner table does not read it yet).
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
