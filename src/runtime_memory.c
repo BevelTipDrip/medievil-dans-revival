@@ -1515,7 +1515,21 @@ static void pool_caller_note(uintptr_t caller, const uintptr_t *stack, uintptr_t
     const uintptr_t image=(uintptr_t)runtime_image_base();
     uintptr_t chain[7]={caller-image,0,0,0,0,0,0};
     int n=1;
-    if (image) for (int i=0; i<128 && n<7; ++i) {
+    /* The scan must stop at the top of the thread's stack: a shallow thread (a task-graph worker's first
+     * allocation) has fewer than 256 slots above this frame, and reading past them faults (2026-12-15). */
+    int slots=128;
+#ifdef _WIN32
+    {
+        MEMORY_BASIC_INFORMATION info;
+        slots=0;
+        if (VirtualQuery(stack,&info,sizeof info) && info.State==MEM_COMMIT) {
+            const uintptr_t end=(uintptr_t)info.BaseAddress+info.RegionSize;
+            const uintptr_t left=(end-(uintptr_t)stack)/sizeof(uintptr_t);
+            slots=left<256 ? (int)left : 256;
+        }
+    }
+#endif
+    if (image) for (int i=0; i<128 && i<slots && n<7; ++i) {
         const uintptr_t v=stack[i];
         if (v-image<0x3c80000 && v-image>0x1000 && v-image!=chain[n-1]) chain[n++]=v-image;
     }
@@ -1523,7 +1537,7 @@ static void pool_caller_note(uintptr_t caller, const uintptr_t *stack, uintptr_t
     if (image) {
         uintptr_t code[32]; int m=0, anchor=-1;
         code[m++]=caller-image;
-        for (int i=0; i<256 && m<32; ++i) {
+        for (int i=0; i<slots && m<32; ++i) {
             const uintptr_t v=stack[i]-image;
             if (v<0x3c80000 && v>0x100000 && v!=code[m-1]) { if (v==0x8e44db && anchor<0) anchor=m; code[m++]=v; }
         }
