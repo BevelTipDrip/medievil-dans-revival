@@ -181,7 +181,8 @@ class SettingsVersionTest(unittest.TestCase):
         self.ini.write_text('# comment\nperf_particle_single_pass=0\nperf_hzb_occlusion=0\nvsync=0\n', encoding='utf-8')
         written = g.migrate_settings(self.ini)
         self.assertEqual(written, {'perf_particle_single_pass': '1', 'perf_particle_flip_guard': '1',
-                                   'stale_readback': '1', 'settings_version': str(g.SETTINGS_VERSION)})
+                                   'stale_readback': '1', **g.SETTINGS_STEPS[3],
+                                   'settings_version': str(g.SETTINGS_VERSION)})
         ini = g.read_ini(self.ini)
         self.assertEqual((ini['perf_particle_single_pass'], ini['perf_particle_flip_guard']), ('1', '1'))
         self.assertEqual(ini['perf_hzb_occlusion'], '0')  # on by default all along: an off there is the user's
@@ -211,7 +212,8 @@ class SettingsVersionTest(unittest.TestCase):
         # Version 1 already ran (the user's install): the particle keys the user set since stay; stale readbacks
         # (an older launcher's 0) go on once.
         self.ini.write_text('settings_version=1\nperf_particle_single_pass=0\nstale_readback=0\n', encoding='utf-8')
-        self.assertEqual(g.migrate_settings(self.ini), {'stale_readback': '1', 'settings_version': '2'})
+        self.assertEqual(g.migrate_settings(self.ini), {'stale_readback': '1', **g.SETTINGS_STEPS[3],
+                                                        'settings_version': str(g.SETTINGS_VERSION)})
         ini = g.read_ini(self.ini)
         self.assertEqual((ini['perf_particle_single_pass'], ini['stale_readback']), ('0', '1'))
         options, _ = g.prepare(self.ini, self.state)  # run.py starts with it on
@@ -226,11 +228,17 @@ class SettingsVersionTest(unittest.TestCase):
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'launcher'))
         import medievil_launcher
-        for step in g.SETTINGS_STEPS.values():  # only switches that are on by default now
+        for step in g.SETTINGS_STEPS.values():  # only values that are the default now
             for key, value in step.items():
-                self.assertEqual(value, '1')
-                self.assertEqual(medievil_launcher.INI_DEFAULTS[key], '1', key)
+                self.assertEqual(medievil_launcher.INI_DEFAULTS[key], value, key)
                 self.assertNotIn(key, g.PERF_DEFAULT_OFF)
+        # Step 3 (2026-12-16): frames queued 2, on Windows; a 1 chosen afterwards stays.
+        self.assertEqual(g.SETTINGS_STEPS[3], {'frames_queued': '2'} if sys.platform == 'win32' else {})
+        self.ini.write_text('settings_version=2\nframes_queued=1\n', encoding='utf-8')
+        self.assertEqual(g.migrate_settings(self.ini), {**g.SETTINGS_STEPS[3], 'settings_version': '3'})
+        g.write_keys(self.ini, {'frames_queued': '1'})
+        self.assertEqual(g.migrate_settings(self.ini), {})
+        self.assertEqual(g.read_ini(self.ini)['frames_queued'], '1')
         self.assertEqual(g.DEFAULTS['stale_readback'], '1')
 
 

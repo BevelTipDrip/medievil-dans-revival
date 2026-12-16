@@ -12,8 +12,8 @@ HZB = 'Finer occlusion culling (low render resolutions, Steam Deck)'
 NAV = 'Navigation path purge without fences (CPU)'
 RHI = 'RHI pending-delete check without fences (CPU)'
 TASKQ = 'Task queue reads without extra fences (CPU)'
-TEMP = 'Keep temporary GPU memory blocks longer (experiment)'
-HEIGHTFIELD = 'Smaller landscape description buffer (experiment)'
+TEMP = 'Temporary GPU memory blocks kept longer (CPU)'
+HEIGHTFIELD = 'Landscape description buffer at its written size (CPU)'
 LOCK = 'Buffer locks take only the memory they ask for (experiment)'
 SEGMENTS = [(0, 0x6000000)]
 
@@ -98,19 +98,19 @@ class MedievilPatchTests(unittest.TestCase):
         self.assertIn(NAV, selected_patches(XML, '01.02', ''))  # on by default since v2.5.0 (P18)
 
     def test_temp_pool_keep(self):
-        # The temp-block pool's idle limit: cmp edx, 6 -> cmp edx, 0x7f at three sites; 01.02 only, off by default.
+        # The temp-block pool's idle limit: cmp edx, 6 -> cmp edx, 0x7f at three sites; 01.02 only.
         value = bytes.fromhex('83fa7f')
         self.assertEqual(compile_patches(XML, [TEMP], '01.02', SEGMENTS),
                          [(0x68b42f, value), (0x68b4cf, value), (0x68b576, value)])
         with self.assertRaises(ValueError):  # 01.00 has no entry: selecting it there is refused
             compile_patches(XML, [TEMP], '01.00', SEGMENTS)
-        self.assertNotIn(TEMP, selected_patches(XML, '01.02', ''))
+        self.assertIn(TEMP, selected_patches(XML, '01.02', ''))  # on by default since 2026-12-16
 
     def test_heightfield_stride(self):
-        # The heightfield descriptions buffer's stride in its static initialiser: 10 -> 1; 01.02 only, off by default.
+        # The heightfield descriptions buffer's stride in its static initialiser: 10 -> 1; 01.02 only.
         self.assertEqual(compile_patches(XML, [HEIGHTFIELD], '01.02', SEGMENTS),
                          [(0x1203bd8, bytes.fromhex('48b80100000001000000'))])
-        self.assertNotIn(HEIGHTFIELD, selected_patches(XML, '01.02', ''))
+        self.assertIn(HEIGHTFIELD, selected_patches(XML, '01.02', ''))  # on by default since 2026-12-16
 
     def test_lock_range(self):
         # The buffer write-lock's block size (mov esi, [r13+0x14] -> lea esi, [rcx+r8]) and the two render-thread
@@ -138,7 +138,7 @@ class MedievilPatchTests(unittest.TestCase):
         self.assertEqual(original_mismatches(XML, [HZB], '01.00', elf(dec_r14d, dec_eax)), [HZB])
 
     def test_default_patches(self):
-        self.assertEqual(selected_patches(XML, '01.02', ''), [NAME, BOUNDS, NAV, RHI, TASKQ])
+        self.assertEqual(selected_patches(XML, '01.02', ''), [NAME, BOUNDS, NAV, TEMP, HEIGHTFIELD, RHI, TASKQ])
         self.assertEqual(selected_patches(XML, '01.00', ''), [NAME, BOUNDS, NAV, RHI, TASKQ])
 
 

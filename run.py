@@ -283,7 +283,9 @@ def main():
                                                            hit_fx_once=env.get('GOW3_HIT_FX_ONCE') == '1',
                                                            # study-grain-grinder-pushables-fix.md: test switches
                                                            grinder_fix=env.get('GOW3_GRINDER_FIX') == '1',
-                                                           pushable_fix=env.get('GOW3_PUSHABLE_FIX') == '1'),
+                                                           pushable_fix=env.get('GOW3_PUSHABLE_FIX') == '1',
+                                                           # card slate-prealloc (perf_ui_buffer)
+                                                           slate_vertices=env.get('GOW3_SLATE_VERTICES', '')),
                   flush=True)
         except (OSError, ValueError) as error:
             print(f'Render resolution: unchanged ({error})', flush=True)

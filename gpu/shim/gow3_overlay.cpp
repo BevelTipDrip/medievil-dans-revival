@@ -1531,7 +1531,7 @@ void DisplayTab() {
                               "Choose On or Off there to switch it here."
                             : "Waits for the monitor: no tearing, a little more input delay.");
         ImGui::EndDisabled();
-        static const char* const queued_labels[] = {"1 (lowest latency)", "2", "Unlimited"};
+        static const char* const queued_labels[] = {"1 (lowest latency)", "2 (smoother at the cap)", "Unlimited"};
         ChoiceRow("Frames queued", s.frames_queued, queued_labels, G::FramesQueued.data(),
                   int(G::FramesQueued.size()), "More frames queued: steadier FPS, slower response to input.");
         EndRows();

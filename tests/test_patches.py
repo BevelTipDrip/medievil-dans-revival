@@ -87,9 +87,11 @@ class GameProfileTests(unittest.TestCase):
         nav = 'Navigation path purge without fences (CPU)'  # a default since v2.5.0 (P18)
         rhi = 'RHI pending-delete check without fences (CPU)'  # likewise
         taskq = 'Task queue reads without extra fences (CPU)'  # likewise
-        self.assertEqual(selected_patches(MEDIEVIL, '01.02', ''), [POOL, BOUNDS, nav, rhi, taskq])
+        temp = 'Temporary GPU memory blocks kept longer (CPU)'  # defaults since 2026-12-16 (01.02 only)
+        land = 'Landscape description buffer at its written size (CPU)'
+        self.assertEqual(selected_patches(MEDIEVIL, '01.02', ''), [POOL, BOUNDS, nav, temp, land, rhi, taskq])
         self.assertEqual(selected_patches(MEDIEVIL, '01.02', 'Boot display size 2560x1440; ' + BOUNDS),
-                         [POOL, BOUNDS, nav, rhi, taskq, 'Boot display size 2560x1440'])
+                         [POOL, BOUNDS, nav, temp, land, rhi, taskq, 'Boot display size 2560x1440'])
         self.assertEqual(selected_patches(MEDIEVIL, '01.01', ''), [])
         # The launcher's selection is exact: unchecked defaults stay off.
         self.assertEqual(selected_patches(MEDIEVIL, '01.02', BOUNDS, only=True), [BOUNDS])

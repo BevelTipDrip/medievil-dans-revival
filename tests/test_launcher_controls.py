@@ -40,7 +40,7 @@ class ControlMapTest(unittest.TestCase):
         # Without keys every patch is on: the single particle pass with the particle flip guard (its variable
         # switches it on: PERF_ON_SWITCHES), since 2026-11-13; an explicit 0 turns the pass off.
         # ... plus the Wwise reverb gate and one hit effect per contact (on by default since 2026-11-26).
-        guard = {'GOW3_PARTICLE_FLIP_GUARD': '1', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1', 'GOW3_DAN_UNSTICK': '1', 'GOW3_DAN_MIN_STEP': '1',
+        guard = {'GOW3_SLATE_VERTICES': '100', 'GOW3_PARTICLE_FLIP_GUARD': '1', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1', 'GOW3_DAN_UNSTICK': '1', 'GOW3_DAN_MIN_STEP': '1',
                  'GOW3_DT_BANK': '2'}  # the DeltaTime bank: smoothed with VRR (the default display setting)
         self.assertEqual(graphics_options.PERF_DEFAULT_OFF, set())
         self.assertEqual(graphics_options.perf_environment({}), guard)
@@ -49,7 +49,7 @@ class ControlMapTest(unittest.TestCase):
         self.assertEqual(graphics_options.perf_environment({'perf_particle_single_pass': '1'}), guard)
         self.assertEqual(graphics_options.perf_environment({'perf_texture_memo': '0', 'perf_particle_single_pass': '1',
                                                             'perf_particle_flip_guard': '0'}),
-                         {'GOW3_TEXSET_REGIONS': '0', 'GOW3_TEXSET_TWO_WAY': '0', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1', 'GOW3_DAN_UNSTICK': '1', 'GOW3_DAN_MIN_STEP': '1', 'GOW3_DT_BANK': '2'})
+                         {'GOW3_TEXSET_REGIONS': '0', 'GOW3_TEXSET_TWO_WAY': '0', 'GOW3_SLATE_VERTICES': '100', 'GOW3_AK_REVERB_GATE': '2', 'GOW3_HIT_FX_ONCE': '1', 'GOW3_GRINDER_FIX': '1', 'GOW3_PUSHABLE_FIX': '1', 'GOW3_DAN_UNSTICK': '1', 'GOW3_DAN_MIN_STEP': '1', 'GOW3_DT_BANK': '2'})
         # The bank's mode follows the display setting; off with its key at 0 (2026-12-06).
         self.assertEqual(graphics_options.perf_environment({'display_vrr': '0'})['GOW3_DT_BANK'], '1')
         self.assertEqual(graphics_options.perf_environment({'display_vrr': '1'})['GOW3_DT_BANK'], '2')
@@ -306,6 +306,8 @@ class ControlMapTest(unittest.TestCase):
         nav = launcher.NAV_PURGE_PATCH  # a default since v2.5.0 (P18), shown on the page since 2026-11-07
         rhi = 'RHI pending-delete check without fences (CPU)'  # a new default in v2.5.0: never seen before
         taskq = 'Task queue reads without extra fences (CPU)'  # likewise
+        temp = 'Temporary GPU memory blocks kept longer (CPU)'  # new defaults on 2026-12-16 (01.02 only)
+        land = 'Landscape description buffer at its written size (CPU)'
         select = lambda **s: launcher.game_patch_selection(s, 'CUSA11227', profile)
         self.assertIsNone(select())  # no saved selection: run.py uses the file's defaults
         # Saved before game_patches_seen existed: the new default comes on, the chosen ones stay,
@@ -314,18 +316,18 @@ class ControlMapTest(unittest.TestCase):
         self.assertEqual(select(game_patches={'CUSA11227': []}), [bounds])
         # Switched off after the page showed it: stays off.
         self.assertEqual(select(game_patches={'CUSA11227': []},
-                                game_patches_seen={'CUSA11227': [pool, bounds, nav, rhi, taskq]}), [])
+                                game_patches_seen={'CUSA11227': [pool, bounds, nav, temp, land, rhi, taskq]}), [])
         # Defaults the page never showed (rhi, taskq) come on in a saved selection.
         self.assertEqual(select(game_patches={'CUSA11227': []},
-                                game_patches_seen={'CUSA11227': [pool, bounds, nav]}), [rhi, taskq])
+                                game_patches_seen={'CUSA11227': [pool, bounds, nav]}), [temp, land, rhi, taskq])
         # Shown before it became a default (seen): not switched on behind the user's back.
         self.assertEqual(select(game_patches={'CUSA11227': [pool]},
-                                game_patches_seen={'CUSA11227': [pool, nav, rhi, taskq]}), [pool, bounds])
+                                game_patches_seen={'CUSA11227': [pool, nav, temp, land, rhi, taskq]}), [pool, bounds])
         self.assertEqual(select(game_patches={'CUSA11227': [pool]},
-                                game_patches_seen={'CUSA11227': [pool, bounds, nav, rhi, taskq]}), [pool])
+                                game_patches_seen={'CUSA11227': [pool, bounds, nav, temp, land, rhi, taskq]}), [pool])
         # Taken out of the seen list (migrate_nav_purge_default, once): a new default again, so on.
         self.assertEqual(select(game_patches={'CUSA11227': [pool]},
-                                game_patches_seen={'CUSA11227': [pool, bounds, rhi, taskq]}), [pool, nav])
+                                game_patches_seen={'CUSA11227': [pool, bounds, rhi, taskq]}), [pool, nav, temp, land])
         env = launcher.game_environment({**launcher.APP_DEFAULTS, 'game_dir': '', 'game_patches': {}})
         self.assertNotIn('GOW3_PATCHES_ONLY', {k for k in env if k not in __import__('os').environ})
 
@@ -375,7 +377,7 @@ class ControlMapTest(unittest.TestCase):
         self.assertEqual([v for v, _t in launcher.FPS_LIMITS],
                          ['-2', '-3', '30', '60', '119', '120', '141', '200', '237', '240', '0', '-1', '-4'])
         self.assertEqual((d['present_limiter'], d['present_mode'], d['present_tick_hz']), ('reflex', 'auto', '960'))
-        self.assertEqual((d['fsr1'], d['rcas'], d['rcas_strength'], d['frames_queued']), ('0', '1', '75', '1'))
+        self.assertEqual((d['fsr1'], d['rcas'], d['rcas_strength'], d['frames_queued']), ('0', '1', '75', '2'))
         # AMD FSR's own sharpening: its own key and default, apart from the RCAS strength (plan-fsr.md T-F6).
         graphics = (ROOT / 'gpu' / 'shim' / 'gow3_graphics.h').read_text(encoding='utf-8')
         settings = (ROOT / 'gpu' / 'shim' / 'gow3_settings.h').read_text(encoding='utf-8')

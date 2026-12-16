@@ -8,6 +8,7 @@ restart the game confirms them (restart_unconfirmed=0) once it shows frames; whe
 never did, the next start goes back to the last confirmed values.
 """
 import json
+import sys
 from pathlib import Path
 
 RESOLUTIONS = ('native', '480p', '720p', '1440p', '1800p', '4K',
@@ -230,13 +231,13 @@ def nav_purge_environment(env):
     return env
 
 
-TEMP_POOL_PATCH = 'Keep temporary GPU memory blocks longer (experiment)'
+TEMP_POOL_PATCH = 'Temporary GPU memory blocks kept longer (CPU)'
 
 
 def temp_pool_environment(env):
     """GOW3_TEMP_POOL_KEEP=1 adds the "Keep temporary GPU memory blocks longer" patch (the RHI temp-block pool's
     idle limit 6 -> 127 frames, 01.02 only; card temp-pool-keep) to GOW3_PATCHES, =0 removes it; unset, the
-    launcher's Patches page decides (off by default)."""
+    launcher's Performance page decides (on by default since 2026-12-16)."""
     switch = env.get('GOW3_TEMP_POOL_KEEP')
     if switch not in ('0', '1'):
         return env
@@ -248,13 +249,13 @@ def temp_pool_environment(env):
     return env
 
 
-HEIGHTFIELD_STRIDE_PATCH = 'Smaller landscape description buffer (experiment)'
+HEIGHTFIELD_STRIDE_PATCH = 'Landscape description buffer at its written size (CPU)'
 
 
 def heightfield_stride_environment(env):
     """GOW3_HEIGHTFIELD_STRIDE=1 adds the "Smaller landscape description buffer" patch (the heightfield
     descriptions buffer's stride 10 -> 1, 01.02 only; card heightfield-stride) to GOW3_PATCHES, =0 removes it;
-    unset, the launcher's Patches page decides (off by default)."""
+    unset, the launcher's Performance page decides (on by default since 2026-12-16)."""
     switch = env.get('GOW3_HEIGHTFIELD_STRIDE')
     if switch not in ('0', '1'):
         return env
@@ -467,7 +468,7 @@ def startup_options(ini):
 # on stays off in an older install without the user ever choosing that. Each step sets such keys once; the version
 # then records it, so a later deliberate off stays. Only verified fixes whose released default was off are listed;
 # patches on by default all along are never forced (an off there is the user's choice).
-SETTINGS_VERSION = 2
+SETTINGS_VERSION = 3
 SETTINGS_STEPS = {
     # 2026-11-13: the single particle pass (off in v2.0.0-v2.3.0, on with the guard: the user's decision) and the
     # particle flip guard (a launcher Deck switch until then, an unchecked one migrated as an explicit 0).
@@ -477,6 +478,11 @@ SETTINGS_STEPS = {
     # W2: the host-copy wait whose removal broke the torches). A step of its own: version 1 had already run on the
     # user's install when it was added.
     2: {'stale_readback': '1'},
+    # 2026-12-16: frames queued 2 (1 in every release before; the user: at 1 the frame pacing jitters at the frame
+    # rate cap, at 2 it does not, issue graveyard-static-jitter). A default change, not a fix that was off: every
+    # existing file holds the old default 1, which cannot be told from a choice, so it is raised once; a later 1
+    # stays. Windows only: the Steam Deck preset keeps 1 (not tested there).
+    3: {'frames_queued': '2'} if sys.platform == 'win32' else {},
 }
 
 
@@ -567,6 +573,8 @@ PERF_SWITCHES = {
     'perf_texture_memo': {'GOW3_TEXSET_REGIONS': '0', 'GOW3_TEXSET_TWO_WAY': '0'},
     'perf_lockfree_memory': {'GOW3_OPTIMISTIC_CLAMP': '0', 'GOW3_REGION_BUCKETS': '0'},
     'perf_cheap_frees': {'GOW3_DECOMMIT_KEEP_ACCESS': '0'},
+    'perf_ui_buffer': {},  # off: nothing written (the game's 50000 preallocated UI vertices)
+    'perf_upload_hash': {'GOW3_UPLOAD_HASH': '0'},
     'perf_gpu_data_no_waits': {'GOW3_READBACK_QUEUE': '0', 'GOW3_GPU_WRITE_TWINS': '0',
                                'GOW3_EOS_DEFERRED': '0', 'GOW3_EOP_TARGETED': '0'},
     'perf_4k_memory': {'GOW3_PS4_MEMORY': '1'},
@@ -586,6 +594,9 @@ PERF_SWITCHES = {
 # the particle flip guard (research/patches/ue4/particle-flip-guard.md), a Steam Deck switch until
 # 2026-11-13, on by default since (the user's PC test).
 PERF_ON_SWITCHES = {
+    # The UI vertex buffer's minimum size through the override pak (card slate-prealloc): on by default since
+    # 2026-12-16 (the user, after the dev runs).
+    'perf_ui_buffer': {'GOW3_SLATE_VERTICES': '100'},
     'perf_particle_flip_guard': {'GOW3_PARTICLE_FLIP_GUARD': '1'},
     # Wwise reverb gate R1a + R1b (research/patches/ue4/ak-reverb-gate.md) and one hit effect per contact (E1,
     # research/docs/study-sword-hit-effects.md): on by default since 2026-11-26 (the user, after the A/B runs).

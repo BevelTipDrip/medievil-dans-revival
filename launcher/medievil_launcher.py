@@ -198,7 +198,7 @@ INI_FLAGS = {'cheat_menu', 'cheat_infinite_ammo', 'cheat_double_jumps', 'cheat_v
 INI_DEFAULTS = {'show_fps': '1', 'display_mode': 'windowed', 'vsync': '1', 'fps_limit': '0',
                 'async_shaders': '1', 'deferred_readback': '1', 'stale_readback': '1',
                 'output_resolution': '1920x1080', 'render_scale': '100', 'engine_fps': '60', 'fsr1': '0',
-                'rcas': '1', 'rcas_strength': '75', 'frames_queued': '1', 'ue4_quality': 'console',
+                'rcas': '1', 'rcas_strength': '75', 'frames_queued': '2', 'ue4_quality': 'console',
                 'ue4_upscaler': 'taa', 'fsr_sharpness': '25', 'fsr_reactive': '0',
                 'effects_resolution': '75',
                 'cheat_very_hard': '0', 'cheat_double_jumps': '0', 'cheat_menu': '0', 'cheat_infinite_ammo': '0',
@@ -316,6 +316,8 @@ BUILTIN_PATCH_ROWS = {
     'GPU particle bounds': 'graphics',
     'Finer occlusion culling (low render resolutions, Steam Deck)': 'perf_hzb_occlusion',
     'Native 4K framebuffer pool (512 MB)': 'perf_4k_memory',
+    'Temporary GPU memory blocks kept longer (CPU)': 'perf_ui_buffer',
+    'Landscape description buffer at its written size (CPU)': 'perf_ui_buffer',
     'Navigation path purge without fences (CPU)': 'deck',
     'RHI pending-delete check without fences (CPU)': 'deck',
     'Task queue reads without extra fences (CPU)': 'deck',
@@ -360,7 +362,7 @@ READBACKS = [('', ('Relaxed (default)', 'Relaxed (по умолчанию)')), (
 # Draw preparation helper threads (GOW3_PREP_WORKERS); '' = the runtime's default (half the CPU threads).
 PREP_WORKERS = [('', ('Auto (half the CPU threads)',)), ('0', ('0 (none)',)), ('1', ('1',)), ('2', ('2',)),
                 ('3', ('3',)), ('4', ('4',)), ('6', ('6',)), ('8', ('8',))]
-FRAMES_QUEUED = [('1', ('1 (lowest latency)',)), ('2', ('2',)), ('0', ('Unlimited',))]
+FRAMES_QUEUED = [('1', ('1 (lowest latency)',)), ('2', ('2 (smoother at the frame rate cap)',)), ('0', ('Unlimited',))]
 # Performance patches (research/docs/plan-stage-b-split.md, plan-frame-pacing.md): each is on by
 # default except graphics_options.PERF_DEFAULT_OFF; switched off, its environment variables restore the earlier behaviour (A/B tests,
 # or a fallback if one misbehaves on another PC). medievil.ini keys, shared with the in-game menu;
@@ -402,6 +404,17 @@ PERF_PATCHES = [
      "Memory the game frees (about a thousand times a second) keeps its page access instead of being "
      'locked: frees ~7x cheaper, the memory map blocked a third as often (smoother 0.1% lows).',
      {'GOW3_DECOMMIT_KEEP_ACCESS': '0'}),
+    ('perf_ui_buffer', 'Small UI vertex buffer',
+     "The game reserves room for 50,000 interface vertices and, every frame, takes a new 2 MB block for them "
+     'however little the HUD draws; all of it was then sent to the GPU again. The buffer now starts small and '
+     'grows to what the interface needs (a heavy menu can cause one short hitch the first time it opens). '
+     'Applies at the next start.',
+     {}),
+    ('perf_upload_hash', 'Skip unchanged uploads',
+     "Vertex data the game hands over again without having changed it is recognised by a checksum and not sent "
+     'to the GPU a second time: about 1 MB less copied every frame in levels. Windows only. Applies at the next '
+     'start.',
+     {'GOW3_UPLOAD_HASH': '0'}),
     ('perf_gpu_data_no_waits', 'GPU data without waits',
      'Data the GPU writes is read back on a separate queue, kept beside the game\'s copy, and fences '
      'are signalled without stopping the draw thread: removed the constant micro-stutter (frame time '

@@ -551,7 +551,7 @@ def hdr_ui_level(nits):
 def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_menu=False,
           infinite_ammo=False, hzb=False, effects='75', aa='taa', voice='', graphics=None, glyphs='',
           controls=('', ''), pc_settings=False, hdr_ui_nits='100', hit_fx_once=False, grinder_fix=False,
-          pushable_fix=False):
+          pushable_fix=False, slate_vertices=''):
     """Writes or removes the override pak. Returns a short description of the active state.
     `glyphs`: the button prompt style (medievil.ini button_prompts, ue4_glyphs.STYLES); `controls`: the
     launcher's (GOW3_KEY_MAP, GOW3_PAD_MAP), so the prompts show the mapped key or pad button.
@@ -640,11 +640,12 @@ def apply(game, output='1920x1080', scale=100, quality='console', fps=60, debug_
             extra[name.strip()] = value.strip()
     values.update(extra)
     engine = frame_rate_range(fps) if fps > 60 else {}
-    # Experiment (card slate-prealloc): the UI vertex buffer's minimum size. BaseEngine.ini has 50000 (2 MB of
+    # Card slate-prealloc (launcher Performance "Small UI vertex buffer", on by default since 2026-12-16; run.py
+    # passes GOW3_SLATE_VERTICES): the UI vertex buffer's minimum size. BaseEngine.ini has 50000 (2 MB of
     # vertices + 200 KB of indices), and the game's buffer lock allocates a whole new block of the buffer's size
     # on every lock, once a frame. The buffer still grows to what the UI needs. 100..1000000 (the engine's clamp).
     slate = {}
-    slate_vertices = os.environ.get('GOW3_SLATE_VERTICES', '').strip()
+    slate_vertices = str(slate_vertices or os.environ.get('GOW3_SLATE_VERTICES', '')).strip()
     if slate_vertices.isdigit() and 100 <= int(slate_vertices) <= 1000000:
         slate['NumPreallocatedVertices'] = str(int(slate_vertices))
         print(f'UI vertex buffer: NumPreallocatedVertices={int(slate_vertices)} (GOW3_SLATE_VERTICES; the game has '

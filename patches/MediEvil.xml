@@ -275,19 +275,19 @@
             <Line Type="bytes" Address="0x03094b9f" Value="8b4008660f1f440000" Original="0faef08b40080faef0"/>
         </PatchList>
     </Metadata>
-    <!-- Experiment (card temp-pool-keep, 2026-12-15): the Gnm RHI's temp-block pool (01.02 0x68b360, called at frame
+    <!-- Card temp-pool-keep (2026-12-15): the Gnm RHI's temp-block pool (01.02 0x68b360, called at frame
          end) frees a block that has been idle for more than 5 frames (three "cmp edx, 6; jb keep"); the per-frame
          temp ring buffers then ask for an 8 MiB block again a few frames later (about 12 commits of 8 MiB a second
          in the Graveyard, each release also marks its pages changed for the port's buffer cache). 127 frames
-         instead. Off unless GOW3_TEMP_POOL_KEEP=1 (run.py, extra-env.txt). 01.02 only: 01.00 not analysed. -->
+         instead. On by default since 2026-12-16 (the user, after the dev runs); GOW3_TEMP_POOL_KEEP=0 / 1 forces it (run.py, extra-env.txt). 01.02 only: 01.00 not analysed. -->
     <Metadata Title="MediEvil"
-              Name="Keep temporary GPU memory blocks longer (experiment)"
-              Note="Experiment: the game frees its temporary graphics memory blocks after 5 idle frames and then needs them again. This keeps them for 127 frames. A little more memory stays in use."
+              Name="Temporary GPU memory blocks kept longer (CPU)"
+              Note="The game frees its temporary graphics memory blocks after 5 idle frames and then needs them again. This keeps them for 127 frames: fewer memory calls and less data sent to the GPU again. A little more memory stays in use. Game version 01.02 only."
               Author="medievil_pc"
               PatchVer="1.0"
               AppVer="01.02"
               AppElf="eboot.bin"
-              isEnabled="false">
+              isEnabled="true">
         <PatchList>
             <!-- cmp edx, 6 -> cmp edx, 0x7f (three sites) -->
             <Line Type="bytes" Address="0x00a8b42f" Value="83fa7f" Original="83fa06"/>
@@ -321,22 +321,22 @@
             <Line Type="bytes" Address="0x00a90e1b" Value="4187c8" Original="4189c8"/>
         </PatchList>
     </Metadata>
-    <!-- Experiment (card heightfield-stride, 2026-12-16): UE 4.21's heightfield descriptions buffer (resource
+    <!-- Card heightfield-stride (2026-12-16): UE 4.21's heightfield descriptions buffer (resource
          g+0x5b67e68, filled by UploadHeightfieldDescriptions 0x11be9e0 for the distance-field passes) is created
          with stride x capacity x 16 bytes (0x117be00), but its capacity already counts the 16-byte vectors (the
          array's Num x 5 / 4) and the stride is 10 vectors a component: ten times what is written. It is locked
          whole and rewritten every time such a pass runs (256 KiB committed and released about 86 times a second
          in the Graveyard / Sleeping Village). Stride 1: the buffer is capacity x 16 bytes, at or under the
          allocator's 32 KiB keep limit here. The static initialiser's "movabs rax, 0xa00000001" (format 1,
-         stride 10). Off unless GOW3_HEIGHTFIELD_STRIDE=1 (run.py, extra-env.txt). 01.02 only. -->
+         stride 10). On by default since 2026-12-16 (the user, after the dev runs); GOW3_HEIGHTFIELD_STRIDE=0 / 1 forces it (run.py, extra-env.txt). 01.02 only. -->
     <Metadata Title="MediEvil"
-              Name="Smaller landscape description buffer (experiment)"
-              Note="Experiment: the game makes the buffer that describes the landscape to its lighting ten times larger than what it writes into it, and rewrites it every frame. This makes it the size that is written."
+              Name="Landscape description buffer at its written size (CPU)"
+              Note="The game makes the buffer that describes the landscape to its lighting ten times larger than what it writes into it, and rewrites it every frame. This makes it the size that is written: less data sent to the GPU every frame. Game version 01.02 only."
               Author="medievil_pc"
               PatchVer="1.0"
               AppVer="01.02"
               AppElf="eboot.bin"
-              isEnabled="false">
+              isEnabled="true">
         <PatchList>
             <!-- movabs rax, 0xa00000001 -> movabs rax, 0x100000001 -->
             <Line Type="bytes" Address="0x01603bd8" Value="48b80100000001000000" Original="48b8010000000a000000"/>

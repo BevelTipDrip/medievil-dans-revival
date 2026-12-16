@@ -209,7 +209,7 @@ struct Values {
     std::atomic<bool> ue4_fsr4_available{false};
     /// Set by the presenter: the game's image and the window it is shown in, in pixels.
     std::atomic<int> image_width{0}, image_height{0}, window_width{0}, window_height{0};
-    std::atomic<int> frames_queued{1};
+    std::atomic<int> frames_queued{2};
     // Startup: run.py turns them into patches and environment variables; "Apply and restart".
     std::atomic<int> render_resolution{0};
     std::atomic<int> engine_fps{60};

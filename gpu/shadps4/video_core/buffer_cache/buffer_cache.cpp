@@ -823,10 +823,12 @@ namespace {
 bool UploadHashWanted() {
 #ifdef _WIN32
     static const bool on = [] {
+        // On by default since 2026-12-16 (the user; launcher Performance "Skip unchanged uploads",
+        // perf_upload_hash); GOW3_UPLOAD_HASH=0 switches it off.
         const char* env = std::getenv("GOW3_UPLOAD_HASH");
-        const bool wanted = env && env[0] == '1';
-        if (wanted) {
-            std::printf("Upload hash: on (GOW3_UPLOAD_HASH=1): unchanged pages are not uploaded again\n");
+        const bool wanted = !(env && env[0] == '0');
+        if (!wanted) {
+            std::printf("Upload hash: off (GOW3_UPLOAD_HASH=0): every changed-marked page is uploaded\n");
         }
         return wanted;
     }();
