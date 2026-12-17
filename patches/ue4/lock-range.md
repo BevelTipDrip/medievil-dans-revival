@@ -10,6 +10,7 @@ default_deck: off
 origin: ours
 class: M
 commits:
+  - 8a869133
   - 99a48f10
   - 07d3494
 files:
@@ -93,6 +94,9 @@ The allocator never releases a block of 32 KiB or less.
   scratch buffer's).
 
 ## History and pitfalls
+
+- Hidden from players since 8a869133 (the user, 2026-12-16): the launcher leaves out every built-in patch
+  whose name ends in "(experiment)" (`chosen_by_run_py`); `GOW3_LOCK_RANGE=1` in extra-env.txt still applies it.
 
 - Rejected as built 2026-12-15 and removed from patches/MediEvil.xml, graphics_options.py, run.py and the tests
   (da33c2f on pool-churn-source). The earlier launches of dev 07d3494 (19:41-19:43) crashed in the dev caller
