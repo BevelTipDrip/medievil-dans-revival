@@ -10,6 +10,7 @@ default_deck: off
 origin: ours
 class: G
 commits:
+  - af4b080a
   - d560f43720
   - b5c0be242c
   - b153cab657
@@ -66,6 +67,15 @@ colour target has that size (and `vk::to_string` format) starts a recording, at 
 capture). While such a recording runs, `BindTextures` logs `LogTexelStats` for each sampled float texture. The
 replay scripts (`pass_images.py`, `pixel_draw_textures.py`, `debug_pixel_values.py`, `resource_names.py`) came
 with `e383f7e` (mausoleum-diagnostics).
+
+**For players (toolkit, first tool; af4b080a, 2026-12-17, built, the capture launch itself not run yet):** the
+launcher's Diagnose page has "Record graphics captures on the next launch" (settings.json `renderdoc_next`, cleared
+by `Launcher.play`): `renderdoc_environment` sets `GOW3_RENDERDOC` to `<saves>/captures/renderdoc/<date-time>/capture`,
+`GOW3_RENDERDOC_CMD` to the renderdoccmd `find_renderdoc` found (registry key
+`HKLM\SOFTWARE\Classes\RenderDoc.RDCCapture.1\DefaultIcon`, then Program Files; PATH on Linux) and
+`GOW3_PIPELINE_WARMUP=0` for that launch. Without RenderDoc installed nothing is set. The release build is used
+(no object names). Captures are never put into the bug-report zip (1-3 GB, the game's assets): the page tells
+the player to send them privately.
 
 ## Invariants
 

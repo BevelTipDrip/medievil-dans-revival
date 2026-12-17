@@ -1,6 +1,9 @@
 # Plan: a diagnostics toolkit in the launcher (player bug reports with data)
 
-Status: **plan, nothing built** (2026-12-03). It is for the user to review. Open questions are in section 12.
+Status: **first tool built 2026-12-17** (af4b080a: the Diagnose page with the one-launch RenderDoc capture, phase 3 in a
+small form, pulled forward for issue #11's reporter; the user agreed). The rest is the plan of 2026-12-03.
+Answered 2026-12-17 (the user): 7 release-build captures; 8 captures, dumps and traces never on GitHub; until the
+upload exists the player sends large files over Discord or a private link; 12 a page of its own ("Diagnose"). It is for the user to review. Open questions are in section 12.
 
 Tags: [repo] = read in this repo. [measured] = measured on this PC on 2026-12-03 from files already on disk. No game
 launch, no capture, no admin. [web: URL] = an outside source. [estimated] = a guess that still needs a test.
