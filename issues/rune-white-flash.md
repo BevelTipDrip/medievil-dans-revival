@@ -28,8 +28,14 @@ reporter's white screen (FSR 4, native AA, 1440p) is at the same place and may c
 render targets (new, larger images with undefined contents outside the rendered rectangle, read by FSR 4 and kept
 as +Inf); not established. The earlier lead (a +Inf sample from a flash poisoning FSR 4's history) stays possible.
 
-Fix proposed, not built: the output rectangle of the upscale is the game's display size (and at most the T# size),
-not the T# size alone.
+Fix built 2026-12-17 (2666186 on deck-lab, not run): the TAAU output rectangle is the texture's size only while
+the texture exceeds the scene colour target in both directions; otherwise the size remembered for that view, else
+the view's aspect ratio fitted into the texture. (UE 4.21 sizes the TAAU output max(scene colour extent, upscaled
+view): from the engine source as remembered, consistent with 1280x1024.)
+
+The user, 2026-12-17: the reporter's settings were already tried on the user's PC (NVIDIA) and did not reproduce the
+white screen. Next: FSR 4 on the Steam Deck (an AMD GPU; never tried there; the FSR 4 shader files were copied to
+the Deck's data folder).
 
 The reporter's follow-up of 2026-12-17 (2.5.3, "nothing changed"; the comment holds a run log, saved as
 research-data/issue11/comment-20261217.txt): RX 7900 XTX, driver 2.0.424, game 01.00 (CUSA11227), 2560x1440 output,
