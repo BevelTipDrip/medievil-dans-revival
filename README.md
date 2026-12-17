@@ -23,6 +23,15 @@ occlusion, reflections and volumetric fog still on.
 > folder or a fake package (.pkg). This project is not affiliated with Sony Interactive
 > Entertainment or Other Ocean. MediEvil is a trademark of Sony Interactive Entertainment.
 
+## What's new in 2.5.4 (pre-release for testers)
+
+- **Fixed: a stretched picture with DLSS or FSR below render scale 100** at output resolutions under about 1024
+  lines (the Steam Deck's 1280x720, for example): in some rooms the picture was stretched and its bottom cut off.
+- **Diagnose** is a new page in the launcher. Its first tool records a **graphics capture** with
+  [RenderDoc](https://renderdoc.org/builds) for one launch, for bug reports about a picture that looks wrong: tick
+  the box, play, press F12 while the picture is wrong, and send the capture file privately (it is large and holds
+  the game's own pictures and models).
+
 ## What's new in 2.5.3
 
 Everything from the 2.5.2 test build, plus smoother frame pacing, RecompLauncher support and a round of fixes.
