@@ -25,7 +25,7 @@ period. The Deck preset's explicit 60 FPS limit is not affected.
 Not a regression of the 2026-12 work (the whole-Hz read is older; the exact period came with issue #9's fix).
 
 2026-12-17: gamescope offers `VK_GOOGLE_display_timing` (checked on the Deck); fix built (c7119393, card
-gamescope-refresh): the swapchain's refresh cycle replaces the display mode's rate, live. Not run yet.
+gamescope-refresh): the swapchain's refresh cycle replaces the display mode's rate, live. Run on the Deck 2026-12-17: 60.000 Hz from the swapchain; the user: it works.
 
 To do (item 1 answered by the above):
 1. On the Deck (it was asleep when this was written): what gamescope offers a client for the real refresh. To check,

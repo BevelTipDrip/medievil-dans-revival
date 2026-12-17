@@ -1,7 +1,7 @@
 ---
 id: gamescope-refresh
 title: "Display refresh from the swapchain under gamescope (VK_GOOGLE_display_timing): the Steam Deck's real rate, live"
-digest: "Built, not run: under gamescope the display mode is the panel's own rate (90 Hz) whatever the Deck is set to; the swapchain's refresh cycle is asked twice a second and replaces it, and the limiter reads the rate live. Linux only; without the extension nothing changes."
+digest: "Run on the Deck 2026-12-17 (works, the user): under gamescope the display mode is the panel's own rate (90 Hz) whatever the Deck is set to; the swapchain's refresh cycle is asked twice a second and replaces it, and the limiter reads the rate live. Linux only; without the extension nothing changes."
 area: present
 status: active
 platforms: linux
@@ -55,7 +55,9 @@ mode's. `VideoOutDriver`'s `current_limit` reads both on every evaluation, so a 
 - The Deck, 2026-12-17 (SteamOS, gamescope 3.16.30): the layer `libVkLayer_FROG_gamescope_wsi_x86_64.so` holds
   `vkGetRefreshCycleDurationGOOGLE`; `xrandr` on both Xwayland displays lists 89.89 Hz only; a run's log had SDL's
   89.887 Hz beside "[Gamescope WSI] Swapchain received new refresh cycle: 16.67ms" (issue gamescope-refresh-rate).
-- Not run yet.
+- Run on the Deck 2026-12-17 (release AppImage c711939, the Deck at 60 Hz; log docs/data/deck-refresh-1.log): "Vulkan:
+  VK_GOOGLE_display_timing enabled", the display mode's "90 Hz (exactly 89.887 Hz)", then "GPU: display refresh
+  60.000 Hz from the swapchain". The user: "Looks like it works!"
 
 ## History and pitfalls
 
