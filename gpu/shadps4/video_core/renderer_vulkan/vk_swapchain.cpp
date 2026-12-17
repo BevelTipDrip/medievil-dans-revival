@@ -3,6 +3,7 @@
 
 #include "gow3_flip_trace.h"
 #include <algorithm>
+#include <chrono>
 #include <string_view>
 #include <cstdio>
 #include <cstdlib>
@@ -15,6 +16,8 @@
 #include "sdl_window.h"
 #include "video_core/renderer_vulkan/vk_platform.h"
 #include "video_core/renderer_vulkan/vk_instance.h"
+
+void Gow3SetDisplayRefresh(double hz); // gow3gpu.cpp: the display's real refresh, from the swapchain
 #include "video_core/renderer_vulkan/vk_swapchain.h"
 
 namespace Vulkan {
@@ -289,6 +292,22 @@ bool Swapchain::Present() {
         pending_cv.notify_one();
     }
     present_tag = -1;
+    // gow3 (issue gamescope-refresh-rate): the display's real refresh from the swapchain, where it is offered
+    // (gamescope). It changes while the game runs (the Deck switches the panel to the game's refresh setting after
+    // the swapchain exists, and on a Quick Access change), so it is asked again twice a second; the frame limiter
+    // and the VSync pacing read the rate live (VideoOutDriver's current_limit).
+    if (instance.IsDisplayTimingEnabled() && result == vk::Result::eSuccess) {
+        static auto next_query = std::chrono::steady_clock::time_point{};
+        const auto now = std::chrono::steady_clock::now();
+        if (now >= next_query) {
+            next_query = now + std::chrono::milliseconds(500);
+            const auto [timing_result, cycle] = instance.GetDevice().getRefreshCycleDurationGOOGLE(swapchain);
+            if (timing_result == vk::Result::eSuccess && cycle.refreshDuration >= 1'000'000 &&
+                cycle.refreshDuration <= 50'000'000) { // 20 to 1000 Hz
+                Gow3SetDisplayRefresh(1e9 / double(cycle.refreshDuration));
+            }
+        }
+    }
     if (result == vk::Result::eErrorOutOfDateKHR || result == vk::Result::eSuboptimalKHR ||
         result == static_cast<vk::Result>(VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT)) {
         needs_recreation = true;

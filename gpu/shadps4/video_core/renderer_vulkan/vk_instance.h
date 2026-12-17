@@ -179,6 +179,11 @@ public:
         return full_screen_exclusive;
     }
 
+    /// gow3: VK_GOOGLE_display_timing enabled (gamescope: the refresh cycle of the swapchain; never on Windows)
+    bool IsDisplayTimingEnabled() const {
+        return display_timing;
+    }
+
     /// Returns true if VK_EXT_attachment_feedback_loop_layout is supported
     bool IsAttachmentFeedbackLoopLayoutSupported() const {
         return attachment_feedback_loop;
@@ -612,6 +617,7 @@ private:
     bool present_id{};
     bool low_latency2{};
     bool full_screen_exclusive{};
+    bool display_timing{};
     bool attachment_feedback_loop{};
     bool image_2d_view_of_3d{};
     bool memory_priority{};        ///< gow3: VK_EXT_memory_priority (for pageable memory)

@@ -379,6 +379,15 @@ bool Instance::CreateDevice() {
                     full_screen_exclusive ? "enabled" : "not available",
                     FullScreenExclusiveMode() == 2 ? "app" : "allowed");
     }
+#ifndef _WIN32
+    // gow3 (issue gamescope-refresh-rate): under gamescope (the Steam Deck's Game Mode) the display mode a client
+    // sees is the panel's own (90 Hz on the OLED Deck) whatever refresh the Deck is set to; gamescope's WSI layer
+    // offers the real refresh cycle through VK_GOOGLE_display_timing (Swapchain::Present asks for it).
+    display_timing = add_extension(VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME);
+    if (display_timing) {
+        std::printf("Vulkan: VK_GOOGLE_display_timing enabled (the display's refresh comes from the swapchain)\n");
+    }
+#endif
     attachment_feedback_loop =
         !VulkanCompat() && add_extension(VK_EXT_ATTACHMENT_FEEDBACK_LOOP_LAYOUT_EXTENSION_NAME);
     if (attachment_feedback_loop) {

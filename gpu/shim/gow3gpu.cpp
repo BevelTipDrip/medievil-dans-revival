@@ -288,9 +288,25 @@ std::condition_variable g_window_cv;
 bool g_window_ready;
 } // namespace
 
+// gow3 (issue gamescope-refresh-rate): the refresh the swapchain reports (Swapchain::Present, gamescope's
+// VK_GOOGLE_display_timing), 0 while none: it wins over the display mode below, which under gamescope is the
+// panel's own rate whatever the Deck is set to. Changes are logged (an event, not a periodic line).
+namespace {
+std::atomic<double> g_swapchain_refresh{0.0};
+}
+void Gow3SetDisplayRefresh(double hz) {
+    const double before = g_swapchain_refresh.exchange(hz, std::memory_order_relaxed);
+    if (before - hz > 0.01 || hz - before > 0.01) {
+        std::printf("GPU: display refresh %.3f Hz from the swapchain (gamescope's refresh cycle)\n", hz);
+    }
+}
+
 // gow3 issue #9: the display's exact refresh (SDL's numerator / denominator, e.g. 60000/1001 = 59.940 Hz), 0 when
-// unknown. Read once, like the whole-Hz rate below.
+// unknown. The display mode is read once, like the whole-Hz rate below; a rate from the swapchain replaces it.
 double Gow3DisplayRefreshExact() {
+    if (const double live = g_swapchain_refresh.load(std::memory_order_relaxed); live > 0) {
+        return live;
+    }
     static const double hz = [] {
         const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
         if (!mode) {
@@ -305,6 +321,10 @@ double Gow3DisplayRefreshExact() {
 }
 
 u32 Gow3DisplayRefreshHz() {
+    // From the swapchain: as it is (a Deck set to 40, 45 or 50 Hz is that rate, not 60).
+    if (const double live = g_swapchain_refresh.load(std::memory_order_relaxed); live > 0) {
+        return std::max<u32>(u32(live + 0.5), 20);
+    }
     static const u32 hz = [] {
         const double exact = Gow3DisplayRefreshExact();
         const u32 rate = exact > 0 ? u32(exact + 0.5) : 60;
