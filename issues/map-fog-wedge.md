@@ -4,7 +4,7 @@ kind: issue
 title: "Map screen: a pale fog wedge with hard edges (\"exploded vertex\"), cause open"
 state: open
 opened: 2026-11-21
-updated: 2026-12-13
+updated: 2026-12-17
 aliases:
   - exploded vertex
   - fog wedge
@@ -35,6 +35,9 @@ did not apply it. The jitter regression (graveyard-static-jitter) appeared at th
   same frame has it; the NaN guard (6190293) did not stop it; reverted (7af179c).
 - The particle fixed-step patch as the only cause: removed 2026-12-11 (07038ba); the wedge came back 2026-12-12
   without it.
+
+The user, 2026-12-17: rarer since the particle fixed-step patch was removed (2026-12-11), but not fixed; to be
+tackled later. Not to be listed as fixed in release notes.
 
 ## Evidence
 

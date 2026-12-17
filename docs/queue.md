@@ -4,7 +4,7 @@ The live items, one issue record each (`issues/<id>.md`: Now, Ruled out, Evidenc
 the user's current order (`order`), then priority, then the newest update. Change a record, then run
 `py -3.14 tools/patchmap.py queue`. The queue before 2026-12-13: [plan-work-queue.md](plan-work-queue.md).
 
-90 issue records: 12 in progress, 55 open, 5 queued, 8 parked (10 done, 0 dropped: not listed).
+91 issue records: 12 in progress, 56 open, 5 queued, 8 parked (10 done, 0 dropped: not listed).
 
 ## In progress (12)
 
@@ -21,18 +21,19 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [camera-options](../issues/camera-options.md): Camera options: Free mode in scripted areas (later) (in progress, updated 2026-11-11; aliases: QoL 4)
 - [controller-glyphs](../issues/controller-glyphs.md): Controller glyphs: optional G5 / G6 and the port's own Load list prompts (in progress, updated 2026-11-11; aliases: QoL 12)
 
-## Open (55)
+## Open (56)
 
 - [main-menu-blips](../issues/main-menu-blips.md) [order 1]: Main-menu frame blips at the 237 cap (222 -> 215-218, no pattern) (open, updated 2026-12-04)
 - [mouse-pan-pacing](../issues/mouse-pan-pacing.md) [order 1]: Mouse pans: pacing with GOW3_MOUSE=1 (counts per frame) (open, updated 2026-12-04)
 - [fault-drain-no-gpu-work](../issues/fault-drain-no-gpu-work.md) [order 2]: Guest faults that need no GPU work drain the draw pipe (P8) (open, updated 2026-12-04; aliases: P8)
 - [memory-small-items](../issues/memory-small-items.md) [order 2]: Smaller memory items (P14): copy-thread guest reads, grade blocks, staging trim, IsMapped (open, updated 2026-12-04; aliases: P14)
 - [startup-device-lost](../issues/startup-device-lost.md) [high]: Start-up stop "Device lost during submit" 7-9 s into a launch (5 of 14 launches on 2026-12-14) (open, updated 2026-12-16; aliases: device lost at start)
+- [gamescope-refresh-rate](../issues/gamescope-refresh-rate.md): Steam Deck / gamescope: the display refresh is read as the panel's 90 Hz while the Deck runs at 60 Hz, so the limits that follow the refresh are wrong (open, updated 2026-12-17; aliases: deck refresh 90)
+- [map-fog-wedge](../issues/map-fog-wedge.md): Map screen: a pale fog wedge with hard edges ("exploded vertex"), cause open (open, updated 2026-12-17; aliases: exploded vertex, fog wedge, flickering transparent exploded vector)
 - [frames-queued-default](../issues/frames-queued-default.md): Frames queued: 1 jitters at the cap, 2 or unlimited do not; choose the default (or an adaptive bound) (open, updated 2026-12-16)
 - [pumpkin-gorge-crash-amd](../issues/pumpkin-gorge-crash-amd.md): Crash in Pumpkin Gorge after the growing mushrooms (AMD RX 9070, 2.5.1) (issue #13) (open, updated 2026-12-16; aliases: issue #13)
 - [intel-arc-lds-barriers](../issues/intel-arc-lds-barriers.md): Intel Arc 130V: dark horizontal bands on Dan's body (issue #10) (open, updated 2026-12-13; aliases: issue #10)
 - [intro-pan-stutter](../issues/intro-pan-stutter.md): Intro cutscene stutter on a fixed 60 Hz display: uneven frame starts, camera a frame behind (issue #5) (open, updated 2026-12-13; aliases: issue #5)
-- [map-fog-wedge](../issues/map-fog-wedge.md): Map screen: a pale fog wedge with hard edges ("exploded vertex"), cause open (open, updated 2026-12-13; aliases: exploded vertex, fog wedge, flickering transparent exploded vector)
 - [menu-mouse-navigation](../issues/menu-mouse-navigation.md): Mouse navigation in the game's menus (nice to have) (open, updated 2026-12-13; aliases: QoL 13)
 - [render-scale-above-100](../issues/render-scale-above-100.md): Render scale above 100 % at 4K: the framebuffer pool runs out on a level load (issue #2, a feature request) (open, updated 2026-12-13; aliases: issue #2)
 - [measure-first-questions](../issues/measure-first-questions.md): Measure-first questions (P16): flip mode, pool churn, region lock, DMA draws, IsDisplayBuffer growth (open, updated 2026-12-04; aliases: P16)
