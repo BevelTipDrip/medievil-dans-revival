@@ -86,6 +86,12 @@ The allocator never releases a block of 32 KiB or less.
   fell: in the Graveyard 200-410 KiB skipped of 870-1,890 checked a frame (about 92% skipped before), so
   670-1,480 KiB a frame was uploaded there; views not matched with earlier runs (the heavy view was not held).
 
+- Found 2026-12-16 in the logs of the two runs with the second version: `vk_rasterizer.cpp:2861 BindBuffers:
+  Clamped size from 1048576 to 421888 for stage ...` (393 lines in the 23:26 dev run, 42 in the 23:33 release run;
+  none in runs without the patch). A shader buffer bound with the buffer's full 1 MiB while the game's block is
+  now smaller: one concrete case of a consumer reading past the locked range (the 1 MiB size is the GPU particle
+  scratch buffer's).
+
 ## History and pitfalls
 
 - Rejected as built 2026-12-15 and removed from patches/MediEvil.xml, graphics_options.py, run.py and the tests
