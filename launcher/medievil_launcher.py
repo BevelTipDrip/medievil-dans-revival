@@ -36,6 +36,14 @@ import save_backup  # noqa: E402  (scripts/)
 import save_brightness  # noqa: E402  (scripts/)
 import graphics_options  # noqa: E402  (scripts/)
 WINDOWS = sys.platform == 'win32'
+# RecompLauncher (issue #14, recomplauncher.json): it starts the game with RECOMPLAUNCHER=1 and, as
+# RECOMPLAUNCHER_DATA, the one folder everything written must go to (it moves, backs up and removes the game as
+# that folder). Then the data folder and the launcher's own settings live there, whatever portable.txt or the
+# usual per-user places say, and nothing checks for updates (its releases come through that launcher).
+RECOMP = os.environ.get('RECOMPLAUNCHER') == '1'
+RECOMP_DATA = os.environ.get('RECOMPLAUNCHER_DATA', '').strip() if RECOMP else ''
+if RECOMP_DATA:
+    os.environ['GOW3_DATA_DIR'] = RECOMP_DATA  # run.py and the runtime read it too
 DATA_DIR = Path(os.environ.get('GOW3_DATA_DIR', PORT_DIR))
 # Portable mode (issue #19): with a file portable.txt beside the launcher, its settings and caches
 # stay in the launcher folder (launcher-data) instead of %APPDATA% (~/.config on Linux); saves already
@@ -50,7 +58,8 @@ def user_config_dir():
     return Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'medievil-launcher'
 
 
-CONFIG_DIR = PORT_DIR / 'launcher-data' if PORTABLE else user_config_dir()
+CONFIG_DIR = (Path(RECOMP_DATA) / 'launcher-data' if RECOMP_DATA
+              else PORT_DIR / 'launcher-data' if PORTABLE else user_config_dir())
 CONFIG_FILE = CONFIG_DIR / 'settings.json'
 
 
@@ -1005,7 +1014,7 @@ class Launcher:
         root.protocol('WM_DELETE_WINDOW', self.close)
         root.after(100, self.drain_output)
         root.after(400, self.offer_deck_preset)
-        if self.app.get('update_check', True):
+        if self.app.get('update_check', True) and not RECOMP:
             root.after(1500, lambda: threading.Thread(target=self.check_update, daemon=True).start())
 
     def px(self, size):
@@ -3132,6 +3141,11 @@ class Launcher:
     # ---- updates -------------------------------------------------------------------------------
     def check_update(self, manual=False):
         """Helper thread: asks GitHub for the newest release and offers it when it is newer."""
+        if RECOMP:  # RecompLauncher installs the releases itself: never update under it
+            if manual:
+                self.ui_calls.put(lambda: self.messagebox.showinfo(
+                    APP_NAME, _('Updates are installed by RecompLauncher.')))
+            return
         try:
             version, url, page = latest_release()
         except (OSError, ValueError, KeyError) as failure:
@@ -3484,6 +3498,15 @@ def start_run_log(folder, header=()):
     return handle
 
 
+def recomp_game_dir(settings, environ=None):
+    """Under RecompLauncher the player's copy is the one it passes (recomplauncher.json: GOW3_GAME_DIR =
+    {input:game}), whatever folder an earlier start saved."""
+    environ = os.environ if environ is None else environ
+    if environ.get('RECOMPLAUNCHER') == '1' and environ.get('GOW3_GAME_DIR'):
+        settings = {**settings, 'game_dir': environ['GOW3_GAME_DIR']}
+    return settings
+
+
 def play_without_window(settings):
     """--play: the game with the saved settings (shortcuts, Steam). Output goes to the console
     when there is one and to <saves folder>/last_run.log."""
@@ -3569,7 +3592,7 @@ def main():
         graphics_options.migrate_settings(ini_path())
     except OSError:
         pass
-    settings = {**APP_DEFAULTS, **load_json(CONFIG_FILE, {})}
+    settings = recomp_game_dir({**APP_DEFAULTS, **load_json(CONFIG_FILE, {})})
     LANG = settings.get('ui_language') or windows_language()
     if WINDOWS and args[:1] == ['--install-update'] and len(args) == 3:
         sys.exit(install_update(args[1], args[2]))

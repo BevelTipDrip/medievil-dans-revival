@@ -7,7 +7,7 @@
 #   --vulkan-info    which Vulkan drivers and GPUs the game would see
 #   --help
 # Data (generated files, saves, medievil.ini, mods): ~/.local/share/medievil-pc (GOW3_DATA_DIR).
-# Launcher settings: ~/.config/medievil-launcher.
+# Launcher settings: ~/.config/medievil-launcher. Started by RecompLauncher: both in RECOMPLAUNCHER_DATA.
 set -e
 APPDIR=${APPDIR:-$(dirname -- "$(readlink -f -- "$0")")}
 export APPDIR
@@ -69,7 +69,8 @@ fi
 unset PYTHONHOME PYTHONPATH PYTHONSTARTUP
 export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1
 data_home=${XDG_DATA_HOME:-$HOME/.local/share}
-export GOW3_DATA_DIR=${GOW3_DATA_DIR:-$data_home/medievil-pc}
+# Under RecompLauncher (RECOMPLAUNCHER_DATA) everything written goes to the folder it names.
+export GOW3_DATA_DIR=${RECOMPLAUNCHER_DATA:-${GOW3_DATA_DIR:-$data_home/medievil-pc}}
 mkdir -p "$GOW3_DATA_DIR"
 # Screenshots (F12 in 1.3.6) beside the saves, as the launcher sets them; never the read-only image.
 export GOW3_SCREENSHOT_DIR=${GOW3_SCREENSHOT_DIR:-$GOW3_DATA_DIR/user/screenshots}

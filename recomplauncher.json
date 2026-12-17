@@ -1,0 +1,39 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "MediEvil: Dan's Revival",
+  "repo": "BevelTipDrip/medievil-dans-revival",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your MediEvil (2019, PS4) game folder with eboot.bin (CUSA11227 or CUSA12982), game version 01.00 or 01.02.",
+      "formats": [
+        {
+          "type": "folder"
+        }
+      ],
+      "check": {
+        "file": "eboot.bin",
+        "ids": [
+          "CUSA11227",
+          "CUSA12982"
+        ]
+      }
+    }
+  ],
+  "start": {
+    "program": [
+      "Play MediEvil.exe",
+      "AppRun"
+    ],
+    "args": [
+      "--play"
+    ],
+    "env": {
+      "GOW3_GAME_DIR": "{input:game}"
+    }
+  },
+  "saves": [
+    "{data}/user/savedata"
+  ]
+}

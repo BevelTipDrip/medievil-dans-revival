@@ -257,6 +257,7 @@ cp gpu/third_party/fonts/*.ttf gpu/third_party/fonts/LICENSE-DejaVu.txt "$app/us
 
 # Desktop integration.
 install -m755 packaging/linux/AppRun "$app/AppRun"
+cp recomplauncher.json "$app/"  # RecompLauncher's manifest: at the AppDir root (issue #14)
 cp launcher/medievil.png "$app/usr/share/icons/hicolor/256x256/apps/medievil-pc.png"
 cp launcher/medievil.png "$app/medievil-pc.png"
 cat > "$app/usr/share/applications/medievil-pc.desktop" <<'EOF'
