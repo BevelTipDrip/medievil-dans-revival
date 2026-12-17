@@ -29,6 +29,10 @@ Three source fixes are built, off by default, and on in the user's setup (extra-
 2026-12-16 (0c790557): the three fixes, upload hashing and frames queued 2 are defaults (the user's decision); the
 switches are on the launcher's Performance page. Built, release and dev exes 02:13; not run yet in that form.
 
+2026-12-17: merged into `deck-lab` (4986852, version 2.5.3) and drafted as release 2.5.3 on GitHub (draft, not
+published): `MediEvil-Windows-x64.zip`, `MediEvil-Linux-x64.AppImage`, `MediEvil-Linux-x64.tar.xz`, the source
+archive; notes in docs/data/release-notes-2.5.3.md. Awaiting the user's review.
+
 Left:
 1. (Done: defaults, see above.) Was: decide the defaults (each is a switch today) and how they ship: the two eboot patches have 01.02 addresses only;
    01.00 is not analysed. `GOW3_SLATE_VERTICES` is an ini value and works on both.
