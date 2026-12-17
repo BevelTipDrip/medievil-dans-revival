@@ -20,6 +20,10 @@ scale), with the frame trace: lows and latency. Then either 2 by default or a bo
 keeps up and tightens to 1 when it falls behind (proposal not written). The card's "never use 0" note is inherited
 from another port and untested here.
 
+2026-12-16: frames queued 2 is the default on Windows (card frames-queued-2). First data where the GPU is the limit,
+at 2: the 23:09 release run held 226 FPS for 286 s with the 0.1% low at 210-216 and 1 present over 5.0 ms
+(graveyard-static-jitter). No run at 1 or unlimited in that view yet.
+
 ## Evidence
 
 graveyard-static-jitter (2026-12-15 entries); card frames-queued-2.

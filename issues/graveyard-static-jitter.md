@@ -314,6 +314,15 @@ Found (2026-12-13 19:12-21:01, release faa5eb8 unless said; Evidence has the num
   32 KiB exists on paper (0x23cf6d9, 0x23cf6e6) and is NOT safe as it stands: 0x233f9a0 would write past the
   buffer above 8,192 entries. Which user owns the 130,074 commits: not determined (the lock's real return address
   is 0x80 bytes above the stack slot holding 0x687a8e; the owner table does not read it yet).
+- 2026-12-16 23:09 release run with the new defaults and nothing in extra-env.txt (exe 22:15, source 8a86913; 15 min
+  42 s, the frame trace on; 61 patch writes, both new patches applied, no periodic log line, exit 0). The user: "the
+  results are fairly good, certainly compared to the jitter that existed before. I think we clawed back all the
+  performance lost from the windows update, and more." Trace (which views is not recorded):
+  - 30-260 s, at the 237 cap: per 10 s block the 0.1% low has median 232 (223-225 in the two release runs of
+    2026-12-15 16:24 / 16:28, the tuned setup before the source fixes), 1% low 232 (226-228), presents over 4.6 ms
+    0.16% (0.22-0.24%); one 673 ms hitch inside the window.
+  - 500-800 s, a view the GPU limits to 226 FPS: 0.1% low 214 in every block (210-216), 1 present over 5.0 ms in
+    286 s, frame time sd 0.040 ms: it sits lower without swinging, at frames queued 2.
 - Not established: why core sharing costs more than on 12-05 (Windows updates KB5137299 / KB5143899 changed in
   between; thread placement is a candidate, unproven); what makes the GPU take 0.3-0.9 ms longer for some frames.
   On record against core sharing: T-HZ4h (October) rejected the same switch for worse stutters.
