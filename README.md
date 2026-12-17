@@ -23,39 +23,61 @@ occlusion, reflections and volumetric fog still on.
 > folder or a fake package (.pkg). This project is not affiliated with Sony Interactive
 > Entertainment or Other Ocean. MediEvil is a trademark of Sony Interactive Entertainment.
 
-## What's new in 2.5.2 (pre-release for testers)
+## What's new in 2.5.3
 
-The project is now **MediEvil: Dan's Revival** (this repository was renamed; old links and the update check still
-work). This is a test build: please report anything that looks or plays wrong (launcher > Log > bug report, or a
-GitHub issue), so the final release needs no hotfix.
+Everything from the 2.5.2 test build, plus smoother frame pacing, RecompLauncher support and a round of fixes.
+Thanks to everyone who tested 2.5.2 and sent reports.
 
-**Game fixes** (a new section on the launcher's Performance page, all on by default; switch one off to compare).
-The PS4 game ran at 30 FPS, and at high frame rates some of its behaviour changed:
-- **Unstick Dan from geometry**: at high frame rates Dan could get wedged in some corners (the Sleeping Village's
-  drain pipes, for example) or hang in the air after a jump, unable to move. He is now moved to the nearest free
-  spot, or dropped to the ground.
+**Smoother frames**
+- **Frame-time jitter at the frame rate cap is gone.** In heavy views that ran right at the cap, frames used to
+  swing by 30-50 FPS. On the test PC (4K, 237 FPS cap) the 0.1% low in such a view went from about 180-195 to about
+  230. Several changes are behind it, all on by default and each with its own switch:
+  - **Frames queued** (launcher > Display, and the in-game menu) is now **2**. Existing installs are raised from 1
+    to 2 once; choose 1 again if you prefer the lowest input delay.
+  - **Less data sent to the GPU again every frame** (launcher > Performance): *Small UI vertex buffer*, *Skip
+    unchanged uploads* (Windows), *Temporary GPU memory blocks kept longer* and *Landscape description buffer at its
+    written size* (the last two for game version 01.02). The game handed over megabytes of unchanged data every
+    frame; most of that no longer happens.
+- **Even camera motion** (launcher > Performance): the game's time step follows the real pace of frames, so camera
+  pans are even instead of slightly jerky.
+- **Shaders prepared at start** (launcher > Advanced): shaders seen in an earlier session are made ready while the
+  game starts, so they do not hitch the first time they appear again.
+- **Steadier frames through DXGI (NVIDIA)** (launcher > Display > Frame rate, experimental): in HDR at a 237 cap, 1%
+  lows went from ~165 to ~209 FPS. Windows with NVIDIA only.
+- **Lighter sound reverb checks**: less game-thread work every frame; the reverb sounds the same.
+- **200 FPS** is a new frame rate limit choice.
+
+<a href="docs/screenshots/2.5.3/01-graveyard-overlook-hdr.jpg?raw=true"><img src="docs/screenshots/2.5.3/01-graveyard-overlook-sdr.jpg" alt="The Graveyard at a 237 FPS cap" width="100%"></a>
+<img src="docs/screenshots/2.5.3/01-graveyard-overlook-overlay.jpg" alt="The overlay of that picture, enlarged: 234.0 1% low, 232.1 0.1% low, a flat frame-time line" width="100%">
+
+*The Graveyard overlook at a 237 FPS cap (4K, DLSS, RTX 4090): 1% low 234, 0.1% low 232, and a flat frame-time line.
+Click the picture for the HDR version.*
+
+**Displays**
+- **Display refresh (fixed refresh)** is a new frame rate limit choice for TVs and monitors without G-Sync /
+  FreeSync: it follows the display's exact rate (a "60 Hz" TV is often 59.94 Hz), which stops movies and camera
+  pans from stuttering beside a whole-number cap.
+- **Steam Deck:** the game now sees the refresh rate the Deck is really set to (it used to assume the panel's 90 Hz),
+  also when you change it while playing, so the limits that follow the display work.
+
+**Game fixes** (launcher > Performance, all on by default). The PS4 game ran at 30 FPS, and at high frame rates
+some of its behaviour changed:
+- **Unstick Dan from geometry**: Dan could get wedged in some corners (the Sleeping Village's drain pipes, for
+  example) or hang in the air after a jump. He is now moved to the nearest free spot, or dropped to the ground.
 - **Movement steps like 30 FPS**: Dan no longer catches on raised tiles and lips he walks over at 30 FPS.
 - **Pushable objects at any frame rate**: hay bales and other pushables move at the 30 FPS speed.
 - **Grain Grinder at any frame rate** (Scarecrow Fields): its pull matches 60 FPS, so it is passable at 144-240 FPS.
-- **One hit effect per contact**: a sword already inside a wall repeated its sparks and sound every frame (about 12
-  copies at 237 FPS); swinging at walls no longer makes big frame-time spikes. Damage is unchanged.
-
-**Smoother frames**
-- **Steadier frames through DXGI (NVIDIA)** (launcher > Display > Frame rate, on, experimental): NVIDIA presents
-  HDR through its DXGI layer, whose copy of each frame competed with the next frame when the graphics card was
-  fully loaded. The game's rendering now runs at a lower GPU priority so that copy goes first: in HDR at a 237
-  cap, 1% lows went from ~165 to ~209 FPS and the frame times are much more even. Windows with NVIDIA only.
-- **Lighter sound reverb checks**: the sound engine checked every reverb zone each time a sound source moved;
-  the reverb sounds the same, with less game-thread work every frame.
-- **200 FPS** is a new frame rate limit choice: a cap a little below what the graphics card can hold in heavy
-  4K views gives steadier frames than a higher cap it cannot reach.
-- Tip: performance overlays (NVIDIA's overlay, RTSS) themselves make frame pacing uneven. At a 60 FPS cap, the
-  1% low on screen went from ~53 to ~59.5 FPS with them off.
+- **One hit effect per contact**: swinging a sword at a wall no longer makes big frame-time spikes.
 
 **Fixed**
-- A rare crash during start-up (in the game's thread locks): the port's mutexes now leave room for the PS4 library
-  code that writes into them, and destroying a mutex or condition variable is safe against a second thread.
-- Crash reports: the small crash dump is written first, so it exists even when the full one fails.
+- Dark horizontal stripes on Dan on Intel Arc graphics (not yet confirmed on Intel hardware: please report).
+- A rare crash during start-up, and crash dumps that could fail to be written.
+
+**Also**
+- **RecompLauncher** can install and start the port (a `recomplauncher.json` ships in every download).
+- The port has its own icon; shortcuts made by the launcher use the icon of your own copy of the game.
+- The downloads are now named `MediEvil-Windows-x64.zip` and `MediEvil-Linux-x64.AppImage` (plus a `.tar.xz` of
+  the Linux build). Updating from inside the launcher works as before.
 
 ## What's new in 2.5.1
 
@@ -231,7 +253,7 @@ Windows 11, RTX 4090, 4K. Some show the port's frame statistics along the top.
 ## Download and play
 
 **Windows**
-1. Download `medievil-windows.zip` from the [Releases page](../../releases/latest) and extract it.
+1. Download `MediEvil-Windows-x64.zip` from the [Releases page](../../releases/latest) and extract it.
 2. Open **`MediEvil.exe`** (Windows may warn that it is not signed: More info, Run anyway).
 3. On **Game**, either **Choose .pkg…** to install from your package, or **Browse…** to the folder with `eboot.bin`.
 4. Choose an **Output resolution** and **Render scale** on **Home** and press **PLAY**.
@@ -241,7 +263,7 @@ this folder (portable)** on the **Game** page (or an empty file `portable.txt` n
 launcher keeps its settings beside it instead of sharing them with other copies. More in
 [README-Windows.txt](packaging/windows/README-Windows.txt).
 
-**Steam Deck and Linux**: download `MediEvil-x86_64.AppImage` from the same page and follow
+**Steam Deck and Linux**: download `MediEvil-Linux-x64.AppImage` from the same page and follow
 [README-Linux.md](packaging/linux/README-Linux.md) (Desktop Mode once to pick the game, then Game Mode through Steam).
 
 ## Community and bug reports

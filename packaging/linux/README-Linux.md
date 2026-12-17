@@ -1,6 +1,6 @@
 # MediEvil (PS4) for PC — Linux AppImage
 
-A single-file Linux build of the port: `MediEvil-x86_64.AppImage`. The same native runtime and
+A single-file Linux build of the port: `MediEvil-Linux-x64.AppImage`. The same native runtime and
 shadPS4-based Vulkan renderer as the Windows build, with the same launcher, built for Linux.
 
 > **No game files are included.** You need your own copy of MediEvil: the US release (CUSA11227) or
@@ -10,8 +10,8 @@ shadPS4-based Vulkan renderer as the Windows build, with the same launcher, buil
 ## Run it
 
 ```sh
-chmod +x MediEvil-x86_64.AppImage
-./MediEvil-x86_64.AppImage
+chmod +x MediEvil-Linux-x64.AppImage
+./MediEvil-Linux-x64.AppImage
 ```
 
 The launcher opens. On **Game**, choose your `.pkg` (unpacked once, beside it) or the folder
@@ -19,11 +19,11 @@ with `eboot.bin`, then press **PLAY**.
 
 | Command | What it does |
 | --- | --- |
-| `./MediEvil-x86_64.AppImage` | The launcher |
-| `./MediEvil-x86_64.AppImage --play` | The game with the launcher's saved settings, no launcher window (Steam, shortcuts, Game Mode) |
-| `GOW3_GAME_DIR=/path/to/CUSA11227 ./MediEvil-x86_64.AppImage --run` | The game straight from the command line, without the launcher |
-| `./MediEvil-x86_64.AppImage --vulkan-info` | Which Vulkan drivers and GPU the game sees |
-| `./MediEvil-x86_64.AppImage --help` | These options |
+| `./MediEvil-Linux-x64.AppImage` | The launcher |
+| `./MediEvil-Linux-x64.AppImage --play` | The game with the launcher's saved settings, no launcher window (Steam, shortcuts, Game Mode) |
+| `GOW3_GAME_DIR=/path/to/CUSA11227 ./MediEvil-Linux-x64.AppImage --run` | The game straight from the command line, without the launcher |
+| `./MediEvil-Linux-x64.AppImage --vulkan-info` | Which Vulkan drivers and GPU the game sees |
+| `./MediEvil-Linux-x64.AppImage --help` | These options |
 
 **Where things go**
 
@@ -82,7 +82,7 @@ of the system it was built on, so build on the oldest one you want to support):
    (libavcodec, libavformat, libavutil, libswscale, libswresample), Boost (headers), fmt,
    tsl-robin-map, xxHash, Zydis, VulkanMemoryAllocator and libX11. `shell.nix` lists them for Nix.
 2. Build: `CC=clang CXX=clang++ bash build.sh`
-3. Package: `bash packaging/linux/appimage.sh` → `dist/MediEvil-x86_64.AppImage`. It downloads
+3. Package: `bash packaging/linux/appimage.sh` → `dist/MediEvil-x86_64.AppImage` (released as `MediEvil-Linux-x64.AppImage`). It downloads
    appimagetool 1.9.1, the type2 AppImage runtime 20251108, Python 3.13.16 (python-build-standalone
    20261013, with Tk) and the launcher's Python packages, all at fixed versions; each download is
    checked against a SHA-256 in the script (`PINS`) and the Tcl/Tk sources against fixed commits.

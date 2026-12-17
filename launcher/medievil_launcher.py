@@ -92,7 +92,7 @@ MAX_LOG_LINES = 6000
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 # This build. The launcher checks the port's GitHub releases at start and offers newer versions (GitHub redirects the
 # old repo name, so older launchers still find them). The port's own series starts at 2.0.0 (the upstream port is at 1.3.x), so it never offers upstream's builds.
-VERSION = '2.5.2'
+VERSION = '2.5.3'
 RELEASES_API = 'https://api.github.com/repos/BevelTipDrip/medievil-dans-revival/releases/latest'
 RELEASES_PAGE = 'https://github.com/BevelTipDrip/medievil-dans-revival/releases'
 # The port's pages (Home and Advanced), opened in the browser.
