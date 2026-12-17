@@ -3245,6 +3245,12 @@ class Launcher:
                                                  'it is rebuilt.', 'Кэш шейдеров очищен. Следующий запуск несколько '
                                                  'минут будет подтормаживать, пока кэш собирается заново.'))
 
+    def shortcut_icon(self, suffix):
+        """The icon of a shortcut: the player's own game icon (sce_sys/icon0.png of the chosen folder), written
+        as game_icon.ico / .png into the settings folder; without a game folder (or Pillow, for the .ico) the
+        port's own icon, launcher/medievil.ico / .png (packaging/icon/make_icon.py: no game artwork, issue #15)."""
+        return shortcut_icon_file(self.var('game_dir', 'app').get(), suffix)
+
     def linux_shortcut(self):
         """MediEvil.desktop in the application menu (and on the desktop when there is one)."""
         appimage = os.environ.get('APPIMAGE')
@@ -3252,10 +3258,11 @@ class Launcher:
             command = f'"{appimage}"'
         else:
             command = f'"{sys.executable}" "{Path(__file__).resolve()}"'
-        icon = CONFIG_DIR / 'medievil.png'
         try:
-            CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(PORT_DIR / 'launcher' / 'medievil.png', icon)
+            icon = self.shortcut_icon('.png')
+            if CONFIG_DIR not in icon.parents:  # the port's own icon: a copy outside the read-only AppImage
+                CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+                icon = Path(shutil.copyfile(icon, CONFIG_DIR / 'medievil.png'))
             entry = ('[Desktop Entry]\nType=Application\nName=MediEvil\nComment=MediEvil (PS4) for PC\n'
                      f'Exec={command}\nIcon={icon}\nTerminal=false\nCategories=Game;\n')
             data_home = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
@@ -3283,7 +3290,7 @@ class Launcher:
             pythonw = Path(sys.executable).with_name('pythonw.exe')
             target = str(pythonw if pythonw.exists() else sys.executable)
             arguments = Path(__file__).resolve()
-        icon = PORT_DIR / 'launcher' / 'medievil.ico'
+        icon = self.shortcut_icon('.ico')
         result = subprocess.run(['powershell', '-NoProfile', '-Command', shortcut_script(folder, target, arguments, icon)],
                                 capture_output=True, creationflags=NO_WINDOW)
         if result.returncode == 0:
@@ -3496,6 +3503,26 @@ def start_run_log(folder, header=()):
     for line in header:
         handle.write(line + '\n')
     return handle
+
+
+def shortcut_icon_file(game_dir, suffix, config_dir=None):
+    """Launcher.shortcut_icon: the path of the icon for a shortcut ('.ico' or '.png')."""
+    config_dir = Path(config_dir or CONFIG_DIR)
+    game_icon = Path(game_dir or '.') / 'sce_sys' / 'icon0.png'
+    target = config_dir / ('game_icon' + suffix)
+    try:
+        if not game_icon.is_file():
+            raise OSError(game_icon)
+        config_dir.mkdir(parents=True, exist_ok=True)
+        if suffix == '.ico':
+            from PIL import Image
+            with Image.open(game_icon) as image:
+                image.convert('RGBA').save(target, sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (256, 256)])
+        else:
+            shutil.copyfile(game_icon, target)
+        return target
+    except (ImportError, OSError, ValueError):
+        return PORT_DIR / 'launcher' / ('medievil' + suffix)
 
 
 def recomp_game_dir(settings, environ=None):

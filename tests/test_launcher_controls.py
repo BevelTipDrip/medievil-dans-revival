@@ -391,6 +391,28 @@ class ControlMapTest(unittest.TestCase):
 
 
 class ShortcutTest(unittest.TestCase):
+    def test_shortcuts_show_the_players_own_game_icon(self):
+        # The icon of the chosen game folder (sce_sys/icon0.png), written into the settings folder; without one
+        # the port's own icon, which holds no game artwork (packaging/icon/make_icon.py, issue #15).
+        import tempfile
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as temp:
+            temp = Path(temp)
+            own = launcher.PORT_DIR / 'launcher'
+            self.assertEqual(launcher.shortcut_icon_file(temp / 'none', '.ico', temp / 'cfg'), own / 'medievil.ico')
+            self.assertEqual(launcher.shortcut_icon_file('', '.png', temp / 'cfg'), own / 'medievil.png')
+            (temp / 'game' / 'sce_sys').mkdir(parents=True)
+            Image.new('RGB', (512, 512), (10, 200, 30)).save(temp / 'game' / 'sce_sys' / 'icon0.png')
+            ico = launcher.shortcut_icon_file(temp / 'game', '.ico', temp / 'cfg')
+            png = launcher.shortcut_icon_file(temp / 'game', '.png', temp / 'cfg')
+            self.assertEqual((ico, png), (temp / 'cfg' / 'game_icon.ico', temp / 'cfg' / 'game_icon.png'))
+            with Image.open(ico) as image:
+                self.assertEqual(image.convert('RGB').getpixel((8, 8)), (10, 200, 30))
+        # The port's own icon is the drawing make_icon.py writes, in every size Windows asks for.
+        with Image.open(launcher.PORT_DIR / 'launcher' / 'medievil.ico') as image:
+            self.assertEqual(sorted(image.info['sizes']), [(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
+        self.assertTrue((launcher.PORT_DIR / 'packaging' / 'icon' / 'make_icon.py').is_file())
+
     def test_start_menu_shortcut_uses_the_game_icon(self):
         icon = launcher.PORT_DIR / 'launcher' / 'medievil.ico'
         self.assertTrue(icon.is_file())
