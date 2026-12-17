@@ -390,6 +390,26 @@ class ControlMapTest(unittest.TestCase):
         self.assertNotIn('GOW3_FRAMES_AHEAD', launcher.game_environment({**launcher.APP_DEFAULTS, 'frames_ahead': '2'}))
 
 
+class ExperimentPatchTest(unittest.TestCase):
+    def test_experiments_are_not_offered(self):
+        # A built-in patch named "... (experiment)" (the buffer lock range, card lock-range) is shown nowhere and
+        # is never in the launcher's selection; its variable in extra-env.txt still adds it (run.py).
+        import graphics_options
+        from patches import game_profile, selected_patches
+        from paths import ROOT as root
+        lock = graphics_options.LOCK_RANGE_PATCH
+        self.assertTrue(lock.endswith('(experiment)') and launcher.chosen_by_run_py(lock))
+        self.assertFalse(launcher.chosen_by_run_py(graphics_options.TEMP_POOL_PATCH))
+        profile = game_profile('CUSA11227', '01.02')
+        chosen = launcher.game_patch_selection({'game_patches': {'CUSA11227': []}, 'game_patches_seen': {'CUSA11227': []}},
+                                               'CUSA11227', profile)
+        self.assertNotIn(lock, chosen)
+        self.assertIn(graphics_options.TEMP_POOL_PATCH, chosen)
+        env = graphics_options.lock_range_environment({'GOW3_LOCK_RANGE': '1', 'GOW3_PATCHES': ';'.join(chosen)})
+        self.assertIn(lock, env['GOW3_PATCHES'].split(';'))
+        self.assertNotIn(lock, selected_patches(root / 'patches/MediEvil.xml', '01.02', ''))  # off by default
+
+
 class ShortcutTest(unittest.TestCase):
     def test_shortcuts_show_the_players_own_game_icon(self):
         # The icon of the chosen game folder (sce_sys/icon0.png), written into the settings folder; without one

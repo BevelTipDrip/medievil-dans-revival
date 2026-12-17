@@ -648,9 +648,12 @@ def game_profile_of(folder):
 
 
 def chosen_by_run_py(name):
-    """Patches run.py picks from medievil.ini (resolution, frame rate, output size): not on the Patches page."""
+    """Patches run.py picks from medievil.ini (resolution, frame rate, output size), and experiments (a name
+    ending in "(experiment)": only their variable in extra-env.txt switches them, e.g. GOW3_LOCK_RANGE=1): not
+    on the Patches or Performance page, never part of the saved selection."""
     from patches import EXCLUSIVE_PREFIX
     return name.startswith(EXCLUSIVE_PREFIX) or name.startswith('Frame Rate Patch') or \
+        name.endswith('(experiment)') or \
         name in (graphics_options.BOOT_SIZE_PATCH, graphics_options.BOOT_4K_PATCH)
 
 
