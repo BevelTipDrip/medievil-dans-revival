@@ -4,9 +4,9 @@ The live items, one issue record each (`issues/<id>.md`: Now, Ruled out, Evidenc
 the user's current order (`order`), then priority, then the newest update. Change a record, then run
 `py -3.14 tools/patchmap.py queue`. The queue before 2026-12-13: [plan-work-queue.md](plan-work-queue.md).
 
-90 issue records: 11 in progress, 56 open, 5 queued, 8 parked (10 done, 0 dropped: not listed).
+90 issue records: 12 in progress, 55 open, 5 queued, 8 parked (10 done, 0 dropped: not listed).
 
-## In progress (11)
+## In progress (12)
 
 - [graveyard-static-jitter](../issues/graveyard-static-jitter.md) [order 0, high]: Persistent frame-time jitter in views that were flat (static Graveyard view: 0.1% lows ~230 -> ~180-195) (in progress, updated 2026-12-16; aliases: jitter regression, static view jitter)
 - [pool-churn-source](../issues/pool-churn-source.md) [order 0, high]: Pool churn at its source: the game re-locks over-sized buffers every frame (UI, temp blocks, landscape, particles) (in progress, updated 2026-12-16; aliases: level 2, pool churn, slate prealloc)
@@ -14,13 +14,14 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [gpu-lows-at-cap](../issues/gpu-lows-at-cap.md) [order 1]: The 1 % / 0.1 % lows at the cap: GPU time lost to drains, pass breaks and first-use work (in progress, updated 2026-12-10; aliases: the 1 % / 0.1 % lows, gpu-profiling)
 - [ue4-frame-sync-cvars](../issues/ue4-frame-sync-cvars.md) [order 1]: UE4 frame sync: r.GTSyncType=2 flip sync runs; r.GTSyncType=1 and r.OneFrameThreadLag=0 benchmarks (in progress, updated 2026-12-04; aliases: r.GTSyncType, gtsync2-flip-sync)
 - [dynamic-buffer-ring](../issues/dynamic-buffer-ring.md) [order 2]: Dynamic read-only buffers over 16 KB through the arena: a pass end per upload (P9) (in progress, updated 2026-12-04; aliases: P9)
+- [launcher-icon-copyright](../issues/launcher-icon-copyright.md): The launcher ships the official MediEvil PS4 app icon (launcher/medievil.png, .ico) (issue #15) (in progress, updated 2026-12-16; aliases: issue #15)
 - [recomplauncher-support](../issues/recomplauncher-support.md): RecompLauncher support: a recomplauncher.json in the releases (issue #14) (in progress, updated 2026-12-16; aliases: issue #14)
 - [shader-precompilation](../issues/shader-precompilation.md): Shader pre-compilation ahead of time from the game files (issue #6) (in progress, updated 2026-12-10; aliases: issue #6, asset warming)
 - [mouse-look](../issues/mouse-look.md): Mouse look: the later steps (drop the yaw fallback, mouse in menus, fixed / scripted cameras) (in progress, updated 2026-11-24; aliases: QoL 3)
 - [camera-options](../issues/camera-options.md): Camera options: Free mode in scripted areas (later) (in progress, updated 2026-11-11; aliases: QoL 4)
 - [controller-glyphs](../issues/controller-glyphs.md): Controller glyphs: optional G5 / G6 and the port's own Load list prompts (in progress, updated 2026-11-11; aliases: QoL 12)
 
-## Open (56)
+## Open (55)
 
 - [main-menu-blips](../issues/main-menu-blips.md) [order 1]: Main-menu frame blips at the 237 cap (222 -> 215-218, no pattern) (open, updated 2026-12-04)
 - [mouse-pan-pacing](../issues/mouse-pan-pacing.md) [order 1]: Mouse pans: pacing with GOW3_MOUSE=1 (counts per frame) (open, updated 2026-12-04)
@@ -28,7 +29,6 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [memory-small-items](../issues/memory-small-items.md) [order 2]: Smaller memory items (P14): copy-thread guest reads, grade blocks, staging trim, IsMapped (open, updated 2026-12-04; aliases: P14)
 - [startup-device-lost](../issues/startup-device-lost.md) [high]: Start-up stop "Device lost during submit" 7-9 s into a launch (5 of 14 launches on 2026-12-14) (open, updated 2026-12-16; aliases: device lost at start)
 - [frames-queued-default](../issues/frames-queued-default.md): Frames queued: 1 jitters at the cap, 2 or unlimited do not; choose the default (or an adaptive bound) (open, updated 2026-12-16)
-- [launcher-icon-copyright](../issues/launcher-icon-copyright.md): The launcher ships the official MediEvil PS4 app icon (launcher/medievil.png, .ico) (issue #15) (open, updated 2026-12-16; aliases: issue #15)
 - [pumpkin-gorge-crash-amd](../issues/pumpkin-gorge-crash-amd.md): Crash in Pumpkin Gorge after the growing mushrooms (AMD RX 9070, 2.5.1) (issue #13) (open, updated 2026-12-16; aliases: issue #13)
 - [intel-arc-lds-barriers](../issues/intel-arc-lds-barriers.md): Intel Arc 130V: dark horizontal bands on Dan's body (issue #10) (open, updated 2026-12-13; aliases: issue #10)
 - [intro-pan-stutter](../issues/intro-pan-stutter.md): Intro cutscene stutter on a fixed 60 Hz display: uneven frame starts, camera a frame behind (issue #5) (open, updated 2026-12-13; aliases: issue #5)

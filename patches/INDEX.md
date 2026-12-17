@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-269 cards.
+270 cards.
 
 ## memory
 
@@ -324,6 +324,7 @@ _diagnostics, tracing, capture, stats, research tools (no gameplay effect)_
 | [mutex-holders](tooling/mutex-holders.md) | diagnostic | off / off | - | GOW3_MUTEX_HOLDERS, GOW3_SAMPLE_THREADS, GOW3_WAIT_TRACE … | GOW3_MUTEX_HOLDERS / GOW3_SAMPLE_THREADS: who holds a guest mutex a thread waits on, and sampled stacks of holders and named threads |
 | [perf-diag](tooling/perf-diag.md) | diagnostic | off / off | lab | GOW3_PERF_DIAG, GOW3_LONG_WAITS, GOW3_FRAME_STATS | GOW3_PERF_DIAG additions: write-fault downloads by guest instruction and owner, host copy waits and pass ends by caller, pass-break barriers, long waits |
 | [physx-queries](tooling/physx-queries.md) | diagnostic | off / off | deck-lab | GOW3_PHYSX_QUERY_STATS, GOW3_PHYSX_QUERY_DEPTH | GOW3_PHYSX_QUERY_STATS: PhysX scene queries (count + time), Blueprint natives (AI paths, sound posts, emitter / decal spawns) and CPU per thread, per frame / thread / caller (dev build) |
+| [port-icon](tooling/port-icon.md) | active | on / on | - |  | The port's own icon; the game's real icon only from the player's copy (issue #15) |
 | [profiler-support](tooling/profiler-support.md) | diagnostic | off / n/a | lab | GOW3_SAMPLE_FILE, GOW3_SKIP_TOOL_INFO, GOW3_STDOUT_FILE | Profiling support: VkRecorder samples (GOW3_SAMPLE_FILE), Nsight (skip tool info, stdout file, run-game -Nsys / -Ngfx) |
 | [python-test-upkeep](tooling/python-test-upkeep.md) | chore | n/a / n/a | deck-lab |  | Python upkeep: test suite (stale GoW3 tests, Linux-only and Pillow-less skips, version pin) and the Windows package's Python (3.10+) |
 | [recomplauncher](tooling/recomplauncher.md) | active | on / on | - |  | RecompLauncher support: recomplauncher.json in every release, and the launcher's behaviour under it (issue #14) |
