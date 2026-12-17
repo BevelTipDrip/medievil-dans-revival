@@ -4,6 +4,7 @@
 #include "video_core/renderer_vulkan/vk_ue4_upscaler.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -404,11 +405,58 @@ bool Ue4Upscaler::Run(const u8* view, std::span<const VAddr> reads, VideoCore::I
                           depth_image->info.size.width, pass.width});
     u32 height = std::min({u32(view_size[1]), color_image->info.size.height,
                            depth_image->info.size.height, pass.height});
-    // DLSS's output rectangle, from (0, 0): native, the input's; TAAU, the dispatch's T# size.
-    u32 out_width = upscale ? std::min(output_width, output_image->info.size.width)
-                            : std::min(width, output_image->info.size.width);
-    u32 out_height = upscale ? std::min(output_height, output_image->info.size.height)
-                             : std::min(height, output_image->info.size.height);
+    // The output rectangle, from (0, 0): native, the input's; TAAU, the game's upscaled view.
+    // The TAAU output texture is not that rectangle: UE 4.21 sizes it max(scene colour extent, upscaled view),
+    // and the scene targets grow to the largest extent any view of the level asked for. On a 1280x720 output a
+    // room with a 1024-high capture made it 1280x1024, and upscaling to the texture's size stretched the picture
+    // (the bottom 30 % lost; issue #11, the Steam Deck, 2026-12-17). So: the texture's size while it exceeds the
+    // scene colour target in both directions (nothing grew: as before), remembered per view size; once a
+    // direction is held up by the scene target, the size remembered for this view, else the view's aspect ratio
+    // fitted into the texture.
+    u32 out_width = std::min(upscale ? output_width : width, output_image->info.size.width);
+    u32 out_height = std::min(upscale ? output_height : height, output_image->info.size.height);
+    if (upscale) {
+        struct Known {
+            u32 view_w, view_h, out_w, out_h;
+        };
+        static std::array<Known, 4> known{};
+        static u32 next_known = 0;
+        const u32 view_w = u32(view_size[0]), view_h = u32(view_size[1]);
+        const auto match = std::ranges::find_if(
+            known, [&](const Known& k) { return k.view_w == view_w && k.view_h == view_h && k.out_w != 0; });
+        const bool grown = out_width <= color_image->info.size.width || out_height <= color_image->info.size.height;
+        if (!grown) {
+            if (match != known.end()) {
+                match->out_w = out_width;
+                match->out_h = out_height;
+            } else {
+                known[next_known++ % known.size()] = {view_w, view_h, out_width, out_height};
+            }
+        } else {
+            const u32 texture_w = out_width, texture_h = out_height;
+            if (match != known.end() && match->out_w <= texture_w && match->out_h <= texture_h) {
+                out_width = match->out_w;
+                out_height = match->out_h;
+            } else if (view_w != 0 && view_h != 0) {
+                const u32 fit_h = u32((u64(texture_w) * view_h + view_w / 2) / view_w);
+                if (fit_h <= texture_h) {
+                    out_height = fit_h;
+                } else {
+                    out_width = u32((u64(texture_h) * view_w + view_h / 2) / view_h);
+                }
+            }
+            static u32 reported_w = 0, reported_h = 0;
+            if ((out_width != texture_w || out_height != texture_h) &&
+                (reported_w != texture_w || reported_h != texture_h)) {
+                reported_w = texture_w;
+                reported_h = texture_h;
+                std::printf("UE4 upscaler: TAAU output texture %ux%u is larger than the view's output: %ux%u used "
+                            "(scene colour %ux%u)\n",
+                            texture_w, texture_h, out_width, out_height, color_image->info.size.width,
+                            color_image->info.size.height);
+            }
+        }
+    }
     if (!upscale) {
         width = out_width;
         height = out_height;
