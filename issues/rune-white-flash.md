@@ -44,7 +44,7 @@ render scale 100 %, ultra, FSR 4 native, HDR off. Every upscaler context in it i
 what this run hit. The pasted log ends shortly after the level starts and has no line at the white screen (no
 error, no reset, no context change): it does not show the event.
 
-Run on the Deck 2026-12-17 (AppImage 2666186; log docs/data/deck-fsr-fix-1.log): the user: the patch fixes the
+Run on the Deck 2026-12-17 (AppImage 2666186; the log was not pulled: the Deck was asleep again): the user: the patch fixes the
 stretch. FSR 4 ran on the Deck (much heavier) and the white screen did not appear there either. So the white screen
 is reproduced on no machine of ours (the PC with NVIDIA, the Deck with an AMD APU); the user follows up with the
 reporter. Next (the user): the troubleshooting toolkit for outside users (docs/plan-dev-toolkit.md), so the
