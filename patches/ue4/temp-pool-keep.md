@@ -69,6 +69,12 @@ blocks.
   stage B game frames over 4.6 ms 0.0-0.3% per 10 s block, stage B busy about 3.27 ms at 1,655 draws. The user: a
   further improvement. Caller table full (492,399 calls not counted): totals are lower bounds.
 
+- Steam Deck 2026-12-16 (release AppImage 3e0153a, game 01.02, the user's Deck settings: 60 FPS limit, render scale
+  70 %, frames queued 2): run 1 with the three pool fixes (log docs/data/deck-pool-fixes-1.log: UI buffer line, both
+  eboot patches in the patch list, no fault / assertion line), run 2 with `GOW3_UPLOAD_HASH=1` added
+  (docs/data/deck-pool-fixes-hash-1.log). The user: "Everything looks like it worked"; the Deck "performs fairly
+  well right now" and gets targeted patches later. Release build: no audit, no frame figures.
+
 ## History and pitfalls
 
 - Not established: why blocks go idle for more than 5 frames and are needed again.

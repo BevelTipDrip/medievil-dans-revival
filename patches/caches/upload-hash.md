@@ -4,7 +4,7 @@ title: "GOW3_UPLOAD_HASH: a CPU-marked page whose bytes hash as last uploaded is
 digest: "On by default on Windows since 2026-12-16 (GOW3_UPLOAD_HASH=0 / launcher perf_upload_hash off): a slot is valid only while no other path wrote that arena page; every new arena writer must call ForgetUploadHashes; audits clean (about 565,000 pages) except 2 mismatches with the lock-range experiment on."
 area: caches
 status: active
-platforms: windows
+platforms: all
 default_windows: on
 default_deck: off
 origin: ours
@@ -133,6 +133,12 @@ up to 4 return addresses scanned from its stack) and prints "Pool caller: ..." l
   commits and 130,763 decommits in 133 s (~1,000 a second each, ~0.8 MiB each, ~3.4 MiB a frame); 0x1000000000
   9,766 / 4,878; 0x3000000000 4,809 / 4,708. So the stack scan stops at the allocator: it does not tell engine
   systems apart (a real unwind from those two functions' callers would be needed).
+
+- Steam Deck 2026-12-16 (release AppImage 3e0153a, game 01.02, the user's Deck settings: 60 FPS limit, render scale
+  70 %, frames queued 2): run 1 with the three pool fixes (log docs/data/deck-pool-fixes-1.log: UI buffer line, both
+  eboot patches in the patch list, no fault / assertion line), run 2 with `GOW3_UPLOAD_HASH=1` added
+  (docs/data/deck-pool-fixes-hash-1.log). The user: "Everything looks like it worked"; the Deck "performs fairly
+  well right now" and gets targeted patches later. Release build: no audit, no frame figures.
 
 ## History and pitfalls
 

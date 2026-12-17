@@ -1,0 +1,598 @@
+Run log: 2026-12-16 02:49:33 (local), MediEvil launcher 2.5.2
+Build: medievil-runtime 2026-12-16 02:29:37, 81,843,872 bytes
+System: Linux-7.2.7-valve2-2-neptune-72-g31504582a073-x86_64-with-glibc2.43, Python 3.13.16
+Game: MediEvil CUSA11227 version 01.02 (/home/deck/MediEvil/CUSA11227-0102)
+ERROR: ld.so: object '/home/deck/.local/share/Steam/steamrt32/gameoverlayrenderer.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS32): ignored.
+Extra environment (/home/deck/.local/share/medievil-pc/extra-env.txt): GOW3_FPS_LOG=0 GOW3_UPLOAD_HASH=1 GOW3_TOGGLE_FILE=/home/deck/.local/share/medievil-pc/toggles.txt
+Deck switches: 10 on: early_frame_eop, decode_pacing, drain_hybrid, texset_wide, region_index, pending_filter, reg_hash_paired, backing_copy, thread_nice, arena_writes_off
+Game profile: MediEvil (libc.prx, libSceFios2.prx, libSceNpToolkit2.prx)
+Output resolution: 1280x720
+Graphics: quality custom; shadow_resolution=256, small_object_shadows=0.15, shadow_distance=short, sun_shadow_resolution=1024, shadow_quality=1, view_distance=0.7, lod_distance=low, foliage_density=0.6, texture_filtering=8, ambient_occlusion=1, reflections=1, refraction=0, volumetric_fog=1, motion_blur=0, depth_of_field=0, bloom=5, lens_flares=1, chromatic_aberration=0
+UI vertex buffer: NumPreallocatedVertices=100 (GOW3_SLATE_VERTICES; the game has 50000)
+Render resolution: 1280x720 output, render scale 80% (temporal upsampling), low quality, up to 240 FPS, hit effects once per contact (GOW3_HIT_FX_ONCE), Grain Grinder pull at 60 FPS rate (GOW3_GRINDER_FIX), pushables at 30 FPS speed (GOW3_PUSHABLE_FIX), PC Settings in the pause menu
+ERROR: ld.so: object '/home/deck/.local/share/Steam/steamrt32/gameoverlayrenderer.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS32): ignored.
+ERROR: ld.so: object '/home/deck/.local/share/Steam/steamrt32/gameoverlayrenderer.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS32): ignored.
+MediEvil | entry=0x2e9da70 | image=96,917,088 bytes
+928 imported symbols; 552,865 relocations; 58 required modules
+Unavailable non-loadable metadata headers: [10]; not a byte-exact ELF reconstruction
+Output: /home/deck/.local/share/medievil-pc/out
+libc _init_env verified RET: True
+ERROR: ld.so: object '/home/deck/.local/share/Steam/steamrt32/gameoverlayrenderer.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS32): ignored.
+Linked native libc: base=0x5c70000, 162 fallback exports, TLS=1152 bytes; eboot TLS=16 bytes, fs->gs patched=5
+ERROR: ld.so: object '/home/deck/.local/share/Steam/steamrt32/gameoverlayrenderer.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS32): ignored.
+Linked modules: libc.prx@0x5c70000, libSceFios2.prx@0x5da0000, libSceNpToolkit2.prx@0x5f30000; 348 native bindings, 850 imports left to the host runtime, fs->gs patched=5
+ERROR: ld.so: object '/home/deck/.local/share/Steam/steamrt32/gameoverlayrenderer.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS32): ignored.
+AppContent profile: SKU=full (probe setting), user params=[0, 0, 0, 0], mounted add-ons=0
+ERROR: ld.so: object '/home/deck/.local/share/Steam/steamrt32/gameoverlayrenderer.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS32): ignored.
+Patches: CUSA11227; 52 writes from ['GPU particle bounds', 'Finer occlusion culling (low render resolutions, Steam Deck)', 'Navigation path purge without fences (CPU)', 'Temporary GPU memory blocks kept longer (CPU)', 'Landscape description buffer at its written size (CPU)', 'RHI pending-delete check without fences (CPU)', 'Task queue reads without extra fences (CPU)', 'Boot display size 1280x720']
+Saves backed up to /home/deck/.local/share/medievil-pc/user/savedata_backups/20261216-024941
+ERROR: ld.so: object '/home/deck/.local/share/Steam/steamrt32/gameoverlayrenderer.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS32): ignored.
+Runtime: release build (GOW3_DEV_TOOLS=0)
+Settings: /home/deck/.local/share/medievil-pc/medievil.ini
+Window: windowed size 1280x720 pixels for a 1280x720 game image
+Window: Fullscreen
+Decode pacing: on (GOW3_DECODE_PACING=1): lead 2 frame(s), 2 submissions of a frame ahead (GOW3_SUBMIT_AHEAD), GPU idle in stream order
+Vulkan: layers available: VK_LAYER_RENDERDOC_Capture, VK_LAYER_VALVE_steam_fossilize_32, VK_LAYER_VALVE_steam_overlay_64, VK_LAYER_VALVE_steam_overlay_32, VK_LAYER_VALVE_steam_fossilize_64, VK_LAYER_FROG_gamescope_wsi_x86_64, VK_LAYER_FROG_gamescope_wsi_x86, VK_LAYER_MANGOHUD_overlay_x86, VK_LAYER_MANGOHUD_overlay_x86_64, VK_LAYER_MESA_device_select, VK_LAYER_MESA_anti_lag
+ATTENTION: default value of option vk_xwayland_wait_ready overridden by environment.
+ATTENTION: default value of option vk_xwayland_wait_ready overridden by environment.
+ATTENTION: default value of option vk_xwayland_wait_ready overridden by environment.
+[Gamescope WSI] Application info:
+  pApplicationName: shadPS4
+  applicationVersion: 4194304
+  pEngineName: shadPS4 Vulkan
+  engineVersion: 4194304
+  apiVersion: 4211038
+[Gamescope WSI] Executable name: medievil-runtime
+GPU: AMD Custom GPU 0932 (RADV VANGOGH), driver radv 26.1.99, Vulkan 1.4.350
+GPU: pageable video memory on (when the card is full, the driver moves memory to system RAM)
+GPU [Render.Vulkan] <Warning> vk_instance.cpp:319 operator(): Extension VK_NV_framebuffer_mixed_samples unavailable.
+GPU: maintenance5 on, maintenance8 on, feedback loop layouts on, 2D views of 3D on
+[Gamescope WSI] Forcing on VK_EXT_swapchain_maintenance1.
+Fossilize INFO: Overriding serialization path: "/home/deck/.local/share/Steam/steamapps/shadercache/3709424537/fozpipelinesv6/steamapprun_pipeline_cache".
+GPU [Render.Vulkan] <Warning> vk_instance.cpp:1019 CollectImageFormatInfo: Surface format data_format=9, number_format=1 is not fully supported (vk_format=A2B10G10R10SnormPack32, missing features={ SampledImage | StorageImage | ColorAttachment | TransferSrc | TransferDst })
+GPU [Render.Vulkan] <Warning> vk_instance.cpp:1019 CollectImageFormatInfo: Surface format data_format=9, number_format=5 is not fully supported (vk_format=A2B10G10R10SintPack32, missing features={ SampledImage | StorageImage | ColorAttachment | TransferSrc | TransferDst })
+GPU [Render.Vulkan] <Warning> vk_instance.cpp:1019 CollectImageFormatInfo: Surface format data_format=13, number_format=4 is not fully supported (vk_format=R32G32B32Uint, missing features={ SampledImage | TransferSrc | TransferDst })
+GPU [Render.Vulkan] <Warning> vk_instance.cpp:1019 CollectImageFormatInfo: Surface format data_format=13, number_format=5 is not fully supported (vk_format=R32G32B32Sint, missing features={ SampledImage | TransferSrc | TransferDst })
+GPU [Render.Vulkan] <Warning> vk_instance.cpp:1019 CollectImageFormatInfo: Surface format data_format=13, number_format=7 is not fully supported (vk_format=R32G32B32Sfloat, missing features={ SampledImage | TransferSrc | TransferDst })
+[Gamescope WSI] Creating Gamescope surface: xid: 0xe0002e
+[Gamescope WSI] Atom of T was wrong type. Expected XCB_ATOM_CARDINAL.
+[Gamescope WSI] Made gamescope surface for xid: 0xe0002e
+[Gamescope WSI] Surface state:
+  steam app id:                  3709424537
+  window xid:                    0xe0002e
+  wayland surface res id:        6
+  layer client flags:            0x0
+  server hdr output enabled:     true
+  hdr formats exposed to client: true
+Swapchain: HDR10 surface offered, GOW3_HDR off; 21 formats: B8G8R8A8Srgb/SrgbNonlinear, B8G8R8A8Unorm/SrgbNonlinear, R8G8B8A8Srgb/SrgbNonlinear, R8G8B8A8Unorm/SrgbNonlinear, R5G6B5UnormPack16/SrgbNonlinear, R16G16B16A16Sfloat/SrgbNonlinear, R16G16B16A16Unorm/SrgbNonlinear, A2B10G10R10UnormPack32/SrgbNonlinear, A2R10G10B10UnormPack32/SrgbNonlinear, B8G8R8A8Srgb/PassThroughEXT, B8G8R8A8Unorm/PassThroughEXT, R8G8B8A8Srgb/PassThroughEXT, R8G8B8A8Unorm/PassThroughEXT, R5G6B5UnormPack16/PassThroughEXT, R16G16B16A16Sfloat/PassThroughEXT, R16G16B16A16Unorm/PassThroughEXT, A2B10G10R10UnormPack32/PassThroughEXT, A2R10G10B10UnormPack32/PassThroughEXT, A2B10G10R10UnormPack32/Hdr10St2084EXT, A2R10G10B10UnormPack32/Hdr10St2084EXT, R16G16B16A16Sfloat/ExtendedSrgbLinearEXT
+Swapchain: VSync off (Mailbox)
+[Gamescope WSI] Creating swapchain for xid: 0xe0002e - oldSwapchain: (nil) - provided minImageCount: 4 - minImageCount: 4 - format: VK_FORMAT_B8G8R8A8_UNORM - colorspace: VK_COLOR_SPACE_SRGB_NONLINEAR_KHR - flip: true
+[Gamescope WSI] Created swapchain for xid: 0xe0002e swapchain: 0x9b418a0 - imageCount: 4
+Swapchain: B8G8R8A8Unorm SrgbNonlinear, 1280x800
+GPU memory types: 0: DEVICE_LOCAL heap 1 (6144 MiB); 1: DEVICE_LOCAL heap 1 (6144 MiB) (not for the arena); 2: HOST_VISIBLE|HOST_COHERENT heap 0 (3072 MiB); 3: DEVICE_LOCAL|HOST_VISIBLE|HOST_COHERENT heap 1 (6144 MiB); 4: DEVICE_LOCAL|HOST_VISIBLE|HOST_COHERENT heap 1 (6144 MiB) (not for the arena); 5: HOST_VISIBLE|HOST_COHERENT|HOST_CACHED heap 0 (3072 MiB); 6: HOST_VISIBLE|HOST_COHERENT|HOST_CACHED heap 0 (3072 MiB) (not for the arena); 7: DEVICE_LOCAL|DEVICE_COHERENT_AMD|DEVICE_UNCACHED_AMD heap 1 (6144 MiB); 8: HOST_VISIBLE|HOST_COHERENT|DEVICE_COHERENT_AMD|DEVICE_UNCACHED_AMD heap 0 (3072 MiB); 9: DEVICE_LOCAL|HOST_VISIBLE|HOST_COHERENT|DEVICE_COHERENT_AMD|DEVICE_UNCACHED_AMD heap 1 (6144 MiB); 10: HOST_VISIBLE|HOST_COHERENT|HOST_CACHED|DEVICE_COHERENT_AMD|DEVICE_UNCACHED_AMD heap 0 (3072 MiB)
+Buffer arena: memory type 0 (DEVICE_LOCAL, heap 1), 16 KiB blocks; direct arena writes (U2) off (GOW3_ARENA_HOST_VISIBLE=0 or no suitable memory type)
+Scheduler 0x97c1400: commands recorded from thread '?' (caller medievil-runtime.exe+0x80c03e)
+GPU: deferred image readback enabled (64 copies, 64 MiB pending limit); CPU reads use the previous frame's copy
+GPU: shared-memory barriers for 64-thread compute shaders off (subgroup size 64, 64-wide supported)
+GPU: draw preparation workers: 4 (+1 scanner, 8 hardware threads)
+Texture-set memo: compact layout, 44.0 MB (index 2.1, images 25.2, region data 16.8 MB; the table as before: 52.2 MB); transparent huge pages: yes (system: always)
+Object motion: off (enable in menu or GOW3_OBJECT_MOTION=1)
+UE4 motion: on, view 0 (F10 cycles)
+UE4 upscaler: FSR 4 assets not found (fsr4_shaders; tools/fetch_fsr4_assets.sh)
+UE4 upscaler: UE4 TAA; DLSS not available (DLLs or GPU), FSR available, FSR 4 not available (GPU or assets) (menu Image tab or F9)
+Overlay: menu ready (Insert or R3+L2)
+Thread priority (GOW3_THREAD_NICE): stage B (gow3:DrawRec), tid 3607, nice -10 through rtkit (setpriority: Permission denied, RLIMIT_NICE 0)
+Pipeline warm-up: loading in the background (6 threads)
+GPU: window and Vulkan presenter ready; SDK 0x05050001, 327 HLE symbols
+Thread priority (GOW3_THREAD_NICE): vblank (shadPS4:PresentThread), tid 3617, nice -10 through rtkit (setpriority: Permission denied, RLIMIT_NICE 0); timer slack 1 ns
+GPU: vblank follows the display refresh rate, 90 Hz (exactly 89.887 Hz)
+VideoOut: vblank 960 Hz, frame limit 60 FPS
+VideoOut: display buffer freed at flip completion (GOW3_EARLY_LABEL=1 frees it at release)
+Overlay: the game's menu look loaded (settings menu, save list)
+[Gamescope WSI] Swapchain received new refresh cycle: 16.67ms
+Patches: 52 writes, 198 bytes applied, 0 pointers rebased
+HZB remap: MapResults and Submit hooks ready (game build 01.02; results served by occlusion history key, no GPU wait)
+Movies: playing movies are suspended at each level change (OpenLevel hook, game build 01.02)
+Levels: the level's name is read at each level change (per-level settings; game build 01.02)
+PC settings entry: PostEventAtLocationWithMotion wrapped (game build 01.02; the pause menu row opens the settings menu)
+Camera moves: ComputeCameraSimple wrapped (game build 01.02; the menu's Controls tab)
+GPU particle flip guard: PreInitViews and PreRender hooks ready (game build 01.02; one state flip per simulation; toggle file second word 16384: guard off)
+Wwise reverb gate: R1a + R1b, reverb lookup skipped when the AkComponent's tick is disabled, else at most once per 1/60 s (16.68 ms) (GOW3_AK_REVERB_GATE=2; game build 01.02; 1 of 1 sites matched: UpdateGameObjectPosition's call at 0x5337bd to UpdateAkLateReverbComponentList 0x51e6a0, through a 73-byte stub; BeginPlay's own lookup unchanged)
+DeltaTime bank: on (GOW3_DT_BANK=1; game build 01.02; FEngineLoop::Tick's call at 0xd8b4 to UpdateTimeAndHandleMaxTickRate 0x27525a0 through a 12-byte stub; FApp::DeltaTime 0x5601640 in whole paced periods when a fixed pace applies (fixed refresh))
+Depenetration minimum move (fix B): off (GOW3_DEPEN_MIN_MOVE unset; nothing patched)
+Dan unstick (fix D): on (GOW3_DAN_UNSTICK=1; game build 01.02; UOBCharacterMovementComponent vtable 0x4ec97e0 slots +0x320 TickComponent and +0x470 MoveUpdatedComponentImpl wrapped; fires after 0.5 s with Dan within 1 cm: walking with the stick held and every move blocked at t = 0 (with start-penetrating moves or moves blocked while pointing out of their surface, 5% of them or more), or walking with no walkable floor in reach (with the stick held: the same evidence); at most once a second; stage 2: falling, then straight down toward the floor; free spots tested with UMovementComponent::OverlapTest 0x1eda480 (his capsule + 1 cm), Dan moved with UPrimitiveComponent::MoveComponentImpl 0x1ee2000 (no sweep, TeleportPhysics), falling set with SetMovementMode 0x1e9bfa0)
+Dan minimum steps (fix (b)): on (GOW3_DAN_MIN_STEP=1: b1 a step-up the game rejects retried with a 2 / 4 / 8 / 15 cm probe b2 stand-off of a blocked sideways sweep as at 30 FPS b3 move from rest at least a (1/30)^2; ticks shorter than 1/30 s - 1 ms only, lengths at most 15 cm; game build 01.02; UOBCharacterMovementComponent vtable 0x4ec97e0 slots +0x320 +0x470 +0x480 +0x6c8 +0x7f8 +0x830 wrapped, in front of the Dan trace / fix D; b2: the sweep copy 0x64d470's pull-back block at 0x64da0b through a 15-byte stub)
+Mapped 100602208 bytes, 12 segments; applied 555435 relocations
+Starting linked module 0 at image offset 0x5c70000; native bindings=348
+Runtime: application heap API registered
+Runtime: direct allocation offset=0x0, size=134217728 bytes, type=3
+Runtime: mapped direct memory 0x4000000000, size=134217728, prot=0x32
+Runtime: direct allocation offset=0x8000000, size=5167316992 bytes, type=0
+Runtime: memory pool expanded by 5167316992 bytes at 0x8000000
+Runtime: reserved virtual range 0x1000000000, size=8589934592
+Runtime: reserved virtual range 0x2000000000, size=8589934592
+Runtime: reserved virtual range 0x3000000000, size=1073741824
+Module 0 initializer returned 0
+Starting linked module 1 at image offset 0x5da0000; native bindings=348
+Module 1 initializer returned 0
+Starting linked module 2 at image offset 0x5f30000; native bindings=348
+Module 2 initializer returned 0
+Entering original x86-64 code at guest offset 0x2e9da70
+Runtime: _init_env returned (verified libc implementation: RET)
+AdditionalArgs before fixup = ../../../OVERBITE/OVERBITE.uproject 
+AdditionalArgs after fixup = ../../../OVERBITE/OVERBITE.uproject -pak
+File root is /app0/!
+Runtime: open(/app0/symbols/shipping-symbols.bin) -> not found
+Runtime: open(/app0/build/ps4/symbols/shipping-symbols.bin) -> not found
+Runtime: open(/app0/overbite/symbols/shipping-symbols.bin) -> not found
+Failed to locate symbol files on /app0 or /app0/overbite/symbols s!
+Runtime: open(shipping-symbols.bin) -> not found
+Failed to load symbols from shipping-symbols.bin!
+Runtime: open(shipping-symbolmetadata.txt) -> not found
+Used memory before allocating anything was 140.56MB
+FIOS2: built with SDK version 0x06008001
+Runtime: guest thread 'SceFiosCallback' created (stack=65536, prio=260)
+Runtime: guest thread 'SceFiosIO' created (stack=81920, prio=260)
+Runtime: internal system module 0xd7 loaded (host implementation)
+Runtime: guest thread 'SceFiosIO /' created (stack=81920, prio=260)
+Runtime: AppContent host provider loaded; references=1
+Runtime: AppContent initialized; offline base-game profile, no mounted add-ons
+Runtime: temporary data mounted at /temp0 -> /home/deck/.local/share/medievil-pc/user/temp0
+Runtime: open(/app0/deepfiles) -> not found
+Runtime: system module 0x83 loaded (host implementation)
+Runtime: PlayGo initialized; 23 chunks, all installed locally
+Runtime: open(/app0/overbite/saved/paks) -> not found
+Runtime: open(/app0/engine/content/paks) -> not found
+Runtime: open(/app0/overbite/saved/paks) -> not found
+Runtime: open(/app0/engine/content/paks) -> not found
+Runtime: guest thread 'TaskGraphThreadNP 0' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadNP 1' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadNP 2' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadNP 3' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadHP 4' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadHP 5' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadHP 6' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadHP 7' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadBP 8' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadBP 9' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadBP 10' created (stack=393216, prio=700)
+Runtime: guest thread 'TaskGraphThreadBP 11' created (stack=393216, prio=700)
+Runtime: guest thread 'PoolThread 0' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 1' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 2' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 3' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 4' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 5' created (stack=262144, prio=700)
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/res_index.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/plurals.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/icudt53l/lang/en_us_posix.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/icudt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/icudt53l/lang/en_us.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/lang/en.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/icudt53l/region/en_us_posix.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/icudt53l/region/en_us.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/region/en.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/zoneinfo64.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/en_us_posix.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/en_us.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/en.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/numberingsystems.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/curr/supplementaldata.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/icudt53l/curr/en_us_posix.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/icudt53l/curr/en_us.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/curr/en.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/icudt53l/likelysubtags.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/icudt53l/supplementaldata.res) -> not found
+Runtime: UserService initialized (user 1 logged in)
+Runtime: open(/app0/engine/saved/config/ps4/editorsettings.ini) -> not found
+Runtime: guest thread 'HttpManagerThread' created (stack=262144, prio=700)
+Runtime: system module 0x9c loaded (host implementation)
+Runtime: system module 0x85 loaded (host implementation)
+Runtime: UserService initialized (user 1 logged in)
+Runtime: system module 0xa6 loaded (host implementation)
+Runtime: system module 0xd3 loaded (host implementation)
+Runtime: system module 0x81 loaded (host implementation)
+Runtime: UserService initialized (user 1 logged in)
+Runtime: guest thread 'OnlineAsyncTaskThreadPS4 Defau' created (stack=262144, prio=700)
+Runtime: system module 0x102 loaded (host implementation)
+Runtime: system module 0x19 loaded (host implementation)
+Runtime: mapped flexible memory 0x1200000000, size=16777216, prot=0x2
+Runtime: mapped flexible memory 0x1201000000, size=6291456, prot=0x2
+Runtime: guest thread 'Toolkit::NP::Main' created (stack=262144, prio=700)
+Runtime: guest thread 'Toolkit::NP::Notifications' created (stack=65536, prio=700)
+Runtime: guest thread 'Toolkit::NP::AbortThread' created (stack=65536, prio=700)
+Runtime: system module 0xe4 loaded (host implementation)
+Runtime: system module 0xa8 loaded (host implementation)
+Runtime: system module 0xe7 loaded (host implementation)
+Runtime: system module 0xb2 loaded (host implementation)
+Runtime: system module 0xab loaded (host implementation)
+Runtime: system module 0xa2 loaded (host implementation)
+Runtime: system module 0xac loaded (host implementation)
+Runtime: system module 0xb8 loaded (host implementation)
+Runtime: system module 0xad loaded (host implementation)
+Runtime: system module 0x2c loaded (host implementation)
+Runtime: system module 0x1b loaded (host implementation)
+Runtime: guest thread 'PoolThread 6' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 7' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 8' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 9' created (stack=262144, prio=700)
+Runtime: open(/app0/overbite/intermediate/shaders/tmp) -> not found
+Runtime: open(/app0/overbite/intermediate/shaders/workingdirectory) -> not found
+Runtime: UserService initialized (user 1 logged in)
+Runtime: system module 0x96 loaded (host implementation)
+Runtime: guest thread 'SystemEventGatherThreadPS4' created (stack=262144, prio=700)
+Runtime: open(/app0/overbite/saved/preferences/editorkeybindings.txt) -> not found
+VideoOut: device capability 0x0 (HDR10 surface not usable, param.sfo HDR no, GOW3_HDR_GAME off)
+Runtime: guest thread 'SubmitDoneAsyncTaskThreadPS4' created (stack=262144, prio=700)
+Runtime: guest thread 'SubmitGPUCommandsAsyncTaskThre' created (stack=262144, prio=700)
+Runtime: open(/app0/overbite/content/shaderarchive-global-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/2d/paper2d/shaderarchive-paper2d-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/2d/paper2d/shaderarchive-paper2d_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/2d/paper2d/content/shaderarchive-paper2d-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/2d/paper2d/content/shaderarchive-paper2d_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/editor/cryptokeys/shaderarchive-cryptokeys-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/editor/cryptokeys/shaderarchive-cryptokeys_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/editor/cryptokeys/content/shaderarchive-cryptokeys-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/editor/cryptokeys/content/shaderarchive-cryptokeys_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/editor/mesheditor/shaderarchive-mesheditor-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/editor/mesheditor/shaderarchive-mesheditor_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/editor/mesheditor/content/shaderarchive-mesheditor-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/editor/mesheditor/content/shaderarchive-mesheditor_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/enterprise/datasmithcontent/shaderarchive-datasmithcontent-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/enterprise/datasmithcontent/shaderarchive-datasmithcontent_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/enterprise/datasmithcontent/content/shaderarchive-datasmithcontent-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/enterprise/datasmithcontent/content/shaderarchive-datasmithcontent_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/enterprise/variantmanagercontent/shaderarchive-variantmanagercontent-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/enterprise/variantmanagercontent/shaderarchive-variantmanagercontent_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/enterprise/variantmanagercontent/content/shaderarchive-variantmanagercontent-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/enterprise/variantmanagercontent/content/shaderarchive-variantmanagercontent_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/media/mediacompositing/shaderarchive-mediacompositing-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/media/mediacompositing/shaderarchive-mediacompositing_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/media/mediacompositing/content/shaderarchive-mediacompositing-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/media/mediacompositing/content/shaderarchive-mediacompositing_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/runtime/wwise/shaderarchive-wwise-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/runtime/wwise/shaderarchive-wwise_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/runtime/wwise/content/shaderarchive-wwise-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/engine/plugins/runtime/wwise/content/shaderarchive-wwise_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: guest thread 'RHIThread' created (stack=524288, prio=700)
+Scheduler 0x97c1400: commands recorded from thread '?' (caller medievil-runtime.exe+0x5708eb)
+OnSubmit on stage B: on (GOW3_ONSUBMIT_STAGE_B unset, with GOW3_DECODE_PACING): fault buffer, image downloads, collectors, staging trim and the frame's Flush in stream order
+Runtime: guest thread 'RenderThread 0' created (stack=262144, prio=700)
+Runtime: guest thread 'RTHeartBeat 0' created (stack=262144, prio=700)
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/brkitr/en_us.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/brkitr/en.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+VideoOut: register 2 buffers from 0: A8R8G8B8Srgb (0x80000000) 1280x720
+Texture cache: shared image memory off (AMD Custom GPU 0932 (RADV VANGOGH))
+VideoOut: output mode colorimetry 255 -> HDR off
+Runtime: guest thread 'RHIFrameOffsetThread' created (stack=262144, prio=700)
+Runtime: guest thread 'RHIFrameFlipThread' created (stack=262144, prio=700)
+Runtime: pad opened for user 1 (SDL gamepad or keyboard)
+Runtime: SystemService: splash screen hidden
+Runtime: SystemService: splash screen hidden
+Runtime: open(/app0/overbite/content/shaderarchive-overbite-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/app0/overbite/content/shaderarchive-overbite_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/download0/installedcontent/overbite/content/shaderarchive-overbite-sf_ps4.ushaderbytecode) -> not found
+Runtime: open(/download0/installedcontent/overbite/content/shaderarchive-overbite_sc-sf_ps4.ushaderbytecode) -> not found
+Runtime: system module 0xa5 loaded (host implementation)
+Runtime: system module 0xcf loaded (host implementation)
+Runtime: system module 0x88 loaded (host implementation)
+Runtime: system module 0xa5 loaded (host implementation)
+Runtime: guest thread 'SlateLoadingThread1' created (stack=262144, prio=700)
+Runtime: SystemService: splash screen hidden
+Runtime: guest thread 'AK::IOThread' created (stack=131072, prio=256)
+Runtime: guest thread 'AK::BankManager' created (stack=131072, prio=700)
+Runtime: guest thread 'AK Suspended' created (stack=131072, prio=256)
+Runtime: Ajm context initialized (ATRAC9 via LibAtrac9, MP3 via FFmpeg)
+Runtime: guest thread 'AK::EventManager' created (stack=131072, prio=256)
+Warm-up progress: 1.32 s, read 752, submitted 32, completed 0, done 0/752, batches 1, reading 0
+Upload hash: on (GOW3_UPLOAD_HASH=1): unchanged pages are not uploaded again
+Runtime: guest thread 'FImgMediaSchedulerThread 0' created (stack=262144, prio=700)
+Runtime: guest thread 'FImgMediaSchedulerThread 1' created (stack=262144, prio=700)
+Runtime: guest thread 'FImgMediaSchedulerThread 2' created (stack=262144, prio=700)
+Runtime: guest thread 'FImgMediaSchedulerThread 3' created (stack=262144, prio=700)
+Runtime: guest thread 'FImgMediaSchedulerThread 4' created (stack=262144, prio=700)
+Runtime: guest thread 'FImgMediaSchedulerThread 5' created (stack=262144, prio=700)
+Runtime: guest thread 'FImgMediaSchedulerThread 6' created (stack=262144, prio=700)
+Runtime: guest thread 'FImgMediaSchedulerThread 7' created (stack=262144, prio=700)
+Runtime: guest thread 'FMediaTicker' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 10' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 11' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 12' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 13' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 14' created (stack=262144, prio=700)
+Runtime: guest thread 'PoolThread 15' created (stack=262144, prio=700)
+Pipeline binary cache: 256 hits, 0 compiled, 0 rejected, 0 saved, 0 cache errors (restore 0.060 ms, compile 0.000 ms each)
+Runtime: system module 0xb loaded (host implementation)
+Runtime: Ajm context initialized (ATRAC9 via LibAtrac9, MP3 via FFmpeg)
+Runtime: guest thread 'Ngs2AudioRenderingThread' created (stack=262144, prio=700)
+Runtime: NGS2 system created (silent renderer)
+[E] pw.loop [loop.c:70 pw_loop_new()] 0xcb3d180: can't make support.system handle: No such file or directory
+Runtime: audio backend pulseaudio
+Runtime: audio port 0 opened (type 0, 8 ch, float, 256 frames, downmixed to stereo)
+Runtime: guest thread 'AudioThread' created (stack=262144, prio=700)
+Pipeline binary cache: 512 hits, 0 compiled, 0 rejected, 0 saved, 0 cache errors (restore 0.053 ms, compile 0.000 ms each)
+Pipeline warm-up: 744 of 752 pipelines in 1.75 s in the background (6 threads)
+Pipeline binary cache: 709 hits, 0 compiled, 0 rejected, 0 saved, 0 cache errors (restore 0.051 ms, compile 0.000 ms each)
+Warm-up profile: reader wall 0.194 s, entries 0.168 s, shader IO/meta 0.118 s, modules 0.039 s (1349); GPU pump 0.013 s, max 1.253 ms, gap max 43.311 ms, batches 25; builds 0.179 thread-s, read queue 1059.416 item-s, build queue 0.353 item-s
+Pipeline binary profile: keys 0.029 thread-s, disk/decode/migration 0.051 thread-s, binary handles 0.005 thread-s, driver restore 0.036 thread-s, driver compile 0.000 thread-s
+Pipeline build time: 709 graphics pipelines, 0.2 ms each (driver 0.1 ms, the rest 0.2 ms), 0.2 s in all
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/lang/root.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l/region/root.res) -> not found
+Runtime: open(/app0/engine/content/internationalization/usrdt53l.dat) -> not found
+Runtime: audio port 1 opened (type 0, 8 ch, float, 512 frames, downmixed to stereo)
+Runtime: guest thread 'AK::LibAudioOut' created (stack=131072, prio=256)
+Runtime: system module 0xa0 loaded (host implementation)
+Save trace: search '@%' key 3 order 1 capacity 1024 -> 7 found, 7 returned from guest+0x6cce73
+Save trace:   0: @MediEvil0007  2026-12-16 02:42:31  Cemetery Hill
+Save trace:   1: @MediEvil0006  2026-10-30 22:53:06  The Graveyard
+Save trace:   2: @MediEvil0002  2026-10-25 19:29:09  The Graveyard
+Save trace:   3: @MediEvil0005  2026-10-25 18:44:01  Cemetery Hill
+Save trace:   4: @MediEvil0004  2026-10-20 21:39:29  The Graveyard
+Save trace:   5: @MediEvil0003  2026-10-18 18:10:39  The Graveyard
+Save trace:   6: @MediEvil0001  2026-10-18 02:40:22  Cemetery Hill
+Runtime: save data '@MediEvil0007' mounted at /savedata0 (existing, read-only)
+Save trace: mount '@MediEvil0007' mode 0x1 blocks 96 -> ok from guest+0x6cd29e
+Save trace: open /savedata0/ue4savegame.ps4.sav for reading, 21449 bytes
+Save trace: unmount /savedata0 ('@MediEvil0007')
+DeltaTime bank: a load / pause / hitch (pace 16.667 ms, this frame 0.100 ms measured -> 0.100 ms) [1 changes]
+Runtime: gamepad connected: Steam Deck Controller (USB 28de:1205, 1 open)
+Runtime: guest thread 'RenderThread 1' created (stack=262144, prio=700)
+Runtime: guest thread 'RTHeartBeat 1' created (stack=262144, prio=700)
+GPU particle flips: 0 flips, 1 simulations; 1 flips without a simulation (skipped), 0 simulations without a flip (flip added); guard on
+DeltaTime bank: held to the pace (pace 16.667 ms, this frame 10.661 ms measured -> 16.667 ms) [2 changes]
+DeltaTime bank: a load / pause / hitch (pace 16.667 ms, this frame 1.656 ms measured -> 1.656 ms) [3 changes]
+DeltaTime bank: held to the pace (pace 16.667 ms, this frame 29.520 ms measured -> 33.333 ms) [4 changes]
+DeltaTime bank: not holding the pace (more than 5 % off) (pace 16.667 ms, this frame 56.006 ms measured -> 56.006 ms) [5 changes]
+DeltaTime bank: a load / pause / hitch (pace 16.667 ms, this frame 3.068 ms measured -> 3.068 ms) [6 changes]
+DeltaTime bank: held to the pace (pace 16.667 ms, this frame 5.756 ms measured -> 16.667 ms) [7 changes]
+AvPlayer 0.000 s: 0x11edf010 Init event callback 0x80045c3d0 object 0x101a86f590 -> 0 (no source, 0 frames delivered, 0 audio frames, 0 IsActive polls)
+AvPlayer 0.021 s: 0x11edf010 AddSource -> 0 (file://../../../overbite/Content/Movies/ooi_logo_plain_black.mp4, 0 frames delivered, 0 audio frames, 0 IsActive polls)
+AvPlayer 0.089 s: state 0x11ef5380 event StateReady to the game (state Ready)
+AvPlayer 0.099 s: 0x11edf010 IsActive -> true (file://../../../overbite/Content/Movies/ooi_logo_plain_black.mp4, 0 frames delivered, 0 audio frames, poll 1)
+AvPlayer 0.099 s: 0x11edf010 SetLooping off -> 0 (file://../../../overbite/Content/Movies/ooi_logo_plain_black.mp4, 0 frames delivered, 0 audio frames, 1 IsActive polls)
+AvPlayer 0.101 s: state 0x11ef5380 event StatePlay to the game (state Play)
+AvPlayer 0.101 s: 0x11edf010 Start -> 0 (file://../../../overbite/Content/Movies/ooi_logo_plain_black.mp4, 0 frames delivered, 0 audio frames, 1 IsActive polls)
+DeltaTime bank: not holding the pace (more than 5 % off) (pace 16.667 ms, this frame 33.933 ms measured -> 33.933 ms) [8 changes]
+DeltaTime bank: a load / pause / hitch (pace 16.667 ms, this frame 2.783 ms measured -> 2.783 ms) [9 changes]
+DeltaTime bank: held to the pace (pace 16.667 ms, this frame 12.541 ms measured -> 16.667 ms) [10 changes]
+AvPlayer 4.200 s: source 0x122a7280 end of file (queued: video frames 4, audio frames 0, video packets 0, audio packets 0)
+AvPlayer 4.333 s: state 0x11ef5380 event WarningId to the game (state EndOfFile)
+AvPlayer 4.333 s: state 0x11ef5380 event StateStop to the game (state EndOfFile)
+UE4: r.Shadow.Preshadows 0 (live)
+GPU [Lib.AvPlayer] <Warning> avplayer_source.cpp:310 Stop: Could not stop playback: already stopped.
+AvPlayer 6.883 s: 0x11edf010 Stop -> -2140536830 (file://../../../overbite/Content/Movies/ooi_logo_plain_black.mp4, 149 frames delivered, 235 audio frames, 1 IsActive polls)
+AvPlayer 6.883 s: 0x11edf010 Close -> 0 (file://../../../overbite/Content/Movies/ooi_logo_plain_black.mp4, 149 frames delivered, 235 audio frames, 1 IsActive polls)
+GPU [Lib.AvPlayer] <Warning> avplayer_source.cpp:310 Stop: Could not stop playback: already stopped.
+Runtime: guest thread 'TAsync 0' created (stack=262144, prio=700)
+AvPlayer 6.886 s: 0x9a20d40 Init event callback 0x80045c3d0 object 0x101a86f670 -> 0 (no source, 0 frames delivered, 0 audio frames, 0 IsActive polls)
+AvPlayer 7.173 s: 0x9a20d40 AddSource -> 0 (file://../../../overbite/Content/Movies/gameintro.mp4, 0 frames delivered, 0 audio frames, 0 IsActive polls)
+AvPlayer 7.179 s: state 0x11df2980 event StateReady to the game (state Ready)
+AvPlayer 7.183 s: 0x9a20d40 IsActive -> true (file://../../../overbite/Content/Movies/gameintro.mp4, 0 frames delivered, 0 audio frames, poll 1)
+AvPlayer 7.183 s: 0x9a20d40 SetLooping off -> 0 (file://../../../overbite/Content/Movies/gameintro.mp4, 0 frames delivered, 0 audio frames, 1 IsActive polls)
+AvPlayer 7.184 s: state 0x11df2980 event StatePlay to the game (state Play)
+AvPlayer 7.184 s: 0x9a20d40 Start -> 0 (file://../../../overbite/Content/Movies/gameintro.mp4, 0 frames delivered, 0 audio frames, 1 IsActive polls)
+AvPlayer 10.066 s: 0x9a20d40 suspended at a level change (file://../../../overbite/Content/Movies/gameintro.mp4, 108 frames delivered)
+Runtime: guest thread 'SlateLoadingThread2' created (stack=262144, prio=700)
+Save trace: mount 'GameDataUE1' mode 0x1 blocks 96 -> failed from guest+0x6c97e1
+Save trace:   error 0x809f0008
+Save trace: search '@%' key 3 order 1 capacity 1024 -> 7 found, 7 returned from guest+0x6ce574
+Save trace:   0: @MediEvil0007  2026-12-16 02:42:31  Cemetery Hill
+Save trace:   1: @MediEvil0006  2026-10-30 22:53:06  The Graveyard
+Save trace:   2: @MediEvil0002  2026-10-25 19:29:09  The Graveyard
+Save trace:   3: @MediEvil0005  2026-10-25 18:44:01  Cemetery Hill
+Save trace:   4: @MediEvil0004  2026-10-20 21:39:29  The Graveyard
+Save trace:   5: @MediEvil0003  2026-10-18 18:10:39  The Graveyard
+Save trace:   6: @MediEvil0001  2026-10-18 02:40:22  Cemetery Hill
+DeltaTime bank: a load / pause / hitch (pace 16.667 ms, this frame 1201.870 ms measured -> 1201.870 ms) [11 changes]
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 1 and destination layers 2 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 2 and destination layers 3 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 3 and destination layers 4 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 4 and destination layers 5 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 5 and destination layers 6 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 6 and destination layers 8 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 1 and destination layers 2 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 2 and destination layers 3 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 3 and destination layers 4 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 4 and destination layers 5 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 5 and destination layers 6 to minimum.
+Slow image create: 28.8 ms, 1024x1024, 4.0 MiB
+DeltaTime bank: not holding the pace (more than 5 % off) (pace 16.667 ms, this frame 47.043 ms measured -> 47.043 ms) [12 changes]
+Barriers: 3697 image barriers in one batch (largest so far)
+DeltaTime bank: a load / pause / hitch (pace 16.667 ms, this frame 244.025 ms measured -> 244.025 ms) [13 changes]
+DeltaTime bank: held to the pace (pace 16.667 ms, this frame 7.632 ms measured -> 16.667 ms) [14 changes]
+Slow image create: 28.9 ms, 1024x576, 4.5 MiB
+DeltaTime bank: not holding the pace (more than 5 % off) (pace 16.667 ms, this frame 57.363 ms measured -> 57.363 ms) [15 changes]
+DeltaTime bank: held to the pace (pace 16.667 ms, this frame 4.974 ms measured -> 16.667 ms) [16 changes]
+Constant ring (5 s): 1 allocations found it full (left to stage B), 2 retirement scans; held epochs 83, open epoch holds from 272, position 101119816, completed 19763120
+Save trace: mount 'GameDataUE1' mode 0x1 blocks 96 -> failed from guest+0x6c97e1
+Save trace:   error 0x809f0008
+Save trace: search '@%' key 3 order 1 capacity 1024 -> 7 found, 7 returned from guest+0x6ce574
+Save trace:   0: @MediEvil0007  2026-12-16 02:42:31  Cemetery Hill
+Save trace:   1: @MediEvil0006  2026-10-30 22:53:06  The Graveyard
+Save trace:   2: @MediEvil0002  2026-10-25 19:29:09  The Graveyard
+Save trace:   3: @MediEvil0005  2026-10-25 18:44:01  Cemetery Hill
+Save trace:   4: @MediEvil0004  2026-10-20 21:39:29  The Graveyard
+Save trace:   5: @MediEvil0003  2026-10-18 18:10:39  The Graveyard
+Save trace:   6: @MediEvil0001  2026-10-18 02:40:22  Cemetery Hill
+Save trace: search '@%' key 3 order 1 capacity 1024 -> 7 found, 7 returned from guest+0x6ce574
+Save trace:   0: @MediEvil0007  2026-12-16 02:42:31  Cemetery Hill
+Save trace:   1: @MediEvil0006  2026-10-30 22:53:06  The Graveyard
+Save trace:   2: @MediEvil0002  2026-10-25 19:29:09  The Graveyard
+Save trace:   3: @MediEvil0005  2026-10-25 18:44:01  Cemetery Hill
+Save trace:   4: @MediEvil0004  2026-10-20 21:39:29  The Graveyard
+Save trace:   5: @MediEvil0003  2026-10-18 18:10:39  The Graveyard
+Save trace:   6: @MediEvil0001  2026-10-18 02:40:22  Cemetery Hill
+Save trace: search '@%' key 3 order 1 capacity 1024 -> 7 found, 7 returned from guest+0x6cce73
+Save trace:   0: @MediEvil0007  2026-12-16 02:42:31  Cemetery Hill
+Save trace:   1: @MediEvil0006  2026-10-30 22:53:06  The Graveyard
+Save trace:   2: @MediEvil0002  2026-10-25 19:29:09  The Graveyard
+Save trace:   3: @MediEvil0005  2026-10-25 18:44:01  Cemetery Hill
+Save trace:   4: @MediEvil0004  2026-10-20 21:39:29  The Graveyard
+Save trace:   5: @MediEvil0003  2026-10-18 18:10:39  The Graveyard
+Save trace:   6: @MediEvil0001  2026-10-18 02:40:22  Cemetery Hill
+Save trace: dialog open, mode 1, type 2, 7 saves listed, with a new-save item from guest+0x6ca900
+Save trace:   focus 0
+Save trace:   0: @MediEvil0007
+Save trace:   1: @MediEvil0006
+Save trace:   2: @MediEvil0002
+Save trace:   3: @MediEvil0005
+Save trace:   4: @MediEvil0004
+Save trace:   5: @MediEvil0003
+Save trace:   6: @MediEvil0001
+Runtime: SaveDataDialog list (Load game): 8 entries shown
+Runtime: SaveDataDialog list: chose @MediEvil0007
+Save trace: dialog result: mode 1, result 0, button 1, save '@MediEvil0007', param filled
+Runtime: save data '@MediEvil0007' mounted at /savedata0 (existing)
+Save trace: mount '@MediEvil0007' mode 0x2 blocks 96 -> ok from guest+0x6cd29e
+Save trace: open /savedata0/ue4savegame.ps4.sav for reading, 21449 bytes
+Save trace: open /savedata0/ue4savegame.ps4.sav for writing, 21449 bytes
+Save trace: unmount /savedata0 ('@MediEvil0007')
+DeltaTime bank: a load / pause / hitch (pace 16.667 ms, this frame 809.657 ms measured -> 809.657 ms) [17 changes]
+DeltaTime bank: held to the pace (pace 16.667 ms, this frame 7.041 ms measured -> 16.667 ms) [18 changes]
+DeltaTime bank: not holding the pace (more than 5 % off) (pace 16.667 ms, this frame 4.939 ms measured -> 4.939 ms) [19 changes]
+DeltaTime bank: held to the pace (pace 16.667 ms, this frame 16.481 ms measured -> 16.667 ms) [20 changes]
+Runtime: guest thread 'SlateLoadingThread3' created (stack=262144, prio=700)
+Scheduler 0x97c1400: commands recorded from thread '?' (caller medievil-runtime.exe+0x650baf)
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 1 and destination layers 2 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 2 and destination layers 3 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 3 and destination layers 4 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 4 and destination layers 5 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 5 and destination layers 6 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 6 and destination layers 8 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 1 and destination layers 2 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 2 and destination layers 3 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 3 and destination layers 4 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 4 and destination layers 5 to minimum.
+GPU [Render.Vulkan] <Warning> vk_runtime.cpp:76 SanitizeCopyLayers: Coercing copy source layers 5 and destination layers 6 to minimum.
+Save trace: search '@%' key 3 order 1 capacity 1024 -> 7 found, 7 returned from guest+0x6cb95c
+Save trace:   0: @MediEvil0007  2026-12-16 02:50:08  Cemetery Hill
+Save trace:   1: @MediEvil0006  2026-10-30 22:53:06  The Graveyard
+Save trace:   2: @MediEvil0002  2026-10-25 19:29:09  The Graveyard
+Save trace:   3: @MediEvil0005  2026-10-25 18:44:01  Cemetery Hill
+Save trace:   4: @MediEvil0004  2026-10-20 21:39:29  The Graveyard
+Save trace:   5: @MediEvil0003  2026-10-18 18:10:39  The Graveyard
+Save trace:   6: @MediEvil0001  2026-10-18 02:40:22  Cemetery Hill
+Save trace: mount '@MediEvil0007' mode 0x16 blocks 101 -> failed from guest+0x6cbc2b
+Save trace:   error 0x809f0007
+Runtime: save data '@MediEvil0007' mounted at /savedata0 (existing)
+Save trace: mount '@MediEvil0007' mode 0x2 blocks 101 -> ok from guest+0x6cbc62
+Save trace: open /savedata0/ue4savegame.ps4.sav for writing, 21449 bytes
+Save trace: set param 1 on '@MediEvil0007': 'SLOT DATA' from guest+0x6cc4e4
+Save trace: set param 2 on '@MediEvil0007': 'Cemetery Hill' from guest+0x6cc522
+Save trace: unmount /savedata0 ('@MediEvil0007')
+Runtime: guest thread 'SlateLoadingThread4' created (stack=262144, prio=700)
+Runtime: save data 'GameData' mounted at /savedata0 (existing, read-only)
+Save trace: mount 'GameData' mode 0x1 blocks 96 -> ok from guest+0x6c97e1
+Save trace: unmount /savedata0 ('GameData')
+Save trace: search '' key 0 order 0 capacity 1024 -> 8 found, 8 returned from guest+0x6ccf16
+Save trace:   0: @MediEvil0001  2026-10-18 02:40:22  Cemetery Hill
+Save trace:   1: @MediEvil0002  2026-10-25 19:29:09  The Graveyard
+Save trace:   2: @MediEvil0003  2026-10-18 18:10:39  The Graveyard
+Save trace:   3: @MediEvil0004  2026-10-20 21:39:29  The Graveyard
+Save trace:   4: @MediEvil0005  2026-10-25 18:44:01  Cemetery Hill
+Save trace:   5: @MediEvil0006  2026-10-30 22:53:06  The Graveyard
+Save trace:   6: @MediEvil0007  2026-12-16 02:50:34  Cemetery Hill
+Save trace:   7: GameData  2026-12-16 02:43:22  
+Runtime: save data 'GameData' mounted at /savedata0 (existing, read-only)
+Save trace: mount 'GameData' mode 0x1 blocks 96 -> ok from guest+0x6cd29e
+Save trace: open /savedata0/ue4savegame.ps4.sav for reading, 1638 bytes
+Save trace: unmount /savedata0 ('GameData')
+Runtime: system module 0xad loaded (host implementation)
+Barriers: 3889 image barriers in one batch (largest so far)
+DeltaTime bank: not holding the pace (more than 5 % off) (pace 16.667 ms, this frame 27.694 ms measured -> 27.694 ms) [32 changes]
+Camera: follow edit 0 found (class 0x101e314240, a 3009-byte function, +0x4cd)
+Camera: follow edit 1 found (class 0x101e314240, a 3009-byte function, +0x24f)
+Camera: run_zoom edit 2 found (class 0x101e314240, a 4533-byte function, +0x344)
+Camera: pitch_return edit 3 found (class 0x101e314240, a 1650-byte function, +0x250)
+Camera: swing edit 7 found (class 0x1020e94a80, a 488-byte function, +0x23)
+Camera: keepout edit 6 found (class 0x101e314d40, a 618-byte function, +0xaf)
+Camera: moves off: follow, swing, suggest, keepout, run_zoom, pitch_return
+GPU [Render] <Warning> page_manager.cpp:198 UpdatePageWatchers: Tracking memory region 0x2012210000 - 0x2012211000 which is not fully GPU mapped.
+Runtime: trophy 34 unlocked
+Save trace: search '' key 0 order 0 capacity 1024 -> 8 found, 8 returned from guest+0x6cbaaa
+Save trace:   0: @MediEvil0001  2026-10-18 02:40:22  Cemetery Hill
+Save trace:   1: @MediEvil0002  2026-10-25 19:29:09  The Graveyard
+Save trace:   2: @MediEvil0003  2026-10-18 18:10:39  The Graveyard
+Save trace:   3: @MediEvil0004  2026-10-20 21:39:29  The Graveyard
+Save trace:   4: @MediEvil0005  2026-10-25 18:44:01  Cemetery Hill
+Save trace:   5: @MediEvil0006  2026-10-30 22:53:06  The Graveyard
+Save trace:   6: @MediEvil0007  2026-12-16 02:50:34  Cemetery Hill
+Save trace:   7: GameData  2026-12-16 02:43:22  
+Save trace: mount 'GameData' mode 0x16 blocks 101 -> failed from guest+0x6cbc2b
+Save trace:   error 0x809f0007
+Runtime: save data 'GameData' mounted at /savedata0 (existing)
+Save trace: mount 'GameData' mode 0x2 blocks 101 -> ok from guest+0x6cbc62
+Save trace: open /savedata0/ue4savegame.ps4.sav for writing, 1638 bytes
+Save trace: set param 1 on 'GameData': 'GAME DATA' from guest+0x6cc4e4
+Save trace: unmount /savedata0 ('GameData')
+DeltaTime bank: not holding the pace (more than 5 % off) (pace 16.667 ms, this frame 30.844 ms measured -> 30.844 ms) [64 changes]
+Runtime: guest thread 'SlateLoadingThread5' created (stack=262144, prio=700)
+DeltaTime bank: not holding the pace (more than 5 % off) (pace 16.667 ms, this frame 6.573 ms measured -> 6.573 ms) [128 changes]
+Save trace: search '@%' key 3 order 1 capacity 1024 -> 7 found, 7 returned from guest+0x6cb95c
+Save trace:   0: @MediEvil0007  2026-12-16 02:50:34  Cemetery Hill
+Save trace:   1: @MediEvil0006  2026-10-30 22:53:06  The Graveyard
+Save trace:   2: @MediEvil0002  2026-10-25 19:29:09  The Graveyard
+Save trace:   3: @MediEvil0005  2026-10-25 18:44:01  Cemetery Hill
+Save trace:   4: @MediEvil0004  2026-10-20 21:39:29  The Graveyard
+Save trace:   5: @MediEvil0003  2026-10-18 18:10:39  The Graveyard
+Save trace:   6: @MediEvil0001  2026-10-18 02:40:22  Cemetery Hill
+Save trace: mount '@MediEvil0007' mode 0x16 blocks 101 -> failed from guest+0x6cbc2b
+Save trace:   error 0x809f0007
+Runtime: save data '@MediEvil0007' mounted at /savedata0 (existing)
+Save trace: mount '@MediEvil0007' mode 0x2 blocks 101 -> ok from guest+0x6cbc62
+Save trace: open /savedata0/ue4savegame.ps4.sav for writing, 21449 bytes
+Save trace: set param 1 on '@MediEvil0007': 'SLOT DATA' from guest+0x6cc4e4
+Save trace: set param 2 on '@MediEvil0007': 'Scarecrow Fields' from guest+0x6cc522
+Save trace: unmount /savedata0 ('@MediEvil0007')
+Runtime: guest thread 'SlateLoadingThread6' created (stack=262144, prio=700)
+Runtime: save data 'GameData' mounted at /savedata0 (existing, read-only)
+Save trace: mount 'GameData' mode 0x1 blocks 96 -> ok from guest+0x6c97e1
+Save trace: unmount /savedata0 ('GameData')
+Save trace: search '' key 0 order 0 capacity 1024 -> 8 found, 8 returned from guest+0x6ccf16
+Save trace:   0: @MediEvil0001  2026-10-18 02:40:22  Cemetery Hill
+Save trace:   1: @MediEvil0002  2026-10-25 19:29:09  The Graveyard
+Save trace:   2: @MediEvil0003  2026-10-18 18:10:39  The Graveyard
+Save trace:   3: @MediEvil0004  2026-10-20 21:39:29  The Graveyard
+Save trace:   4: @MediEvil0005  2026-10-25 18:44:01  Cemetery Hill
+Save trace:   5: @MediEvil0006  2026-10-30 22:53:06  The Graveyard
+Save trace:   6: @MediEvil0007  2026-12-16 02:52:24  Scarecrow Fields
+Save trace:   7: GameData  2026-12-16 02:51:10  
+Runtime: save data 'GameData' mounted at /savedata0 (existing, read-only)
+Save trace: mount 'GameData' mode 0x1 blocks 96 -> ok from guest+0x6cd29e
+Save trace: open /savedata0/ue4savegame.ps4.sav for reading, 1638 bytes
+Save trace: unmount /savedata0 ('GameData')
+GPU [Render] <Warning> page_manager.cpp:198 UpdatePageWatchers: Tracking memory region 0x2016100000 - 0x2016201000 which is not fully GPU mapped.
+Camera: suggest edit 5 found (class 0x10025b1640, a 1393-byte function, +0x37)
+AvPlayer 193.646 s: source 0x11d490c0 end of file (queued: video frames 5, audio frames 11, video packets 36, audio packets 9)
+AvPlayer 193.647 s: state 0x11df2980 event StateStop to the game (state Stop)
+AvPlayer 193.647 s: 0x9a20d40 Stop -> 0 (file://../../../overbite/Content/Movies/gameintro.mp4, 108 frames delivered, 215 audio frames, 2 IsActive polls)
+UE4 motion: 1 passes, last 1024x576 (view 1024x576)
+UE4 upscaler: TAAU output R16G16B16A16Sfloat 1280x720
+UE4 upscaler: FSR 3.1 context, 34.5 MB of GPU memory
+UE4 upscaler: FSR context 1024x576 -> 1280x720 (TAAU)
+UE4 upscaler: FSR reset (context created, View frame 2787, camera moved 0 px)
+UE4 upscaler: FSR, 1 frames, 1 resets, 1024x576 -> 1280x720, jitter -0.250 0.167 px
+Render scale: 80% -> 82% (live)
+UE4: r.ScreenPercentage 82 (live)
+Render scale: 82% -> 84% (live)
+UE4: r.ScreenPercentage 84 (live)
+Render scale: 84% -> 94% (live)
+UE4: r.ScreenPercentage 94 (live)
+Render scale: 94% -> 100% (live)
+UE4: r.TemporalAA.Upsampling 0 (live)
+UE4: r.ScreenPercentage 100 (live)
+Runtime: gamepad disconnected: Microsoft X-Box 360 pad 0

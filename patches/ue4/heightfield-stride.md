@@ -74,6 +74,12 @@ patch makes it `0x100000001`.
   Audit 386,943 equal, 0 different, 0 dropped. Owner table (481 owners, nothing dropped): no commit from
   guest+0x11befc1 at all (35,155 of 256 KiB in the 409 s run before). Gameplay, not a held view: no pacing figure.
 
+- Steam Deck 2026-12-16 (release AppImage 3e0153a, game 01.02, the user's Deck settings: 60 FPS limit, render scale
+  70 %, frames queued 2): run 1 with the three pool fixes (log docs/data/deck-pool-fixes-1.log: UI buffer line, both
+  eboot patches in the patch list, no fault / assertion line), run 2 with `GOW3_UPLOAD_HASH=1` added
+  (docs/data/deck-pool-fixes-hash-1.log). The user: "Everything looks like it worked"; the Deck "performs fairly
+  well right now" and gets targeted patches later. Release build: no audit, no frame figures.
+
 ## History and pitfalls
 
 - If it is wrong, expect broken distance-field shadows or ambient occlusion on terrain.

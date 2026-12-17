@@ -77,6 +77,12 @@ block every frame: pool commit, decommit, range marked written, upload.
   Left: temp-block pool 15,002 MiB (about 380 KiB a frame on average), 1,188 commits of about 2.2 MiB with the
   caller cut off.
 
+- Steam Deck 2026-12-16 (release AppImage 3e0153a, game 01.02, the user's Deck settings: 60 FPS limit, render scale
+  70 %, frames queued 2): run 1 with the three pool fixes (log docs/data/deck-pool-fixes-1.log: UI buffer line, both
+  eboot patches in the patch list, no fault / assertion line), run 2 with `GOW3_UPLOAD_HASH=1` added
+  (docs/data/deck-pool-fixes-hash-1.log). The user: "Everything looks like it worked"; the Deck "performs fairly
+  well right now" and gets targeted patches later. Release build: no audit, no frame figures.
+
 ## History and pitfalls
 
 - 2026-12-15 18:38 run (13 min, same switches plus temp-pool-keep): the UI vertex lock averaged 314 KiB (164,395
