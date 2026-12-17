@@ -222,7 +222,7 @@ APP_DEFAULTS = {'ui_language': 'en', 'game_dir': os.environ.get('GOW3_GAME_DIR',
                 'mods_dir': '', 'mods_enabled': True, 'patches_dir': '', 'language': '1',
                 'player_name': '', 'draw_pipe': '', 'readbacks': '', 'vulkan_compat': False,
                 'pipeline_warmup': True, 'background_warmup': True, 'parallel_warmup': True, 'pipeline_binary_cache': True, 'perf_diag': False, 'frame_capture_key': False, 'frame_stats': False, 'gpu_profile': False, 'dev_build': False,
-                'vk_validation': False, 'close_on_play': False, 'prep_workers': '', 'stage_b_core': False,
+                'vk_validation': False, 'close_on_play': False, 'renderdoc_next': False, 'prep_workers': '', 'stage_b_core': False,
                 'update_check': True, 'game_patches': {}, 'game_patches_seen': {}, 'controls': {}, 'pad_style': 'playstation', 'stick_range': '',
                 'menu_key': 'Insert', 'mouse': False, 'prompts_prefer_mouse': True,
                 'last_pkg': '', 'graphics_preset': '', 'deck_offered': False}
@@ -708,6 +708,7 @@ def game_environment(s):
     env['GOW3_PIPELINE_WARMUP'] = '1' if s.get('pipeline_warmup', True) else '0'
     env['GOW3_BACKGROUND_WARMUP'] = '1' if s.get('background_warmup', True) else '0'
     env['GOW3_PARALLEL_WARMUP'] = '1' if s.get('parallel_warmup', True) else '0'
+    renderdoc_environment(s, env)
     if s.get('prep_workers', '') != '':
         env['GOW3_PREP_WORKERS'] = str(s['prep_workers'])
     if s.get('stage_b_core', False):
@@ -1654,7 +1655,8 @@ class Launcher:
         for name, title in (('home', _('Home')), ('display', _('Display')), ('performance', _('Performance')),
                             ('game', _('Game', 'Игра')), ('patches', _('Patches', 'Патчи')),
                             ('mods', _('Mods', 'Моды')), ('controls', _('Controls', 'Управление')),
-                            ('advanced', _('Advanced', 'Дополнительно')), ('log', _('Log', 'Журнал'))):
+                            ('advanced', _('Advanced', 'Дополнительно')), ('tools', _('Diagnose')),
+                            ('log', _('Log', 'Журнал'))):
             item = tk.Label(side, text='    ' + title, bg=BG, fg=TEXT, anchor='w', font=self.f('head', 13),
                             pady=8, cursor='hand2', bd=0)
             item.looks = self.nav_images(title)
@@ -1704,6 +1706,7 @@ class Launcher:
         self.build_mods()
         self.build_controls()
         self.build_advanced()
+        self.build_tools()
         self.build_log()
         self.build_report()
         self.root.bind_all('<MouseWheel>', self.wheel)
@@ -2663,6 +2666,47 @@ class Launcher:
         shown.set(True)
         flip()
 
+    def build_tools(self):
+        """Diagnose: recordings a player makes for a bug report (plan-dev-toolkit.md). First tool: a graphics
+        capture with RenderDoc for one launch (renderdoc_environment). Nothing here sends anything."""
+        ttk = self.ttk
+        f = self.scrolled_page('tools', _('Diagnose'),
+                               _('Recordings that help find a problem. Nothing on this page sends anything by itself.'))
+        self.section(f, _('GRAPHICS CAPTURE'), top=6)
+        self.note(f, _('For a picture that looks wrong (a white or black screen, missing or broken objects, wrong '
+                       'colours). RenderDoc, a free graphics debugger, records everything the game drew in one frame, '
+                       'so the cause can be found on another PC.'), top=4)
+        self.renderdoc_status = ttk.Label(f, style='Muted.TLabel', wraplength=self.px(680), justify='left')
+        self.renderdoc_status.grid(row=self.next_row(f), column=0, columnspan=2, sticky='w', pady=(8, 0))
+        self.check(f, 'renderdoc_next', 'app', _('Record graphics captures on the next launch'),
+                   _('For one launch: the box clears itself when the game starts. The game runs slower while '
+                     'RenderDoc records, and its start takes longer.'))
+        buttons = ttk.Frame(f)
+        buttons.grid(row=self.next_row(f), column=0, columnspan=2, sticky='w', pady=(10, 0))
+        for i, (text, command) in enumerate((
+                (_('Get RenderDoc'), lambda: webbrowser.open(RENDERDOC_URL)),
+                (_('Check again'), self.refresh_renderdoc),
+                (_('Show captures folder'), lambda: self.open_path(renderdoc_folder(self.app))),
+                (_('Bug report'), lambda: self.show('report')))):
+            ttk.Button(buttons, text=text, command=command).pack(side='left', padx=(0 if i == 0 else 8, 0))
+        self.note(f, _('1. Install RenderDoc (Get RenderDoc; the stable version) and press Check again.\n'
+                       '2. Tick the box above and press PLAY.\n'
+                       '3. Go to the place where the picture is wrong. While it is wrong on screen, press F12 '
+                       '(or Print Screen). RenderDoc shows a short message in a corner of the game.\n'
+                       '4. Quit the game. Show captures folder opens the folder with the capture (a .rdc file).\n'
+                       '5. A capture is large (1 to 3 GB) and holds the game\'s pictures and models: do not post it '
+                       'publicly. Write a bug report as usual and say that you have a capture; send the file itself '
+                       'over Discord or a private link.'))
+        if steam_deck():
+            self.note(f, _('Steam Deck: recording through this switch is not supported in Game Mode yet.'), top=6)
+        self.refresh_renderdoc()
+
+    def refresh_renderdoc(self):
+        tool = find_renderdoc()
+        self.renderdoc_status.configure(
+            text=_('RenderDoc found: {}').format(tool) if tool else
+            _('RenderDoc is not installed (or was not found). Without it the box below does nothing.'))
+
     def build_log(self):
         tk, ttk = self.tk, self.ttk
         page = ttk.Frame(self.content, padding=(20, 14, 20, 8))
@@ -3043,6 +3087,12 @@ class Launcher:
         self.play_button.configure(text=_('RUNNING'), state='disabled')
         self.status.configure(text=_('Preparing the game; it opens in its own window…',
                                      'Подготовка игры; она откроется в своём окне…'), fg=TEXT)
+        if self.app.get('renderdoc_next'):  # Diagnose: the capture launch is this one only
+            if find_renderdoc():
+                self.status.configure(text=_('Recording with RenderDoc: press F12 in the game to save a capture.'),
+                                      fg=TEXT)
+            self.var('renderdoc_next', 'app').set(False)
+            self.collect()
         if self.app.get('close_on_play'):
             self.root.after(5000, self.root.destroy)  # the game keeps running
 
@@ -3526,6 +3576,57 @@ def shortcut_icon_file(game_dir, suffix, config_dir=None):
         return target
     except (ImportError, OSError, ValueError):
         return PORT_DIR / 'launcher' / ('medievil' + suffix)
+
+
+RENDERDOC_URL = 'https://renderdoc.org/builds'
+
+
+def find_renderdoc(candidates=None):
+    """renderdoccmd of an installed RenderDoc (the free graphics debugger the Diagnose page records captures
+    with), or None. Windows: beside the program its capture files open with (the registry key RenderDoc's
+    installer writes), then Program Files; Linux: on the PATH. `candidates` replaces the search (tests)."""
+    if candidates is None:
+        candidates = []
+        if WINDOWS:
+            try:
+                import winreg
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                                    r'SOFTWARE\Classes\RenderDoc.RDCCapture.1\DefaultIcon') as key:
+                    icon = winreg.QueryValue(key, None)
+                candidates.append(Path(icon.split(',')[0].strip('"')).with_name('renderdoccmd.exe'))
+            except (ImportError, OSError, ValueError):
+                pass
+            for base in (os.environ.get('ProgramW6432'), os.environ.get('ProgramFiles'), r'C:\Program Files'):
+                if base:
+                    candidates.append(Path(base) / 'RenderDoc' / 'renderdoccmd.exe')
+        else:
+            found = shutil.which('renderdoccmd')
+            if found:
+                candidates.append(Path(found))
+    return next((Path(c) for c in candidates if Path(c).is_file()), None)
+
+
+def renderdoc_folder(s):
+    """Where graphics captures go: one folder per launch under <saves folder>/captures/renderdoc."""
+    return Path(s.get('user_dir') or DATA_DIR / 'user') / 'captures' / 'renderdoc'
+
+
+def renderdoc_environment(s, env, tool=None, now=None):
+    """Diagnose > "Record graphics captures on the next launch" (settings renderdoc_next, one launch): run.py
+    wraps the game in `renderdoccmd capture` (GOW3_RENDERDOC = the capture file prefix; card renderdoc-capture),
+    RenderDoc's own keys (F12, Print Screen) save a frame. Nothing is set without the setting or without
+    RenderDoc. The shader warm-up is left out of such a launch: nothing extra compiles while RenderDoc records."""
+    if not s.get('renderdoc_next'):
+        return env
+    tool = tool or find_renderdoc()
+    if not tool:
+        return env
+    folder = renderdoc_folder(s) / time.strftime('%Y%m%d-%H%M%S', now or time.localtime())
+    folder.mkdir(parents=True, exist_ok=True)
+    env['GOW3_RENDERDOC'] = str(folder / 'capture')
+    env['GOW3_RENDERDOC_CMD'] = str(tool)
+    env['GOW3_PIPELINE_WARMUP'] = '0'
+    return env
 
 
 def recomp_game_dir(settings, environ=None):

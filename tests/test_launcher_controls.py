@@ -390,6 +390,42 @@ class ControlMapTest(unittest.TestCase):
         self.assertNotIn('GOW3_FRAMES_AHEAD', launcher.game_environment({**launcher.APP_DEFAULTS, 'frames_ahead': '2'}))
 
 
+class GraphicsCaptureTest(unittest.TestCase):
+    """Diagnose > Record graphics captures on the next launch (RenderDoc; plan-dev-toolkit.md)."""
+
+    def test_renderdoc_is_found_where_it_is_installed(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            tool = Path(temp) / 'RenderDoc' / 'renderdoccmd.exe'
+            self.assertIsNone(launcher.find_renderdoc([tool]))
+            tool.parent.mkdir()
+            tool.write_bytes(b'')
+            self.assertEqual(launcher.find_renderdoc([Path(temp) / 'none.exe', tool]), tool)
+
+    def test_one_launch_under_renderdoc(self):
+        import tempfile
+        import time
+        with tempfile.TemporaryDirectory() as temp:
+            tool = Path(temp) / 'renderdoccmd.exe'
+            settings = {'user_dir': temp}
+            self.assertEqual(launcher.renderdoc_environment(settings, {}, tool), {})  # not asked for
+            now = time.struct_time((2026, 12, 17, 20, 5, 9, 3, 351, 0))
+            env = launcher.renderdoc_environment({**settings, 'renderdoc_next': True}, {'GOW3_PIPELINE_WARMUP': '1'},
+                                                 tool, now)
+            folder = Path(temp) / 'captures' / 'renderdoc' / '20261217-200509'
+            self.assertTrue(folder.is_dir())
+            self.assertEqual(env, {'GOW3_RENDERDOC': str(folder / 'capture'), 'GOW3_RENDERDOC_CMD': str(tool),
+                                   'GOW3_PIPELINE_WARMUP': '0'})
+        # The setting is off by default, and the launch clears it (Launcher.play).
+        self.assertIs(launcher.APP_DEFAULTS['renderdoc_next'], False)
+        source = (ROOT / 'launcher' / 'medievil_launcher.py').read_text(encoding='utf-8')
+        self.assertIn("self.var('renderdoc_next', 'app').set(False)", source)
+        # run.py wraps the game in renderdoccmd from these two variables.
+        run = (ROOT / 'run.py').read_text(encoding='utf-8')
+        self.assertIn("env.get('GOW3_RENDERDOC')", run)
+        self.assertIn("env.get('GOW3_RENDERDOC_CMD'", run)
+
+
 class ExperimentPatchTest(unittest.TestCase):
     def test_experiments_are_not_offered(self):
         # A built-in patch named "... (experiment)" (the buffer lock range, card lock-range) is shown nowhere and
