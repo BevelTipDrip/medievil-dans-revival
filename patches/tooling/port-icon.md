@@ -10,7 +10,7 @@ default_deck: on
 origin: ours
 class: M
 commits:
-  - 7a5449bf
+  - 0900d08a
 files:
   - packaging/icon/make_icon.py
   - launcher/medievil.png
@@ -30,8 +30,10 @@ checked: 2026-12-16
 ---
 ## What it does
 
-Upstream shipped the game's official PS4 app icon as `launcher/medievil.png` / `.ico` (GitHub issue #15: a
-catalogue will not list a project that ships the game's copyrighted material). Since 7a5449bf:
+Upstream's `launcher/medievil.png` / `.ico` was a picture put together from publicly available renders of the game
+(the user, 2026-12-16: an edited compilation, not a file taken from the game; GitHub issue #15 called it "the official
+MediEvil PS4 app icon" and asked for an icon of the project's own before a catalogue would list it). Still game
+artwork, so replaced. Since 0900d08a:
 - those two files are a drawing of our own, a gravestone under a crescent moon (the user's choice), written by
   `packaging/icon/make_icon.py` (Pillow; 256 px PNG, ICO with 16-256 px, the two smallest without stars and
   engraving). They are embedded in the program files (`packaging/windows/*.rc`, PyInstaller `--icon`), copied into
@@ -52,6 +54,7 @@ catalogue will not list a project that ships the game's copyrighted material). S
 
 ## History and pitfalls
 
-- The official icon is still in the git history and in the release downloads up to 2.5.2.
+- The old icon is still in the git history and in the release downloads up to 2.5.2; not removed there (the user,
+  2026-12-16: hard to manage for existing releases; open).
 - Considered and not used: pixel-art skulls (one that reads as the game's character, one plain); the user chose
   the gravestone.
