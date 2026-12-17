@@ -31,6 +31,13 @@ as +Inf); not established. The earlier lead (a +Inf sample from a flash poisonin
 Fix proposed, not built: the output rectangle of the upscale is the game's display size (and at most the T# size),
 not the T# size alone.
 
+The reporter's follow-up of 2026-12-17 (2.5.3, "nothing changed"; the comment holds a run log, saved as
+research-data/issue11/comment-20261217.txt): RX 7900 XTX, driver 2.0.424, game 01.00 (CUSA11227), 2560x1440 output,
+render scale 100 %, ultra, FSR 4 native, HDR off. Every upscaler context in it is "2560x1440 -> 2560x1440 (native)"
+(once 2541x1440 in a cutscene): the output rectangle never changes, so the Deck's stretch bug (the TAAU path) is not
+what this run hit. The pasted log ends shortly after the level starts and has no line at the white screen (no
+error, no reset, no context change): it does not show the event.
+
 ## Earlier (2026-11-30)
 
 Not reproducible on the user's NVIDIA PC (with DLSS). The reporter used FSR 4 native AA at 1440p 100 %, ultra, game
