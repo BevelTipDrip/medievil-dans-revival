@@ -34,8 +34,8 @@ the view's aspect ratio fitted into the texture. (UE 4.21 sizes the TAAU output 
 view): from the engine source as remembered, consistent with 1280x1024.)
 
 The user, 2026-12-17: the reporter's settings were already tried on the user's PC (NVIDIA) and did not reproduce the
-white screen. Next: FSR 4 on the Steam Deck (an AMD GPU; never tried there; the FSR 4 shader files were copied to
-the Deck's data folder).
+white screen. Next: FSR 4 on the Steam Deck (an AMD GPU; never tried there; the FSR 4 shader files still have to be
+copied to the Deck's data folder, `~/.local/share/medievil-pc/fsr4_shaders`: the Deck was unreachable).
 
 The reporter's follow-up of 2026-12-17 (2.5.3, "nothing changed"; the comment holds a run log, saved as
 research-data/issue11/comment-20261217.txt): RX 7900 XTX, driver 2.0.424, game 01.00 (CUSA11227), 2560x1440 output,
