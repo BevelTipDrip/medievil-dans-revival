@@ -2,7 +2,7 @@
 id: recomplauncher-support
 kind: issue
 title: "RecompLauncher support: a recomplauncher.json in the releases (issue #14)"
-state: open
+state: in progress
 opened: 2026-12-16
 updated: 2026-12-16
 aliases:
@@ -31,7 +31,9 @@ where the file goes, launch, start, paths; copies in `D:\MediEvil-archive\resear
   the AppImage, and an AppImage that runs unpacked without `$APPIMAGE`.
 - Optional later: settings shown in their launcher (`config` / `settings`), a `prepare` step, `dumps` for
   verification, Big Picture mode / controller glyph variables.
-Not built. The user decides how far to go.
+Built 2026-12-16 (bdf06948, card recomplauncher): the manifest, the three launcher changes and the packaging steps;
+not run under RecompLauncher. Left: the release file names (decide at the release), a test in their launcher
+(Settings > Developers > "Add a build" on a packaged folder).
 
 ## Evidence
 

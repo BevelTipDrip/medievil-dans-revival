@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-268 cards.
+269 cards.
 
 ## memory
 
@@ -326,6 +326,7 @@ _diagnostics, tracing, capture, stats, research tools (no gameplay effect)_
 | [physx-queries](tooling/physx-queries.md) | diagnostic | off / off | deck-lab | GOW3_PHYSX_QUERY_STATS, GOW3_PHYSX_QUERY_DEPTH | GOW3_PHYSX_QUERY_STATS: PhysX scene queries (count + time), Blueprint natives (AI paths, sound posts, emitter / decal spawns) and CPU per thread, per frame / thread / caller (dev build) |
 | [profiler-support](tooling/profiler-support.md) | diagnostic | off / n/a | lab | GOW3_SAMPLE_FILE, GOW3_SKIP_TOOL_INFO, GOW3_STDOUT_FILE | Profiling support: VkRecorder samples (GOW3_SAMPLE_FILE), Nsight (skip tool info, stdout file, run-game -Nsys / -Ngfx) |
 | [python-test-upkeep](tooling/python-test-upkeep.md) | chore | n/a / n/a | deck-lab |  | Python upkeep: test suite (stale GoW3 tests, Linux-only and Pillow-less skips, version pin) and the Windows package's Python (3.10+) |
+| [recomplauncher](tooling/recomplauncher.md) | active | on / on | - |  | RecompLauncher support: recomplauncher.json in every release, and the launcher's behaviour under it (issue #14) |
 | [renderdoc-capture](tooling/renderdoc-capture.md) | diagnostic | off / off | lab | GOW3_CAPTURE_ON_TARGET, GOW3_CAPTURE_ON_TARGET_COUNT, GOW3_CAPTURE_TRIGGER … | RenderDoc and frame-map capture helpers: run under renderdoccmd, capture at a pass into a WxH target, texel statistics |
 | [sections](tooling/sections.md) | diagnostic | off / off | lab | GOW3_SECTIONS, GOW3_FRAME_STATS | GOW3_SECTIONS: stage B time per packet by part (rdtsc scopes), Record calls, ordered tasks by function, texture-binding and ObtainBuffer splits |
 | [slow-frames](tooling/slow-frames.md) | diagnostic | off / off | lab | GOW3_SLOW_FRAMES, GOW3_FRAME_STATS | GOW3_SLOW_FRAMES: what slow frames did, against samples; stage A idle, stage B sections, misses and unprepared draws per frame |
