@@ -2,7 +2,7 @@
 id: gamescope-refresh-rate
 kind: issue
 title: "Steam Deck / gamescope: the display refresh is read as the panel's 90 Hz while the Deck runs at 60 Hz, so the limits that follow the refresh are wrong"
-state: open
+state: in progress
 opened: 2026-12-17
 updated: 2026-12-17
 aliases:
@@ -24,7 +24,10 @@ period. The Deck preset's explicit 60 FPS limit is not affected.
 
 Not a regression of the 2026-12 work (the whole-Hz read is older; the exact period came with issue #9's fix).
 
-To do:
+2026-12-17: gamescope offers `VK_GOOGLE_display_timing` (checked on the Deck); fix built (c7119393, card
+gamescope-refresh): the swapchain's refresh cycle replaces the display mode's rate, live. Not run yet.
+
+To do (item 1 answered by the above):
 1. On the Deck (it was asleep when this was written): what gamescope offers a client for the real refresh. To check,
    not assumed: `VK_GOOGLE_display_timing` (`vkGetRefreshCycleDurationGOOGLE`) in the gamescope WSI layer
    (`strings` on `libVkLayer_FROG_gamescope_wsi_x86_64.so`), a root-window property (`xprop -root | grep -i

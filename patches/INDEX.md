@@ -4,7 +4,7 @@ One line per card. Open a card for invariants, interactions and evidence; look u
 reading: `patchmap.py file <path>` / `switch <name>` / `commit <hash>` / `test <id>`.
 Card format and statuses: [README.md](README.md). W / D = default on Windows / Deck.
 
-270 cards.
+271 cards.
 
 ## memory
 
@@ -183,6 +183,7 @@ _presentation, frame pacing, limiters, vblank, Reflex, VSync, overlay_
 | [early-label](present/early-label.md) | rejected | off / off | - | GOW3_EARLY_LABEL | Display buffer freed when the next flip is released, not after its present (GOW3_EARLY_LABEL, P20) |
 | [frame-limit-parse](present/frame-limit-parse.md) | active | on / on | lab |  | Any frame limit 20-1000 accepted (an unlisted value such as 119 had become unlimited); 119 / 200 / 237 in the menus |
 | [frames-queued-2](present/frames-queued-2.md) | active | on / off | - | GOW3_FRAMES_AHEAD | Frames queued 2 (default): stage B's flip stops waiting for the GPU to finish the previous frame |
+| [gamescope-refresh](present/gamescope-refresh.md) | active | off / on | - |  | Display refresh from the swapchain under gamescope (VK_GOOGLE_display_timing): the Steam Deck's real rate, live |
 | [hdr-output](present/hdr-output.md) | active | off / off | - | GOW3_HDR, GOW3_HDR_GAME, GOW3_UE4_GRADE … | HDR10 output through the game's own UE4 path (route A): log lines, GOW3_HDR_GAME reports an HDR display and sets the pak cvars, a 10-bit frame image, the UI composite LUT compiled on the spot, the overlay in HDR, UI brightness and colour grading in the menu |
 | [hdr-present-path-tests](present/hdr-present-path-tests.md) | diagnostic | off / off | - | GOW3_FULLSCREEN_EXCLUSIVE, GOW3_HDR_SWAPCHAIN | Diagnostics: exclusive fullscreen (GOW3_FULLSCREEN_EXCLUSIVE) and an scRGB HDR swapchain (GOW3_HDR_SWAPCHAIN=scrgb), to keep HDR off NVIDIA's DXGI layer (P20) |
 | [inline-present](present/inline-present.md) | active | on / on | lab | present_inline, GOW3_PRESENT_THREAD | Present on the vblank thread instead of a swap thread (default) |

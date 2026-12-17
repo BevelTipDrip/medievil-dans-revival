@@ -4,9 +4,9 @@ The live items, one issue record each (`issues/<id>.md`: Now, Ruled out, Evidenc
 the user's current order (`order`), then priority, then the newest update. Change a record, then run
 `py -3.14 tools/patchmap.py queue`. The queue before 2026-12-13: [plan-work-queue.md](plan-work-queue.md).
 
-91 issue records: 12 in progress, 56 open, 5 queued, 8 parked (10 done, 0 dropped: not listed).
+91 issue records: 13 in progress, 55 open, 5 queued, 8 parked (10 done, 0 dropped: not listed).
 
-## In progress (12)
+## In progress (13)
 
 - [graveyard-static-jitter](../issues/graveyard-static-jitter.md) [order 0, high]: Persistent frame-time jitter in views that were flat (static Graveyard view: 0.1% lows ~230 -> ~180-195) (in progress, updated 2026-12-16; aliases: jitter regression, static view jitter)
 - [pool-churn-source](../issues/pool-churn-source.md) [order 0, high]: Pool churn at its source: the game re-locks over-sized buffers every frame (UI, temp blocks, landscape, particles) (in progress, updated 2026-12-16; aliases: level 2, pool churn, slate prealloc)
@@ -14,6 +14,7 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [gpu-lows-at-cap](../issues/gpu-lows-at-cap.md) [order 1]: The 1 % / 0.1 % lows at the cap: GPU time lost to drains, pass breaks and first-use work (in progress, updated 2026-12-10; aliases: the 1 % / 0.1 % lows, gpu-profiling)
 - [ue4-frame-sync-cvars](../issues/ue4-frame-sync-cvars.md) [order 1]: UE4 frame sync: r.GTSyncType=2 flip sync runs; r.GTSyncType=1 and r.OneFrameThreadLag=0 benchmarks (in progress, updated 2026-12-04; aliases: r.GTSyncType, gtsync2-flip-sync)
 - [dynamic-buffer-ring](../issues/dynamic-buffer-ring.md) [order 2]: Dynamic read-only buffers over 16 KB through the arena: a pass end per upload (P9) (in progress, updated 2026-12-04; aliases: P9)
+- [gamescope-refresh-rate](../issues/gamescope-refresh-rate.md): Steam Deck / gamescope: the display refresh is read as the panel's 90 Hz while the Deck runs at 60 Hz, so the limits that follow the refresh are wrong (in progress, updated 2026-12-17; aliases: deck refresh 90)
 - [launcher-icon-copyright](../issues/launcher-icon-copyright.md): The launcher ships the official MediEvil PS4 app icon (launcher/medievil.png, .ico) (issue #15) (in progress, updated 2026-12-16; aliases: issue #15)
 - [recomplauncher-support](../issues/recomplauncher-support.md): RecompLauncher support: a recomplauncher.json in the releases (issue #14) (in progress, updated 2026-12-16; aliases: issue #14)
 - [shader-precompilation](../issues/shader-precompilation.md): Shader pre-compilation ahead of time from the game files (issue #6) (in progress, updated 2026-12-10; aliases: issue #6, asset warming)
@@ -21,14 +22,13 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [camera-options](../issues/camera-options.md): Camera options: Free mode in scripted areas (later) (in progress, updated 2026-11-11; aliases: QoL 4)
 - [controller-glyphs](../issues/controller-glyphs.md): Controller glyphs: optional G5 / G6 and the port's own Load list prompts (in progress, updated 2026-11-11; aliases: QoL 12)
 
-## Open (56)
+## Open (55)
 
 - [main-menu-blips](../issues/main-menu-blips.md) [order 1]: Main-menu frame blips at the 237 cap (222 -> 215-218, no pattern) (open, updated 2026-12-04)
 - [mouse-pan-pacing](../issues/mouse-pan-pacing.md) [order 1]: Mouse pans: pacing with GOW3_MOUSE=1 (counts per frame) (open, updated 2026-12-04)
 - [fault-drain-no-gpu-work](../issues/fault-drain-no-gpu-work.md) [order 2]: Guest faults that need no GPU work drain the draw pipe (P8) (open, updated 2026-12-04; aliases: P8)
 - [memory-small-items](../issues/memory-small-items.md) [order 2]: Smaller memory items (P14): copy-thread guest reads, grade blocks, staging trim, IsMapped (open, updated 2026-12-04; aliases: P14)
 - [startup-device-lost](../issues/startup-device-lost.md) [high]: Start-up stop "Device lost during submit" 7-9 s into a launch (5 of 14 launches on 2026-12-14) (open, updated 2026-12-16; aliases: device lost at start)
-- [gamescope-refresh-rate](../issues/gamescope-refresh-rate.md): Steam Deck / gamescope: the display refresh is read as the panel's 90 Hz while the Deck runs at 60 Hz, so the limits that follow the refresh are wrong (open, updated 2026-12-17; aliases: deck refresh 90)
 - [map-fog-wedge](../issues/map-fog-wedge.md): Map screen: a pale fog wedge with hard edges ("exploded vertex"), cause open (open, updated 2026-12-17; aliases: exploded vertex, fog wedge, flickering transparent exploded vector)
 - [frames-queued-default](../issues/frames-queued-default.md): Frames queued: 1 jitters at the cap, 2 or unlimited do not; choose the default (or an adaptive bound) (open, updated 2026-12-16)
 - [pumpkin-gorge-crash-amd](../issues/pumpkin-gorge-crash-amd.md): Crash in Pumpkin Gorge after the growing mushrooms (AMD RX 9070, 2.5.1) (issue #13) (open, updated 2026-12-16; aliases: issue #13)
