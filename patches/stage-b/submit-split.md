@@ -80,6 +80,11 @@ queued early the GPU has work in hand when it finishes the previous frame.
 
 - Built 2026-12-13 22:53 (release and dev). Not run.
 
+- Steam Deck 2026-12-17 (release AppImage c711939, `GOW3_SUBMIT_SPLIT=50` with upload hashing on; log
+  docs/data/deck-split-1.log has the "Submit split: once a frame at 50%" line): the user: "not a win for the deck".
+  Removed from the Deck's extra-env.txt. No numbers. A Deck-specific session is planned before the next major
+  release (the user).
+
 ## History and pitfalls
 
 - 2026-12-13: design agreed with the user as an experiment behind the switch; judge by GPU idle per frame in late
