@@ -68,7 +68,8 @@ capture). While such a recording runs, `BindTextures` logs `LogTexelStats` for e
 replay scripts (`pass_images.py`, `pixel_draw_textures.py`, `debug_pixel_values.py`, `resource_names.py`) came
 with `e383f7e` (mausoleum-diagnostics).
 
-**For players (toolkit, first tool; af4b080a, 2026-12-17, built, the capture launch itself not run yet):** the
+**For players (toolkit, first tool; af4b080a, 2026-12-17, the user ran it 2026-12-17: RenderDoc starts with the game and runs; no
+capture taken in that run):** the
 launcher's Diagnose page has "Record graphics captures on the next launch" (settings.json `renderdoc_next`, cleared
 by `Launcher.play`): `renderdoc_environment` sets `GOW3_RENDERDOC` to `<saves>/captures/renderdoc/<date-time>/capture`,
 `GOW3_RENDERDOC_CMD` to the renderdoccmd `find_renderdoc` found (registry key

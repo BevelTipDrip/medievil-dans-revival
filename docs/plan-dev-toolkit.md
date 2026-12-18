@@ -1,7 +1,8 @@
 # Plan: a diagnostics toolkit in the launcher (player bug reports with data)
 
 Status: **first tool built 2026-12-17** (af4b080a: the Diagnose page with the one-launch RenderDoc capture, phase 3 in a
-small form, pulled forward for issue #11's reporter; the user agreed). The rest is the plan of 2026-12-03.
+small form, pulled forward for issue #11's reporter; the user agreed). Drafted as pre-release 2.5.4 on 2026-12-17 with the upscaler stretch fix (the user publishes).
+The rest is the plan of 2026-12-03.
 Answered 2026-12-17 (the user): 7 release-build captures; 8 captures, dumps and traces never on GitHub; until the
 upload exists the player sends large files over Discord or a private link; 12 a page of its own ("Diagnose"). It is for the user to review. Open questions are in section 12.
 
