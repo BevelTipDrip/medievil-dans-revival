@@ -819,6 +819,48 @@ bool ToggleRow(const char* label, bool& on, const char* help) {
     return changed;
 }
 
+/// A row that does something when pressed (Cross / Enter / a click): `value` is the text where a setting's value
+/// would be. Left / right do nothing.
+bool ActionRow(const char* label, const char* value, const char* help) {
+    bool pressed = false;
+    RowNav in;
+    if (styled) {
+        RowArea r = BeginStyledRow(label);
+        StyledRowHit(r);
+        pressed = r.clicked;
+        DrawChoice(r, value);
+        in = StyledRowEnd(r, help);
+    } else {
+        Row(label);
+        pressed = ImGui::Button(value);
+        in = RowEnd(help);
+    }
+    pressed |= in.press;
+    ImGui::PopID();
+    return pressed;
+}
+
+/// "Quit the game" (the user, 2026-12-18): the game has no exit of its own, and on the Steam Deck closing it from
+/// Steam ends the process without the exit path, so nothing written at exit survived there (the frame timing
+/// trace, the dev tables). Two presses within 5 seconds; the second posts SDL's quit event, which the window thread
+/// takes as a closed window (gow3gpu.cpp: the exit path, then _Exit).
+void QuitRow() {
+    static std::chrono::steady_clock::time_point armed_until{};
+    const auto now = std::chrono::steady_clock::now();
+    const bool armed = now < armed_until;
+    if (ActionRow("Quit the game", armed ? "Press again to quit" : "Quit",
+                  armed ? "Unsaved progress is lost. Press again within 5 seconds to close the game."
+                        : "Closes the game. Unsaved progress is lost: save first.")) {
+        if (armed) {
+            SDL_Event event{};
+            event.type = SDL_EVENT_QUIT;
+            SDL_PushEvent(&event);
+        } else {
+            armed_until = now + std::chrono::seconds(5);
+        }
+    }
+}
+
 void CheckRow(const char* label, std::atomic<bool>& value, const char* help = nullptr) {
     bool v = value;
     const bool changed = ToggleRow(label, v, help);
@@ -1405,6 +1447,11 @@ void ControlsTab() {
                      seen || !s.camera_hook.load() ? hints[move]
                                                    : "Not found yet: applies once its camera area has been used.");
         }
+        EndRows();
+    }
+    // The last row of the first tab: one press up from the first row (the list wraps).
+    if (BeginRows("##quit")) {
+        QuitRow();
         EndRows();
     }
 }
