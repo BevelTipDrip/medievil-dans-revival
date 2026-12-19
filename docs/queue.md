@@ -4,9 +4,9 @@ The live items, one issue record each (`issues/<id>.md`: Now, Ruled out, Evidenc
 the user's current order (`order`), then priority, then the newest update. Change a record, then run
 `py -3.14 tools/patchmap.py queue`. The queue before 2026-12-13: [plan-work-queue.md](plan-work-queue.md).
 
-91 issue records: 13 in progress, 55 open, 5 queued, 8 parked (10 done, 0 dropped: not listed).
+91 issue records: 15 in progress, 54 open, 5 queued, 7 parked (10 done, 0 dropped: not listed).
 
-## In progress (13)
+## In progress (15)
 
 - [graveyard-static-jitter](../issues/graveyard-static-jitter.md) [order 0, high]: Persistent frame-time jitter in views that were flat (static Graveyard view: 0.1% lows ~230 -> ~180-195) (in progress, updated 2026-12-16; aliases: jitter regression, static view jitter)
 - [pool-churn-source](../issues/pool-churn-source.md) [order 0, high]: Pool churn at its source: the game re-locks over-sized buffers every frame (UI, temp blocks, landscape, particles) (in progress, updated 2026-12-16; aliases: level 2, pool churn, slate prealloc)
@@ -14,7 +14,9 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [gpu-lows-at-cap](../issues/gpu-lows-at-cap.md) [order 1]: The 1 % / 0.1 % lows at the cap: GPU time lost to drains, pass breaks and first-use work (in progress, updated 2026-12-10; aliases: the 1 % / 0.1 % lows, gpu-profiling)
 - [ue4-frame-sync-cvars](../issues/ue4-frame-sync-cvars.md) [order 1]: UE4 frame sync: r.GTSyncType=2 flip sync runs; r.GTSyncType=1 and r.OneFrameThreadLag=0 benchmarks (in progress, updated 2026-12-04; aliases: r.GTSyncType, gtsync2-flip-sync)
 - [dynamic-buffer-ring](../issues/dynamic-buffer-ring.md) [order 2]: Dynamic read-only buffers over 16 KB through the arena: a pass end per upload (P9) (in progress, updated 2026-12-04; aliases: P9)
+- [deck-frame-pacing](../issues/deck-frame-pacing.md): Deck frame pacing: frames come unevenly with CPU and GPU to spare (tabled) (in progress, updated 2026-12-18)
 - [gamescope-refresh-rate](../issues/gamescope-refresh-rate.md): Steam Deck / gamescope: the display refresh is read as the panel's 90 Hz while the Deck runs at 60 Hz, so the limits that follow the refresh are wrong (in progress, updated 2026-12-17; aliases: deck refresh 90)
+- [rune-white-flash](../issues/rune-white-flash.md): First rune: a white flash fills the screen and stays (AMD, FSR 4 native AA) (issue #11) (in progress, updated 2026-12-17; aliases: issue #11)
 - [launcher-icon-copyright](../issues/launcher-icon-copyright.md): The launcher ships the official MediEvil PS4 app icon (launcher/medievil.png, .ico) (issue #15) (in progress, updated 2026-12-16; aliases: issue #15)
 - [recomplauncher-support](../issues/recomplauncher-support.md): RecompLauncher support: a recomplauncher.json in the releases (issue #14) (in progress, updated 2026-12-16; aliases: issue #14)
 - [shader-precompilation](../issues/shader-precompilation.md): Shader pre-compilation ahead of time from the game files (issue #6) (in progress, updated 2026-12-10; aliases: issue #6, asset warming)
@@ -22,7 +24,7 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [camera-options](../issues/camera-options.md): Camera options: Free mode in scripted areas (later) (in progress, updated 2026-11-11; aliases: QoL 4)
 - [controller-glyphs](../issues/controller-glyphs.md): Controller glyphs: optional G5 / G6 and the port's own Load list prompts (in progress, updated 2026-11-11; aliases: QoL 12)
 
-## Open (55)
+## Open (54)
 
 - [main-menu-blips](../issues/main-menu-blips.md) [order 1]: Main-menu frame blips at the 237 cap (222 -> 215-218, no pattern) (open, updated 2026-12-04)
 - [mouse-pan-pacing](../issues/mouse-pan-pacing.md) [order 1]: Mouse pans: pacing with GOW3_MOUSE=1 (counts per frame) (open, updated 2026-12-04)
@@ -40,7 +42,6 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [fsr4-support](../issues/fsr4-support.md): FSR 4.x support, possibly with FSR's ML version (issue #1) (open, updated 2026-11-30; aliases: issue #1)
 - [pageable-vram-fallback](../issues/pageable-vram-fallback.md): GTX 1080 Ti: crash after beating a stage, no pageable video memory (issue #5) (open, updated 2026-11-30; aliases: issue #5)
 - [pkg-unpacker](../issues/pkg-unpacker.md): Launcher PKG unpacker: base and update handling (EU 01.02 partial update; separate folders, issue #8) (open, updated 2026-11-30; aliases: issue #8)
-- [rune-white-flash](../issues/rune-white-flash.md): First rune: a white flash fills the screen and stays (AMD, FSR 4 native AA) (issue #11) (open, updated 2026-11-30; aliases: issue #11)
 - [wpr-capture-notes](../issues/wpr-capture-notes.md): WPR captures: a note per capture; the first F8 press steals focus (open, updated 2026-11-25)
 - [area-solve-compute](../issues/area-solve-compute.md): HDR area solve as a parallel compute shader (P11) (open, updated 2026-11-24; aliases: P11)
 - [hdr-auto-detect](../issues/hdr-auto-detect.md): HDR automatic and RequestHdrCurve: report HDR only when Windows HDR is on (P13) (open, updated 2026-11-24; aliases: P13)
@@ -88,13 +89,12 @@ the user's current order (`order`), then priority, then the newest update. Chang
 - [fixed-60hz-tv](../issues/fixed-60hz-tv.md): 60 Hz TV without VRR: drops to 57-59, video freezes, audio dropouts (issue #9) (queued, updated 2026-11-30; aliases: issue #9)
 - [ultrawide-21-9](../issues/ultrawide-21-9.md): Ultrawide 21:9 (3440x1440): gameplay pillarboxed (issue #4) (queued, updated 2026-11-30; aliases: issue #4)
 
-## Parked (8)
+## Parked (7)
 
 - [quit-menu-recorder-hang](../issues/quit-menu-recorder-hang.md): Hang at "quit to main menu": a recorder fault waits on the GPU command thread (one occurrence) (parked, updated 2026-12-13)
 - [renderdoc-black-start](../issues/renderdoc-black-start.md): Black start with blue highlights in RenderDoc runs on a warm shader cache (parked, updated 2026-12-13)
 - [hall-of-heroes-crash-amd](../issues/hall-of-heroes-crash-amd.md): Crash leaving the Hall of Heroes (AMD RX 9070, 2.4.0) (issue #7) (parked, updated 2026-11-30; aliases: issue #7)
 - [sv-frame-time-waves](../issues/sv-frame-time-waves.md): Sleeping Village frame-time waves, GPU usage in the 70s: the game thread sets the frame time (P18) (parked, updated 2026-11-29; aliases: P18, Sleeping Village waves)
-- [deck-frame-pacing](../issues/deck-frame-pacing.md): Deck frame pacing: frames come unevenly with CPU and GPU to spare (tabled) (parked, updated 2026-11-17)
 - [compiler-optimizations](../issues/compiler-optimizations.md): Compiler optimizations: a refined PGO later; Deck v3 retest, atrac9 ThinLTO, --gc-sections untested (parked, updated 2026-11-16)
 - [guest-mutex-srwlock](../issues/guest-mutex-srwlock.md): Guest mutexes on SRWLOCK (change 2b): parked, re-measure on the Deck first (parked, updated 2026-11-16; aliases: change 2b)
 - [periodic-1-36s-waits](../issues/periodic-1-36s-waits.md): Single 8-14 ms spikes every 1.36 s in a static view: the game thread in 1 ms timer-polled waits (parked) (parked, updated 2026-11-16; aliases: static view push-pull (b))
