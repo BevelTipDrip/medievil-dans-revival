@@ -10,6 +10,7 @@ default_deck: on
 origin: ours
 class: G
 commits:
+  - f06a34c8
   - 64fb18a
   - 7f6a98e
   - b914242
@@ -127,6 +128,13 @@ bar inside the frame, a 3-line help under the list, whole rows only, an 80% dim 
 rows; "[Square]+[Touchpad] HOLD: APPLY & RESTART" in the prompt bar while changes wait (both held 5 s, or the mouse
 held on it); the scroll bar takes the mouse; Display > Frame buffer size is restart-only (saved, applied at the next
 start). Input is the launcher's binds only (plan section 10).
+
+**Quit the game (f06a34c, 2026-12-18; built, not run):** the last row of the first tab (Controls), one press up
+from the first row since the list wraps. `QuitRow` / `ActionRow` in gow3_overlay.cpp: the first press arms it for
+5 seconds ("Press again to quit"), the second posts `SDL_EVENT_QUIT`, which the window thread takes as a closed
+window: its exit path (flip trace, frame rows, the reports) and `_Exit(0)`. Why: the game has no exit of its own,
+and on the Steam Deck closing it from Steam ends the process without that path (no exit lines in any Deck log),
+so nothing written at exit survived there.
 
 ## Invariants
 
