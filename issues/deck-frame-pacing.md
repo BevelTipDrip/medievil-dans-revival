@@ -44,6 +44,23 @@ To build first for the frame trace on the Deck: a clean shutdown when Steam clos
 port's menu), since everything written at exit is lost there; also check the launcher's frame-trace and frame-stats
 paths on the read-only AppImage.
 
+2026-12-19, the user: go deeper than usage figures: how busy the GPU is within a frame, when it starts its work,
+how saturated it is; which CPU threads collide and which take the time (unified memory, 4 cores / 8 threads, a
+shared power limit: unknowns the desktop data does not cover).
+
+Survey of the Deck (read-only, 2026-12-19; SteamOS 3.9.5, kernel 7.2.7-valve2-neptune): `perf` 7.1.4,
+`trace-cmd` 3.4.0, `umr` 1.0.10, `gdb`, `strace` and Valve's `gpu-trace` daemon (enabled, active, not tracing; its
+fixed events: sched_switch, drm vblank, amdgpu_cs_ioctl, amdgpu_sched_run_job, fence_signaled, plus a system-wide
+`perf record -Fmax`) are installed; no bpftrace, gpuvis or radeontop. tracefs has the scheduler, power
+(cpu_frequency), amdgpu, gpu_scheduler (drm_sched_job_queue / run / done), dma_fence and drm events;
+`trace_marker` is world-writable (the daemon sets it). perf_event_paranoid 2; sudo needs the password (the user
+runs the sudo steps). amdgpu sysfs: gpu_busy_percent, pp_dpm_sclk; hwmon power1 and freq1.
+
+Tool: `research/tools/deck-trace.sh` (68e1244, on the Deck as ~/MediEvil/deck-trace.sh): `trace-cmd record -C mono`
+for N seconds with scheduler switches and wake-ups, cpu_frequency and the GPU job events, then a zstd text report
+in ~/medievil-trace. The mono clock is the game's steady_clock, so the frame trace lines up. Not run yet.
+Open: a measure of GPU saturation (no per-unit counters on AMD; `umr` can read the GPU's status registers).
+
 ## Earlier (2026-11-17)
 
 The user (2026-11-17, release AppImage bda5f7f): frames come unevenly with CPU and GPU to spare. Wanted: the PC's
