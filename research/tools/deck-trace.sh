@@ -18,6 +18,11 @@ mkdir -p "$out"
 dat=$out/$name.dat
 game=$(pgrep -x medievil-runtim | head -1 || true)
 [ -n "$game" ] || echo 'Note: the game is not running; tracing the system as it is.' >&2
+# The GPU / CPU clocks, GPU busy % and power beside the trace (apu_trace.py, the same clock), when the game runs.
+apu=/home/deck/MediEvil/apu_trace.py
+if [ -f "$apu" ] && pgrep -x medievil-runtim > /dev/null; then
+    python3 "$apu" --seconds "$secs" --interval 8 --out "$out/$name.apu.csv" > "$out/$name.apu.log" 2>&1 &
+fi
 echo "Tracing for $secs s ..."
 trace-cmd record -C mono -b 20000 -o "$dat" \
     -e sched:sched_switch -e sched:sched_wakeup -e sched:sched_wakeup_new -e sched:sched_migrate_task \
