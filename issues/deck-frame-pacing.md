@@ -108,6 +108,33 @@ more draws: needs the clocks (the APU trace) and the draw counts beside a trace.
 Open: the GPU and CPU clocks during such a trace; what fills the GPU's large job (umr status bits, or the GPU
 profiler in passes per frame); the frame trace from a run ended with the Quit row.
 
+## The user's observations and the two questions (2026-12-19)
+
+The user, on the Deck:
+- The Deck's overlay has an "FPS" graph (what reaches the display: at a 60 FPS cap a frame that misses its window
+  shows as a spike) and a "frametime" graph (how long each frame takes to make). The frametime graph can wobble
+  while the display output stays steady, as long as the buffer keeps a frame ready.
+- A manual GPU clock "chokes out the CPU": even in a heavy view where the automatic clock already reads about
+  1600 MHz, locking it to 1600 MHz hurts performance.
+- With a cap and neither CPU nor GPU as the limit, the frametime graph has long flat stretches with intermittent
+  spikes. A spike does not always double a frame, but the state is delicate: if the spike or the frames around it
+  take a little too long, one frame is shown for 33 ms.
+
+The user's two questions: (1) the source of those spikes when capped with headroom (pace our threads or schedule
+them ourselves?); (2) what GPU time goes to (volumetric fog is a big hit) and whether the GPU is saturated or
+waiting.
+
+From the ch-cheap trace (60 FPS, but only 8 % GPU headroom, so not the condition of question 1), per frame:
+- Hand-over of the frame's GPU job: interval median 16.67 ms, sd 0.37, max 18.38; 12 of 899 came more than 1 ms
+  late. In those frames the game's TaskGraph threads ran 10.4 ms against 7.1 ms and Wwise's AK::EventManager 7.9
+  against 5.5; all game threads 71.5 ms of CPU against 61.7; other processes 12.6 against 11.3.
+- The GPU job: 43 of 899 ran more than 0.8 ms over the median; those frames show no CPU difference (game 64.1
+  against 61.8 ms, others equal). Its time drifts slowly (per-second median 15.1 to 15.9 ms; autocorrelation about
+  +0.33 at lags 2-6), with no clock data to compare.
+
+Next: a capped spot with headroom on both sides, with the system trace, the APU trace beside it (deck-trace.sh
+starts it since 2026-12-19) and the frame trace (quit through the menu's Quit row).
+
 ## Earlier (2026-11-17)
 
 The user (2026-11-17, release AppImage bda5f7f): frames come unevenly with CPU and GPU to spare. Wanted: the PC's
