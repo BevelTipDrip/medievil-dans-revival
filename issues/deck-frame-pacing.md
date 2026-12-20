@@ -180,6 +180,40 @@ Candidates to test (none built): a ceiling on the CPU clock so bursts cannot tak
 (research/tools/deck-cpu-clocks.sh exists); the GPU cost of single effects (volumetric fog) by A/B at one view
 with this capture; the Steam overlay's web helper as a source of bursts.
 
+## Inside the long frames of the "big-jitter" capture (2026-12-20)
+
+The user: preventing CPU boost would slow the work down; the spikes in that view looked fairly regular, like the
+earlier jitter; the view was steady; Steam's web helper bursts are notifications, not the repeating pattern.
+
+Measured (capped-frametime-big-jitter-even-app, 1,797 frames):
+- Long GPU jobs (more than 0.8 ms over the median): 116. They are not strictly periodic: 1 to 32 frames apart; the
+  strongest period in the job time is about 6.3 frames (9.6 Hz), weak.
+- Around an isolated long job (84 of them), averages by frame offset:
+
+| offset | job ms | GPU clock | CPU W | GPU W | highest core clock | game CPU ms | hand-over interval |
+|---|---|---|---|---|---|---|---|
+| -2 | 15.42 | 1422 | 3.78 | 7.46 | 2622 | 70.4 | 16.79 |
+| -1 | 15.42 | 1413 | 3.73 | 7.52 | 2597 | 77.7 | 16.62 |
+| 0 | 16.58 | 1378 | 4.78 | 6.85 | 2921 | 66.3 | 17.11 |
+| +1 | 15.53 | 1378 | 3.67 | 7.35 | 2543 | 69.7 | 16.22 |
+| +2 | 15.38 | 1420 | 3.50 | 7.74 | 2483 | 74.4 | 16.89 |
+
+- The frame before a long job has 4.1 ms more TaskGraph CPU time (16.4 against 12.3 ms); the long job itself is
+  handed over about 0.5 ms late. Job time x clock is 4.9 % higher in the long job, the clock 2.5 % lower.
+- The extra time is on four of the game's task graph workers (tids 9177-9180 in that run; the 9th-12th
+  "TaskGraphThread"). In the median frame they do not run; in episodes they run 5-12 ms of CPU between them within
+  about 2.7 ms. 492 such episodes in 30 s, 1 to 8 frames apart (never more), irregular. They are woken by the
+  game's main thread (medievil-runtim, 1,315 wake-ups) and by each other.
+- 536 frames contain such an episode; a long GPU job follows 71 of them (13 %); 71 of the 116 long jobs follow
+  one (61 %). GPU jobs handed over per frame are the same (2.98 against 2.99).
+
+Inferred: a parallel task that the game's main thread starts every few frames on four otherwise idle workers
+raises CPU power for a moment (four more threads, cores clocking up); at the 15 W limit the GPU clock drops and
+that frame's GPU job runs long. Not established: what the task is, and why 39 % of the long jobs have no such
+episode before them.
+
+Next: CPU samples of those threads (research/tools/deck-perf.sh; perf is on the Deck) to name the code.
+
 ## Earlier (2026-11-17)
 
 The user (2026-11-17, release AppImage bda5f7f): frames come unevenly with CPU and GPU to spare. Wanted: the PC's
