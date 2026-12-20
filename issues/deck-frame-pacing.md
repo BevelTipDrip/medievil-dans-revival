@@ -61,6 +61,53 @@ for N seconds with scheduler switches and wake-ups, cpu_frequency and the GPU jo
 in ~/medievil-trace. The mono clock is the game's steady_clock, so the frame trace lines up. Not run yet.
 Open: a measure of GPU saturation (no per-unit counters on AMD; `umr` can read the GPU's status registers).
 
+## System traces at Cemetery Hill (2026-12-19)
+
+Two 15 s system-wide traces (research/tools/deck-trace.sh, analysed with research/tools/deck_trace.py), release
+AppImage f06a34c, render scale 100 % (the log: "Render scale: 99% -> 100% (live)"), the game's TAA, the port's limit
+off, the Deck's own limiter, display 60 Hz. Data: D:\MediEvil-archive\research-data\deck-trace\ch-cheap.*,
+ch-heavy.*. The GPU and CPU clocks were not recorded in these traces; no frame trace yet (the game was still
+running when the traces were fetched).
+
+Measured:
+
+| | cheap view | heavy view |
+|---|---|---|
+| Frames a second (large GPU jobs completed) | 60.0 | 51.9 |
+| The frame's one large GPU job, median (p5-p95) | 15.39 ms (15.04-16.18) | 19.10 ms (18.63-19.54) |
+| GPU with a job on the hardware | 93.9 % | 99.8 % |
+| GPU idle between jobs | 60 ms/s, median gap 0.56 ms | 1 ms/s |
+| The large job waits for the GPU after hand-over, median | 0.04 ms | 7.11 ms |
+| gamescope's GPU jobs | 64/s, 0.4 % of the time | 52/s, 0.2 % |
+| The game's CPU time (of one logical CPU) | 371 % | 439 % |
+| Each logical CPU busy | 53-56 % | 62-66 % |
+| gow3:DrawRec run time | 483 ms/s (8.0 ms/frame) | 625 ms/s (12.0 ms/frame) |
+| Main thread (medievil-runtim) | 579 ms/s | 711 ms/s |
+| shadPS4:GpuComm | 308 ms/s | 376 ms/s |
+| gow3:VkRecorder | 295 ms/s, 1,916 wake-ups/s | 359 ms/s, 2,363 wake-ups/s |
+| gow3:DrawPrep0-2, each: run / runnable but preempted / waiting after wake-up | 79 / 32 / 19 ms/s | 126 / 47 / 42 ms/s |
+
+- The game hands the GPU one large job per frame (plus about two small ones); the GPU works on it for the whole
+  frame. In the cheap view that job is handed over about 2.3 ms after a vblank and ends about 1.2 ms after the next
+  one: 15.4 ms of the 16.67 ms period.
+- In the heavy view the GPU is the limit: one job follows the other without a gap, and each new job is already
+  waiting about 7 ms when the GPU becomes free. Job completions come every 19.3 ms (p1 18.6, p99 19.9), all within
+  one refresh period of each other.
+- No thread of the game is on a core all the time (the busiest 71 %). Wake-up to running: median 4-8 us for every
+  thread. The game's threads move between all eight logical CPUs (no thread stays on one); while a main thread
+  runs, the other half of its physical core is busy 60-80 % of that time.
+- Other processes use 68-72 % of one logical CPU: mangoapp 114-137 ms/s, Steam's controller thread 108-116 ms/s,
+  Xwayland 60-77, gamescope-xwm 57-66, mangohud-amdgpu 35-37.
+
+Inferred, not measured: (1) the cheap view already uses 92 % of the 60 Hz period on the GPU, so a view that costs
+8 % more misses the refresh; this would explain "usage rises a lot with slight view changes". (2) 51.9 frames a
+second on a 60 Hz display without variable refresh shows as uneven frame times. (3) CPU time per frame rose more
+(DrawRec +50 %) than GPU time (+24 %); a lower CPU clock under the shared power limit would do that, and so would
+more draws: needs the clocks (the APU trace) and the draw counts beside a trace.
+
+Open: the GPU and CPU clocks during such a trace; what fills the GPU's large job (umr status bits, or the GPU
+profiler in passes per frame); the frame trace from a run ended with the Quit row.
+
 ## Earlier (2026-11-17)
 
 The user (2026-11-17, release AppImage bda5f7f): frames come unevenly with CPU and GPU to spare. Wanted: the PC's
@@ -80,3 +127,5 @@ signal-based sampler or `perf record` with frame pointers on Linux). The dev vs 
 - 2026-11-17: release AppImage bda5f7f played on the Deck (no regression seen, CPU use lower); the dev A/B not run
   (the Deck had to charge); its log not pulled.
 - 2026-11-17: frame pacing on the Deck tabled.
+- 2026-12-19: first system traces at Cemetery Hill (cheap and heavy view): the GPU is the limit in the heavy view
+  (one 19.1 ms job per frame, 51.9 FPS), 15.4 of 16.67 ms used in the cheap view.
