@@ -135,6 +135,51 @@ From the ch-cheap trace (60 FPS, but only 8 % GPU headroom, so not the condition
 Next: a capped spot with headroom on both sides, with the system trace, the APU trace beside it (deck-trace.sh
 starts it since 2026-12-19) and the frame trace (quit through the menu's Quit row).
 
+## Two capped captures with clocks and power (2026-12-19, 23:05 and 23:13)
+
+30 s each, the Deck's limiter at 60, same build and settings; system trace + APU trace (8 ms) + the run's frame
+trace. Data: research-data\deck-trace\capped.* ("flat frametime graph, consistent missed slots, visible stutter
+when panning", the user) and capped-frametime-big-jitter-even-app.* ("mostly on the 60 Hz grid, many spikes on
+the frametime graph"), capped-flip.csv, capped-run.log. Tools: deck_trace_parse.py, deck_trace_frames.py. The game
+closed through the Quit row (log: "The game exited (code 0)", frame trace written).
+
+Measured:
+
+| | capped (missed slots) | big-jitter (on the grid) |
+|---|---|---|
+| Frames a second | 57.2 | 59.9 |
+| Refresh slots without a new frame, of about 1,800 | 83 (7-9 every 3 s) | 2 |
+| The frame's GPU job, median (sd; p99; max) | 17.24 ms (0.30; 18.04; 18.88) | 15.45 ms (0.44; 17.04; 17.67) |
+| Jobs longer than 16.67 ms | 98.4 % | 2.6 % |
+| The job waits for the GPU after hand-over | 4.9 ms (never 0) | 0.04 ms (GPU idle at hand-over for 58 %) |
+| GPU busy (driver), median | 99 % | 99 % |
+| GPU clock during the job, median (p1-p99) | 1372 MHz (1297-1485) | 1416 MHz (1172-1565) |
+| Socket power, median | 15.0 W | 15.1 W |
+| CPU / GPU power, median | 3.8 / 7.3 W | 3.7 / 7.5 W |
+| CPU core clock, median (p99) | 2450 MHz (2675) | 2500 MHz (2962) |
+| GPU clock against CPU power (fit over frames) | -59 MHz per W, r -0.70 | -42 MHz per W, r -0.36 |
+| Job time against GPU clock | -0.45 ms per 100 MHz, r -0.58 | -0.22 ms per 100 MHz, r -0.40 |
+
+- Both views run at the 15 W limit with the GPU busy 99 % and its clock at about 1370-1420 MHz, not 1600.
+- "capped": the GPU job is longer than the refresh period in nearly every frame, so the game makes 57.2 frames a
+  second and a slot goes without a new frame about 2.8 times a second, evenly. Job time is steady (sd 0.30 ms).
+- "big-jitter": 115 of 1,797 jobs ran more than 0.8 ms over the median. In those the GPU clock was 1358 MHz
+  against 1419, CPU power 4.86 W against 3.71, GPU power 6.73 W against 7.52; the game's CPU time in the frame was
+  not higher (67.1 ms against 72.2); steamwebhelper ran 1.4 ms against 0.4.
+- Late hand-overs (27 in "big-jitter"): the game's TaskGraph threads 20.9 ms against 12.1, steamwebhelper 2.7
+  against 0.4.
+- The compositor wakes 2.1-2.7 ms before each vblank to compose.
+
+Inferred: at the power limit a rise in CPU power lowers the GPU clock within the same frames, and the GPU job
+gets longer; that is the frametime-graph spike in a view near the limit, and it fits the user's observation that
+a fixed 1600 MHz GPU clock starves the CPU (the automatic clock sits near 1400 MHz under 15 W). Not established:
+what raises CPU power in those frames when the game's CPU time is not higher (a core clock burst? another
+process?), and what the GPU job consists of.
+
+Candidates to test (none built): a ceiling on the CPU clock so bursts cannot take the GPU's power
+(research/tools/deck-cpu-clocks.sh exists); the GPU cost of single effects (volumetric fog) by A/B at one view
+with this capture; the Steam overlay's web helper as a source of bursts.
+
 ## Earlier (2026-11-17)
 
 The user (2026-11-17, release AppImage bda5f7f): frames come unevenly with CPU and GPU to spare. Wanted: the PC's
