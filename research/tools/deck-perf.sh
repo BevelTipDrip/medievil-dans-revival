@@ -15,10 +15,11 @@ tids=$(grep -E " ($pattern)" "$out/$name.threads.txt" | cut -d' ' -f1 | paste -s
 [ -n "$tids" ] || { echo "no thread matches $pattern"; exit 1; }
 cat /proc/"$game"/maps > "$out/$name.maps.txt"
 echo "Sampling $(echo "$tids" | tr ',' '\n' | wc -l) threads for $secs s ..."
-perf record -q -e cpu-clock -F 4000 -k CLOCK_MONOTONIC --call-graph fp -t "$tids" -o "$out/$name.perf.data" -- sleep "$secs" \
-    > "$out/$name.perf.log" 2>&1
+# Besides the CPU samples: every wake-up these threads issue, with the call chain of the waker (who starts a task).
+perf record -q -e cpu-clock -F 4000 -e sched:sched_wakeup -c 1 -k CLOCK_MONOTONIC --call-graph fp -t "$tids" \
+    -o "$out/$name.perf.data" -- sleep "$secs" > "$out/$name.perf.log" 2>&1
 echo "Converting ..."
-perf script -i "$out/$name.perf.data" -F tid,time,ip,sym,dso 2>> "$out/$name.perf.log" | zstd -q -T0 -3 -f -o "$out/$name.perf.txt.zst"
+perf script -i "$out/$name.perf.data" -F tid,time,event,trace,ip,sym,dso 2>> "$out/$name.perf.log" | zstd -q -T0 -3 -f -o "$out/$name.perf.txt.zst"
 rm -f "$out/$name.perf.data"
 chown -R deck:deck "$out"
 ls -la "$out" | grep -F "$name" || true
