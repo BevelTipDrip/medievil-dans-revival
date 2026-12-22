@@ -235,6 +235,34 @@ Inferred: the bursts are Unreal's collision queries (traces or sweeps) run as a 
 workers. Not established: which game system issues them and from where they are started (the wake-up call chains
 of the main thread will show it; deck-perf.sh records them since 2026-12-21).
 
+## The bursts are Wwise sound-occlusion traces (2026-12-21, static analysis + samples)
+
+Capture starters.* (deck-perf.sh with wake-up chains; the first attempt recorded nothing: `-c` beside `-F`).
+
+Confirmed in the 01.02 image (guest offset = ELF address; research/tools/eboot_xref.py):
+- guest+0x1e8d780 is the task's entry (in the task object's table at 0x5063230); it calls 0x1e8d1b0, a loop over
+  0x100-byte records that tests the world, switches on a shape type (line / box / sphere / capsule) and a query
+  type (test / single / multi) and calls the raycast / sweep functions: Unreal's asynchronous trace task
+  (WorldCollisionAsync, RunTraceTask).
+- The task is created in 0x1e8cd20, called from 0x1e722e0 (from 0x1e710b0, the trace request path, and from
+  0x1e72250, called once per world tick by 0x21d9150 "UWorld_Tick") and from 0x1e72420.
+- The asynchronous line trace request (0x1e70fc0) is called from four places: 0x56c170, 0x56c1f0, 0x56cd60 (two
+  sites) and 0x1cc7bd0 (references "SoundOcclusion": the engine's own audio). 0x56xxxx is inside the Wwise plugin
+  (AkAudio): "AkAudioEvents" at 0x568xxx, AkAudio source paths at 0x54xxxx-0x59xxxx; the image has the AkComponent
+  properties "OcclusionRefreshInterval" and "OcclusionCollisionChannel".
+- The main thread's samples also show 0x533380 (a tick function, in three object tables) > 0x51e210 > 0x56c580 >
+  0x56cd60 > 0x1e6d4e0 > PhysX: the same plugin code doing a trace on the main thread.
+- While a burst runs, 79 % of the main thread's samples are at 0x21d982f > 0x276c7ba > 0x2771b27 (waiting in the
+  world tick), against 21 % otherwise.
+
+Inferred: the bursts are the occlusion / obstruction traces of Wwise's AkComponents (each refreshes on its own
+interval, which would give the irregular 1-8 frame spacing). Not measured: how many traces a burst holds, how many
+components take part, and that removing them removes the long GPU frames.
+
+Proposed next (not built): an experiment switch that stops the AkComponent occlusion refresh (or lengthens its
+interval), to A/B the same view with deck-trace.sh; if the long frames go, look for the cheapest form to keep
+(longer interval, fewer trace points, traces spread over frames).
+
 ## Earlier (2026-11-17)
 
 The user (2026-11-17, release AppImage bda5f7f): frames come unevenly with CPU and GPU to spare. Wanted: the PC's
