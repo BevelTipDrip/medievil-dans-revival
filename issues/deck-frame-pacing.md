@@ -214,6 +214,27 @@ episode before them.
 
 Next: CPU samples of those threads (research/tools/deck-perf.sh; perf is on the Deck) to name the code.
 
+## What the four workers run (2026-12-21)
+
+CPU samples (research/tools/deck-perf.sh, 4,000 a second, 15 s, the same steady view; data
+research-data\deck-trace\tasks.perf.txt.zst, tasks.maps.txt; a system trace after it, tasks-trace.*, was taken
+while the user was attacked in game: not used). The guest image is mapped at 0x800000000, so address - 0x800000000
+is the guest offset (= the ELF's virtual address); the game keeps frame pointers, so call chains are complete.
+
+Measured:
+- The four intermittent workers (the 9th-12th TaskGraphThread): 5.3, 4.3, 4.0 and 3.6 % of a core. 94 % of their
+  samples are in one task: guest+0x1e8d7ce > 0x1e8d41d > 0x1e6d80b > 0x2ec6bea > 0x2ec6dee > 0x312b590, with the
+  leaves at 0x312b8xx-0x312bcxx, 0x3059100, 0x3053400, 0x3002700. 434 episodes in 15 s (median 30 ms apart).
+- Strings referenced by the neighbouring code: next to 0x1e64xxx "/Script/Engine.CollisionProfile",
+  "ECollisionChannel", "TraceQuery"; in 0x2ec6axx-0x2ec7000 PhysX source paths
+  ("...ThirdParty/PhysX3/PxShared/...", "physx::NpBatchQuery").
+- The main thread: 69 % of its samples under guest+0x2089143 > 0x21d97e0 / 0x21d982f > 0x276c7ba (a function that
+  references "UWorld_Tick_QueueTicks").
+
+Inferred: the bursts are Unreal's collision queries (traces or sweeps) run as a batch through PhysX on four
+workers. Not established: which game system issues them and from where they are started (the wake-up call chains
+of the main thread will show it; deck-perf.sh records them since 2026-12-21).
+
 ## Earlier (2026-11-17)
 
 The user (2026-11-17, release AppImage bda5f7f): frames come unevenly with CPU and GPU to spare. Wanted: the PC's
